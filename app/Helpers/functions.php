@@ -80,3 +80,20 @@ if (!function_exists('session')) {
         return \App\Core\Session::get($key, $default);
     }
 }
+
+if (!function_exists('str_slug')) {
+    /**
+     * Generate a URL-friendly "slug" from a given string.
+     */
+    function str_slug(string $title, string $separator = '-'): string
+    {
+        // Convert dashes/underscores into separator
+        $title = preg_replace('![' . preg_quote($separator === '-' ? '_' : '-') . ']+!u', $separator, $title);
+        // Remove all characters that are not the separator, letters, numbers, or whitespace
+        $title = preg_replace('![^\pL\pN\s' . preg_quote($separator) . ']+!u', '', mb_strtolower($title, 'UTF-8'));
+        // Replace all separator characters and whitespace by a single separator
+        $title = preg_replace('![' . preg_quote($separator) . '\s]+!u', $separator, $title);
+        return trim($title, $separator);
+    }
+}
+

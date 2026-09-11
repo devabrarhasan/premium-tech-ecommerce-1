@@ -97,7 +97,7 @@ class AdminAuthController extends Controller
             $db = \App\Core\Database::getConnection();
 
             // Products count
-            $stmt = $db->query("SELECT COUNT(*) FROM `products` WHERE `deleted_at` IS NULL");
+            $stmt = $db->query("SELECT COUNT(*) FROM `products` WHERE `status` != 'archived'");
             $stats['active_products'] = (int) $stmt->fetchColumn();
 
             // Orders count & revenue

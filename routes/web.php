@@ -9,6 +9,8 @@ declare(strict_types=1);
  */
 
 use App\Controllers\Admin\AdminAuthController;
+use App\Controllers\Admin\BrandController;
+use App\Controllers\Admin\CategoryController;
 use App\Controllers\AuthController;
 use App\Controllers\TestController;
 use App\Middleware\AdminAuthMiddleware;
@@ -73,4 +75,27 @@ $router->any('/admin/logout', [AdminAuthController::class, 'logout']);
 $router->get('/admin/dashboard', [AdminAuthController::class, 'dashboard'], [
     AdminAuthMiddleware::class,
 ]);
+
+// ----------------------------------------------------
+// Admin Categories Management (PRD Section 85)
+// ----------------------------------------------------
+$router->get('/admin/categories', [CategoryController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/categories/create', [CategoryController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/categories', [CategoryController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/categories/{id}/edit', [CategoryController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/categories/{id}', [CategoryController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/categories/{id}/delete', [CategoryController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/categories/{id}/toggle-status', [CategoryController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Brands Management (PRD Section 86)
+// ----------------------------------------------------
+$router->get('/admin/brands', [BrandController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/brands/create', [BrandController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/brands', [BrandController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/brands/{id}/edit', [BrandController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/brands/{id}', [BrandController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/{id}/delete', [BrandController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/{id}/toggle-status', [BrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
 

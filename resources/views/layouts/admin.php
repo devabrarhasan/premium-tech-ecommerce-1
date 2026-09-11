@@ -134,16 +134,19 @@
             <strong><?= \App\Core\View::e(config('app.name', 'TechStore')) ?></strong>
             <span class="sidebar-badge">Admin</span>
         </div>
+        <?php
+            $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/admin/dashboard', PHP_URL_PATH) ?: '/admin/dashboard';
+        ?>
         <nav class="sidebar-nav">
-            <a href="/admin/dashboard" class="nav-item active">
+            <a href="/admin/dashboard" class="nav-item <?= $currentUri === '/admin/dashboard' || $currentUri === '/admin' ? 'active' : '' ?>">
                 <span>📊</span> Dashboard
             </a>
 
             <div class="nav-group-title">Catalog</div>
-            <a href="/admin/products" class="nav-item"><span>📦</span> Products</a>
-            <a href="/admin/categories" class="nav-item"><span>📁</span> Categories</a>
-            <a href="/admin/brands" class="nav-item"><span>🏷️</span> Brands</a>
-            <a href="/admin/specifications" class="nav-item"><span>⚙️</span> Specifications</a>
+            <a href="/admin/products" class="nav-item <?= str_starts_with($currentUri, '/admin/products') ? 'active' : '' ?>"><span>📦</span> Products</a>
+            <a href="/admin/categories" class="nav-item <?= str_starts_with($currentUri, '/admin/categories') ? 'active' : '' ?>"><span>📁</span> Categories</a>
+            <a href="/admin/brands" class="nav-item <?= str_starts_with($currentUri, '/admin/brands') ? 'active' : '' ?>"><span>🏷️</span> Brands</a>
+            <a href="/admin/specifications" class="nav-item <?= str_starts_with($currentUri, '/admin/specifications') ? 'active' : '' ?>"><span>⚙️</span> Specifications</a>
 
             <div class="nav-group-title">Commerce</div>
             <a href="/admin/orders" class="nav-item"><span>🛒</span> Orders</a>

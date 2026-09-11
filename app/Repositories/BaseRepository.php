@@ -28,7 +28,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function getConnection(): PDO
     {
         if ($this->db === null) {
-            throw new RuntimeException("Database connection not established in " . static::class);
+            $this->db = \App\Core\Database::getConnection();
         }
         return $this->db;
     }
