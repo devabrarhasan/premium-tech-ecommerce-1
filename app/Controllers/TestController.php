@@ -22,9 +22,7 @@ class TestController extends Controller
      */
     public function home(Request $request): Response
     {
-        return $this->view('customer/home', [
-            'pageTitle' => config('app.name', 'TechStore') . ' - High Performance Tech Store',
-        ], 'layouts/main');
+        return (new \App\Controllers\HomeController())->index($request);
     }
 
     /**

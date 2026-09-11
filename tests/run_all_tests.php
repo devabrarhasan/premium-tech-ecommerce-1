@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+$tests = [
+    'test_database.php',
+    'test_core_schema.php',
+    'test_commerce_schema.php',
+    'test_marketing_management_schema.php',
+    'test_security_foundation.php',
+    'test_customer_auth.php',
+    'test_admin_auth.php',
+    'test_category_brand_management.php',
+    'test_specification_management.php',
+    'test_product_management.php',
+    'test_inventory_management.php',
+    'test_mvc_flow.php',
+    'test_frontend_system.php',
+    'test_homepage.php',
+];
+
+echo "======================================================\n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (14 SUITES)   \n";
+echo "======================================================\n\n";
+
+$allPassed = true;
+$results = [];
+
+foreach ($tests as $test) {
+    $cmd = 'php ' . escapeshellarg(__DIR__ . '/' . $test);
+    $output = [];
+    $exitCode = 0;
+    exec($cmd, $output, $exitCode);
+
+    if ($exitCode === 0) {
+        echo "  [PASS] {$test}\n";
+        $results[$test] = true;
+    } else {
+        echo "  [FAIL] {$test} (Exit Code: {$exitCode})\n";
+        echo "         " . implode("\n         ", array_slice($output, -6)) . "\n";
+        $results[$test] = false;
+        $allPassed = false;
+    }
+}
+
+echo "\n======================================================\n";
+if ($allPassed) {
+    echo " >>> 100% GREEN! ALL 14 TEST SUITES PASSED! <<<\n";
+    echo "======================================================\n\n";
+    exit(0);
+} else {
+    echo " >>> FAILURES ENCOUNTERED IN TEST RUNNER <<<\n";
+    echo "======================================================\n\n";
+    exit(1);
+}

@@ -15,6 +15,7 @@ use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
+use App\Controllers\HomeController;
 use App\Controllers\TestController;
 use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -22,8 +23,10 @@ use App\Middleware\CsrfMiddleware;
 use App\Middleware\ExampleMiddleware;
 use App\Middleware\RateLimitMiddleware;
 
-// Storefront Home
-$router->get('/', [TestController::class, 'home']);
+// Storefront Home (Phase 05 - Step 15)
+$router->get('/', [HomeController::class, 'index']);
+$router->post('/newsletter', [HomeController::class, 'subscribeNewsletter']);
+$router->post('/newsletter/subscribe', [HomeController::class, 'subscribeNewsletter']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [

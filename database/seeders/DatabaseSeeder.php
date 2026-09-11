@@ -39,5 +39,10 @@ class DatabaseSeeder extends Seeder
         require_once __DIR__ . '/SpecificationSeeder.php';
         $specSeeder = new \SpecificationSeeder();
         $specSeeder->run($db);
+
+        // Run Catalog Seeder (Categories, Brands, Flagship Products, Inventory, Reviews)
+        require_once __DIR__ . '/CatalogSeeder.php';
+        $catalogSeeder = new \CatalogSeeder();
+        $catalogSeeder->run($db);
     }
 }

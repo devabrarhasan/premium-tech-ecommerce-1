@@ -68,13 +68,15 @@ foreach ($requiredTables as $table) {
 // 2. Test Relations & Foreign Key Integrity
 try {
     // Insert Brand
-    $stmt = $db->prepare("INSERT INTO `brands` (`name`, `slug`) VALUES ('ASUS ROG', 'asus-rog')");
-    $stmt->execute();
+    $testBrandSlug = 'asus-rog-test-' . bin2hex(random_bytes(3));
+    $stmt = $db->prepare("INSERT INTO `brands` (`name`, `slug`) VALUES ('ASUS ROG Test', :slug)");
+    $stmt->execute(['slug' => $testBrandSlug]);
     $brandId = (int) $db->lastInsertId();
 
     // Insert Category
-    $stmt = $db->prepare("INSERT INTO `categories` (`name`, `slug`) VALUES ('Laptops', 'laptops')");
-    $stmt->execute();
+    $testCatSlug = 'laptops-test-' . bin2hex(random_bytes(3));
+    $stmt = $db->prepare("INSERT INTO `categories` (`name`, `slug`) VALUES ('Laptops Test', :slug)");
+    $stmt->execute(['slug' => $testCatSlug]);
     $catId = (int) $db->lastInsertId();
 
     // Insert Spec Group
@@ -150,6 +152,9 @@ try {
     $migrated = $migrator->migrate();
     if (in_array('2026_09_11_000001_create_core_catalog_tables.php', $migrated, true)) {
         echo "[PASS] Re-migration from clean state executed successfully.\n";
+        require_once ROOT_PATH . '/database/seeders/DatabaseSeeder.php';
+        $seeder = new \DatabaseSeeder();
+        $seeder->run($db);
     } else {
         $errors[] = "Re-migration failed.";
         echo "[FAIL] Re-migration verification failed.\n";

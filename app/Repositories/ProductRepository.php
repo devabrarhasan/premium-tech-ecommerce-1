@@ -414,4 +414,67 @@ class ProductRepository extends BaseRepository
         );
         return $stmt->execute(['id' => $id]);
     }
+
+    /**
+     * Get featured products for storefront displays.
+     */
+    public function getFeatured(int $limit = 8): array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+             FROM `{$this->table}` p
+             LEFT JOIN `categories` c ON p.category_id = c.id
+             LEFT JOIN `brands` b ON p.brand_id = b.id
+             WHERE p.status = 'published' AND p.is_featured = 1
+             ORDER BY p.id DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Product($row), $rows);
+    }
+
+    /**
+     * Get best selling products for storefront displays.
+     */
+    public function getBestSellers(int $limit = 8): array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+             FROM `{$this->table}` p
+             LEFT JOIN `categories` c ON p.category_id = c.id
+             LEFT JOIN `brands` b ON p.brand_id = b.id
+             WHERE p.status = 'published' AND (p.is_bestseller = 1 OR p.sales_count > 0)
+             ORDER BY p.sales_count DESC, p.rating DESC, p.id DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Product($row), $rows);
+    }
+
+    /**
+     * Get latest published products for storefront.
+     */
+    public function getLatest(int $limit = 8): array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+             FROM `{$this->table}` p
+             LEFT JOIN `categories` c ON p.category_id = c.id
+             LEFT JOIN `brands` b ON p.brand_id = b.id
+             WHERE p.status = 'published'
+             ORDER BY p.id DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Product($row), $rows);
+    }
 }

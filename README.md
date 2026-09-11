@@ -90,4 +90,5 @@ premium-tech-ecommerce-1/
 - [x] **Phase 04 — Step 12:** Admin Product Management (`feat: add product management with specifications and variants`)
 - [x] **Phase 04 — Step 13:** Admin Inventory Management (`feat: implement inventory management`)
 - [x] **Phase 05 — Step 14:** Global Frontend System (`feat: build global storefront ui system`)
-- [ ] **Phase 05 — Step 15:** Homepage
+- [x] **Phase 05 — Step 15:** Homepage (`feat: build premium homepage`)
+- [ ] **Phase 05 — Step 16:** Shop & Category Pages (`feat: build shop and category system`)

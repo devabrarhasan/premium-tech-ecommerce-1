@@ -149,4 +149,24 @@ class CategoryRepository extends BaseRepository
         $stmt->execute(['id' => $categoryId]);
         return (int) $stmt->fetchColumn();
     }
+
+    /**
+     * Get featured categories with active product count for storefront display.
+     */
+    public function getFeatured(int $limit = 6): array
+    {
+        $sql = "SELECT c.*,
+                (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status = 'published') AS product_count
+                FROM `{$this->table}` c
+                WHERE c.status = 'active' AND (c.is_featured = 1 OR c.parent_id IS NULL)
+                ORDER BY c.sort_order ASC, c.name ASC
+                LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Category($row), $rows);
+    }
 }

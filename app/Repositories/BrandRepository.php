@@ -90,4 +90,24 @@ class BrandRepository extends BaseRepository
         $stmt->execute(['id' => $brandId]);
         return (int) $stmt->fetchColumn();
     }
+
+    /**
+     * Get featured active brands for storefront display.
+     */
+    public function getFeatured(int $limit = 8): array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT b.*,
+             (SELECT COUNT(*) FROM `products` pr WHERE pr.brand_id = b.id AND pr.status = 'published') AS product_count
+             FROM `{$this->table}` b
+             WHERE b.status = 'active'
+             ORDER BY b.is_featured DESC, b.sort_order ASC, b.name ASC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Brand($row), $rows);
+    }
 }
