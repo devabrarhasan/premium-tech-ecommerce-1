@@ -127,9 +127,19 @@ try {
 try {
     $migrator = new \App\Core\Migrator();
     
-    // Rollback batch 2 (core catalog)
-    $rolledBack = $migrator->rollback();
-    if (in_array('2026_09_11_000001_create_core_catalog_tables.php', $rolledBack, true)) {
+    $rolledBackAll = [];
+    while (true) {
+        $rolled = $migrator->rollback();
+        if (empty($rolled)) {
+            break;
+        }
+        $rolledBackAll = array_merge($rolledBackAll, $rolled);
+        if (in_array('2026_09_11_000001_create_core_catalog_tables.php', $rolled, true)) {
+            break;
+        }
+    }
+
+    if (in_array('2026_09_11_000001_create_core_catalog_tables.php', $rolledBackAll, true)) {
         echo "[PASS] Rollback of core catalog tables executed cleanly.\n";
     } else {
         $errors[] = "Rollback did not return core catalog migration.";

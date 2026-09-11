@@ -80,4 +80,5 @@ premium-tech-ecommerce-1/
 - [x] **Phase 01 — Step 02:** Build Core MVC Architecture (`feat: implement core mvc architecture`)
 - [x] **Phase 01 — Step 03:** Database Connection & Migration System (`feat: add database infrastructure`)
 - [x] **Phase 02 — Step 04:** Create Core Database Tables (`feat: create core catalog database schema`)
-- [ ] **Phase 02 — Step 05:** Create Commerce Database Tables
+- [x] **Phase 02 — Step 05:** Create Commerce Database Tables (`feat: create commerce database schema`)
+- [ ] **Phase 02 — Step 06:** Create Marketing & Management Tables
