@@ -77,5 +77,5 @@ premium-tech-ecommerce-1/
 ## 📊 Development Progress
 
 - [x] **Phase 01 — Step 01:** Initialize Project Structure (`chore: initialize project structure`)
-- [ ] **Phase 01 — Step 02:** Build Core MVC Architecture
+- [x] **Phase 01 — Step 02:** Build Core MVC Architecture (`feat: implement core mvc architecture`)
 - [ ] **Phase 01 — Step 03:** Database Connection & Migration System
