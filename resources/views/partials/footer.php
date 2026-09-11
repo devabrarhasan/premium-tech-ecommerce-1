@@ -1,0 +1,101 @@
+<!-- Storefront Global Footer (PRD Section 29 & 30) -->
+<footer style="background: #090B0E; border-top: 1px solid var(--color-border); margin-top: auto; padding-top: 64px;">
+    <div class="container">
+        <!-- 4-Column Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; padding-bottom: 48px; border-bottom: 1px solid var(--color-border);">
+            
+            <!-- Column 1: Brand & Philosophy -->
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--accent-primary); display: flex; align-items: center; justify-content: center;">
+                        <span style="color: #FFF; font-weight: 800; font-size: 16px;">T</span>
+                    </div>
+                    <span style="font-size: 18px; font-weight: 800; color: #FFF; letter-spacing: -0.02em;">
+                        <?= \App\Core\View::e(config('app.name', 'TechStore')) ?>.
+                    </span>
+                </div>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                    Curated flagship technology engineered for power users, developers, and creative visionaries. Every device backed by manufacturer warranty.
+                </p>
+                <div style="display: flex; gap: 10px; margin-top: 4px;">
+                    <span style="background: rgba(16, 185, 129, 0.1); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.25); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px;">
+                        ✓ Authorized Retailer
+                    </span>
+                    <span style="background: rgba(37, 99, 235, 0.1); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.25); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px;">
+                        🛡️ ZiniPay Secure
+                    </span>
+                </div>
+            </div>
+
+            <!-- Column 2: Tech Categories -->
+            <div>
+                <h4 style="font-size: 14px; font-weight: 700; color: #FFF; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 18px;">
+                    Flagship Catalog
+                </h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-secondary);">
+                    <li><a href="/products?category=laptops" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Pro Laptops &amp; MacBooks</a></li>
+                    <li><a href="/products?category=smartphones" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Flagship Smartphones</a></li>
+                    <li><a href="/products?category=audio" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Studio Audio &amp; Acoustics</a></li>
+                    <li><a href="/products?category=accessories" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">MagSafe &amp; Thunderbolt Docks</a></li>
+                    <li><a href="/deals" style="color: #F59E0B; font-weight: 600;">Flash Sales &amp; Bundles</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Customer Care & Policies -->
+            <div>
+                <h4 style="font-size: 14px; font-weight: 700; color: #FFF; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 18px;">
+                    Customer Care
+                </h4>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-secondary);">
+                    <li><a href="/tracking" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Track Order Status</a></li>
+                    <li><a href="/warranty" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Official Warranty Policy</a></li>
+                    <li><a href="/shipping" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Express Courier Delivery</a></li>
+                    <li><a href="/returns" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">7-Day Replacement Policy</a></li>
+                    <li><a href="/support" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">24/7 Dedicated Support</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Newsletter & Contact -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <h4 style="font-size: 14px; font-weight: 700; color: #FFF; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Stay Updated
+                </h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">
+                    Receive drop alerts for new hardware launches, restocks, and member-only pricing.
+                </p>
+                <form action="/newsletter" method="POST" style="display: flex; gap: 8px;">
+                    <?= csrf_field() ?>
+                    <input 
+                        type="email" 
+                        name="email" 
+                        required 
+                        placeholder="Enter your email..." 
+                        class="form-input" 
+                        style="height: 38px; font-size: 12px; border-radius: var(--radius-sm);"
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink: 0;">
+                        Join
+                    </button>
+                </form>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    Direct Hotline: <strong style="color: #FFF;">+880 1700-000000</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Bar: Copyright & Payment Badges -->
+        <div style="padding: 24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-muted);">
+            <div>
+                &copy; <?= date('Y') ?> <?= \App\Core\View::e(config('app.name', 'TechStore')) ?>. All Rights Reserved. Built with Raw OOP PHP MVC.
+            </div>
+            <div style="display: flex; gap: 16px; align-items: center;">
+                <span>Payment Secured by:</span>
+                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; color: #FFF; font-weight: 600; font-size: 11px;">ZiniPay</span>
+                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; color: #FFF; font-weight: 600; font-size: 11px;">bKash</span>
+                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; color: #FFF; font-weight: 600; font-size: 11px;">Nagad</span>
+                <span style="background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px; color: #FFF; font-weight: 600; font-size: 11px;">Visa / MC</span>
+            </div>
+        </div>
+    </div>
+</footer>

@@ -50,4 +50,14 @@ class TestController extends Controller
             'requestUri' => $request->uri(),
         ], 'layouts/main');
     }
+
+    /**
+     * Global Frontend System & Components Showcase (Step 14).
+     */
+    public function designSystem(Request $request): Response
+    {
+        return $this->view('customer/design_system', [
+            'pageTitle' => 'Global Frontend Design System - ' . config('app.name', 'TechStore'),
+        ], 'layouts/main');
+    }
 }

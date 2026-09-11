@@ -30,6 +30,10 @@ $router->get('/test-mvc', [TestController::class, 'testMvc'], [
     ExampleMiddleware::class,
 ]);
 
+// Global Frontend Design System Showcase (Step 14)
+$router->get('/design-system', [TestController::class, 'designSystem']);
+$router->get('/components', [TestController::class, 'designSystem']);
+
 // ----------------------------------------------------
 // Customer Authentication Routes (PRD Section 112 & 150)
 // ----------------------------------------------------
