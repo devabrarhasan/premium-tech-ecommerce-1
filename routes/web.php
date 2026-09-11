@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
 use App\Controllers\TestController;
 use App\Middleware\AdminAuthMiddleware;
@@ -97,5 +98,28 @@ $router->get('/admin/brands/{id}/edit', [BrandController::class, 'edit'], [Admin
 $router->post('/admin/brands/{id}', [BrandController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/brands/{id}/delete', [BrandController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/brands/{id}/toggle-status', [BrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Specifications Management (PRD Section 87)
+// ----------------------------------------------------
+$router->get('/admin/specifications', [SpecificationController::class, 'index'], [AdminAuthMiddleware::class]);
+
+// Groups
+$router->get('/admin/specifications/groups/create', [SpecificationController::class, 'createGroup'], [AdminAuthMiddleware::class]);
+$router->post('/admin/specifications/groups', [SpecificationController::class, 'storeGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/specifications/groups/{id}/edit', [SpecificationController::class, 'editGroup'], [AdminAuthMiddleware::class]);
+$router->post('/admin/specifications/groups/{id}', [SpecificationController::class, 'updateGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/specifications/groups/{id}/delete', [SpecificationController::class, 'deleteGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// Fields
+$router->get('/admin/specifications/groups/{groupId}/fields/create', [SpecificationController::class, 'createField'], [AdminAuthMiddleware::class]);
+$router->post('/admin/specifications/groups/{groupId}/fields', [SpecificationController::class, 'storeField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/specifications/fields/{id}/edit', [SpecificationController::class, 'editField'], [AdminAuthMiddleware::class]);
+$router->post('/admin/specifications/fields/{id}', [SpecificationController::class, 'updateField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/specifications/fields/{id}/delete', [SpecificationController::class, 'deleteField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// Category Specification Template Dynamic Endpoint (Used by Product Creator)
+$router->get('/admin/specifications/category/{categoryId}', [SpecificationController::class, 'categoryFields'], [AdminAuthMiddleware::class]);
+
 
 

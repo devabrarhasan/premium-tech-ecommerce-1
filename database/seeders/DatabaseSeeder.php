@@ -34,5 +34,10 @@ class DatabaseSeeder extends Seeder
         require_once __DIR__ . '/AdminSeeder.php';
         $adminSeeder = new \AdminSeeder();
         $adminSeeder->run($db);
+
+        // Run Specification Seeder
+        require_once __DIR__ . '/SpecificationSeeder.php';
+        $specSeeder = new \SpecificationSeeder();
+        $specSeeder->run($db);
     }
 }
