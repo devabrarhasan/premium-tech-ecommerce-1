@@ -1,9 +1,9 @@
 <?php
-    $icon = $icon ?? '📦';
-    $title = $title ?? 'No Items Found';
-    $message = $message ?? 'There are no items matching your criteria.';
-    $actionText = $actionText ?? null;
-    $actionUrl = $actionUrl ?? null;
+    $icon = $icon ?? $emptyIcon ?? '📦';
+    $title = $title ?? $emptyTitle ?? 'No Items Found';
+    $message = $message ?? $emptyMessage ?? 'There are no items matching your criteria.';
+    $actionText = $actionText ?? $emptyActionText ?? null;
+    $actionUrl = $actionUrl ?? $emptyActionUrl ?? null;
 ?>
 
 <div class="empty-state">

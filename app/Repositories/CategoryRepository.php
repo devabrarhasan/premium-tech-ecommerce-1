@@ -169,4 +169,38 @@ class CategoryRepository extends BaseRepository
 
         return array_map(fn($row) => new Category($row), $rows);
     }
+
+    /**
+     * Get nested category tree (parents with children and active product counts).
+     */
+    public function getTree(): array
+    {
+        $parents = $this->getParents();
+        foreach ($parents as $parent) {
+            $parent->children = $this->getChildren((int) $parent->id);
+            $parent->product_count = $this->countProducts((int) $parent->id);
+            foreach ($parent->children as $child) {
+                $child->product_count = $this->countProducts((int) $child->id);
+            }
+        }
+        return $parents;
+    }
+
+    /**
+     * Find category by slug with joined parent info.
+     */
+    public function findWithParentBySlug(string $slug): ?Category
+    {
+        $sql = "SELECT c.*, p.name AS parent_name, p.slug AS parent_slug,
+                (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status = 'published') AS product_count
+                FROM `{$this->table}` c
+                LEFT JOIN `{$this->table}` p ON c.parent_id = p.id
+                WHERE c.slug = :slug LIMIT 1";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute(['slug' => $slug]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? new Category($row) : null;
+    }
 }

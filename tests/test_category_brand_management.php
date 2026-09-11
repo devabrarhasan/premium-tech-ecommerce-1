@@ -293,6 +293,11 @@ echo "  ✓ All category and brand admin views rendered successfully\n";
 $db->exec("DELETE FROM `categories` WHERE `id` IN ({$rootCat->id}, {$subCat->id})");
 $db->exec("DELETE FROM `brands` WHERE `id` = {$brand->id}");
 
+// Restore seeded catalog so subsequent test suites have full catalog data
+require_once ROOT_PATH . '/database/seeders/CatalogSeeder.php';
+$catalogSeeder = new \CatalogSeeder();
+$catalogSeeder->run($db);
+
 echo "\n======================================================\n";
 echo "✓ ALL 8 STEP 10 CATEGORY & BRAND TESTS PASSED!\n";
 echo "======================================================\n";

@@ -17,39 +17,87 @@ class ProductRepository extends BaseRepository
     /**
      * Get products with joined category and brand information.
      */
-    public function getAllWithRelations(array $filters = [], int $limit = 50, int $offset = 0): array
+    /**
+     * Build common WHERE clause and parameters for product queries.
+     */
+    private function buildFilterConditions(array $filters): array
     {
-        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
-                FROM `{$this->table}` p
-                LEFT JOIN `categories` c ON p.category_id = c.id
-                LEFT JOIN `brands` b ON p.brand_id = b.id
-                WHERE 1=1";
+        $sql = "";
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR p.slug LIKE :search)";
+            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR p.slug LIKE :search OR p.short_description LIKE :search)";
             $params['search'] = '%' . $filters['search'] . '%';
         }
 
+        // Category Filter (by ID, slug, or array)
         if (!empty($filters['category_id']) && is_numeric($filters['category_id'])) {
-            $sql .= " AND p.category_id = :category_id";
+            $sql .= " AND (p.category_id = :category_id OR p.category_id IN (SELECT id FROM categories WHERE parent_id = :category_parent_id))";
             $params['category_id'] = (int) $filters['category_id'];
+            $params['category_parent_id'] = (int) $filters['category_id'];
+        } elseif (!empty($filters['category_slug'])) {
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug = :cat_slug OR c.slug LIKE :cat_slug_pre OR cp.slug = :cat_parent_slug OR cp.slug LIKE :cat_parent_slug_pre)";
+            $params['cat_slug'] = (string) $filters['category_slug'];
+            $params['cat_slug_pre'] = (string) $filters['category_slug'] . '%';
+            $params['cat_parent_slug'] = (string) $filters['category_slug'];
+            $params['cat_parent_slug_pre'] = (string) $filters['category_slug'] . '%';
+        } elseif (!empty($filters['categories']) && is_array($filters['categories'])) {
+            $inCats1 = [];
+            $inCats2 = [];
+            foreach ($filters['categories'] as $idx => $cSlug) {
+                $k1 = 'cat_in1_' . $idx;
+                $k2 = 'cat_in2_' . $idx;
+                $inCats1[] = ":" . $k1;
+                $inCats2[] = ":" . $k2;
+                $params[$k1] = $cSlug;
+                $params[$k2] = $cSlug;
+            }
+            $inStr1 = implode(',', $inCats1);
+            $inStr2 = implode(',', $inCats2);
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug IN ({$inStr1}) OR cp.slug IN ({$inStr2}))";
         }
 
+        // Brand Filter (by ID, slug, or array)
         if (!empty($filters['brand_id']) && is_numeric($filters['brand_id'])) {
             $sql .= " AND p.brand_id = :brand_id";
             $params['brand_id'] = (int) $filters['brand_id'];
+        } elseif (!empty($filters['brand_slug'])) {
+            $sql .= " AND b.slug = :brand_slug";
+            $params['brand_slug'] = (string) $filters['brand_slug'];
+        } elseif (!empty($filters['brands']) && is_array($filters['brands'])) {
+            $inBrands = [];
+            foreach ($filters['brands'] as $idx => $bSlug) {
+                $k = 'brand_in_' . $idx;
+                $inBrands[] = ":" . $k;
+                $params[$k] = $bSlug;
+            }
+            $sql .= " AND b.slug IN (" . implode(',', $inBrands) . ")";
         }
 
-        if (!empty($filters['status'])) {
-            $sql .= " AND p.status = :status";
-            $params['status'] = $filters['status'];
-        } else {
-            // By default, exclude archived unless explicitly requested
-            $sql .= " AND p.status != 'archived'";
+        // Price Bounds
+        if (isset($filters['min_price']) && is_numeric($filters['min_price'])) {
+            $sql .= " AND COALESCE(p.sale_price, p.price) >= :min_price";
+            $params['min_price'] = (float) $filters['min_price'];
+        }
+        if (isset($filters['max_price']) && is_numeric($filters['max_price'])) {
+            $sql .= " AND COALESCE(p.sale_price, p.price) <= :max_price";
+            $params['max_price'] = (float) $filters['max_price'];
         }
 
-        if (!empty($filters['stock_status'])) {
+        // Rating Filter
+        if (isset($filters['rating']) && is_numeric($filters['rating'])) {
+            $sql .= " AND p.rating >= :min_rating";
+            $params['min_rating'] = (float) $filters['rating'];
+        }
+
+        // Availability / Stock Filter
+        if (!empty($filters['availability'])) {
+            if ($filters['availability'] === 'in_stock') {
+                $sql .= " AND p.stock > 0";
+            } elseif ($filters['availability'] === 'out_of_stock') {
+                $sql .= " AND p.stock <= 0";
+            }
+        } elseif (!empty($filters['stock_status'])) {
             if ($filters['stock_status'] === 'in_stock') {
                 $sql .= " AND p.stock > 0";
             } elseif ($filters['stock_status'] === 'low_stock') {
@@ -59,12 +107,70 @@ class ProductRepository extends BaseRepository
             }
         }
 
+        // Discount / On Sale Filter
+        if (!empty($filters['discount']) || !empty($filters['on_sale'])) {
+            $sql .= " AND (p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price)";
+        }
+
+        // Specifications Filter
+        if (!empty($filters['specs']) && is_array($filters['specs'])) {
+            $specIdx = 0;
+            foreach ($filters['specs'] as $specField => $specVal) {
+                if ($specVal !== '' && $specVal !== null) {
+                    $fnKey = 'sp_field_' . $specIdx;
+                    $valKey = 'sp_val_' . $specIdx;
+                    if (is_numeric($specField)) {
+                        $sql .= " AND EXISTS (SELECT 1 FROM product_specifications ps WHERE ps.product_id = p.id AND ps.field_id = :{$fnKey} AND ps.value = :{$valKey})";
+                        $params[$fnKey] = (int) $specField;
+                    } else {
+                        $sql .= " AND EXISTS (SELECT 1 FROM product_specifications ps JOIN specification_fields sf ON ps.field_id = sf.id WHERE ps.product_id = p.id AND sf.name = :{$fnKey} AND ps.value = :{$valKey})";
+                        $params[$fnKey] = $specField;
+                    }
+                    $params[$valKey] = $specVal;
+                    $specIdx++;
+                }
+            }
+        }
+
+        // Status Filter
+        if (!empty($filters['status'])) {
+            $sql .= " AND p.status = :status";
+            $params['status'] = $filters['status'];
+        } elseif (!empty($filters['published_only'])) {
+            $sql .= " AND p.status = 'published'";
+        } else {
+            // Default exclude archived
+            $sql .= " AND p.status != 'archived'";
+        }
+
+        return [$sql, $params];
+    }
+
+    /**
+     * Get products with joined category and brand information.
+     */
+    public function getAllWithRelations(array $filters = [], int $limit = 50, int $offset = 0): array
+    {
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE 1=1";
+
+        [$whereSql, $params] = $this->buildFilterConditions($filters);
+        $sql .= $whereSql;
+
         $sort = $filters['sort'] ?? 'id_desc';
         $sql .= match ($sort) {
-            'price_asc' => " ORDER BY p.price ASC",
-            'price_desc' => " ORDER BY p.price DESC",
+            'featured' => " ORDER BY p.is_featured DESC, p.id DESC",
+            'newest' => " ORDER BY p.id DESC",
+            'price_asc' => " ORDER BY COALESCE(p.sale_price, p.price) ASC, p.id DESC",
+            'price_desc' => " ORDER BY COALESCE(p.sale_price, p.price) DESC, p.id DESC",
             'name_asc' => " ORDER BY p.name ASC",
             'stock_asc' => " ORDER BY p.stock ASC",
+            'rating_desc', 'best_rated' => " ORDER BY p.rating DESC, p.reviews_count DESC, p.id DESC",
+            'popular', 'most_popular' => " ORDER BY p.sales_count DESC, p.views_count DESC, p.id DESC",
+            'discount_desc', 'biggest_discount' => " ORDER BY IF(p.sale_price IS NOT NULL AND p.sale_price < p.price, (p.price - p.sale_price) / p.price, 0) DESC, p.id DESC",
             default => " ORDER BY p.id DESC",
         };
 
@@ -104,34 +210,95 @@ class ProductRepository extends BaseRepository
      */
     public function countTotal(array $filters = []): int
     {
-        $sql = "SELECT COUNT(*) FROM `{$this->table}` p WHERE 1=1";
-        $params = [];
+        $sql = "SELECT COUNT(*) FROM `{$this->table}` p 
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE 1=1";
 
-        if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR p.slug LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
-        }
-
-        if (!empty($filters['category_id']) && is_numeric($filters['category_id'])) {
-            $sql .= " AND p.category_id = :category_id";
-            $params['category_id'] = (int) $filters['category_id'];
-        }
-
-        if (!empty($filters['brand_id']) && is_numeric($filters['brand_id'])) {
-            $sql .= " AND p.brand_id = :brand_id";
-            $params['brand_id'] = (int) $filters['brand_id'];
-        }
-
-        if (!empty($filters['status'])) {
-            $sql .= " AND p.status = :status";
-            $params['status'] = $filters['status'];
-        } else {
-            $sql .= " AND p.status != 'archived'";
-        }
+        [$whereSql, $params] = $this->buildFilterConditions($filters);
+        $sql .= $whereSql;
 
         $stmt = $this->getConnection()->prepare($sql);
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Get min and max price bounds across published products (optionally restricted to a category).
+     */
+    public function getPriceRange(?int $categoryId = null, ?string $categorySlug = null): array
+    {
+        $sql = "SELECT MIN(COALESCE(p.sale_price, p.price)) AS min_price, MAX(COALESCE(p.sale_price, p.price)) AS max_price
+                FROM `{$this->table}` p
+                WHERE p.status = 'published'";
+        $params = [];
+
+        if ($categoryId !== null) {
+            $sql .= " AND (p.category_id = :cid OR p.category_id IN (SELECT id FROM categories WHERE parent_id = :cid_parent))";
+            $params['cid'] = $categoryId;
+            $params['cid_parent'] = $categoryId;
+        } elseif ($categorySlug !== null) {
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug = :cslug OR cp.slug = :cslug_parent)";
+            $params['cslug'] = $categorySlug;
+            $params['cslug_parent'] = $categorySlug;
+        }
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'min' => (float) ($row['min_price'] ?? 0),
+            'max' => (float) ($row['max_price'] ?? 500000),
+        ];
+    }
+
+    /**
+     * Get dynamic filterable specifications for active products.
+     */
+    public function getFilterableSpecs(?int $categoryId = null, ?string $categorySlug = null): array
+    {
+        $sql = "SELECT sf.id, sf.name, sf.unit, ps.value, COUNT(DISTINCT ps.product_id) AS product_count
+                FROM `specification_fields` sf
+                JOIN `specification_groups` sg ON sf.group_id = sg.id
+                JOIN `product_specifications` ps ON sf.id = ps.field_id
+                JOIN `products` p ON ps.product_id = p.id
+                WHERE sf.is_filterable = 1 AND p.status = 'published'";
+        $params = [];
+
+        if ($categoryId !== null) {
+            $sql .= " AND (sg.category_id = :cid OR sg.category_id IS NULL)";
+            $params['cid'] = $categoryId;
+        } elseif ($categorySlug !== null) {
+            $sql .= " AND (sg.category_id IN (SELECT id FROM categories WHERE slug = :cslug) OR sg.category_id IS NULL)";
+            $params['cslug'] = $categorySlug;
+        }
+
+        $sql .= " GROUP BY sf.id, sf.name, sf.unit, ps.value
+                  ORDER BY sf.sort_order ASC, sf.name ASC, ps.value ASC";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $specs = [];
+        foreach ($rows as $r) {
+            $fieldId = (int) $r['id'];
+            if (!isset($specs[$fieldId])) {
+                $specs[$fieldId] = [
+                    'id' => $fieldId,
+                    'name' => $r['name'],
+                    'unit' => $r['unit'],
+                    'values' => [],
+                ];
+            }
+            $specs[$fieldId]['values'][] = [
+                'value' => $r['value'],
+                'count' => (int) $r['product_count'],
+            ];
+        }
+
+        return array_values($specs);
     }
 
     /**

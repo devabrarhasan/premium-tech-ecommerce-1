@@ -118,18 +118,24 @@ class Request
     }
 
     /**
-     * Retrieve query parameter ($_GET).
+     * Retrieve query parameter ($_GET), or all query parameters if key is null.
      */
-    public function query(string $key, mixed $default = null): mixed
+    public function query(?string $key = null, mixed $default = null): mixed
     {
+        if ($key === null) {
+            return $this->get;
+        }
         return $this->get[$key] ?? $default;
     }
 
     /**
-     * Retrieve POST field ($_POST).
+     * Retrieve POST field ($_POST), or all POST fields if key is null.
      */
-    public function post(string $key, mixed $default = null): mixed
+    public function post(?string $key = null, mixed $default = null): mixed
     {
+        if ($key === null) {
+            return $this->post;
+        }
         return $this->post[$key] ?? $default;
     }
 

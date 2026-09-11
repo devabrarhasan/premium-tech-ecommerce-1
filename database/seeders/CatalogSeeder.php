@@ -426,5 +426,94 @@ class CatalogSeeder extends Seeder
                 ]);
             }
         }
+
+        // 5. Seed Subcategories (Hierarchy)
+        $subcategories = [
+            ['parent' => 'laptops-macbooks', 'name' => 'Pro Workstations', 'slug' => 'pro-workstations', 'sort' => 1],
+            ['parent' => 'laptops-macbooks', 'name' => 'Gaming Laptops', 'slug' => 'gaming-laptops', 'sort' => 2],
+            ['parent' => 'smartphones-tablets', 'name' => 'Flagship Phones', 'slug' => 'flagship-phones', 'sort' => 1],
+            ['parent' => 'studio-acoustics', 'name' => 'ANC Headphones', 'slug' => 'anc-headphones', 'sort' => 1],
+            ['parent' => 'displays-monitors', 'name' => 'Curved OLEDs', 'slug' => 'curved-oleds', 'sort' => 1],
+            ['parent' => 'gaming-peripherals', 'name' => 'Custom Keyboards', 'slug' => 'custom-keyboards', 'sort' => 1],
+            ['parent' => 'gaming-peripherals', 'name' => 'Esports Mice', 'slug' => 'esports-mice', 'sort' => 2],
+        ];
+
+        $subStmt = $db->prepare("
+            INSERT INTO `categories` (`parent_id`, `name`, `slug`, `status`, `sort_order`)
+            VALUES (:parent_id, :name, :slug, 'active', :sort)
+            ON DUPLICATE KEY UPDATE `parent_id` = VALUES(`parent_id`), `name` = VALUES(`name`), `sort_order` = VALUES(`sort_order`)
+        ");
+
+        foreach ($subcategories as $sub) {
+            $parentId = $catIds[$sub['parent']] ?? null;
+            if ($parentId) {
+                $subStmt->execute([
+                    'parent_id' => $parentId,
+                    'name' => $sub['name'],
+                    'slug' => $sub['slug'],
+                    'sort' => $sub['sort'],
+                ]);
+            }
+        }
+
+        // 6. Seed Technical Specifications for Dynamic Filtering
+        $laptopCatId = $catIds['laptops-macbooks'] ?? null;
+        if ($laptopCatId) {
+            $specGroupStmt = $db->prepare("
+                INSERT INTO `specification_groups` (`category_id`, `name`, `sort_order`)
+                VALUES (:cid, 'Hardware Specifications', 1)
+                ON DUPLICATE KEY UPDATE `sort_order` = VALUES(`sort_order`)
+            ");
+            $specGroupStmt->execute(['cid' => $laptopCatId]);
+
+            $grpIdStmt = $db->prepare("SELECT id FROM `specification_groups` WHERE `category_id` = :cid AND `name` = 'Hardware Specifications'");
+            $grpIdStmt->execute(['cid' => $laptopCatId]);
+            $laptopGroupId = (int) $grpIdStmt->fetchColumn();
+
+            if ($laptopGroupId) {
+                $specFieldStmt = $db->prepare("
+                    INSERT INTO `specification_fields` (`group_id`, `name`, `field_type`, `unit`, `is_filterable`, `sort_order`)
+                    VALUES (:gid, :name, :type, :unit, 1, :sort)
+                    ON DUPLICATE KEY UPDATE `is_filterable` = 1
+                ");
+
+                $specFieldStmt->execute(['gid' => $laptopGroupId, 'name' => 'Processor', 'type' => 'text', 'unit' => null, 'sort' => 1]);
+                $specFieldStmt->execute(['gid' => $laptopGroupId, 'name' => 'Unified RAM', 'type' => 'text', 'unit' => 'GB', 'sort' => 2]);
+                $specFieldStmt->execute(['gid' => $laptopGroupId, 'name' => 'Storage', 'type' => 'text', 'unit' => 'TB', 'sort' => 3]);
+
+                // Map field IDs
+                $getFieldId = function(string $name) use ($db, $laptopGroupId): int {
+                    $s = $db->prepare("SELECT id FROM `specification_fields` WHERE `group_id` = :gid AND `name` = :name");
+                    $s->execute(['gid' => $laptopGroupId, 'name' => $name]);
+                    return (int) $s->fetchColumn();
+                };
+
+                $procFieldId = $getFieldId('Processor');
+                $ramFieldId = $getFieldId('Unified RAM');
+                $storageFieldId = $getFieldId('Storage');
+
+                $prodSpecStmt = $db->prepare("
+                    INSERT INTO `product_specifications` (`product_id`, `field_id`, `value`)
+                    VALUES (:pid, :fid, :val)
+                    ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)
+                ");
+
+                // MacBook Pro Specs
+                $mbpId = $productIds['MBP16-M3MAX-128'] ?? null;
+                if ($mbpId && $procFieldId && $ramFieldId && $storageFieldId) {
+                    $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $procFieldId, 'val' => 'Apple M3 Max 16-Core']);
+                    $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $ramFieldId, 'val' => '128GB']);
+                    $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $storageFieldId, 'val' => '2TB SSD']);
+                }
+
+                // ROG G16 Specs
+                $rogId = $productIds['ROG-G16-RTX5090'] ?? null;
+                if ($rogId && $procFieldId && $ramFieldId && $storageFieldId) {
+                    $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $procFieldId, 'val' => 'Intel Core Ultra 9']);
+                    $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $ramFieldId, 'val' => '64GB']);
+                    $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $storageFieldId, 'val' => '2TB SSD']);
+                }
+            }
+        }
     }
 }
