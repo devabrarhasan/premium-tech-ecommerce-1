@@ -34,18 +34,21 @@ class Validator
             $value = $this->data[$field] ?? null;
 
             foreach ($rulesArray as $rule) {
-                $this->validateRule($field, $value, $rule);
+                $this->validateRule($field, $value, $rule, $rulesArray);
             }
         }
     }
 
-    private function validateRule(string $field, mixed $value, string $rule): void
+    private function validateRule(string $field, mixed $value, string $rule, array $allRules = []): void
     {
         $params = [];
         if (str_contains($rule, ':')) {
             [$rule, $paramString] = explode(':', $rule, 2);
             $params = explode(',', $paramString);
         }
+
+        $ruleNames = array_map(fn($r) => explode(':', $r, 2)[0], $allRules);
+        $isExplicitNumeric = in_array('numeric', $ruleNames, true) || in_array('integer', $ruleNames, true);
 
         switch ($rule) {
             case 'required':
@@ -62,8 +65,10 @@ class Validator
 
             case 'min':
                 $min = (int) ($params[0] ?? 0);
-                if (is_numeric($value) && (float) $value < $min) {
-                    $this->addError($field, $this->messages["{$field}.min"] ?? "The {$field} must be at least {$min}.");
+                if ($isExplicitNumeric && is_numeric($value)) {
+                    if ((float) $value < $min) {
+                        $this->addError($field, $this->messages["{$field}.min"] ?? "The {$field} must be at least {$min}.");
+                    }
                 } elseif (is_string($value) && mb_strlen($value) < $min) {
                     $this->addError($field, $this->messages["{$field}.min"] ?? "The {$field} must be at least {$min} characters.");
                 }
@@ -71,8 +76,10 @@ class Validator
 
             case 'max':
                 $max = (int) ($params[0] ?? 0);
-                if (is_numeric($value) && (float) $value > $max) {
-                    $this->addError($field, $this->messages["{$field}.max"] ?? "The {$field} may not be greater than {$max}.");
+                if ($isExplicitNumeric && is_numeric($value)) {
+                    if ((float) $value > $max) {
+                        $this->addError($field, $this->messages["{$field}.max"] ?? "The {$field} may not be greater than {$max}.");
+                    }
                 } elseif (is_string($value) && mb_strlen($value) > $max) {
                     $this->addError($field, $this->messages["{$field}.max"] ?? "The {$field} may not be greater than {$max} characters.");
                 }
