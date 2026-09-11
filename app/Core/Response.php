@@ -52,6 +52,21 @@ class Response
         return $this;
     }
 
+    public function getHeader(string $name): ?string
+    {
+        return $this->headers[$name] ?? null;
+    }
+
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+
+    public function isRedirect(): bool
+    {
+        return in_array($this->statusCode, [301, 302, 303, 307, 308], true);
+    }
+
     public function setContent(string $content): self
     {
         $this->content = $content;

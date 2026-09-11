@@ -29,5 +29,10 @@ class DatabaseSeeder extends Seeder
         foreach ($settings as $setting) {
             $stmt->execute($setting);
         }
+
+        // Run Admin Seeder
+        require_once __DIR__ . '/AdminSeeder.php';
+        $adminSeeder = new \AdminSeeder();
+        $adminSeeder->run($db);
     }
 }

@@ -8,8 +8,10 @@ declare(strict_types=1);
  * @var \App\Core\Router $router
  */
 
+use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\AuthController;
 use App\Controllers\TestController;
+use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\ExampleMiddleware;
@@ -51,8 +53,24 @@ $router->post('/reset-password', [AuthController::class, 'resetPassword'], [
     RateLimitMiddleware::class,
     CsrfMiddleware::class,
 ]);
-
 // Protected Customer Account Routes
 $router->get('/account', [AuthController::class, 'account'], [
     AuthMiddleware::class,
 ]);
+
+// ----------------------------------------------------
+// Admin Authentication & Console Routes (PRD Section 112 & 141)
+// ----------------------------------------------------
+$router->get('/admin', [AdminAuthController::class, 'index']);
+$router->get('/admin/login', [AdminAuthController::class, 'showLogin']);
+$router->post('/admin/login', [AdminAuthController::class, 'login'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->any('/admin/logout', [AdminAuthController::class, 'logout']);
+
+// Protected Admin Console Routes
+$router->get('/admin/dashboard', [AdminAuthController::class, 'dashboard'], [
+    AdminAuthMiddleware::class,
+]);
+
