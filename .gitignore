@@ -1,0 +1,23 @@
+# Environment file
+.env
+.env.local
+.env.*.local
+
+# Storage
+storage/logs/*.log
+storage/cache/*
+!storage/logs/.gitkeep
+!storage/cache/.gitkeep
+
+# Uploaded user content
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Operating System & Editor Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
