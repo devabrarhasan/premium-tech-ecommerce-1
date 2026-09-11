@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
 use App\Controllers\TestController;
@@ -120,6 +121,18 @@ $router->post('/admin/specifications/fields/{id}/delete', [SpecificationControll
 
 // Category Specification Template Dynamic Endpoint (Used by Product Creator)
 $router->get('/admin/specifications/category/{categoryId}', [SpecificationController::class, 'categoryFields'], [AdminAuthMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Product Management (PRD Section 83 & 84)
+// ----------------------------------------------------
+$router->get('/admin/products', [ProductController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/products/create', [ProductController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/products', [ProductController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/products/{id}/edit', [ProductController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/products/{id}', [ProductController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/products/category-specs/{categoryId}', [ProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
 
 
 

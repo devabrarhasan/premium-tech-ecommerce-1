@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+class Product extends Model
+{
+    protected string $table = 'products';
+    protected string $primaryKey = 'id';
+
+    protected array $fillable = [
+        'id',
+        'category_id',
+        'brand_id',
+        'name',
+        'slug',
+        'sku',
+        'short_description',
+        'description',
+        'price',
+        'sale_price',
+        'stock',
+        'low_stock_threshold',
+        'thumbnail',
+        'status',
+        'is_featured',
+        'is_bestseller',
+        'rating',
+        'reviews_count',
+        'views_count',
+        'sales_count',
+        'warranty',
+        'meta_title',
+        'meta_description',
+        'category_name',
+        'category_slug',
+        'brand_name',
+        'brand_slug',
+        'created_at',
+        'updated_at',
+    ];
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published';
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === 'draft';
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->status === 'archived';
+    }
+
+    public function isOutOfStock(): bool
+    {
+        return (int) $this->stock <= 0 || $this->status === 'out_of_stock';
+    }
+
+    public function isLowStock(): bool
+    {
+        $threshold = (int) ($this->low_stock_threshold ?? 5);
+        $currentStock = (int) $this->stock;
+        return $currentStock > 0 && $currentStock <= $threshold;
+    }
+
+    public function isFeatured(): bool
+    {
+        return (bool) $this->is_featured;
+    }
+
+    public function isBestseller(): bool
+    {
+        return (bool) $this->is_bestseller;
+    }
+
+    public function hasDiscount(): bool
+    {
+        return !empty($this->sale_price) && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price;
+    }
+
+    public function effectivePrice(): float
+    {
+        return $this->hasDiscount() ? (float) $this->sale_price : (float) $this->price;
+    }
+
+    public function discountPercent(): int
+    {
+        if (!$this->hasDiscount() || (float) $this->price <= 0) {
+            return 0;
+        }
+
+        $discount = (float) $this->price - (float) $this->sale_price;
+        return (int) round(($discount / (float) $this->price) * 100);
+    }
+}

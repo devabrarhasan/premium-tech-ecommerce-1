@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-abstract class Model
+abstract class Model implements \JsonSerializable
 {
     /**
      * Entity attributes.
@@ -78,5 +78,10 @@ abstract class Model
     public function toJson(): string
     {
         return (string) json_encode($this->attributes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return $this->attributes;
     }
 }
