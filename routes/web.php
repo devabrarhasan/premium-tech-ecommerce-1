@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -133,6 +134,14 @@ $router->post('/admin/products/{id}', [ProductController::class, 'update'], [Adm
 $router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/products/category-specs/{categoryId}', [ProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Inventory Management (PRD Section 88 & 89)
+// ----------------------------------------------------
+$router->get('/admin/inventory', [InventoryController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/inventory/{id}/adjust', [InventoryController::class, 'adjust'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/inventory/{id}/threshold', [InventoryController::class, 'updateThreshold'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/inventory/logs', [InventoryController::class, 'logs'], [AdminAuthMiddleware::class]);
 
 
 

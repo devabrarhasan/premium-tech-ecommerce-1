@@ -88,4 +88,5 @@ premium-tech-ecommerce-1/
 - [x] **Phase 04 — Step 10:** Admin Categories & Brands (`feat: add category and brand management`)
 - [x] **Phase 04 — Step 11:** Admin Specifications (`feat: add dynamic product specifications`)
 - [x] **Phase 04 — Step 12:** Admin Product Management (`feat: add product management with specifications and variants`)
-- [ ] **Phase 04 — Step 13:** Admin Inventory Management
+- [x] **Phase 04 — Step 13:** Admin Inventory Management (`feat: implement inventory management`)
+- [ ] **Phase 05 — Step 14:** Global Frontend System
