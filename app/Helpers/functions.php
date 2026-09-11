@@ -37,3 +37,46 @@ if (!function_exists('config')) {
         return \App\Helpers\Config::get($key, $default);
     }
 }
+
+if (!function_exists('e')) {
+    /**
+     * Escape HTML output safely against XSS.
+     */
+    function e(mixed $value): string
+    {
+        return \App\Core\Security\Sanitizer::escape($value);
+    }
+}
+
+if (!function_exists('csrf_token')) {
+    /**
+     * Get the active CSRF token.
+     */
+    function csrf_token(): string
+    {
+        return \App\Core\Security\Csrf::token();
+    }
+}
+
+if (!function_exists('csrf_field')) {
+    /**
+     * Generate an HTML hidden input containing the CSRF token.
+     */
+    function csrf_field(): string
+    {
+        return \App\Core\Security\Csrf::field();
+    }
+}
+
+if (!function_exists('session')) {
+    /**
+     * Helper to get/set session values.
+     */
+    function session(?string $key = null, mixed $default = null): mixed
+    {
+        if ($key === null) {
+            return \App\Core\Session::class;
+        }
+        return \App\Core\Session::get($key, $default);
+    }
+}
