@@ -534,5 +534,63 @@ class OrderRepository extends BaseRepository
 
         return $success;
     }
+
+    /**
+     * Get order count and financial statistics for a specific customer user ID.
+     * Conforms to PRD Section 66 (Orders, Pending, Delivered) and Worklog Step 28.
+     *
+     * @param int $userId
+     * @return array{total_orders: int, pending_orders: int, delivered_orders: int, cancelled_orders: int, total_spent: float}
+     */
+    public function getUserOrderStatistics(int $userId): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT 
+                COUNT(*) AS total_orders,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'processing', 'confirmed', 'packed') THEN 1 ELSE 0 END), 0) AS pending_orders,
+                COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS delivered_orders,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('cancelled', 'failed') THEN 1 ELSE 0 END), 0) AS cancelled_orders,
+                COALESCE(SUM(CASE WHEN `payment_status` = 'completed' THEN `total_amount` ELSE 0 END), 0) AS total_spent
+            FROM `orders`
+            WHERE `user_id` = :uid
+        ");
+        $stmt->execute(['uid' => $userId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return [
+            'total_orders' => (int) ($row['total_orders'] ?? 0),
+            'pending_orders' => (int) ($row['pending_orders'] ?? 0),
+            'delivered_orders' => (int) ($row['delivered_orders'] ?? 0),
+            'cancelled_orders' => (int) ($row['cancelled_orders'] ?? 0),
+            'total_spent' => (float) ($row['total_spent'] ?? 0.00),
+        ];
+    }
+
+    /**
+     * Retrieve recent orders for a customer with item count.
+     * Conforms to PRD Section 66 & 67.
+     *
+     * @param int $userId
+     * @param int $limit
+     * @return array
+     */
+    public function getRecentOrdersByUser(int $userId, int $limit = 5): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT o.*,
+                   (SELECT COUNT(*) FROM `order_items` oi WHERE oi.order_id = o.id) AS item_count
+            FROM `orders` o
+            WHERE o.user_id = :uid
+            ORDER BY o.placed_at DESC, o.id DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 

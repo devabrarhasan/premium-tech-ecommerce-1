@@ -8,6 +8,7 @@ declare(strict_types=1);
  * @var \App\Core\Router $router
  */
 
+use App\Controllers\AccountController;
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
@@ -160,8 +161,11 @@ $router->post('/reset-password', [AuthController::class, 'resetPassword'], [
     RateLimitMiddleware::class,
     CsrfMiddleware::class,
 ]);
-// Protected Customer Account Routes
-$router->get('/account', [AuthController::class, 'account'], [
+// Protected Customer Account Routes (PRD Section 64, 65, 66 & Phase 09)
+$router->get('/account', [AccountController::class, 'dashboard'], [
+    AuthMiddleware::class,
+]);
+$router->get('/account/dashboard', [AccountController::class, 'dashboard'], [
     AuthMiddleware::class,
 ]);
 

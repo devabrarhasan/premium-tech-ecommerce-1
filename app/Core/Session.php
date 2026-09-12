@@ -127,9 +127,9 @@ class Session
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
-            if (ini_get("session.use_cookies")) {
+            if (ini_get("session.use_cookies") && !headers_sent()) {
                 $params = session_get_cookie_params();
-                setcookie(
+                @setcookie(
                     session_name(),
                     '',
                     time() - 42000,

@@ -5979,3 +5979,534 @@ img {
         color: #333 !important;
     }
 }
+
+/* ==========================================================================
+   Phase 09 — Step 28: Customer Account & Dashboard Styles
+   Single Source of Truth: PRD Sections 64, 65, 66, 67 (Apple-tier Dark Aesthetic)
+   ========================================================================== */
+
+.account-page-container {
+    padding: 32px 0 80px;
+    min-height: calc(100vh - 180px);
+}
+
+.account-layout-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+/* Sidebar Styles (PRD Section 65) */
+.account-sidebar {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    position: sticky;
+    top: 96px;
+}
+
+.account-user-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.account-avatar-wrap {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFF;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.account-user-info {
+    min-width: 0;
+}
+
+.account-user-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFF;
+    margin: 0 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-user-email {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.account-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.account-badge.badge-active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.account-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.account-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.account-nav-link:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: #FFF;
+    transform: translateX(3px);
+}
+
+.account-nav-link.active {
+    background: rgba(37, 99, 235, 0.15);
+    color: #60A5FA;
+    border-color: rgba(37, 99, 235, 0.3);
+}
+
+.account-nav-link svg {
+    flex-shrink: 0;
+}
+
+.account-nav-pill {
+    margin-left: auto;
+    background: rgba(37, 99, 235, 0.2);
+    color: #60A5FA;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-logout-action {
+    background: none;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    color: #F87171;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.btn-logout-action:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+}
+
+/* Main Dashboard Area */
+.account-welcome-banner {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(18, 21, 28, 0.95) 100%);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.welcome-subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #60A5FA;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.welcome-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFF;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+}
+
+.welcome-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 580px;
+}
+
+/* 4 Statistics Cards Grid (PRD Section 66) */
+.account-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.account-stat-card {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 20px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(37, 99, 235, 0.3);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(37, 99, 235, 0.15);
+}
+
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.stat-icon-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon-blue {
+    background: rgba(37, 99, 235, 0.15);
+    color: #60A5FA;
+    border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
+.stat-icon-amber {
+    background: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.stat-icon-green {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.stat-icon-rose {
+    background: rgba(244, 63, 94, 0.15);
+    color: #FB7185;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.stat-card-body {
+    margin-bottom: 14px;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    color: #FFF;
+    line-height: 1.1;
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono, monospace);
+}
+
+.stat-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.stat-card-footer {
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #60A5FA;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.stat-card-footer:hover {
+    color: #93C5FD;
+}
+
+.stat-info-sub {
+    color: var(--text-muted);
+}
+
+/* Recent Orders Section */
+.recent-orders-section {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.recent-orders-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFF;
+    margin: 0 0 2px;
+}
+
+.section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.recent-orders-table-wrap {
+    overflow-x: auto;
+}
+
+.recent-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.recent-orders-table th {
+    padding: 12px 14px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.recent-orders-table td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: middle;
+}
+
+.order-row:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.order-id-pill {
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    color: #60A5FA;
+}
+
+.order-status-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.status-confirmed, .status-completed {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-pending, .status-processing {
+    background: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-delivered {
+    background: rgba(37, 99, 235, 0.15);
+    color: #60A5FA;
+    border: 1px solid rgba(37, 99, 235, 0.3);
+}
+
+.status-cancelled, .status-failed {
+    background: rgba(239, 68, 68, 0.15);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-table-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #FFF;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-table-action:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #FFF;
+}
+
+/* Empty State Card */
+.account-empty-card {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.empty-card-icon {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.empty-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFF;
+    margin: 0 0 8px;
+}
+
+.empty-card-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 20px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Mobile Orders List (PRD Section 67) */
+.recent-orders-mobile-list {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.order-mobile-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.mobile-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.mobile-card-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.mobile-card-row .m-label {
+    color: var(--text-muted);
+}
+
+.mobile-card-row .m-val {
+    color: #FFF;
+    font-weight: 600;
+}
+
+.mobile-card-actions {
+    margin-top: 12px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+    .account-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .account-layout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-sidebar {
+        position: static;
+    }
+
+    .account-welcome-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .recent-orders-table-wrap {
+        display: none;
+    }
+
+    .recent-orders-mobile-list {
+        display: flex;
+    }
+}
+
+@media (max-width: 480px) {
+    .account-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

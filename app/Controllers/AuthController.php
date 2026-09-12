@@ -179,11 +179,6 @@ class AuthController extends Controller
 
     public function account(Request $request): Response
     {
-        $user = $this->authService->user();
-
-        return $this->view('customer/auth/account', [
-            'pageTitle' => 'My Account - ' . config('app.name'),
-            'user' => $user,
-        ], 'layouts/main');
+        return $this->redirect('/account');
     }
 }
