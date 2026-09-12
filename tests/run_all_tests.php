@@ -18,10 +18,11 @@ $tests = [
     'test_frontend_system.php',
     'test_homepage.php',
     'test_shop_category.php',
+    'test_search_system.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (15 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (16 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;
@@ -46,7 +47,7 @@ foreach ($tests as $test) {
 
 echo "\n======================================================\n";
 if ($allPassed) {
-    echo " >>> 100% GREEN! ALL 15 TEST SUITES PASSED! <<<\n";
+    echo " >>> 100% GREEN! ALL 16 TEST SUITES PASSED! <<<\n";
     echo "======================================================\n\n";
     exit(0);
 } else {

@@ -86,10 +86,18 @@
     <?php else: ?>
         <div style="margin-bottom: 32px;">
             <h1 style="font-size: 32px; font-weight: 900; color: #FFF; margin-bottom: 8px; letter-spacing: -0.03em;">
-                Flagship Hardware Catalog
+                <?php if ($search !== ''): ?>
+                    Search results for <span style="color: var(--accent-primary);">“<?= \App\Core\View::e($search) ?>”</span>
+                <?php else: ?>
+                    Flagship Hardware Catalog
+                <?php endif; ?>
             </h1>
             <p style="font-size: 15px; color: var(--text-secondary);">
-                Discover tier-one technology built for extreme workloads, computing, and acoustic precision.
+                <?php if ($search !== ''): ?>
+                    Showing <strong><?= $totalProducts ?></strong> products matching your search criteria.
+                <?php else: ?>
+                    Discover tier-one technology built for extreme workloads, computing, and acoustic precision.
+                <?php endif; ?>
             </p>
         </div>
     <?php endif; ?>

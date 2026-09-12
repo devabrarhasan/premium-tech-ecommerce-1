@@ -110,4 +110,31 @@ class BrandRepository extends BaseRepository
 
         return array_map(fn($row) => new Brand($row), $rows);
     }
+
+    /**
+     * Search active brands by keyword for suggestions.
+     */
+    public function searchMatching(string $query, int $limit = 4): array
+    {
+        $clean = trim($query);
+        if ($clean === '') {
+            return [];
+        }
+
+        $stmt = $this->getConnection()->prepare(
+            "SELECT b.id, b.name, b.slug, b.logo,
+                    (SELECT COUNT(*) FROM `products` p WHERE p.brand_id = b.id AND p.status = 'published') AS product_count
+             FROM `{$this->table}` b
+             WHERE b.status = 'active' AND (b.name LIKE :search_name OR b.slug LIKE :search_slug)
+             ORDER BY product_count DESC, b.sort_order ASC
+             LIMIT :limit"
+        );
+        $term = '%' . $clean . '%';
+        $stmt->bindValue(':search_name', $term);
+        $stmt->bindValue(':search_slug', $term);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

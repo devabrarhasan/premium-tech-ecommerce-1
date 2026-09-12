@@ -16,6 +16,7 @@ use App\Controllers\Admin\ProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
 use App\Middleware\AdminAuthMiddleware;
@@ -35,6 +36,11 @@ $router->get('/shop', [ShopController::class, 'index']);
 $router->get('/category/{slug}', [ShopController::class, 'category']);
 $router->get('/category/{parentSlug}/{subSlug}', [ShopController::class, 'subcategory']);
 $router->get('/deals', [ShopController::class, 'deals']);
+
+// Storefront Search System (Phase 05 - Step 17)
+$router->get('/search', [SearchController::class, 'index']);
+$router->get('/search/suggest', [SearchController::class, 'suggest']);
+$router->get('/api/search', [SearchController::class, 'suggest']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [

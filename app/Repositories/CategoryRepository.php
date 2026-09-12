@@ -203,4 +203,31 @@ class CategoryRepository extends BaseRepository
 
         return $row ? new Category($row) : null;
     }
+
+    /**
+     * Search active categories by keyword for suggestions.
+     */
+    public function searchMatching(string $query, int $limit = 4): array
+    {
+        $clean = trim($query);
+        if ($clean === '') {
+            return [];
+        }
+
+        $stmt = $this->getConnection()->prepare(
+            "SELECT c.id, c.name, c.slug, c.image,
+                    (SELECT COUNT(*) FROM `products` p WHERE (p.category_id = c.id OR p.category_id IN (SELECT id FROM `categories` WHERE parent_id = c.id)) AND p.status = 'published') AS product_count
+             FROM `{$this->table}` c
+             WHERE c.status = 'active' AND (c.name LIKE :search_name OR c.slug LIKE :search_slug)
+             ORDER BY product_count DESC, c.sort_order ASC
+             LIMIT :limit"
+        );
+        $term = '%' . $clean . '%';
+        $stmt->bindValue(':search_name', $term);
+        $stmt->bindValue(':search_slug', $term);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

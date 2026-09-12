@@ -48,20 +48,26 @@
             <a href="/deals" style="font-size: 14px; font-weight: 600; color: #F59E0B; transition: opacity 0.15s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">⚡ Deals</a>
         </nav>
 
-        <!-- Search Bar -->
-        <div style="flex: 1; max-width: 380px;" class="hide-mobile">
-            <form action="/products" method="GET" style="margin: 0;">
-                <div class="input-with-icon">
+        <!-- Search Bar (PRD Section 12) -->
+        <div style="flex: 1; max-width: 420px;" class="hide-mobile search-container" id="header-search-container">
+            <form action="/search" method="GET" style="margin: 0;" id="header-search-form">
+                <div class="input-with-icon search-input-wrap">
                     <span class="input-icon">🔍</span>
                     <input 
                         type="text" 
                         name="q" 
+                        id="header-search-input"
                         placeholder="Search MacBook, RTX 4090, iPhone..." 
                         class="form-input" 
-                        style="height: 40px; font-size: 13px; border-radius: var(--radius-pill); background: #12151B;"
+                        style="height: 40px; font-size: 13px; border-radius: var(--radius-pill); background: #12151B; padding-right: 36px;"
+                        autocomplete="off"
                     >
+                    <button type="button" class="search-clear-btn" id="header-search-clear" aria-label="Clear Search">✕</button>
                 </div>
             </form>
+
+            <!-- Autocomplete Popover Dropdown -->
+            <div id="header-search-suggestions" class="search-suggest-popover"></div>
         </div>
 
         <!-- Right Header Actions -->
@@ -108,9 +114,24 @@
     </div>
 
     <!-- Mobile Search -->
-    <form action="/products" method="GET" style="margin-bottom: 20px;">
-        <input type="text" name="q" placeholder="Search devices..." class="form-input" style="font-size: 13px;">
-    </form>
+    <div class="search-container" id="mobile-search-container" style="margin-bottom: 20px;">
+        <form action="/search" method="GET" id="mobile-search-form" style="margin: 0;">
+            <div class="input-with-icon search-input-wrap">
+                <span class="input-icon">🔍</span>
+                <input 
+                    type="text" 
+                    name="q" 
+                    id="mobile-search-input"
+                    placeholder="Search products, brands, or specifications..." 
+                    class="form-input" 
+                    style="font-size: 13px; padding-right: 36px;"
+                    autocomplete="off"
+                >
+                <button type="button" class="search-clear-btn" id="mobile-search-clear" aria-label="Clear Search">✕</button>
+            </div>
+        </form>
+        <div id="mobile-search-suggestions" class="search-suggest-popover" style="position: static; margin-top: 8px; max-height: 340px;"></div>
+    </div>
 
     <nav style="display: flex; flex-direction: column; gap: 8px; flex: 1;">
         <a href="/products" class="btn btn-ghost" style="justify-content: flex-start;">All Products</a>

@@ -26,8 +26,26 @@ class ProductRepository extends BaseRepository
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR p.slug LIKE :search OR p.short_description LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (
+                p.name LIKE :search_name 
+                OR p.sku LIKE :search_sku 
+                OR p.slug LIKE :search_slug 
+                OR p.short_description LIKE :search_desc
+                OR b.name LIKE :search_brand
+                OR c.name LIKE :search_cat
+                OR EXISTS (
+                    SELECT 1 FROM product_specifications ps 
+                    WHERE ps.product_id = p.id AND ps.value LIKE :search_spec
+                )
+            )";
+            $searchTerm = '%' . trim((string) $filters['search']) . '%';
+            $params['search_name'] = $searchTerm;
+            $params['search_sku'] = $searchTerm;
+            $params['search_slug'] = $searchTerm;
+            $params['search_desc'] = $searchTerm;
+            $params['search_brand'] = $searchTerm;
+            $params['search_cat'] = $searchTerm;
+            $params['search_spec'] = $searchTerm;
         }
 
         // Category Filter (by ID, slug, or array)
@@ -643,5 +661,68 @@ class ProductRepository extends BaseRepository
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         return array_map(fn($row) => new Product($row), $rows);
+    }
+
+    /**
+     * Search live suggestions across products, brands, categories, and specs.
+     */
+    public function searchLiveSuggestions(string $query, int $limit = 6): array
+    {
+        $clean = trim($query);
+        if ($clean === '') {
+            return [];
+        }
+
+        $term = '%' . $clean . '%';
+        $exactTerm = $clean . '%';
+
+        $sql = "SELECT p.id, p.name, p.slug, p.sku, p.price, p.sale_price, p.thumbnail, p.stock,
+                       c.name AS category_name, c.slug AS category_slug,
+                       b.name AS brand_name, b.slug AS brand_slug,
+                       (CASE 
+                           WHEN p.name LIKE :exact_name THEN 100
+                           WHEN p.sku LIKE :exact_sku THEN 90
+                           WHEN b.name LIKE :exact_brand THEN 80
+                           WHEN p.name LIKE :term_name THEN 70
+                           WHEN b.name LIKE :term_brand THEN 60
+                           WHEN c.name LIKE :term_cat THEN 50
+                           ELSE 30
+                        END) AS relevance_score
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE p.status = 'published' AND (
+                    p.name LIKE :q_name 
+                    OR p.sku LIKE :q_sku 
+                    OR p.slug LIKE :q_slug 
+                    OR p.short_description LIKE :q_desc 
+                    OR b.name LIKE :q_brand 
+                    OR c.name LIKE :q_cat
+                    OR EXISTS (
+                        SELECT 1 FROM product_specifications ps 
+                        WHERE ps.product_id = p.id AND ps.value LIKE :q_spec
+                    )
+                )
+                ORDER BY relevance_score DESC, p.sales_count DESC, p.id DESC
+                LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':exact_name', $exactTerm);
+        $stmt->bindValue(':exact_sku', $exactTerm);
+        $stmt->bindValue(':exact_brand', $exactTerm);
+        $stmt->bindValue(':term_name', $term);
+        $stmt->bindValue(':term_brand', $term);
+        $stmt->bindValue(':term_cat', $term);
+        $stmt->bindValue(':q_name', $term);
+        $stmt->bindValue(':q_sku', $term);
+        $stmt->bindValue(':q_slug', $term);
+        $stmt->bindValue(':q_desc', $term);
+        $stmt->bindValue(':q_brand', $term);
+        $stmt->bindValue(':q_cat', $term);
+        $stmt->bindValue(':q_spec', $term);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
