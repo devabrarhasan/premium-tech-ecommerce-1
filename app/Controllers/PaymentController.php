@@ -14,8 +14,8 @@ use App\Services\ZiniPayService;
 use Throwable;
 
 /**
- * PaymentController handles gateway callbacks, cancellation, direct payment initiation, and payment failure states.
- * Complies with PRD Sections 60, 61, 63, 115, 116.
+ * PaymentController handles gateway callbacks, cancellation, direct payment initiation, webhook notifications, and failure states.
+ * Complies with PRD Sections 60, 61, 63, 115, 116, 146.
  */
 class PaymentController extends Controller
 {
@@ -30,7 +30,7 @@ class PaymentController extends Controller
     ) {
         $this->paymentRepo = $paymentRepo ?? new PaymentRepository();
         $this->orderRepo = $orderRepo ?? new OrderRepository();
-        $this->paymentService = $paymentService ?? new PaymentService($this->paymentRepo, new ZiniPayService());
+        $this->paymentService = $paymentService ?? new PaymentService($this->paymentRepo, new ZiniPayService(), $this->orderRepo);
     }
 
     /**
@@ -82,6 +82,7 @@ class PaymentController extends Controller
     /**
      * ZiniPay Gateway Redirect Landing / Callback (GET /payment/zinipay/callback).
      * Where customer lands after completing or attempting payment on the hosted gateway.
+     * Actively triggers backend verification and redirects to order confirmation upon success.
      */
     public function callback(Request $request): Response
     {
@@ -103,7 +104,7 @@ class PaymentController extends Controller
 
         // Check if order is already marked paid (e.g. via async webhook)
         $isOrderPaid = is_array($order)
-            ? (($order['payment_status'] ?? '') === 'paid')
+            ? in_array($order['payment_status'] ?? '', ['completed', 'paid'], true)
             : ($order instanceof \App\Models\Order && $order->isPaid());
 
         if ($order && $isOrderPaid) {
@@ -119,7 +120,22 @@ class PaymentController extends Controller
             return $this->redirect('/payment/zinipay/cancel?order_number=' . urlencode($orderNumber));
         }
 
-        // Render callback landing view
+        // Active Backend Verification (PRD Section 60: Backend verifies invoice)
+        if ($invoiceId !== '' && (!$payment || !$payment->isCancelled())) {
+            $verifyResult = $this->paymentService->verifyAndFulfillPayment($invoiceId);
+
+            if (!empty($verifyResult['success'])) {
+                Session::flash('success', 'Your payment was successfully verified and confirmed!');
+                $resolvedOrderNum = !empty($verifyResult['order_number']) ? $verifyResult['order_number'] : $orderNumber;
+                return $this->redirect('/order-success/' . urlencode($resolvedOrderNum));
+            }
+
+            if (!empty($verifyResult['status']) && $verifyResult['status'] === 'failed') {
+                return $this->redirect('/payment/failed?order_number=' . urlencode($orderNumber));
+            }
+        }
+
+        // Render callback landing view if still awaiting async confirmation
         return $this->view('customer/payment/callback', [
             'pageTitle' => 'Verifying Payment — ' . config('app.name', 'TechStore'),
             'invoiceId' => $invoiceId,
@@ -132,6 +148,34 @@ class PaymentController extends Controller
                 ['name' => 'Payment Verification', 'url' => null],
             ],
         ]);
+    }
+
+    /**
+     * ZiniPay Webhook Notification Endpoint (POST /api/payment/zinipay/webhook).
+     * Machine-to-machine asynchronous verification and atomic order fulfillment (PRD Section 60 & 61).
+     */
+    public function webhook(Request $request): Response
+    {
+        $signature = (string) (
+            $request->header('x-zinipay-signature')
+            ?? $request->header('X-ZiniPay-Signature')
+            ?? $request->header('x_zinipay_signature')
+            ?? $request->input('signature')
+            ?? ''
+        );
+
+        $payload = $request->json() ?: $request->all();
+        $rawBody = (string) file_get_contents('php://input');
+
+        // Fallback for simulated CLI test environments where php://input is empty
+        if ($rawBody === '' && !empty($payload)) {
+            $rawBody = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        }
+
+        $result = $this->paymentService->handleWebhook($payload, $signature, $rawBody);
+        $statusCode = (int) ($result['code'] ?? ($result['success'] ? 200 : 400));
+
+        return $this->json($result, $statusCode);
     }
 
     /**

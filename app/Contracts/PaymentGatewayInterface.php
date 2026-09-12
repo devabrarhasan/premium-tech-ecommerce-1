@@ -35,6 +35,15 @@ interface PaymentGatewayInterface
     public function verifyPayment(string $invoiceId): array;
 
     /**
+     * Validate an incoming webhook signature.
+     *
+     * @param string $rawPayload
+     * @param string $signature
+     * @return bool
+     */
+    public function validateWebhookSignature(string $rawPayload, string $signature): bool;
+
+    /**
      * Get the unique gateway name identifier (e.g. 'zinipay').
      */
     public function getName(): string;

@@ -456,4 +456,83 @@ class OrderRepository extends BaseRepository
 
         return $orderNumber;
     }
+
+    /**
+     * Retrieve snapshotted order line items for an order.
+     *
+     * @param int $orderId
+     * @return array<array<string, mixed>>
+     */
+    public function getOrderItems(int $orderId): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :order_id ORDER BY `id` ASC");
+        $stmt->execute(['order_id' => $orderId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Mark an order as paid and confirmed.
+     *
+     * @param int $orderId
+     * @param string $transactionId
+     * @return bool
+     */
+    public function markOrderPaid(int $orderId, string $transactionId): bool
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("
+            UPDATE `orders` 
+            SET `payment_status` = 'completed', `order_status` = 'confirmed', `updated_at` = NOW() 
+            WHERE `id` = :id
+        ");
+        $success = $stmt->execute(['id' => $orderId]);
+
+        if ($success) {
+            $historyStmt = $db->prepare("
+                INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `created_at`) 
+                VALUES (:order_id, 'confirmed', :notes, NOW())
+            ");
+            $historyStmt->execute([
+                'order_id' => $orderId,
+                'notes' => "Payment verified via ZiniPay (Txn: {$transactionId})",
+            ]);
+        }
+
+        return $success;
+    }
+
+    /**
+     * Mark an order payment as failed.
+     *
+     * @param int $orderId
+     * @param string $reason
+     * @return bool
+     */
+    public function markOrderPaymentFailed(int $orderId, string $reason): bool
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("
+            UPDATE `orders` 
+            SET `payment_status` = 'failed', `updated_at` = NOW() 
+            WHERE `id` = :id
+        ");
+        $success = $stmt->execute(['id' => $orderId]);
+
+        if ($success) {
+            $historyStmt = $db->prepare("
+                INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `created_at`) 
+                VALUES (:order_id, 'pending', :notes, NOW())
+            ");
+            $historyStmt->execute([
+                'order_id' => $orderId,
+                'notes' => "Payment failed: {$reason}",
+            ]);
+        }
+
+        return $success;
+    }
 }
+
