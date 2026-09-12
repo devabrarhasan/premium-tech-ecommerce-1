@@ -1,0 +1,391 @@
+<?php
+    /**
+     * Customer Order Details & Tracking View (PRD Section 68 & 69 & Worklog Step 29)
+     * 
+     * @var object|array $user
+     * @var array $order
+     * @var array $timeline ['stages' => array, 'is_cancelled' => bool, 'cancelled_status' => string, 'current_status_label' => string]
+     * @var int $wishlistCount
+     * @var string $activeTab
+     * @var array $breadcrumbs
+     * @var string $pageTitle
+     */
+    use App\Core\View;
+
+    $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
+    $ordNum = $order['order_number'] ?? '';
+    $displayNum = str_starts_with($ordNum, 'ORD-') ? substr($ordNum, 4) : $ordNum;
+    $placedDate = !empty($order['placed_at']) ? date('d M Y, h:i A', strtotime($order['placed_at'])) : date('d M Y');
+    $ordStatus = strtolower((string) ($order['order_status'] ?? 'pending'));
+    $payStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
+    $payMethod = $order['payment_method'] ?? 'zinipay';
+
+    $subtotal = (float) ($order['subtotal'] ?? 0);
+    $discount = (float) ($order['discount_amount'] ?? 0);
+    $shipping = (float) ($order['shipping_cost'] ?? 0);
+    $tax = (float) ($order['tax_amount'] ?? 0);
+    $total = (float) ($order['total_amount'] ?? 0);
+
+    $items = $order['items'] ?? [];
+    $payment = $order['payment'] ?? null;
+    $stages = $timeline['stages'] ?? [];
+    $isCancelled = $timeline['is_cancelled'] ?? false;
+?>
+
+<div class="account-page-container">
+    <div class="container">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <ol class="breadcrumb-list">
+                <?php foreach ($breadcrumbs as $crumb): ?>
+                    <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
+                        <?php if ($crumb['url'] !== null): ?>
+                            <a href="<?= View::e($crumb['url']) ?>"><?= View::e($crumb['name']) ?></a>
+                        <?php else: ?>
+                            <span><?= View::e($crumb['name']) ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+
+        <div class="account-layout-grid">
+
+            <!-- Sidebar Partial (PRD Section 65) -->
+            <?php require __DIR__ . '/partials/sidebar.php'; ?>
+
+            <!-- Main Order Details Area (PRD Section 68 & 69) -->
+            <main class="account-main-content">
+
+                <!-- Header & Action Bar -->
+                <div class="order-detail-header-card">
+                    <div class="order-headline-wrap">
+                        <div class="order-title-row">
+                            <span class="order-id-badge" id="order-heading-number">Order #<?= View::e($displayNum) ?></span>
+                            <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
+                                <?= ucfirst(View::e($ordStatus)) ?>
+                            </span>
+                            <?php if ($payStatus === 'completed'): ?>
+                                <span class="status-badge badge-success">Paid</span>
+                            <?php elseif ($payStatus === 'failed'): ?>
+                                <span class="status-badge badge-danger">Payment Failed</span>
+                            <?php else: ?>
+                                <span class="status-badge badge-warning">Payment Pending</span>
+                            <?php endif; ?>
+                        </div>
+                        <p class="order-date-text">Placed on <?= View::e($placedDate) ?></p>
+                    </div>
+
+                    <div class="order-header-actions">
+                        <!-- Print Invoice Button (PRD Section 68) -->
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print();" title="Print or Save Invoice as PDF">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"/>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                <rect x="6" y="14" width="12" height="8"/>
+                            </svg>
+                            <span>Print Invoice</span>
+                        </button>
+
+                        <!-- Re-order Button (Worklog Step 29) -->
+                        <form action="/account/orders/<?= urlencode($ordNum) ?>/reorder" method="POST" class="reorder-form">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="1 4 1 10 7 10"/>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                </svg>
+                                <span>Re-order Items</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Visual Tracking Timeline (PRD Section 69 & Worklog Page 18) -->
+                <section class="order-tracking-timeline-card" aria-label="Order Tracking Timeline">
+                    <div class="card-inner-header">
+                        <h2 class="card-inner-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Shipment & Delivery Timeline</span>
+                        </h2>
+                        <?php if ($isCancelled): ?>
+                            <span class="timeline-status-badge badge-cancelled">Order <?= ucfirst(View::e($ordStatus)) ?></span>
+                        <?php else: ?>
+                            <span class="timeline-status-badge badge-active">Current: <?= ucfirst(View::e($ordStatus)) ?></span>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if ($isCancelled): ?>
+                        <div class="tracking-cancelled-alert">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="15" y1="9" x2="9" y2="15"/>
+                                <line x1="9" y1="9" x2="15" y2="15"/>
+                            </svg>
+                            <div>
+                                <strong>This order is <?= ucfirst(View::e($ordStatus)) ?>.</strong>
+                                <p>This order will no longer progress through shipping stages. If you require further assistance or a refund inquiry, please contact our support team.</p>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="tracking-stepper-wrap">
+                        <ol class="tracking-stepper-list">
+                            <?php foreach ($stages as $step): ?>
+                                <li class="stepper-step step-<?= View::e($step['state']) ?> <?= $step['is_current'] ? 'is-current' : '' ?>" data-step="<?= View::e($step['key']) ?>">
+                                    <div class="step-indicator-wrap">
+                                        <div class="step-icon">
+                                            <?php if ($step['is_complete']): ?>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                            <?php elseif ($step['is_current']): ?>
+                                                <span class="pulsing-dot"></span>
+                                            <?php else: ?>
+                                                <span class="dot-future"></span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="step-line"></div>
+                                    </div>
+                                    <div class="step-details">
+                                        <span class="step-label"><?= View::e($step['label']) ?></span>
+                                        <?php if (!empty($step['timestamp'])): ?>
+                                            <span class="step-time"><?= View::e($step['timestamp']) ?></span>
+                                        <?php else: ?>
+                                            <span class="step-pending-text">Pending</span>
+                                        <?php endif; ?>
+                                        <?php if (!empty($step['description'])): ?>
+                                            <p class="step-desc"><?= View::e($step['description']) ?></p>
+                                        <?php endif; ?>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                    </div>
+                </section>
+
+                <div class="order-content-split-grid">
+
+                    <!-- Left Column: Products List (PRD Section 68) -->
+                    <section class="order-items-card" aria-label="Purchased Products">
+                        <div class="card-inner-header">
+                            <h2 class="card-inner-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                </svg>
+                                <span>Ordered Items (<?= count($items) ?>)</span>
+                            </h2>
+                        </div>
+
+                        <div class="order-items-table-wrap">
+                            <table class="order-items-table" id="table-order-line-items">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th style="text-align: center;">Qty</th>
+                                        <th style="text-align: right;">Price</th>
+                                        <th style="text-align: right;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($items as $item): ?>
+                                        <?php
+                                            $itemPrice = (float) ($item['price'] ?? 0);
+                                            $itemQty = (int) ($item['quantity'] ?? 1);
+                                            $itemSub = (float) ($item['subtotal'] ?? ($itemPrice * $itemQty));
+                                            $prodName = $item['product_name'] ?? 'Product';
+                                            $sku = $item['sku'] ?? 'N/A';
+                                            $variant = $item['variant_info'] ?? '';
+                                            $thumb = $item['thumbnail'] ?? '/assets/images/placeholder.png';
+                                        ?>
+                                        <tr class="item-row">
+                                            <td class="col-item-product">
+                                                <div class="item-product-flex">
+                                                    <div class="item-thumb-box">
+                                                        <img src="<?= View::e($thumb) ?>" alt="<?= View::e($prodName) ?>" loading="lazy" onerror="this.src='/assets/images/placeholder.png';">
+                                                    </div>
+                                                    <div class="item-meta">
+                                                        <h4 class="item-title"><?= View::e($prodName) ?></h4>
+                                                        <?php if (!empty($variant)): ?>
+                                                            <span class="item-variant"><?= View::e($variant) ?></span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="col-item-sku">
+                                                <code class="sku-code"><?= View::e($sku) ?></code>
+                                            </td>
+                                            <td class="col-item-qty" style="text-align: center;">
+                                                <span class="qty-badge">&times; <?= $itemQty ?></span>
+                                            </td>
+                                            <td class="col-item-price" style="text-align: right;">
+                                                <span>৳<?= number_format($itemPrice, 0) ?></span>
+                                            </td>
+                                            <td class="col-item-subtotal" style="text-align: right;">
+                                                <strong class="subtotal-val">৳<?= number_format($itemSub, 0) ?></strong>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Items List -->
+                        <div class="order-items-mobile-list">
+                            <?php foreach ($items as $item): ?>
+                                <?php
+                                    $itemPrice = (float) ($item['price'] ?? 0);
+                                    $itemQty = (int) ($item['quantity'] ?? 1);
+                                    $itemSub = (float) ($item['subtotal'] ?? ($itemPrice * $itemQty));
+                                    $prodName = $item['product_name'] ?? 'Product';
+                                    $sku = $item['sku'] ?? 'N/A';
+                                    $variant = $item['variant_info'] ?? '';
+                                    $thumb = $item['thumbnail'] ?? '/assets/images/placeholder.png';
+                                ?>
+                                <div class="item-mobile-row">
+                                    <div class="item-thumb-box">
+                                        <img src="<?= View::e($thumb) ?>" alt="<?= View::e($prodName) ?>" onerror="this.src='/assets/images/placeholder.png';">
+                                    </div>
+                                    <div class="item-mobile-info">
+                                        <h4 class="item-title"><?= View::e($prodName) ?></h4>
+                                        <div class="item-mobile-sub">
+                                            <span>৳<?= number_format($itemPrice, 0) ?> &times; <?= $itemQty ?></span>
+                                            <strong class="item-sub-highlight">৳<?= number_format($itemSub, 0) ?></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <!-- Financial Totals Summary (PRD Section 68) -->
+                        <div class="order-financial-breakdown">
+                            <div class="breakdown-row">
+                                <span class="b-label">Subtotal</span>
+                                <span class="b-val">৳<?= number_format($subtotal, 0) ?></span>
+                            </div>
+
+                            <?php if ($discount > 0): ?>
+                                <div class="breakdown-row discount-row">
+                                    <span class="b-label">Coupon Discount <?= !empty($order['coupon_code']) ? '(' . View::e($order['coupon_code']) . ')' : '' ?></span>
+                                    <span class="b-val">-৳<?= number_format($discount, 0) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="breakdown-row">
+                                <span class="b-label">Shipping & Handling</span>
+                                <span class="b-val"><?= $shipping > 0 ? '৳' . number_format($shipping, 0) : '<span class="badge-free">Free</span>' ?></span>
+                            </div>
+
+                            <?php if ($tax > 0): ?>
+                                <div class="breakdown-row">
+                                    <span class="b-label">VAT / Tax</span>
+                                    <span class="b-val">৳<?= number_format($tax, 0) ?></span>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="breakdown-row total-row">
+                                <span class="b-label-total">Grand Total</span>
+                                <span class="b-val-total">৳<?= number_format($total, 0) ?></span>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- Right Column: Delivery & Payment Details (PRD Section 68) -->
+                    <div class="order-sidebar-col">
+                        
+                        <!-- Shipping Destination Card (PRD Section 68) -->
+                        <div class="order-info-card" id="card-shipping-destination">
+                            <div class="card-inner-header">
+                                <h3 class="card-sub-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    <span>Delivery Destination</span>
+                                </h3>
+                            </div>
+                            <div class="card-info-content">
+                                <p class="dest-recipient-name"><strong><?= View::e($order['customer_name'] ?? $userName) ?></strong></p>
+                                <p class="dest-phone"><?= View::e($order['customer_phone'] ?? '') ?></p>
+                                <p class="dest-email"><?= View::e($order['customer_email'] ?? '') ?></p>
+                                <hr class="info-divider">
+                                <address class="dest-address-text">
+                                    <?= nl2br(View::e($order['shipping_address'] ?? '')) ?><br>
+                                    <?php if (!empty($order['shipping_area'])): ?>
+                                        <?= View::e($order['shipping_area']) ?>, 
+                                    <?php endif; ?>
+                                    <?= View::e($order['shipping_district'] ?? 'Dhaka') ?>
+                                    <?php if (!empty($order['shipping_division'])): ?>
+                                        , <?= View::e($order['shipping_division']) ?>
+                                    <?php endif; ?>
+                                </address>
+                            </div>
+                        </div>
+
+                        <!-- Payment Information Card (PRD Section 68 & Worklog Step 29) -->
+                        <div class="order-info-card" id="card-payment-details">
+                            <div class="card-inner-header">
+                                <h3 class="card-sub-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                                        <line x1="1" y1="10" x2="23" y2="10"/>
+                                    </svg>
+                                    <span>Payment Details</span>
+                                </h3>
+                            </div>
+                            <div class="card-info-content">
+                                <div class="info-key-val">
+                                    <span class="k-label">Method:</span>
+                                    <span class="k-val"><strong><?= $payMethod === 'cod' ? 'Cash on Delivery (COD)' : 'ZiniPay Gateway' ?></strong></span>
+                                </div>
+                                <div class="info-key-val">
+                                    <span class="k-label">Payment Status:</span>
+                                    <span class="k-val">
+                                        <?php if ($payStatus === 'completed'): ?>
+                                            <span class="status-badge badge-success">Completed (Paid)</span>
+                                        <?php elseif ($payStatus === 'failed'): ?>
+                                            <span class="status-badge badge-danger">Failed</span>
+                                        <?php else: ?>
+                                            <span class="status-badge badge-warning">Pending Payment</span>
+                                        <?php endif; ?>
+                                    </span>
+                                </div>
+                                <?php if (!empty($payment['invoice_id'])): ?>
+                                    <div class="info-key-val">
+                                        <span class="k-label">Invoice ID:</span>
+                                        <code class="k-code"><?= View::e($payment['invoice_id']) ?></code>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if (!empty($payment['transaction_id'])): ?>
+                                    <div class="info-key-val">
+                                        <span class="k-label">Transaction ID:</span>
+                                        <code class="k-code"><?= View::e($payment['transaction_id']) ?></code>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($payStatus !== 'completed' && $payMethod !== 'cod' && !$isCancelled): ?>
+                                    <div class="retry-payment-cta-box">
+                                        <p class="cta-note">Payment is incomplete. You can securely settle the dues online:</p>
+                                        <a href="/payment/zinipay/pay/<?= urlencode($ordNum) ?>" class="btn btn-primary btn-sm btn-block">
+                                            Pay Now with ZiniPay
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+</div>

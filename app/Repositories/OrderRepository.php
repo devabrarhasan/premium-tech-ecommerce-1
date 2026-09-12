@@ -592,5 +592,250 @@ class OrderRepository extends BaseRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Retrieve paginated orders for a customer with optional status filtering.
+     * Conforms to PRD Section 67 (My Orders) and Worklog Step 29.
+     *
+     * @param int $userId
+     * @param string|null $status
+     * @param int $page
+     * @param int $perPage
+     * @return array{orders: array, total: int, current_page: int, per_page: int, last_page: int, status_counts: array}
+     */
+    public function getOrdersByUserWithFilter(int $userId, ?string $status = null, int $page = 1, int $perPage = 10): array
+    {
+        $db = $this->getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        // Compute counts for all tabs
+        $countsStmt = $db->prepare("
+            SELECT 
+                COUNT(*) AS total_all,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'confirmed') THEN 1 ELSE 0 END), 0) AS count_pending,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('processing', 'packed') THEN 1 ELSE 0 END), 0) AS count_processing,
+                COALESCE(SUM(CASE WHEN `order_status` = 'shipped' THEN 1 ELSE 0 END), 0) AS count_shipped,
+                COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('cancelled', 'failed', 'returned', 'refunded') THEN 1 ELSE 0 END), 0) AS count_cancelled
+            FROM `orders`
+            WHERE `user_id` = :uid
+        ");
+        $countsStmt->execute(['uid' => $userId]);
+        $countsRow = $countsStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $statusCounts = [
+            'all' => (int) ($countsRow['total_all'] ?? 0),
+            'pending' => (int) ($countsRow['count_pending'] ?? 0),
+            'processing' => (int) ($countsRow['count_processing'] ?? 0),
+            'shipped' => (int) ($countsRow['count_shipped'] ?? 0),
+            'delivered' => (int) ($countsRow['count_delivered'] ?? 0),
+            'cancelled' => (int) ($countsRow['count_cancelled'] ?? 0),
+        ];
+
+        // Build filtered query
+        $whereSql = "WHERE o.user_id = :uid";
+        $params = ['uid' => $userId];
+
+        if (!empty($status) && $status !== 'all') {
+            $status = strtolower(trim($status));
+            if ($status === 'pending') {
+                $whereSql .= " AND o.order_status IN ('pending', 'confirmed')";
+            } elseif ($status === 'processing') {
+                $whereSql .= " AND o.order_status IN ('processing', 'packed')";
+            } elseif ($status === 'shipped') {
+                $whereSql .= " AND o.order_status = 'shipped'";
+            } elseif ($status === 'delivered') {
+                $whereSql .= " AND o.order_status = 'delivered'";
+            } elseif ($status === 'cancelled') {
+                $whereSql .= " AND o.order_status IN ('cancelled', 'failed', 'returned', 'refunded')";
+            } else {
+                $whereSql .= " AND o.order_status = :status";
+                $params['status'] = $status;
+            }
+        }
+
+        // Count total matching filtered query
+        $countSql = "SELECT COUNT(*) FROM `orders` o {$whereSql}";
+        $countStmt = $db->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        // Select paginated orders with item count and preview items
+        $dataSql = "
+            SELECT o.*,
+                   (SELECT COUNT(*) FROM `order_items` oi WHERE oi.order_id = o.id) AS item_count,
+                   (SELECT oi2.product_name FROM `order_items` oi2 WHERE oi2.order_id = o.id ORDER BY oi2.id ASC LIMIT 1) AS first_item_name,
+                   (SELECT oi3.thumbnail FROM `order_items` oi3 WHERE oi3.order_id = o.id ORDER BY oi3.id ASC LIMIT 1) AS first_item_thumb
+            FROM `orders` o
+            {$whereSql}
+            ORDER BY o.placed_at DESC, o.id DESC
+            LIMIT {$perPage} OFFSET {$offset}
+        ";
+        $dataStmt = $db->prepare($dataSql);
+        $dataStmt->execute($params);
+        $orders = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'orders' => $orders,
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+            'status_counts' => $statusCounts,
+        ];
+    }
+
+    /**
+     * Find an order for an authenticated customer by order number.
+     * Ensures strict tenant isolation (customer can only see their own order).
+     *
+     * @param int $userId
+     * @param string $orderNumber
+     * @return array|null
+     */
+    public function findCustomerOrderByNumber(int $userId, string $orderNumber): ?array
+    {
+        $db = $this->getConnection();
+        $cleaned = trim($orderNumber);
+        $cleaned = ltrim($cleaned, '#');
+
+        $stmt = $db->prepare("
+            SELECT * FROM `orders`
+            WHERE `user_id` = :uid
+              AND (`order_number` = :num OR `order_number` = :num_ord OR `order_number` LIKE :num_like)
+            LIMIT 1
+        ");
+        $stmt->execute([
+            'uid' => $userId,
+            'num' => $cleaned,
+            'num_ord' => 'ORD-' . $cleaned,
+            'num_like' => '%' . $cleaned,
+        ]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return null;
+        }
+
+        $orderId = (int) $order['id'];
+
+        // Line items
+        $itemsStmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :oid ORDER BY `id` ASC");
+        $itemsStmt->execute(['oid' => $orderId]);
+        $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Status history audit timeline
+        $histStmt = $db->prepare("SELECT * FROM `order_status_history` WHERE `order_id` = :oid ORDER BY `created_at` ASC, `id` ASC");
+        $histStmt->execute(['oid' => $orderId]);
+        $order['history'] = $histStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Payment record
+        $payStmt = $db->prepare("SELECT * FROM `payments` WHERE `order_id` = :oid ORDER BY `id` DESC LIMIT 1");
+        $payStmt->execute(['oid' => $orderId]);
+        $order['payment'] = $payStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        return $order;
+    }
+
+    /**
+     * Public order lookup for guest & registered customer tracking (Worklog Page 18 & PRD Section 69).
+     * Searchable by Order ID/Number AND (Customer Phone OR Customer Email).
+     *
+     * @param string $orderNumber
+     * @param string $phoneOrEmail
+     * @return array|null
+     */
+    public function findForTracking(string $orderNumber, string $phoneOrEmail): ?array
+    {
+        $db = $this->getConnection();
+        $cleanedNum = trim(ltrim(trim($orderNumber), '#'));
+        $cleanedIdentifier = trim($phoneOrEmail);
+        $cleanedDigits = preg_replace('/\D+/', '', $cleanedIdentifier);
+
+        if (empty($cleanedNum) || empty($cleanedIdentifier)) {
+            return null;
+        }
+
+        $sql = "
+            SELECT * FROM `orders`
+            WHERE (`order_number` = :num OR `order_number` = :num_ord OR `order_number` LIKE :num_like)
+              AND (
+                  LOWER(`customer_email`) = :email
+                  OR REPLACE(REPLACE(REPLACE(REPLACE(`customer_phone`, ' ', ''), '-', ''), '+', ''), '(', '') LIKE :phone_like
+              )
+            ORDER BY `id` DESC
+            LIMIT 1
+        ";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            'num' => $cleanedNum,
+            'num_ord' => 'ORD-' . $cleanedNum,
+            'num_like' => '%' . $cleanedNum,
+            'email' => strtolower($cleanedIdentifier),
+            'phone_like' => !empty($cleanedDigits) ? '%' . substr($cleanedDigits, -10) : '%__nomatch__%',
+        ]);
+
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$order) {
+            return null;
+        }
+
+        $orderId = (int) $order['id'];
+
+        // Line items
+        $itemsStmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :oid ORDER BY `id` ASC");
+        $itemsStmt->execute(['oid' => $orderId]);
+        $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Status history audit timeline
+        $histStmt = $db->prepare("SELECT * FROM `order_status_history` WHERE `order_id` = :oid ORDER BY `created_at` ASC, `id` ASC");
+        $histStmt->execute(['oid' => $orderId]);
+        $order['history'] = $histStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Payment record
+        $payStmt = $db->prepare("SELECT * FROM `payments` WHERE `order_id` = :oid ORDER BY `id` DESC LIMIT 1");
+        $payStmt->execute(['oid' => $orderId]);
+        $order['payment'] = $payStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        return $order;
+    }
+
+    /**
+     * Update an order status and record an audit log in order_status_history.
+     *
+     * @param int $orderId
+     * @param string $status
+     * @param string|null $notes
+     * @return bool
+     */
+    public function updateOrderStatus(int $orderId, string $status, ?string $notes = null): bool
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("UPDATE `orders` SET `order_status` = :status, `updated_at` = NOW() WHERE `id` = :id");
+        $success = $stmt->execute([
+            'status' => $status,
+            'id' => $orderId,
+        ]);
+
+        if ($success) {
+            $histStmt = $db->prepare("
+                INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `created_at`)
+                VALUES (:oid, :status, :notes, NOW())
+            ");
+            $histStmt->execute([
+                'oid' => $orderId,
+                'status' => $status,
+                'notes' => $notes ?? "Order status updated to " . ucfirst($status),
+            ]);
+        }
+
+        return $success;
+    }
 }
 

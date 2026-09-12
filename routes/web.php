@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 use App\Controllers\AccountController;
+use App\Controllers\OrderTrackingController;
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
@@ -161,12 +162,33 @@ $router->post('/reset-password', [AuthController::class, 'resetPassword'], [
     RateLimitMiddleware::class,
     CsrfMiddleware::class,
 ]);
-// Protected Customer Account Routes (PRD Section 64, 65, 66 & Phase 09)
+// Public Order Tracking (PRD Section 69 & Worklog Page 18)
+$router->get('/track-order', [OrderTrackingController::class, 'index']);
+$router->post('/track-order', [OrderTrackingController::class, 'track'], [
+    CsrfMiddleware::class,
+]);
+$router->get('/order/track', [OrderTrackingController::class, 'index']);
+
+// Protected Customer Account Routes (PRD Section 64, 65, 66, 67, 68, 69 & Phase 09)
 $router->get('/account', [AccountController::class, 'dashboard'], [
     AuthMiddleware::class,
 ]);
 $router->get('/account/dashboard', [AccountController::class, 'dashboard'], [
     AuthMiddleware::class,
+]);
+$router->get('/account/orders', [AccountController::class, 'orders'], [
+    AuthMiddleware::class,
+]);
+$router->get('/account/orders/{orderNumber}', [AccountController::class, 'orderDetails'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/orders/{orderNumber}/reorder', [AccountController::class, 'reorder'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/orders/reorder', [AccountController::class, 'reorder'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
 ]);
 
 // ----------------------------------------------------
