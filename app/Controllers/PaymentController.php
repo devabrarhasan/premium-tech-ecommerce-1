@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Session;
+use App\Repositories\OrderRepository;
+use App\Repositories\PaymentRepository;
+use App\Services\PaymentService;
+use App\Services\ZiniPayService;
+use Throwable;
+
+/**
+ * PaymentController handles gateway callbacks, cancellation, direct payment initiation, and payment failure states.
+ * Complies with PRD Sections 60, 61, 63, 115, 116.
+ */
+class PaymentController extends Controller
+{
+    private PaymentService $paymentService;
+    private PaymentRepository $paymentRepo;
+    private OrderRepository $orderRepo;
+
+    public function __construct(
+        ?PaymentService $paymentService = null,
+        ?PaymentRepository $paymentRepo = null,
+        ?OrderRepository $orderRepo = null
+    ) {
+        $this->paymentRepo = $paymentRepo ?? new PaymentRepository();
+        $this->orderRepo = $orderRepo ?? new OrderRepository();
+        $this->paymentService = $paymentService ?? new PaymentService($this->paymentRepo, new ZiniPayService());
+    }
+
+    /**
+     * Direct payment initiation / retry for an order (GET /payment/zinipay/pay/{orderNumber}).
+     */
+    public function pay(Request $request, ?string $orderNumber = null): Response
+    {
+        $orderNumber = trim((string) ($orderNumber ?? $request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+
+        if ($orderNumber === '') {
+            Session::flash('error', 'Please provide a valid order number to proceed with payment.');
+            return $this->redirect('/shop');
+        }
+
+        $order = $this->orderRepo->findByOrderNumber($orderNumber);
+        if (!$order) {
+            Session::flash('error', 'Order not found for number #' . htmlspecialchars($orderNumber));
+            return $this->redirect('/shop');
+        }
+
+        // If order is already paid, redirect to success
+        $isPaid = is_array($order) ? (($order['payment_status'] ?? '') === 'paid') : ($order instanceof \App\Models\Order && $order->isPaid());
+        if ($isPaid) {
+            Session::flash('info', 'This order has already been paid and confirmed.');
+            return $this->redirect('/order-success/' . urlencode($orderNumber));
+        }
+
+        $orderId = (int) (is_array($order) ? ($order['id'] ?? 0) : ($order->id ?? 0));
+
+        // Check if an existing pending payment record has an active payment_url
+        $existingPayment = $this->paymentRepo->findByOrderId($orderId);
+        if ($existingPayment && $existingPayment->isPending() && !empty($existingPayment->payment_url)) {
+            return $this->redirect((string) $existingPayment->payment_url);
+        }
+
+        // Generate a fresh payment invoice via PaymentService
+        $result = $this->paymentService->initiatePayment($order);
+
+        if (!empty($result['success']) && !empty($result['payment_url'])) {
+            Session::set('last_order_number', $orderNumber);
+            Session::set('last_invoice_id', $result['invoice_id']);
+            return $this->redirect((string) $result['payment_url']);
+        }
+
+        Session::flash('error', 'Unable to initialize payment gateway at this time: ' . ($result['error'] ?? 'Please try again.'));
+        return $this->redirect('/payment/failed?order_number=' . urlencode($orderNumber));
+    }
+
+    /**
+     * ZiniPay Gateway Redirect Landing / Callback (GET /payment/zinipay/callback).
+     * Where customer lands after completing or attempting payment on the hosted gateway.
+     */
+    public function callback(Request $request): Response
+    {
+        $invoiceId = trim((string) ($request->input('invoice_id') ?? $request->input('invoice') ?? Session::get('last_invoice_id') ?? ''));
+        $orderNumber = trim((string) ($request->input('order_id') ?? $request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+        $gatewayStatus = strtolower(trim((string) ($request->input('status') ?? '')));
+
+        $payment = $invoiceId !== '' ? $this->paymentRepo->findByInvoiceId($invoiceId) : null;
+        $order = null;
+
+        if ($payment) {
+            $order = $this->orderRepo->findById((int) $payment->order_id);
+            if ($order) {
+                $orderNumber = (string) (is_array($order) ? ($order['order_number'] ?? '') : ($order->order_number ?? ''));
+            }
+        } elseif ($orderNumber !== '') {
+            $order = $this->orderRepo->findByOrderNumber($orderNumber);
+        }
+
+        // Check if order is already marked paid (e.g. via async webhook)
+        $isOrderPaid = is_array($order)
+            ? (($order['payment_status'] ?? '') === 'paid')
+            : ($order instanceof \App\Models\Order && $order->isPaid());
+
+        if ($order && $isOrderPaid) {
+            Session::flash('success', 'Your payment was successfully verified and confirmed!');
+            return $this->redirect('/order-success/' . urlencode($orderNumber));
+        }
+
+        // If gateway explicitly reported cancellation
+        if ($gatewayStatus === 'cancelled' || $gatewayStatus === 'canceled') {
+            if ($payment && $payment->isPending()) {
+                $this->paymentRepo->updateStatus((int) $payment->id, 'cancelled');
+            }
+            return $this->redirect('/payment/zinipay/cancel?order_number=' . urlencode($orderNumber));
+        }
+
+        // Render callback landing view
+        return $this->view('customer/payment/callback', [
+            'pageTitle' => 'Verifying Payment — ' . config('app.name', 'TechStore'),
+            'invoiceId' => $invoiceId,
+            'orderNumber' => $orderNumber,
+            'order' => $order,
+            'payment' => $payment,
+            'gatewayStatus' => $gatewayStatus ?: 'processing',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Payment Verification', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * ZiniPay Payment Cancellation Landing (GET /payment/zinipay/cancel).
+     * Rendered if customer clicks cancel on gateway.
+     */
+    public function cancel(Request $request): Response
+    {
+        $invoiceId = trim((string) ($request->input('invoice_id') ?? $request->input('invoice') ?? Session::get('last_invoice_id') ?? ''));
+        $orderNumber = trim((string) ($request->input('order_id') ?? $request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+
+        $payment = $invoiceId !== '' ? $this->paymentRepo->findByInvoiceId($invoiceId) : null;
+        if ($payment && $payment->isPending()) {
+            $this->paymentRepo->updateStatus((int) $payment->id, 'cancelled');
+        }
+
+        $order = null;
+        if ($orderNumber !== '') {
+            $order = $this->orderRepo->findByOrderNumber($orderNumber);
+        } elseif ($payment) {
+            $order = $this->orderRepo->findById((int) $payment->order_id);
+            if ($order) {
+                $orderNumber = (string) (is_array($order) ? ($order['order_number'] ?? '') : ($order->order_number ?? ''));
+            }
+        }
+
+        return $this->view('customer/payment/cancel', [
+            'pageTitle' => 'Payment Cancelled — ' . config('app.name', 'TechStore'),
+            'orderNumber' => $orderNumber,
+            'order' => $order,
+            'invoiceId' => $invoiceId,
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Payment Cancelled', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Payment Failed State (PRD Section 63) (GET /payment/failed).
+     */
+    public function failed(Request $request): Response
+    {
+        $orderNumber = trim((string) ($request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+        $order = $orderNumber !== '' ? $this->orderRepo->findByOrderNumber($orderNumber) : null;
+
+        return $this->view('customer/payment/failed', [
+            'pageTitle' => 'Payment Unsuccessful — ' . config('app.name', 'TechStore'),
+            'orderNumber' => $orderNumber,
+            'order' => $order,
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Payment Failed', 'url' => null],
+            ],
+        ]);
+    }
+}

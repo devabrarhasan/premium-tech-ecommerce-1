@@ -11,6 +11,7 @@ use App\Models\Cart;
 use App\Repositories\CartRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\UserRepository;
+use App\Services\PaymentService;
 use RuntimeException;
 use Throwable;
 
@@ -19,6 +20,7 @@ class CheckoutController extends Controller
     private CartRepository $cartRepo;
     private OrderRepository $orderRepo;
     private UserRepository $userRepo;
+    private PaymentService $paymentService;
 
     public const BANGLADESH_DISTRICTS = [
         'Dhaka', 'Gazipur', 'Narayanganj', 'Tangail', 'Kishoreganj', 'Manikganj', 'Munshiganj', 'Narsingdi',
@@ -34,11 +36,13 @@ class CheckoutController extends Controller
     public function __construct(
         ?CartRepository $cartRepo = null,
         ?OrderRepository $orderRepo = null,
-        ?UserRepository $userRepo = null
+        ?UserRepository $userRepo = null,
+        ?PaymentService $paymentService = null
     ) {
         $this->cartRepo = $cartRepo ?? new CartRepository();
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->userRepo = $userRepo ?? new UserRepository();
+        $this->paymentService = $paymentService ?? new PaymentService();
     }
 
     /**
@@ -268,9 +272,61 @@ class CheckoutController extends Controller
             );
 
             $orderNumber = $result['order_number'];
+            $createdOrder = $result['order'] ?? null;
             Session::set('last_order_number', $orderNumber);
             Session::set('cart_count', 0);
 
+            // ZiniPay Payment Flow (PRD Section 60 & Worklog Page 16)
+            if ($paymentMethod === 'zinipay') {
+                $paymentPayload = is_array($createdOrder) ? $createdOrder : ($createdOrder instanceof \App\Models\Order ? $createdOrder->toArray() : [
+                    'id' => $result['order_id'],
+                    'order_number' => $orderNumber,
+                    'total_amount' => 0.0,
+                    'customer_name' => $customerName,
+                    'customer_email' => $customerEmail,
+                    'customer_phone' => $cleanPhone,
+                ]);
+
+                $paymentResult = $this->paymentService->initiatePayment($paymentPayload);
+
+                if (!empty($paymentResult['success']) && !empty($paymentResult['payment_url'])) {
+                    $paymentUrl = (string) $paymentResult['payment_url'];
+                    $invoiceId = (string) $paymentResult['invoice_id'];
+                    Session::set('last_invoice_id', $invoiceId);
+
+                    if ($isAjax) {
+                        return $this->json([
+                            'success' => true,
+                            'message' => 'Order created. Redirecting to ZiniPay secure gateway...',
+                            'order_number' => $orderNumber,
+                            'invoice_id' => $invoiceId,
+                            'payment_method' => 'zinipay',
+                            'redirect' => $paymentUrl,
+                        ]);
+                    }
+
+                    return $this->redirect($paymentUrl);
+                }
+
+                // If invoice creation encountered an issue, inform customer and offer retry
+                $errorMsg = $paymentResult['error'] ?? 'Could not initialize online payment.';
+                error_log("[CheckoutController::process] ZiniPay initiation error: " . $errorMsg);
+
+                if ($isAjax) {
+                    return $this->json([
+                        'success' => true,
+                        'message' => 'Order created, but online payment initialization failed. You can retry payment.',
+                        'order_number' => $orderNumber,
+                        'payment_method' => 'zinipay',
+                        'redirect' => '/payment/zinipay/pay/' . urlencode($orderNumber),
+                    ]);
+                }
+
+                Session::flash('warning', 'Order placed, but the payment gateway could not be loaded immediately. Please retry payment.');
+                return $this->redirect('/payment/zinipay/pay/' . urlencode($orderNumber));
+            }
+
+            // Cash on Delivery Flow
             $redirectUrl = '/order-success/' . urlencode($orderNumber);
 
             if ($isAjax) {

@@ -24,6 +24,7 @@ use App\Controllers\TestController;
 use App\Controllers\CartController;
 use App\Controllers\CheckoutController;
 use App\Controllers\CompareController;
+use App\Controllers\PaymentController;
 use App\Controllers\RecentlyViewedController;
 use App\Controllers\WishlistController;
 use App\Middleware\AdminAuthMiddleware;
@@ -108,6 +109,13 @@ $router->post('/api/checkout', [CheckoutController::class, 'process']);
 $router->post('/api/checkout/calculate', [CheckoutController::class, 'calculateSummary']);
 $router->get('/order-success/{orderNumber}', [CheckoutController::class, 'success']);
 $router->get('/order-success', [CheckoutController::class, 'success']);
+
+// ZiniPay Payment Gateway Routes (Phase 08 - Step 25 & PRD Sections 60, 61, 63)
+$router->get('/payment/zinipay/pay/{orderNumber}', [PaymentController::class, 'pay']);
+$router->get('/payment/zinipay/pay', [PaymentController::class, 'pay']);
+$router->get('/payment/zinipay/callback', [PaymentController::class, 'callback']);
+$router->get('/payment/zinipay/cancel', [PaymentController::class, 'cancel']);
+$router->get('/payment/failed', [PaymentController::class, 'failed']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [
