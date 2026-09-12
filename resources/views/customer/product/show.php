@@ -745,8 +745,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
             </section>
         <?php endif; ?>
 
-        <!-- 8. Recently Viewed Products (PRD Section 54) -->
-        <section class="recently-viewed-section hidden" id="recently-viewed-section">
+        <!-- 8. Recently Viewed Products (PRD Section 54: Maximum 8 products) -->
+        <section class="recently-viewed-section <?= empty($recentlyViewed) ? 'hidden' : '' ?>" id="recently-viewed-section">
             <div class="section-header-wrap">
                 <div>
                     <h2 class="section-title">Recently Viewed</h2>
@@ -755,7 +755,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                 <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-recently-viewed">Clear History</button>
             </div>
             <div class="products-grid grid-4-col" id="recently-viewed-grid">
-                <!-- Dynamically populated via client-side JavaScript -->
+                <?php if (!empty($recentlyViewed)): ?>
+                    <?php foreach ($recentlyViewed as $product): ?>
+                        <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
         </section>
     </div>

@@ -3629,4 +3629,121 @@ img {
     }
 }
 
+/* ==========================================================================
+   Phase 06 — Step 20: Recently Viewed Products Styles
+   Single Source of Truth: PRD Section 54 (Apple-tier Dark Aesthetic)
+   ========================================================================== */
+
+.recently-viewed-page-container {
+    padding: 32px 0 80px;
+}
+
+.recently-viewed-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.recently-viewed-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.recently-viewed-page-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFF;
+    margin: 0;
+}
+
+.recently-viewed-count-badge {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(37, 99, 235, 0.12);
+    color: var(--accent-primary);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    display: inline-flex;
+    align-items: center;
+}
+
+.recently-viewed-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.recently-viewed-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.recently-viewed-empty-icon-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.recently-viewed-empty-icon-glow {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.recently-viewed-empty-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFF;
+    margin: 0 0 8px;
+}
+
+.recently-viewed-empty-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin: 0 0 28px;
+    max-width: 440px;
+}
+
+.recently-viewed-section {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 768px) {
+    .recently-viewed-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .recently-viewed-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+
 

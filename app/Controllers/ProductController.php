@@ -101,6 +101,18 @@ class ProductController extends Controller
             $sessionId ?: null
         );
 
+        // Record recently viewed product in database for logged-in user
+        $recentlyViewed = [];
+        if ($userId) {
+            try {
+                $recentRepo = new \App\Repositories\RecentlyViewedRepository();
+                $recentRepo->recordView((int) $userId, $productId);
+                $recentlyViewed = $recentRepo->getRecentProductsForUser((int) $userId, 8, $productId);
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+        }
+
         return $this->view('customer/product/show', [
             'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
             'metaDescription' => $product->meta_description ?: ($product->short_description ?: substr(strip_tags((string) $product->description), 0, 160)),
@@ -113,6 +125,7 @@ class ProductController extends Controller
             'inventory' => $details['inventory'],
             'relatedProducts' => $relatedProducts,
             'recommendedProducts' => $recommendedProducts,
+            'recentlyViewed' => $recentlyViewed,
             'breadcrumbs' => $breadcrumbs,
             'shippingInsideDhaka' => $shippingInsideDhaka,
             'shippingOutsideDhaka' => $shippingOutsideDhaka,

@@ -849,73 +849,237 @@
         initRecentlyViewed() {
             if (!this.meta || !this.meta.id) return;
 
-            const STORAGE_KEY = 'techstore_recently_viewed';
-            let list = [];
-
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) list = JSON.parse(stored) || [];
-            } catch (e) {
-                list = [];
+            // Track this product using RecentlyViewed controller
+            if (window.RecentlyViewed) {
+                window.RecentlyViewed.add(this.meta);
             }
 
-            // Render other recently viewed items
+            // Render other recently viewed items in section if currently empty
             const section = document.getElementById('recently-viewed-section');
             const grid = document.getElementById('recently-viewed-grid');
+
+            if (section && grid && (!grid.children || grid.children.length === 0)) {
+                const list = window.RecentlyViewed ? window.RecentlyViewed.getList() : [];
+                const otherItems = list.filter(item => parseInt(item.id, 10) !== parseInt(this.meta.id, 10));
+
+                if (otherItems.length > 0) {
+                    section.classList.remove('hidden');
+                    grid.innerHTML = otherItems.slice(0, 4).map(p => `
+                        <div class="product-card">
+                            <div class="product-thumb-wrap">
+                                <a href="/products/${p.slug || p.id}" style="width: 100%; height: 100%; display: flex;">
+                                    <img src="${p.thumbnail || ''}" alt="${p.name || ''}" loading="lazy">
+                                </a>
+                            </div>
+                            <div class="product-body">
+                                <div class="product-meta">
+                                    <span class="product-brand">${p.brand || ''}</span>
+                                </div>
+                                <h3 class="product-title-text">
+                                    <a href="/products/${p.slug || p.id}">${p.name || ''}</a>
+                                </h3>
+                                <div class="product-price-row">
+                                    <span class="price-current">৳${(p.price || 0).toLocaleString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Hook clear button
             const clearBtn = document.getElementById('btn-clear-recently-viewed');
+            if (clearBtn && window.RecentlyViewed) {
+                clearBtn.addEventListener('click', () => window.RecentlyViewed.clear());
+            }
+        }
+    };
 
-            const otherItems = list.filter(item => item.id !== this.meta.id);
+    // Recently Viewed Controller (PRD Section 54, Step 20)
+    const RecentlyViewed = {
+        STORAGE_KEY: 'techstore_recently_viewed',
 
-            if (otherItems.length > 0 && section && grid) {
-                section.classList.remove('hidden');
-                grid.innerHTML = otherItems.slice(0, 4).map(p => `
+        getList() {
+            try {
+                const stored = localStorage.getItem(this.STORAGE_KEY);
+                return stored ? (JSON.parse(stored) || []) : [];
+            } catch (e) {
+                return [];
+            }
+        },
+
+        saveList(list) {
+            try {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list.slice(0, 8)));
+            } catch (e) {}
+        },
+
+        add(product) {
+            if (!product || !product.id) return;
+            const pid = parseInt(product.id, 10);
+            if (isNaN(pid) || pid <= 0) return;
+
+            const list = this.getList();
+            const updated = [
+                {
+                    id: pid,
+                    name: product.name,
+                    slug: product.slug,
+                    price: product.price,
+                    thumbnail: product.thumbnail,
+                    brand: product.brand || '',
+                    rating: product.rating || 4.9,
+                    reviews_count: product.reviews_count || 12,
+                    stock: product.stock !== undefined ? product.stock : 10
+                },
+                ...list.filter(item => parseInt(item.id, 10) !== pid)
+            ].slice(0, 8);
+
+            this.saveList(updated);
+
+            // Record to server database for logged-in users asynchronously
+            try {
+                fetch('/api/recently-viewed/record', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: pid })
+                }).catch(() => {});
+            } catch (e) {}
+        },
+
+        async clear() {
+            if (!confirm('Are you sure you want to clear your recently viewed products history?')) {
+                return;
+            }
+
+            localStorage.removeItem(this.STORAGE_KEY);
+
+            try {
+                await fetch('/api/recently-viewed/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+            } catch (e) {}
+
+            // Hide section on product details page if present
+            const section = document.getElementById('recently-viewed-section');
+            if (section) section.classList.add('hidden');
+
+            // Handle elements on dedicated recently viewed page if present
+            const mainGrid = document.getElementById('recently-viewed-main-grid');
+            const headerActions = document.getElementById('recently-viewed-header-actions');
+            const pageBadge = document.getElementById('recently-viewed-page-badge');
+            const emptyState = document.getElementById('recently-viewed-empty-state');
+
+            if (mainGrid) mainGrid.style.display = 'none';
+            if (headerActions) headerActions.style.display = 'none';
+            if (pageBadge) pageBadge.style.display = 'none';
+            if (emptyState) {
+                emptyState.style.display = 'flex';
+                emptyState.style.opacity = '0';
+                setTimeout(() => {
+                    emptyState.style.transition = 'opacity 0.3s ease';
+                    emptyState.style.opacity = '1';
+                }, 20);
+            }
+
+            if (window.Toast) window.Toast.info('Recently viewed history cleared.');
+        },
+
+        hydratePageGrid() {
+            const list = this.getList();
+            const mainGrid = document.getElementById('recently-viewed-main-grid');
+            const emptyState = document.getElementById('recently-viewed-empty-state');
+            const pageBadge = document.getElementById('recently-viewed-page-badge');
+            const badgeNum = document.getElementById('recently-viewed-count-num');
+            const headerActions = document.getElementById('recently-viewed-header-actions');
+
+            if (list.length === 0) {
+                if (mainGrid) mainGrid.style.display = 'none';
+                if (headerActions) headerActions.style.display = 'none';
+                if (pageBadge) pageBadge.style.display = 'none';
+                if (emptyState) emptyState.style.display = 'flex';
+                return;
+            }
+
+            if (mainGrid) {
+                mainGrid.innerHTML = list.map(p => `
                     <div class="product-card">
                         <div class="product-thumb-wrap">
                             <a href="/products/${p.slug || p.id}" style="width: 100%; height: 100%; display: flex;">
                                 <img src="${p.thumbnail || ''}" alt="${p.name || ''}" loading="lazy">
                             </a>
+                            <div class="product-floating-actions">
+                                <button 
+                                    type="button" 
+                                    class="action-btn-circle wishlist-btn" 
+                                    title="Save to Wishlist"
+                                    data-product-id="${p.id}"
+                                    onclick="window.Wishlist ? window.Wishlist.toggle(${p.id}, this) : null"
+                                >
+                                    🤍
+                                </button>
+                            </div>
                         </div>
                         <div class="product-body">
-                            <div class="product-meta">
-                                <span class="product-brand">${p.brand || ''}</span>
+                            <div class="product-category-brand">
+                                ${p.brand || 'Flagship'}
                             </div>
-                            <h3 class="product-title-text">
+                            <h3 class="product-title">
                                 <a href="/products/${p.slug || p.id}">${p.name || ''}</a>
                             </h3>
-                            <div class="product-price-row">
-                                <span class="price-current">৳${(p.price || 0).toLocaleString()}</span>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span>${p.rating || 4.9}</span>
+                                <span style="color: var(--text-muted);">(${p.reviews_count || 14})</span>
+                            </div>
+                            <div class="product-footer">
+                                <div class="price-box">
+                                    <span class="price-current">৳${(p.price || 0).toLocaleString()}</span>
+                                </div>
+                                <a href="/products/${p.slug || p.id}" class="btn btn-secondary btn-sm">
+                                    View
+                                </a>
                             </div>
                         </div>
                     </div>
                 `).join('');
+
+                mainGrid.style.display = '';
             }
 
-            if (clearBtn) {
-                clearBtn.addEventListener('click', () => {
-                    localStorage.removeItem(STORAGE_KEY);
-                    if (section) section.classList.add('hidden');
-                    if (window.Toast) window.Toast.info('Recently viewed history cleared.');
-                });
-            }
+            if (emptyState) emptyState.style.display = 'none';
+            if (headerActions) headerActions.style.display = 'flex';
+            if (pageBadge) pageBadge.style.display = 'inline-flex';
+            if (badgeNum) badgeNum.textContent = list.length;
+        },
 
-            // Now append current product to storage
-            const currentRecord = {
-                id: this.meta.id,
-                name: this.meta.name,
-                slug: this.meta.slug,
-                price: this.meta.price,
-                thumbnail: this.meta.thumbnail,
-                brand: this.meta.brand,
-            };
-
-            const updatedList = [currentRecord, ...list.filter(item => item.id !== this.meta.id)].slice(0, 8);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
-            } catch (e) {
-                // Storage quota exceeded or disabled
+        init() {
+            // Check if any sync is pending
+            const list = this.getList();
+            if (list.length > 0) {
+                const ids = list.map(item => item.id);
+                try {
+                    fetch('/api/recently-viewed/sync', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ product_ids: ids })
+                    }).catch(() => {});
+                } catch (e) {}
             }
         }
-    };
 
     // Customer Wishlist Controller (PRD Section 53, Step 19)
     const Wishlist = {
@@ -1203,11 +1367,13 @@
             SearchAutocomplete.init();
             ProductDetails.init();
             Wishlist.init();
+            RecentlyViewed.init();
         });
     } else {
         SearchAutocomplete.init();
         ProductDetails.init();
         Wishlist.init();
+        RecentlyViewed.init();
     }
 
     // Expose Global APIs
@@ -1217,6 +1383,7 @@
     window.SearchAutocomplete = SearchAutocomplete;
     window.ProductDetails = ProductDetails;
     window.Wishlist = Wishlist;
+    window.RecentlyViewed = RecentlyViewed;
 
 })();
 

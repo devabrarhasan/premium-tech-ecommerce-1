@@ -20,6 +20,7 @@ use App\Controllers\ProductController;
 use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
+use App\Controllers\RecentlyViewedController;
 use App\Controllers\WishlistController;
 use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -58,6 +59,14 @@ $router->post('/wishlist/remove/{id}', [WishlistController::class, 'remove']);
 $router->post('/wishlist/clear', [WishlistController::class, 'clear']);
 $router->get('/wishlist/count', [WishlistController::class, 'count']);
 $router->get('/api/wishlist', [WishlistController::class, 'items']);
+
+// Recently Viewed Products System (Phase 06 - Step 20)
+$router->get('/recently-viewed', [RecentlyViewedController::class, 'index']);
+$router->get('/api/recently-viewed', [RecentlyViewedController::class, 'items']);
+$router->post('/api/recently-viewed/record', [RecentlyViewedController::class, 'record']);
+$router->post('/api/recently-viewed/sync', [RecentlyViewedController::class, 'sync']);
+$router->post('/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
+$router->post('/api/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [
