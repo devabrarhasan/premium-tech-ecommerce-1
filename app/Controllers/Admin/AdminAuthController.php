@@ -101,7 +101,7 @@ class AdminAuthController extends Controller
             $stats['active_products'] = (int) $stmt->fetchColumn();
 
             // Orders count & revenue
-            $stmt = $db->query("SELECT COUNT(*), COALESCE(SUM(total_amount), 0) FROM `orders` WHERE `status` != 'cancelled'");
+            $stmt = $db->query("SELECT COUNT(*), COALESCE(SUM(total_amount), 0) FROM `orders` WHERE `order_status` != 'cancelled'");
             if ($row = $stmt->fetch(\PDO::FETCH_NUM)) {
                 $stats['total_orders'] = (int) $row[0];
                 $stats['total_revenue'] = (float) $row[1];

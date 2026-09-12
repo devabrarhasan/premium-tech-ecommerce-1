@@ -149,7 +149,7 @@
             <a href="/admin/specifications" class="nav-item <?= str_starts_with($currentUri, '/admin/specifications') ? 'active' : '' ?>"><span>⚙️</span> Specifications</a>
 
             <div class="nav-group-title">Commerce</div>
-            <a href="/admin/orders" class="nav-item"><span>🛒</span> Orders</a>
+            <a href="/admin/orders" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>"><span>🛒</span> Orders</a>
             <a href="/admin/inventory" class="nav-item <?= str_starts_with($currentUri, '/admin/inventory') ? 'active' : '' ?>"><span>📈</span> Inventory</a>
             <a href="/admin/coupons" class="nav-item <?= str_starts_with($currentUri, '/admin/coupons') ? 'active' : '' ?>"><span>🎟️</span> Coupons</a>
             <a href="/admin/promotions" class="nav-item"><span>⚡</span> Promotions</a>

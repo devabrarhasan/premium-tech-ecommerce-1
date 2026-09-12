@@ -33,10 +33,11 @@ $tests = [
     'test_customer_orders_tracking.php',
     'test_customer_profile_address_security.php',
     'test_reviews_notifications.php',
+    'test_admin_order_management.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (30 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (31 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;
@@ -61,7 +62,7 @@ foreach ($tests as $test) {
 
 echo "\n======================================================\n";
 if ($allPassed) {
-    echo " >>> 100% GREEN! ALL 30 TEST SUITES PASSED! <<<\n";
+    echo " >>> 100% GREEN! ALL " . count($tests) . " TEST SUITES PASSED! <<<\n";
     echo "======================================================\n\n";
     exit(0);
 } else {

@@ -721,6 +721,9 @@ class OrderRepository extends BaseRepository
             return null;
         }
 
+        // PRD Section 91: Internal Notes are NEVER exposed to customer accounts
+        unset($order['internal_notes']);
+
         $orderId = (int) $order['id'];
 
         // Line items
@@ -785,6 +788,9 @@ class OrderRepository extends BaseRepository
             return null;
         }
 
+        // PRD Section 91: Internal Notes are NEVER exposed to tracking queries
+        unset($order['internal_notes']);
+
         $orderId = (int) $order['id'];
 
         // Line items
@@ -837,5 +843,432 @@ class OrderRepository extends BaseRepository
 
         return $success;
     }
+
+    /**
+     * Get paginated orders for Admin Order Management (PRD Section 90).
+     *
+     * @param array $filters
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function getOrdersForAdmin(array $filters = [], int $page = 1, int $perPage = 15): array
+    {
+        $db = $this->getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        // 1. Calculate Global KPIs
+        $kpiStmt = $db->query("
+            SELECT 
+                COUNT(*) AS total_orders,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'confirmed', 'processing', 'packed') THEN 1 ELSE 0 END), 0) AS count_pending_processing,
+                COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
+                COALESCE(SUM(CASE WHEN `order_status` NOT IN ('cancelled', 'failed') THEN `total_amount` ELSE 0 END), 0) AS total_revenue
+            FROM `orders`
+        ");
+        $kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $kpis = [
+            'total_orders' => (int) ($kpiRow['total_orders'] ?? 0),
+            'pending_processing' => (int) ($kpiRow['count_pending_processing'] ?? 0),
+            'delivered' => (int) ($kpiRow['count_delivered'] ?? 0),
+            'total_revenue' => (float) ($kpiRow['total_revenue'] ?? 0.0),
+        ];
+
+        // 2. Calculate Tab Counts
+        $statusCountsStmt = $db->query("
+            SELECT 
+                COUNT(*) AS count_all,
+                COALESCE(SUM(CASE WHEN `order_status` = 'pending' THEN 1 ELSE 0 END), 0) AS count_pending,
+                COALESCE(SUM(CASE WHEN `order_status` = 'confirmed' THEN 1 ELSE 0 END), 0) AS count_confirmed,
+                COALESCE(SUM(CASE WHEN `order_status` = 'processing' THEN 1 ELSE 0 END), 0) AS count_processing,
+                COALESCE(SUM(CASE WHEN `order_status` = 'packed' THEN 1 ELSE 0 END), 0) AS count_packed,
+                COALESCE(SUM(CASE WHEN `order_status` = 'shipped' THEN 1 ELSE 0 END), 0) AS count_shipped,
+                COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
+                COALESCE(SUM(CASE WHEN `order_status` = 'cancelled' THEN 1 ELSE 0 END), 0) AS count_cancelled,
+                COALESCE(SUM(CASE WHEN `order_status` = 'failed' THEN 1 ELSE 0 END), 0) AS count_failed,
+                COALESCE(SUM(CASE WHEN `order_status` = 'returned' THEN 1 ELSE 0 END), 0) AS count_returned,
+                COALESCE(SUM(CASE WHEN `order_status` = 'refunded' THEN 1 ELSE 0 END), 0) AS count_refunded
+            FROM `orders`
+        ");
+        $scRow = $statusCountsStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $statusCounts = [
+            'all' => (int) ($scRow['count_all'] ?? 0),
+            'pending' => (int) ($scRow['count_pending'] ?? 0),
+            'confirmed' => (int) ($scRow['count_confirmed'] ?? 0),
+            'processing' => (int) ($scRow['count_processing'] ?? 0),
+            'packed' => (int) ($scRow['count_packed'] ?? 0),
+            'shipped' => (int) ($scRow['count_shipped'] ?? 0),
+            'delivered' => (int) ($scRow['count_delivered'] ?? 0),
+            'cancelled' => (int) ($scRow['count_cancelled'] ?? 0),
+            'failed' => (int) ($scRow['count_failed'] ?? 0),
+            'returned' => (int) ($scRow['count_returned'] ?? 0),
+            'refunded' => (int) ($scRow['count_refunded'] ?? 0),
+        ];
+
+        // 3. Build Filtered Query
+        $whereClauses = ["1=1"];
+        $params = [];
+
+        // Search (Order ID, Customer Name, Email, Phone)
+        if (!empty($filters['search'])) {
+            $searchTerm = trim((string) $filters['search']);
+            $searchNum = ltrim($searchTerm, '#');
+            $whereClauses[] = "(o.order_number LIKE :q_num OR o.customer_name LIKE :q_name OR o.customer_email LIKE :q_email OR o.customer_phone LIKE :q_phone)";
+            $params['q_num'] = '%' . $searchNum . '%';
+            $params['q_name'] = '%' . $searchTerm . '%';
+            $params['q_email'] = '%' . $searchTerm . '%';
+            $params['q_phone'] = '%' . $searchTerm . '%';
+        }
+
+        // Status filter
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
+            $st = strtolower(trim((string) $filters['status']));
+            $allowed = ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered', 'cancelled', 'failed', 'returned', 'refunded'];
+            if (in_array($st, $allowed, true)) {
+                $whereClauses[] = "o.order_status = :filter_status";
+                $params['filter_status'] = $st;
+            }
+        }
+
+        // Payment Method filter
+        if (!empty($filters['payment_method']) && $filters['payment_method'] !== 'all') {
+            $pm = strtolower(trim((string) $filters['payment_method']));
+            if (in_array($pm, ['zinipay', 'cod'], true)) {
+                $whereClauses[] = "o.payment_method = :filter_pm";
+                $params['filter_pm'] = $pm;
+            }
+        }
+
+        // Payment Status filter
+        if (!empty($filters['payment_status']) && $filters['payment_status'] !== 'all') {
+            $ps = strtolower(trim((string) $filters['payment_status']));
+            $allowedPs = ['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded'];
+            if (in_array($ps, $allowedPs, true)) {
+                $whereClauses[] = "o.payment_status = :filter_ps";
+                $params['filter_ps'] = $ps;
+            }
+        }
+
+        // Date range filters
+        if (!empty($filters['date_from'])) {
+            $whereClauses[] = "o.placed_at >= :date_from";
+            $params['date_from'] = trim((string) $filters['date_from']) . ' 00:00:00';
+        }
+
+        if (!empty($filters['date_to'])) {
+            $whereClauses[] = "o.placed_at <= :date_to";
+            $params['date_to'] = trim((string) $filters['date_to']) . ' 23:59:59';
+        }
+
+        $whereSql = "WHERE " . implode(" AND ", $whereClauses);
+
+        // Count filtered total
+        $countStmt = $db->prepare("SELECT COUNT(*) FROM `orders` o {$whereSql}");
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        // Fetch paginated data
+        $dataSql = "
+            SELECT o.*,
+                   (SELECT COUNT(*) FROM `order_items` oi WHERE oi.order_id = o.id) AS item_count,
+                   (SELECT oi2.product_name FROM `order_items` oi2 WHERE oi2.order_id = o.id ORDER BY oi2.id ASC LIMIT 1) AS first_item_name,
+                   (SELECT oi3.thumbnail FROM `order_items` oi3 WHERE oi3.order_id = o.id ORDER BY oi3.id ASC LIMIT 1) AS first_item_thumb
+            FROM `orders` o
+            {$whereSql}
+            ORDER BY o.placed_at DESC, o.id DESC
+            LIMIT {$perPage} OFFSET {$offset}
+        ";
+
+        $dataStmt = $db->prepare($dataSql);
+        $dataStmt->execute($params);
+        $orders = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'orders' => $orders,
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+            'status_counts' => $statusCounts,
+            'kpis' => $kpis,
+        ];
+    }
+
+    /**
+     * Find an order for Admin Details View (PRD Section 91).
+     *
+     * @param int $id
+     * @return array|null
+     */
+    public function findOrderForAdmin(int $id): ?array
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return null;
+        }
+
+        $orderId = (int) $order['id'];
+
+        // 1. Fetch Order Items
+        $itemsStmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :oid ORDER BY `id` ASC");
+        $itemsStmt->execute(['oid' => $orderId]);
+        $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 2. Fetch Status History Timeline
+        $histStmt = $db->prepare("SELECT * FROM `order_status_history` WHERE `order_id` = :oid ORDER BY `created_at` ASC, `id` ASC");
+        $histStmt->execute(['oid' => $orderId]);
+        $order['history'] = $histStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 3. Fetch Payment Record
+        $payStmt = $db->prepare("SELECT * FROM `payments` WHERE `order_id` = :oid ORDER BY `id` DESC LIMIT 1");
+        $payStmt->execute(['oid' => $orderId]);
+        $order['payment'] = $payStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        // 4. Fetch Associated Registered Customer Details (if applicable)
+        $userId = !empty($order['user_id']) ? (int) $order['user_id'] : null;
+        if ($userId) {
+            $userStmt = $db->prepare("
+                SELECT u.id, u.name, u.email, u.phone, u.status, u.created_at,
+                       (SELECT COUNT(*) FROM `orders` WHERE `user_id` = u.id) AS total_orders_count,
+                       (SELECT COALESCE(SUM(total_amount), 0) FROM `orders` WHERE `user_id` = u.id AND `order_status` != 'cancelled') AS total_spent
+                FROM `users` u
+                WHERE u.id = :uid
+                LIMIT 1
+            ");
+            $userStmt->execute(['uid' => $userId]);
+            $order['customer_profile'] = $userStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        } else {
+            $order['customer_profile'] = null;
+        }
+
+        return $order;
+    }
+
+    /**
+     * Update order details, status, payment, and internal notes from admin console.
+     *
+     * @param int $orderId
+     * @param array $data
+     * @param string|null $adminName
+     * @return bool
+     */
+    public function updateOrderAdmin(int $orderId, array $data, ?string $adminName = null): bool
+    {
+        $db = $this->getConnection();
+
+        // 1. Fetch current order state
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $orderId]);
+        $currentOrder = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$currentOrder) {
+            return false;
+        }
+
+        $fieldsToUpdate = [];
+        $params = ['id' => $orderId];
+
+        $oldStatus = strtolower((string) ($currentOrder['order_status'] ?? 'pending'));
+        $newStatus = isset($data['order_status']) ? strtolower(trim((string) $data['order_status'])) : null;
+        $statusChanged = false;
+
+        if ($newStatus !== null && $newStatus !== $oldStatus) {
+            $allowedStatuses = ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered', 'cancelled', 'failed', 'returned', 'refunded'];
+            if (in_array($newStatus, $allowedStatuses, true)) {
+                $fieldsToUpdate[] = "`order_status` = :order_status";
+                $params['order_status'] = $newStatus;
+                $statusChanged = true;
+            }
+        }
+
+        // Payment status update
+        if (!empty($data['payment_status'])) {
+            $newPaymentStatus = strtolower(trim((string) $data['payment_status']));
+            $allowedPaymentStatuses = ['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded'];
+            if (in_array($newPaymentStatus, $allowedPaymentStatuses, true)) {
+                $fieldsToUpdate[] = "`payment_status` = :payment_status";
+                $params['payment_status'] = $newPaymentStatus;
+
+                // Sync payments table if record exists
+                $payStmt = $db->prepare("
+                    UPDATE `payments`
+                    SET `status` = :pstatus, `updated_at` = NOW()
+                    WHERE `order_id` = :oid
+                ");
+                $payStmt->execute(['pstatus' => $newPaymentStatus, 'oid' => $orderId]);
+            }
+        }
+
+        // Internal notes update (PRD Section 91: "Admin notes must never appear to customer.")
+        if (isset($data['internal_notes'])) {
+            $fieldsToUpdate[] = "`internal_notes` = :internal_notes";
+            $params['internal_notes'] = trim((string) $data['internal_notes']);
+        }
+
+        // Shipping address updates if corrected by admin
+        if (!empty($data['shipping_address'])) {
+            $fieldsToUpdate[] = "`shipping_address` = :shipping_address";
+            $params['shipping_address'] = trim((string) $data['shipping_address']);
+        }
+        if (!empty($data['shipping_district'])) {
+            $fieldsToUpdate[] = "`shipping_district` = :shipping_district";
+            $params['shipping_district'] = trim((string) $data['shipping_district']);
+        }
+        if (isset($data['shipping_area'])) {
+            $fieldsToUpdate[] = "`shipping_area` = :shipping_area";
+            $params['shipping_area'] = trim((string) $data['shipping_area']);
+        }
+
+        if (empty($fieldsToUpdate)) {
+            return true; // Nothing changed
+        }
+
+        $fieldsToUpdate[] = "`updated_at` = NOW()";
+
+        $sql = "UPDATE `orders` SET " . implode(", ", $fieldsToUpdate) . " WHERE `id` = :id";
+        $upStmt = $db->prepare($sql);
+        $executed = $upStmt->execute($params);
+
+        // Record status history and notify customer if status changed
+        if ($executed && $statusChanged) {
+            $note = !empty($data['status_notes'])
+                ? trim((string) $data['status_notes'])
+                : "Status changed from " . ucfirst($oldStatus) . " to " . ucfirst($newStatus) . " by " . ($adminName ?? 'Admin');
+
+            $histStmt = $db->prepare("
+                INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `notified_customer`, `created_at`)
+                VALUES (:oid, :status, :notes, 1, NOW())
+            ");
+            $histStmt->execute([
+                'oid' => $orderId,
+                'status' => $newStatus,
+                'notes' => $note,
+            ]);
+
+            // Dispatch customer notification if customer is a registered user
+            $userId = !empty($currentOrder['user_id']) ? (int) $currentOrder['user_id'] : null;
+            if ($userId) {
+                $notifRepo = new NotificationRepository($db);
+                $notifType = in_array($newStatus, ['shipped', 'delivered'], true) ? 'delivery' : 'order';
+                $orderNum = $currentOrder['order_number'] ?? ('#' . $orderId);
+
+                $statusMessages = [
+                    'confirmed' => "Your order {$orderNum} has been confirmed.",
+                    'processing' => "Your order {$orderNum} is now being processed by our warehouse team.",
+                    'packed' => "Hardware items for order {$orderNum} have been packed and inspected.",
+                    'shipped' => "Your package for order {$orderNum} has been dispatched with courier.",
+                    'delivered' => "Your package for order {$orderNum} has been delivered. Thank you for shopping with us!",
+                    'cancelled' => "Your order {$orderNum} has been cancelled.",
+                    'returned' => "Return status recorded for order {$orderNum}.",
+                    'refunded' => "Payment refund has been processed for order {$orderNum}.",
+                ];
+
+                $msg = $statusMessages[$newStatus] ?? "Your order {$orderNum} status is now " . ucfirst($newStatus) . ".";
+
+                $notifRepo->createNotification(
+                    $userId,
+                    $notifType,
+                    "Order {$orderNum} " . ucfirst($newStatus),
+                    $msg,
+                    "/account/orders"
+                );
+            }
+        }
+
+        return $executed;
+    }
+
+    /**
+     * Cancel an order from admin console and restore inventory stock.
+     *
+     * @param int $orderId
+     * @param string|null $reason
+     * @param string|null $adminName
+     * @return bool
+     */
+    public function cancelOrderAdmin(int $orderId, ?string $reason = null, ?string $adminName = null): bool
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $orderId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return false;
+        }
+
+        if ($order['order_status'] === 'cancelled') {
+            return true; // Already cancelled
+        }
+
+        $cancelReason = !empty($reason) ? trim($reason) : 'Cancelled by store administration';
+        $note = "Order cancelled by " . ($adminName ?? 'Admin') . ". Reason: " . $cancelReason;
+
+        // 1. Update order status
+        $upStmt = $db->prepare("
+            UPDATE `orders`
+            SET `order_status` = 'cancelled', `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $upStmt->execute(['id' => $orderId]);
+
+        // 2. Insert audit status record
+        $histStmt = $db->prepare("
+            INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `notified_customer`, `created_at`)
+            VALUES (:oid, 'cancelled', :notes, 1, NOW())
+        ");
+        $histStmt->execute([
+            'oid' => $orderId,
+            'notes' => $note,
+        ]);
+
+        // 3. Restore inventory stock for all line items
+        $itemsStmt = $db->prepare("SELECT product_id, variant_id, quantity FROM `order_items` WHERE `order_id` = :oid");
+        $itemsStmt->execute(['oid' => $orderId]);
+        $items = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($items as $item) {
+            $qty = (int) $item['quantity'];
+            if ($qty > 0) {
+                if (!empty($item['product_id'])) {
+                    $pStmt = $db->prepare("UPDATE `products` SET `stock` = `stock` + :qty WHERE `id` = :pid");
+                    $pStmt->execute(['qty' => $qty, 'pid' => (int) $item['product_id']]);
+                }
+                if (!empty($item['variant_id'])) {
+                    $vStmt = $db->prepare("UPDATE `product_variants` SET `stock` = `stock` + :qty WHERE `id` = :vid");
+                    $vStmt->execute(['qty' => $qty, 'vid' => (int) $item['variant_id']]);
+                }
+            }
+        }
+
+        // 4. Notify customer
+        $userId = !empty($order['user_id']) ? (int) $order['user_id'] : null;
+        if ($userId) {
+            $notifRepo = new NotificationRepository($db);
+            $orderNum = $order['order_number'] ?? ('#' . $orderId);
+            $notifRepo->createNotification(
+                $userId,
+                'order',
+                "Order {$orderNum} Cancelled",
+                "Your order {$orderNum} has been cancelled. Note: {$cancelReason}",
+                "/account/orders"
+            );
+        }
+
+        return true;
+    }
 }
+
 
