@@ -191,6 +191,48 @@ $router->post('/account/orders/reorder', [AccountController::class, 'reorder'], 
     CsrfMiddleware::class,
 ]);
 
+// Customer Profile Management (PRD Section 70 - Step 30)
+$router->get('/account/profile', [AccountController::class, 'profile'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/profile', [AccountController::class, 'updateProfile'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Address Management (PRD Section 71 - Step 30)
+$router->get('/account/addresses', [AccountController::class, 'addresses'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/addresses', [AccountController::class, 'storeAddress'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/account/addresses/{id}/edit', [AccountController::class, 'editAddress'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/addresses/{id}', [AccountController::class, 'updateAddress'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/addresses/{id}/delete', [AccountController::class, 'deleteAddress'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/addresses/{id}/set-default', [AccountController::class, 'setDefaultAddress'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Security & Password (Worklog Page 18 - Step 30)
+$router->get('/account/security', [AccountController::class, 'security'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/security/password', [AccountController::class, 'changePassword'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
 // ----------------------------------------------------
 // Admin Authentication & Console Routes (PRD Section 112 & 141)
 // ----------------------------------------------------

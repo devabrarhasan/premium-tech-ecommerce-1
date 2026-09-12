@@ -58,7 +58,9 @@ class Csrf
 
         // Check POST field or Header (X-CSRF-TOKEN or X-XSRF-TOKEN)
         $submittedToken = $request->post('_csrf_token')
+            ?? $request->post('csrf_token')
             ?? $request->input('_csrf_token')
+            ?? $request->input('csrf_token')
             ?? $request->header('X-CSRF-TOKEN')
             ?? $request->header('X-XSRF-TOKEN');
 

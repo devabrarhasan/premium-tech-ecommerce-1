@@ -12,6 +12,7 @@
 
     $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
     $userEmail = is_array($user) ? ($user['email'] ?? '') : ($user->email ?? '');
+    $userAvatar = is_array($user) ? ($user['avatar'] ?? null) : ($user->avatar ?? null);
     $userInitials = strtoupper(mb_substr(trim($userName), 0, 2) ?: 'C');
     $currentTab = $activeTab ?? 'dashboard';
     $wlCount = isset($wishlistCount) ? (int) $wishlistCount : 0;
@@ -22,7 +23,11 @@
     <!-- Customer Profile Header Card -->
     <div class="account-user-card">
         <div class="account-avatar-wrap">
-            <div class="account-avatar-initials"><?= View::e($userInitials) ?></div>
+            <?php if (!empty($userAvatar)): ?>
+                <img src="<?= View::e($userAvatar) ?>" alt="<?= View::e($userName) ?>" class="account-avatar-img" />
+            <?php else: ?>
+                <div class="account-avatar-initials"><?= View::e($userInitials) ?></div>
+            <?php endif; ?>
         </div>
         <div class="account-user-info">
             <h3 class="account-user-name"><?= View::e($userName) ?></h3>

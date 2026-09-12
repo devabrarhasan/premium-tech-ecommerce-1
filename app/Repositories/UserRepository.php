@@ -87,4 +87,76 @@ class UserRepository extends BaseRepository
         );
         return $stmt->execute(['id' => $userId]);
     }
+
+    /**
+     * Update customer profile details (PRD Section 70: Name, Email, Phone, Avatar).
+     *
+     * @param int $userId
+     * @param array $data
+     * @return bool
+     */
+    public function updateProfile(int $userId, array $data): bool
+    {
+        $fields = [];
+        $params = ['id' => $userId];
+
+        if (isset($data['name'])) {
+            $fields[] = "`name` = :name";
+            $params['name'] = trim((string) $data['name']);
+        }
+
+        if (isset($data['phone'])) {
+            $fields[] = "`phone` = :phone";
+            $params['phone'] = trim((string) $data['phone']);
+        }
+
+        if (isset($data['avatar'])) {
+            $fields[] = "`avatar` = :avatar";
+            $params['avatar'] = trim((string) $data['avatar']);
+        }
+
+        if (isset($data['email'])) {
+            $fields[] = "`email` = :email";
+            $params['email'] = strtolower(trim((string) $data['email']));
+        }
+
+        if (empty($fields)) {
+            return true;
+        }
+
+        $fields[] = "`updated_at` = NOW()";
+        $sql = "UPDATE `{$this->table}` SET " . implode(', ', $fields) . " WHERE `id` = :id";
+        $stmt = $this->getConnection()->prepare($sql);
+        return $stmt->execute($params);
+    }
+
+    /**
+     * Verify customer plain password against database password hash.
+     *
+     * @param int $userId
+     * @param string $plainPassword
+     * @return bool
+     */
+    public function verifyPassword(int $userId, string $plainPassword): bool
+    {
+        $user = $this->find($userId);
+        if (!$user || empty($user->password)) {
+            return false;
+        }
+
+        return \App\Core\Security\Hash::check($plainPassword, (string) $user->password);
+    }
+
+    /**
+     * Find a user by ID.
+     *
+     * @param int $id
+     * @return User|null
+     */
+    public function findById(int $id): ?User
+    {
+        $user = $this->find($id);
+        return $user instanceof User ? $user : null;
+    }
 }
+

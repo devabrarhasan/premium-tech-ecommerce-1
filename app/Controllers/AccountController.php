@@ -6,8 +6,10 @@ namespace App\Controllers;
 
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Security\Hash;
 use App\Core\Session;
 use App\Core\View;
+use App\Repositories\AddressRepository;
 use App\Repositories\CartRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\UserRepository;
@@ -21,19 +23,22 @@ class AccountController extends Controller
     private UserRepository $userRepo;
     private AuthService $authService;
     private CartRepository $cartRepo;
+    private AddressRepository $addressRepo;
 
     public function __construct(
         ?OrderRepository $orderRepo = null,
         ?WishlistRepository $wishlistRepo = null,
         ?UserRepository $userRepo = null,
         ?AuthService $authService = null,
-        ?CartRepository $cartRepo = null
+        ?CartRepository $cartRepo = null,
+        ?AddressRepository $addressRepo = null
     ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->wishlistRepo = $wishlistRepo ?? new WishlistRepository();
         $this->userRepo = $userRepo ?? new UserRepository();
         $this->authService = $authService ?? new AuthService();
         $this->cartRepo = $cartRepo ?? new CartRepository();
+        $this->addressRepo = $addressRepo ?? new AddressRepository();
     }
 
     /**
@@ -50,13 +55,8 @@ class AccountController extends Controller
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
 
-        // Order statistics (Total, Pending, Delivered) - PRD Section 66 & Worklog Step 28
         $stats = $this->orderRepo->getUserOrderStatistics($userId);
-
-        // Recent orders (Last 5 orders) - PRD Section 66 & 67
         $recentOrders = $this->orderRepo->getRecentOrdersByUser($userId, 5);
-
-        // Wishlist items count - PRD Section 66
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $stats['wishlist_count'] = $wishlistCount;
 
@@ -142,8 +142,6 @@ class AccountController extends Controller
         }
 
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
-
-        // Tracking timeline stages (Worklog Page 18: Placed → Confirmed → Processing → Packed → Shipped → Delivered)
         $timeline = $this->buildTrackingTimeline($order);
 
         return $this->view('customer/account/order_details', [
@@ -208,6 +206,378 @@ class AccountController extends Controller
         return $this->redirect('/cart');
     }
 
+    // =========================================================================
+    // STEP 30: PROFILE MANAGEMENT (PRD Section 70 & Worklog Page 18)
+    // =========================================================================
+
+    /**
+     * Customer Profile View (PRD Section 70: Fields - Name, Email, Phone, Avatar).
+     */
+    public function profile(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/profile');
+            Session::flash('error', 'Please log in to manage your profile.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->view('customer/account/profile', [
+            'pageTitle' => 'My Profile — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'profile',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Profile', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Update Customer Profile (PRD Section 70: Name, Email, Phone, Avatar).
+     */
+    public function updateProfile(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to update your profile.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $name = trim((string) $request->post('name', ''));
+        $phone = trim((string) $request->post('phone', ''));
+        $avatarUrl = trim((string) $request->post('avatar_url', ''));
+
+        if (empty($name) || mb_strlen($name) < 2) {
+            Session::flash('error', 'Please provide a valid name (at least 2 characters).');
+            return $this->redirect('/account/profile');
+        }
+
+        $data = [
+            'name' => $name,
+            'phone' => !empty($phone) ? $phone : null,
+        ];
+
+        // Handle Avatar File Upload if present
+        $avatarFile = $request->file('avatar');
+        if ($avatarFile && !empty($avatarFile['tmp_name']) && $avatarFile['error'] === UPLOAD_ERR_OK) {
+            $allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+            $fileType = mime_content_type($avatarFile['tmp_name']) ?: ($avatarFile['type'] ?? '');
+
+            if (in_array($fileType, $allowedTypes) && $avatarFile['size'] <= 3 * 1024 * 1024) {
+                $ext = pathinfo($avatarFile['name'], PATHINFO_EXTENSION) ?: 'jpg';
+                $filename = 'avatar_' . $userId . '_' . time() . '.' . $ext;
+                $uploadDir = ROOT_PATH . '/public/uploads/avatars';
+
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+
+                $destination = $uploadDir . '/' . $filename;
+                if (move_uploaded_file($avatarFile['tmp_name'], $destination)) {
+                    $data['avatar'] = '/uploads/avatars/' . $filename;
+                }
+            }
+        } elseif (!empty($avatarUrl)) {
+            $data['avatar'] = $avatarUrl;
+        }
+
+        $this->userRepo->updateProfile($userId, $data);
+
+        // Synchronize active session user data
+        Session::set('user_name', $name);
+
+        Session::flash('success', 'Profile updated successfully.');
+        return $this->redirect('/account/profile');
+    }
+
+    // =========================================================================
+    // STEP 30: ADDRESS MANAGEMENT (PRD Section 71: Add, Edit, Delete, Set Default)
+    // =========================================================================
+
+    /**
+     * Customer Saved Addresses (PRD Section 71).
+     */
+    public function addresses(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/addresses');
+            Session::flash('error', 'Please log in to manage your addresses.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $addresses = $this->addressRepo->getByUserId($userId);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        $editId = (int) $request->query('edit', 0);
+        $editingAddress = $editId > 0 ? $this->addressRepo->findByIdAndUser($editId, $userId) : null;
+
+        return $this->view('customer/account/addresses', [
+            'pageTitle' => 'My Addresses — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'addresses' => $addresses,
+            'editingAddress' => $editingAddress,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'addresses',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Addresses', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Store New Customer Address (PRD Section 71).
+     */
+    public function storeAddress(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to add an address.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $name = trim((string) $request->post('name', ''));
+        $phone = trim((string) $request->post('phone', ''));
+        $address = trim((string) $request->post('address', ''));
+        $district = trim((string) $request->post('district', 'Dhaka'));
+        $division = trim((string) $request->post('division', ''));
+        $area = trim((string) $request->post('area', ''));
+        $type = in_array($request->post('type'), ['home', 'office', 'other']) ? $request->post('type') : 'home';
+        $isDefault = !empty($request->post('is_default'));
+
+        if (empty($name) || empty($phone) || empty($address) || empty($district)) {
+            Session::flash('error', 'Please fill in all required address fields (Name, Phone, Address, District).');
+            return $this->redirect('/account/addresses');
+        }
+
+        $this->addressRepo->createForUser($userId, [
+            'name' => $name,
+            'phone' => $phone,
+            'address' => $address,
+            'district' => $district,
+            'division' => !empty($division) ? $division : null,
+            'area' => !empty($area) ? $area : null,
+            'type' => $type,
+            'is_default' => $isDefault ? 1 : 0,
+        ]);
+
+        Session::flash('success', 'Address added successfully.');
+        return $this->redirect('/account/addresses');
+    }
+
+    /**
+     * Edit Address (PRD Section 71).
+     */
+    public function editAddress(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to edit address.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $addrId = $id !== null ? (int) $id : (int) $request->param('id');
+        $address = $this->addressRepo->findByIdAndUser($addrId, $userId);
+
+        if (!$address) {
+            Session::flash('error', 'Address not found or unauthorized.');
+            return $this->redirect('/account/addresses');
+        }
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json(['success' => true, 'address' => $address]);
+        }
+
+        return $this->redirect('/account/addresses?edit=' . $addrId);
+    }
+
+    /**
+     * Update Address (PRD Section 71).
+     */
+    public function updateAddress(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to update address.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $addrId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('address_id', 0));
+
+        $name = trim((string) $request->post('name', ''));
+        $phone = trim((string) $request->post('phone', ''));
+        $address = trim((string) $request->post('address', ''));
+        $district = trim((string) $request->post('district', 'Dhaka'));
+        $division = trim((string) $request->post('division', ''));
+        $area = trim((string) $request->post('area', ''));
+        $type = in_array($request->post('type'), ['home', 'office', 'other']) ? $request->post('type') : 'home';
+        $isDefault = !empty($request->post('is_default'));
+
+        if (empty($name) || empty($phone) || empty($address) || empty($district)) {
+            Session::flash('error', 'Please fill in all required address fields.');
+            return $this->redirect('/account/addresses');
+        }
+
+        $success = $this->addressRepo->updateForUser($addrId, $userId, [
+            'name' => $name,
+            'phone' => $phone,
+            'address' => $address,
+            'district' => $district,
+            'division' => !empty($division) ? $division : null,
+            'area' => !empty($area) ? $area : null,
+            'type' => $type,
+            'is_default' => $isDefault ? 1 : 0,
+        ]);
+
+        if ($success) {
+            Session::flash('success', 'Address updated successfully.');
+        } else {
+            Session::flash('error', 'Address could not be updated.');
+        }
+
+        return $this->redirect('/account/addresses');
+    }
+
+    /**
+     * Delete Address (PRD Section 71).
+     */
+    public function deleteAddress(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to delete address.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $addrId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('address_id', 0));
+
+        $success = $this->addressRepo->deleteForUser($addrId, $userId);
+
+        if ($success) {
+            Session::flash('success', 'Address removed successfully.');
+        } else {
+            Session::flash('error', 'Address could not be deleted.');
+        }
+
+        return $this->redirect('/account/addresses');
+    }
+
+    /**
+     * Set Address as Default (PRD Section 71).
+     */
+    public function setDefaultAddress(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $addrId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('address_id', 0));
+
+        $success = $this->addressRepo->setDefault($addrId, $userId);
+
+        if ($success) {
+            Session::flash('success', 'Default address updated.');
+        } else {
+            Session::flash('error', 'Could not set default address.');
+        }
+
+        return $this->redirect('/account/addresses');
+    }
+
+    // =========================================================================
+    // STEP 30: SECURITY MANAGEMENT (Worklog Page 18: Password change & security)
+    // =========================================================================
+
+    /**
+     * Security & Password Change View (Worklog Page 18).
+     */
+    public function security(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/security');
+            Session::flash('error', 'Please log in to access account security.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->view('customer/account/security', [
+            'pageTitle' => 'Security & Password — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'security',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Security', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Process Password Change (Worklog Page 18).
+     */
+    public function changePassword(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to change your password.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $currentPassword = (string) $request->post('current_password', '');
+        $newPassword = (string) $request->post('new_password', '');
+        $confirmPassword = (string) $request->post('new_password_confirmation', '');
+
+        if (empty($currentPassword) || empty($newPassword)) {
+            Session::flash('error', 'Please fill in all password fields.');
+            return $this->redirect('/account/security');
+        }
+
+        // Verify current password against database hash
+        if (!$this->userRepo->verifyPassword($userId, $currentPassword)) {
+            Session::flash('error', 'The current password you entered is incorrect.');
+            return $this->redirect('/account/security');
+        }
+
+        if (strlen($newPassword) < 8) {
+            Session::flash('error', 'The new password must be at least 8 characters long.');
+            return $this->redirect('/account/security');
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            Session::flash('error', 'New password confirmation does not match.');
+            return $this->redirect('/account/security');
+        }
+
+        // Hash and update
+        $hashed = Hash::make($newPassword);
+        $this->userRepo->updatePassword($userId, $hashed);
+
+        Session::flash('success', 'Your password has been changed successfully.');
+        return $this->redirect('/account/security');
+    }
+
     /**
      * Resolve currently authenticated customer entity.
      */
@@ -244,7 +614,6 @@ class AccountController extends Controller
         $currentStatus = strtolower((string) ($order['order_status'] ?? 'pending'));
         $history = $order['history'] ?? [];
 
-        // Map status history timestamps
         $historyTimestamps = [];
         $historyNotes = [];
         foreach ($history as $h) {
@@ -255,12 +624,10 @@ class AccountController extends Controller
             }
         }
 
-        // Add order placed timestamp fallback
         if (!isset($historyTimestamps['pending'])) {
             $historyTimestamps['pending'] = $order['placed_at'] ?? $order['created_at'] ?? null;
         }
 
-        // Sequence order index
         $stageOrder = ['pending' => 0, 'confirmed' => 1, 'processing' => 2, 'packed' => 3, 'shipped' => 4, 'delivered' => 5];
         $currentStageIdx = $stageOrder[$currentStatus] ?? (in_array($currentStatus, ['cancelled', 'failed', 'returned', 'refunded']) ? -1 : 0);
 
@@ -271,7 +638,6 @@ class AccountController extends Controller
             $isCurrent = false;
 
             if ($currentStageIdx === -1) {
-                // Cancelled or refunded
                 $state = 'neutral';
             } elseif ($idx < $currentStageIdx) {
                 $isComplete = true;
