@@ -102,8 +102,10 @@
                 <?php else: ?>
                     <button 
                         type="button" 
-                        class="btn btn-primary btn-sm"
-                        onclick="window.Toast.success('Added <?= \App\Core\View::e(addslashes($p->name)) ?> to cart!');"
+                        class="btn btn-primary btn-sm btn-card-add-cart"
+                        data-product-id="<?= (int) ($p->id ?? 0) ?>"
+                        data-product-name="<?= \App\Core\View::e($p->name) ?>"
+                        onclick="window.Cart ? window.Cart.add(<?= (int) ($p->id ?? 0) ?>, 1, this) : null"
                         style="gap: 4px;"
                     >
                         <span>+</span> Cart

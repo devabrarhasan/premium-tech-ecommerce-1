@@ -20,6 +20,7 @@ use App\Controllers\ProductController;
 use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
+use App\Controllers\CartController;
 use App\Controllers\CompareController;
 use App\Controllers\RecentlyViewedController;
 use App\Controllers\WishlistController;
@@ -77,6 +78,20 @@ $router->post('/compare/remove', [CompareController::class, 'remove']);
 $router->post('/compare/remove/{id}', [CompareController::class, 'remove']);
 $router->post('/compare/clear', [CompareController::class, 'clear']);
 $router->post('/api/compare/clear', [CompareController::class, 'clear']);
+
+// Shopping Cart System (Phase 07 - Step 22)
+$router->get('/cart', [CartController::class, 'index']);
+$router->get('/api/cart', [CartController::class, 'data']);
+$router->post('/cart/add', [CartController::class, 'add']);
+$router->post('/api/cart/add', [CartController::class, 'add']);
+$router->post('/cart/update', [CartController::class, 'update']);
+$router->post('/cart/update/{id}', [CartController::class, 'update']);
+$router->post('/api/cart/update', [CartController::class, 'update']);
+$router->post('/cart/remove', [CartController::class, 'remove']);
+$router->post('/cart/remove/{id}', [CartController::class, 'remove']);
+$router->post('/api/cart/remove', [CartController::class, 'remove']);
+$router->post('/cart/clear', [CartController::class, 'clear']);
+$router->post('/api/cart/clear', [CartController::class, 'clear']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [
