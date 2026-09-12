@@ -179,13 +179,15 @@ class PaymentController extends Controller
     }
 
     /**
-     * ZiniPay Payment Cancellation Landing (GET /payment/zinipay/cancel).
+     * ZiniPay Payment Cancellation Landing (GET /payment/zinipay/cancel[/{orderNumber}]).
      * Rendered if customer clicks cancel on gateway.
      */
-    public function cancel(Request $request): Response
+    public function cancel(Request $request, ?string $orderNumber = null): Response
     {
+        if ($orderNumber === null || trim($orderNumber) === '') {
+            $orderNumber = trim((string) ($request->input('order_id') ?? $request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+        }
         $invoiceId = trim((string) ($request->input('invoice_id') ?? $request->input('invoice') ?? Session::get('last_invoice_id') ?? ''));
-        $orderNumber = trim((string) ($request->input('order_id') ?? $request->input('order_number') ?? Session::get('last_order_number') ?? ''));
 
         $payment = $invoiceId !== '' ? $this->paymentRepo->findByInvoiceId($invoiceId) : null;
         if ($payment && $payment->isPending()) {
@@ -202,10 +204,15 @@ class PaymentController extends Controller
             }
         }
 
+        if (!$payment && $order) {
+            $payment = $this->paymentRepo->findByOrderId((int) $order['id']);
+        }
+
         return $this->view('customer/payment/cancel', [
             'pageTitle' => 'Payment Cancelled — ' . config('app.name', 'TechStore'),
             'orderNumber' => $orderNumber,
             'order' => $order,
+            'payment' => $payment,
             'invoiceId' => $invoiceId,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -215,20 +222,46 @@ class PaymentController extends Controller
     }
 
     /**
-     * Payment Failed State (PRD Section 63) (GET /payment/failed).
+     * Payment Failed State (PRD Section 63) (GET /payment/failed[/{orderNumber}]).
      */
-    public function failed(Request $request): Response
+    public function failed(Request $request, ?string $orderNumber = null): Response
     {
-        $orderNumber = trim((string) ($request->input('order_number') ?? Session::get('last_order_number') ?? ''));
+        if ($orderNumber === null || trim($orderNumber) === '') {
+            $orderNumber = trim((string) ($request->input('order_number') ?? $request->input('order_id') ?? Session::get('last_order_number') ?? ''));
+        }
+        $orderNumber = trim($orderNumber);
         $order = $orderNumber !== '' ? $this->orderRepo->findByOrderNumber($orderNumber) : null;
+
+        $payment = null;
+        if ($order) {
+            $payment = $this->paymentRepo->findByOrderId((int) $order['id']);
+        }
+
+        $failureReason = (string) (
+            $request->input('reason')
+            ?? Session::get('payment_error')
+            ?? Session::get('error')
+            ?? ''
+        );
+
+        if ($failureReason === '' && $order && !empty($order['history'])) {
+            foreach (array_reverse($order['history']) as $hist) {
+                if (in_array(strtolower((string) $hist['status']), ['failed', 'cancelled'], true) && !empty($hist['notes'])) {
+                    $failureReason = (string) $hist['notes'];
+                    break;
+                }
+            }
+        }
 
         return $this->view('customer/payment/failed', [
             'pageTitle' => 'Payment Unsuccessful — ' . config('app.name', 'TechStore'),
             'orderNumber' => $orderNumber,
             'order' => $order,
+            'payment' => $payment,
+            'failureReason' => $failureReason,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
-                ['name' => 'Payment Failed', 'url' => null],
+                ['name' => 'Payment Unsuccessful', 'url' => null],
             ],
         ]);
     }

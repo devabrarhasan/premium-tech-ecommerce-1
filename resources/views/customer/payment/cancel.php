@@ -59,7 +59,7 @@
                     <div class="order-meta-grid">
                         <div class="order-meta-item">
                             <span class="meta-label">Order Reference</span>
-                            <span class="meta-value order-id-highlight">Order #<?= View::e($displayOrderNum) ?></span>
+                            <span class="meta-value order-id-highlight" data-order-number="<?= View::e($orderNum) ?>">Order #<?= View::e($displayOrderNum) ?></span>
                         </div>
                         <?php if ($totalAmount > 0): ?>
                             <div class="order-meta-item">
@@ -78,7 +78,7 @@
             <!-- Action Buttons -->
             <div class="order-actions-bar">
                 <?php if (!empty($orderNum)): ?>
-                    <a href="/payment/zinipay/pay/<?= urlencode($orderNum) ?>" class="btn-checkout-primary btn-action-lg">
+                    <a href="/payment/zinipay/pay/<?= urlencode($orderNum) ?>" class="btn-checkout-primary btn-action-lg btn-retry-payment" id="btn-retry-payment">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polyline points="23 4 23 10 17 10"/>
                             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
@@ -86,13 +86,13 @@
                         Retry Payment with ZiniPay
                     </a>
                 <?php endif; ?>
-                <a href="/checkout" class="btn-checkout-secondary btn-action-lg">
+                <a href="/checkout" class="btn-checkout-secondary btn-action-lg btn-back-checkout" id="btn-back-checkout">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 12H5M12 19l-7-7 7-7"/>
                     </svg>
                     Back to Checkout
                 </a>
-                <a href="/shop" class="btn-checkout-text">
+                <a href="/shop" class="btn-checkout-text btn-continue-shopping" id="btn-continue-shopping">
                     Continue Shopping
                 </a>
             </div>

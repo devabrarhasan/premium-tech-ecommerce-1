@@ -71,6 +71,11 @@ class Session
         unset($_SESSION[$key]);
     }
 
+    public static function forget(string $key): void
+    {
+        self::remove($key);
+    }
+
     /**
      * Regenerate session ID to prevent session fixation attacks.
      */

@@ -56,16 +56,16 @@
             <h1 class="order-success-title">Order Confirmed</h1>
             <p class="order-success-subtitle">Thank you for your purchase. We have received your order and our logistics team is preparing it for dispatch.</p>
 
-            <!-- Order Reference Card -->
+            <!-- Order Reference Card (PRD Section 62) -->
             <div class="order-meta-card">
                 <div class="order-meta-grid">
                     <div class="order-meta-item">
                         <span class="meta-label">Order Reference</span>
-                        <span class="meta-value order-id-highlight">Order #<?= View::e($displayOrderNum) ?></span>
+                        <span class="meta-value order-id-highlight" data-order-number="<?= View::e($orderNumber) ?>">Order #<?= View::e($displayOrderNum) ?></span>
                     </div>
                     <div class="order-meta-item">
-                        <span class="meta-label">Grand Total</span>
-                        <span class="meta-value total-highlight">৳<?= number_format($totalAmount, 0) ?></span>
+                        <span class="meta-label">Total Amount</span>
+                        <span class="meta-value total-highlight">Total: ৳<?= number_format($totalAmount, 0) ?></span>
                     </div>
                     <div class="order-meta-item">
                         <span class="meta-label">Payment Method</span>
@@ -74,12 +74,30 @@
                         </span>
                     </div>
                     <div class="order-meta-item">
-                        <span class="meta-label">Order Status</span>
-                        <span class="order-status-badge status-<?= View::e($orderStatus) ?>">
-                            <?= ucfirst($orderStatus) ?>
-                        </span>
+                        <span class="meta-label">Payment Status</span>
+                        <?php if ($paymentStatus === 'completed' || ($payment && $payment->isCompleted())): ?>
+                            <span class="status-badge badge-success">Paid</span>
+                        <?php elseif ($paymentMethod === 'cod'): ?>
+                            <span class="status-badge badge-warning">Cash on Delivery</span>
+                        <?php else: ?>
+                            <span class="status-badge badge-info"><?= ucfirst($paymentStatus) ?></span>
+                        <?php endif; ?>
                     </div>
                 </div>
+
+                <?php if ($payment && ($payment->invoice_id || $payment->transaction_id)): ?>
+                    <div class="order-gateway-meta" style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.08); display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-muted);">
+                        <?php if (!empty($payment->invoice_id)): ?>
+                            <span>Invoice ID: <strong style="font-family: monospace; color: #FFF;"><?= View::e($payment->invoice_id) ?></strong></span>
+                        <?php endif; ?>
+                        <?php if (!empty($payment->transaction_id)): ?>
+                            <span>Transaction ID: <strong style="font-family: monospace; color: #60A5FA;"><?= View::e($payment->transaction_id) ?></strong></span>
+                        <?php endif; ?>
+                        <?php if (!empty($payment->verified_at)): ?>
+                            <span>Verified: <span style="color: #34D399;"><?= date('d M Y, h:i A', strtotime($payment->verified_at)) ?></span></span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Delivery & Details Breakdown -->
@@ -164,6 +182,15 @@
                     </svg>
                     <span>Continue Shopping</span>
                 </a>
+
+                <button type="button" onclick="window.print()" class="btn btn-outline btn-lg btn-print-receipt" id="btn-print-receipt">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 6 2 18 2 18 9"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <rect x="6" y="14" width="12" height="8"/>
+                    </svg>
+                    <span>Print Receipt</span>
+                </button>
             </div>
 
         </div>

@@ -10,6 +10,7 @@ use App\Core\Session;
 use App\Models\Cart;
 use App\Repositories\CartRepository;
 use App\Repositories\OrderRepository;
+use App\Repositories\PaymentRepository;
 use App\Repositories\UserRepository;
 use App\Services\PaymentService;
 use RuntimeException;
@@ -21,6 +22,7 @@ class CheckoutController extends Controller
     private OrderRepository $orderRepo;
     private UserRepository $userRepo;
     private PaymentService $paymentService;
+    private PaymentRepository $paymentRepo;
 
     public const BANGLADESH_DISTRICTS = [
         'Dhaka', 'Gazipur', 'Narayanganj', 'Tangail', 'Kishoreganj', 'Manikganj', 'Munshiganj', 'Narsingdi',
@@ -37,12 +39,14 @@ class CheckoutController extends Controller
         ?CartRepository $cartRepo = null,
         ?OrderRepository $orderRepo = null,
         ?UserRepository $userRepo = null,
-        ?PaymentService $paymentService = null
+        ?PaymentService $paymentService = null,
+        ?PaymentRepository $paymentRepo = null
     ) {
         $this->cartRepo = $cartRepo ?? new CartRepository();
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->userRepo = $userRepo ?? new UserRepository();
         $this->paymentService = $paymentService ?? new PaymentService();
+        $this->paymentRepo = $paymentRepo ?? new PaymentRepository();
     }
 
     /**
@@ -396,9 +400,13 @@ class CheckoutController extends Controller
             return $this->redirect('/shop');
         }
 
+        $payment = $this->paymentRepo->findByOrderId((int) $order['id']);
+
         return $this->view('customer/checkout/success', [
             'pageTitle' => 'Order Confirmed — ' . config('app.name', 'TechStore'),
             'order' => $order,
+            'payment' => $payment,
+            'orderNumber' => $orderNumber,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'Order Confirmed', 'url' => null],

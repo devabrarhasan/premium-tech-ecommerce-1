@@ -5941,3 +5941,41 @@ img {
     color: #60A5FA;
     border: 1px solid rgba(37, 99, 235, 0.3);
 }
+
+.status-badge.badge-success {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Print Receipt Styles for Customer Orders */
+@media print {
+    body {
+        background: #FFF !important;
+        color: #000 !important;
+    }
+
+    .site-header, .site-footer, .breadcrumb-nav, .order-success-actions, .order-actions-bar, .theme-toggle, .cart-drawer {
+        display: none !important;
+    }
+
+    .order-success-page, .payment-result-page {
+        padding: 0 !important;
+        background: #FFF !important;
+    }
+
+    .order-success-container, .order-meta-card, .order-details-card {
+        background: #FFF !important;
+        border: 1px solid #CCC !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    .order-success-title, .order-id-highlight, .total-highlight, .customer-name-bold, .summary-item-name, .summary-item-price {
+        color: #000 !important;
+    }
+
+    .meta-label, .card-mini-title, .delivery-address-text, .delivery-location-text, .delivery-contact-text, .mini-fin-row {
+        color: #333 !important;
+    }
+}

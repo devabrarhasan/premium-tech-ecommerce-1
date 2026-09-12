@@ -110,12 +110,16 @@ $router->post('/api/checkout/calculate', [CheckoutController::class, 'calculateS
 $router->get('/order-success/{orderNumber}', [CheckoutController::class, 'success']);
 $router->get('/order-success', [CheckoutController::class, 'success']);
 
-// ZiniPay Payment Gateway Routes (Phase 08 - Step 25 & 26 & PRD Sections 60, 61, 63)
+// ZiniPay Payment Gateway & Result Routes (Phase 08 - Steps 25, 26, 27 & PRD Sections 60, 61, 62, 63)
 $router->get('/payment/zinipay/pay/{orderNumber}', [PaymentController::class, 'pay']);
 $router->get('/payment/zinipay/pay', [PaymentController::class, 'pay']);
 $router->get('/payment/zinipay/callback', [PaymentController::class, 'callback']);
+$router->get('/payment/zinipay/cancel/{orderNumber}', [PaymentController::class, 'cancel']);
 $router->get('/payment/zinipay/cancel', [PaymentController::class, 'cancel']);
+$router->get('/payment/failed/{orderNumber}', [PaymentController::class, 'failed']);
 $router->get('/payment/failed', [PaymentController::class, 'failed']);
+$router->get('/order-failed/{orderNumber}', [PaymentController::class, 'failed']);
+$router->get('/order-failed', [PaymentController::class, 'failed']);
 $router->post('/api/payment/zinipay/webhook', [PaymentController::class, 'webhook']);
 $router->post('/webhook/zinipay', [PaymentController::class, 'webhook']);
 
