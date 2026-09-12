@@ -7,6 +7,7 @@ namespace App\Repositories;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Repositories\CouponRepository;
 use PDO;
 
 class CartRepository extends BaseRepository
@@ -216,7 +217,31 @@ class CartRepository extends BaseRepository
             ? self::STANDARD_SHIPPING_FEE
             : 0.00;
 
+        // Auto-revalidate coupon against current subtotal
+        $couponCode = !empty($cart['coupon_code']) ? trim((string) $cart['coupon_code']) : null;
         $discount = (float) ($cart['discount_amount'] ?? 0.00);
+
+        if ($couponCode !== null) {
+            $couponRepo = new CouponRepository($db);
+            $validation = $couponRepo->validateAndCalculate($couponCode, $subtotal, !empty($cart['user_id']) ? (int) $cart['user_id'] : null);
+
+            if ($validation['valid']) {
+                $discount = $validation['discount'];
+                if (abs($discount - (float) ($cart['discount_amount'] ?? 0.00)) > 0.001) {
+                    $upd = $db->prepare("UPDATE `carts` SET `discount_amount` = ?, `updated_at` = NOW() WHERE `id` = ?");
+                    $upd->execute([$discount, $cartId]);
+                }
+            } else {
+                // Invalidated due to subtotal change or expiry
+                $discount = 0.00;
+                $couponCode = null;
+                $upd = $db->prepare("UPDATE `carts` SET `coupon_code` = NULL, `discount_amount` = 0.00, `updated_at` = NOW() WHERE `id` = ?");
+                $upd->execute([$cartId]);
+            }
+        } else {
+            $discount = 0.00;
+        }
+
         $total = max(0.00, round($subtotal - $discount + $shipping, 2));
 
         $amountToFreeShipping = max(0.00, round(self::FREE_SHIPPING_THRESHOLD - $subtotal, 2));
@@ -230,7 +255,7 @@ class CartRepository extends BaseRepository
             'subtotal' => $subtotal,
             'shipping' => $shipping,
             'discount' => $discount,
-            'coupon_code' => $cart['coupon_code'] ?? null,
+            'coupon_code' => $couponCode,
             'total' => $total,
             'has_stock_issues' => $hasStockIssues,
             'is_empty' => count($items) === 0,
@@ -592,6 +617,109 @@ class CartRepository extends BaseRepository
         }
 
         return 0;
+    }
+
+    /**
+     * Apply a coupon code to the cart.
+     *
+     * @return array{success: bool, message: string, coupon_code?: string, discount?: float, cart?: array}
+     */
+    public function applyCoupon(int $cartId, string $code, ?int $userId = null): array
+    {
+        if ($cartId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid cart reference.',
+            ];
+        }
+
+        $code = strtoupper(trim($code));
+        if ($code === '') {
+            return [
+                'success' => false,
+                'message' => 'Please enter a coupon code.',
+            ];
+        }
+
+        $db = $this->getConnection();
+
+        // Check cart exists
+        $stmt = $db->prepare("SELECT * FROM `carts` WHERE `id` = ?");
+        $stmt->execute([$cartId]);
+        $cart = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cart) {
+            return [
+                'success' => false,
+                'message' => 'Cart not found.',
+            ];
+        }
+
+        $effectiveUserId = $userId ?? (!empty($cart['user_id']) ? (int) $cart['user_id'] : null);
+
+        // Get current cart details without coupon to evaluate against original subtotal
+        $cartDetails = $this->getCartDetails($cartId);
+
+        if (empty($cartDetails['items']) || $cartDetails['subtotal'] <= 0.00) {
+            return [
+                'success' => false,
+                'message' => 'Your cart is empty. Add products before applying a coupon.',
+            ];
+        }
+
+        $couponRepo = new CouponRepository($db);
+        $validation = $couponRepo->validateAndCalculate($code, (float) $cartDetails['subtotal'], $effectiveUserId);
+
+        if (!$validation['valid']) {
+            return [
+                'success' => false,
+                'message' => $validation['error'] ?? 'This coupon is invalid or expired.',
+            ];
+        }
+
+        $matchedCode = $validation['coupon']->code;
+        $discount = $validation['discount'];
+
+        $upd = $db->prepare("UPDATE `carts` SET `coupon_code` = ?, `discount_amount` = ?, `updated_at` = NOW() WHERE `id` = ?");
+        $upd->execute([$matchedCode, $discount, $cartId]);
+
+        $freshCart = $this->getCartDetails($cartId);
+
+        return [
+            'success' => true,
+            'message' => $validation['message'] ?? ('Coupon applied — You saved ৳' . number_format($discount, 0) . '.'),
+            'coupon_code' => $matchedCode,
+            'discount' => $discount,
+            'cart' => $freshCart,
+        ];
+    }
+
+    /**
+     * Remove the active coupon from the cart.
+     *
+     * @return array{success: bool, message: string, cart: array}
+     */
+    public function removeCoupon(int $cartId): array
+    {
+        if ($cartId <= 0) {
+            return [
+                'success' => false,
+                'message' => 'Invalid cart reference.',
+                'cart' => $this->emptyCartSummary(),
+            ];
+        }
+
+        $db = $this->getConnection();
+        $upd = $db->prepare("UPDATE `carts` SET `coupon_code` = NULL, `discount_amount` = 0.00, `updated_at` = NOW() WHERE `id` = ?");
+        $upd->execute([$cartId]);
+
+        $freshCart = $this->getCartDetails($cartId);
+
+        return [
+            'success' => true,
+            'message' => 'Coupon removed successfully.',
+            'cart' => $freshCart,
+        ];
     }
 
     /**

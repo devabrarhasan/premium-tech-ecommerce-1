@@ -188,6 +188,68 @@ class CartController extends Controller
     }
 
     /**
+     * Apply coupon code to active cart (PRD Section 57).
+     */
+    public function applyCoupon(Request $request): Response
+    {
+        $code = (string) ($request->input('coupon_code') ?? $request->input('code') ?? '');
+        $cart = $this->resolveCart();
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        $userId = $userId !== null ? (int) $userId : null;
+
+        $result = $this->cartRepo->applyCoupon((int) $cart->id, $code, $userId);
+
+        $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        if (!$result['success']) {
+            if ($isJson) {
+                return $this->json([
+                    'success' => false,
+                    'message' => $result['message'],
+                ], 422);
+            }
+
+            Session::flash('error', $result['message']);
+            return $this->redirect('/cart');
+        }
+
+        if ($isJson) {
+            return $this->json([
+                'success' => true,
+                'message' => $result['message'],
+                'coupon_code' => $result['coupon_code'] ?? null,
+                'discount' => $result['discount'] ?? 0.00,
+                'cart_summary' => $result['cart'] ?? $this->cartRepo->getCartDetails((int) $cart->id),
+            ]);
+        }
+
+        Session::flash('success', $result['message']);
+        return $this->redirect('/cart');
+    }
+
+    /**
+     * Remove applied coupon code from cart.
+     */
+    public function removeCoupon(Request $request): Response
+    {
+        $cart = $this->resolveCart();
+        $result = $this->cartRepo->removeCoupon((int) $cart->id);
+
+        $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        if ($isJson) {
+            return $this->json([
+                'success' => true,
+                'message' => $result['message'],
+                'cart_summary' => $result['cart'] ?? $this->cartRepo->getCartDetails((int) $cart->id),
+            ]);
+        }
+
+        Session::flash('info', $result['message']);
+        return $this->redirect('/cart');
+    }
+
+    /**
      * Clear all items in the cart.
      */
     public function clear(Request $request): Response

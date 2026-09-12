@@ -272,10 +272,61 @@
                         </div>
 
                         <div class="summary-row" id="summary-discount-row" style="<?= $discount > 0 ? '' : 'display: none;' ?>">
-                            <span class="summary-row-label">Coupon Discount</span>
-                            <span class="summary-row-val" id="summary-discount" style="color: #34D399;">
+                            <span class="summary-row-label">
+                                Coupon Discount 
+                                <span id="summary-coupon-code" class="coupon-code-pill"><?= \App\Core\View::e($cart['coupon_code'] ?? '') ?></span>
+                            </span>
+                            <span class="summary-row-val" id="summary-discount" style="color: #34D399; font-weight: 700;">
                                 -৳<?= number_format($discount, 0) ?>
                             </span>
+                        </div>
+
+                        <!-- Coupon Application Box (PRD Section 57) -->
+                        <div class="cart-coupon-box" id="cart-coupon-box">
+                            <div class="coupon-box-header">
+                                <span class="coupon-box-title">🎟️ Have a coupon?</span>
+                            </div>
+
+                            <!-- Active Coupon State -->
+                            <div class="coupon-active-badge" id="coupon-active-badge" style="<?= !empty($cart['coupon_code']) ? 'display: flex;' : 'display: none;' ?>">
+                                <div class="coupon-badge-info">
+                                    <span class="coupon-applied-icon">✓</span>
+                                    <div>
+                                        <strong class="coupon-applied-code" id="coupon-applied-code"><?= \App\Core\View::e($cart['coupon_code'] ?? '') ?></strong>
+                                        <span class="coupon-applied-desc" id="coupon-applied-desc">
+                                            Coupon applied — You saved ৳<?= number_format($discount, 0) ?>
+                                        </span>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="button" 
+                                    class="coupon-remove-btn" 
+                                    id="btn-remove-coupon"
+                                    title="Remove Coupon"
+                                    onclick="window.Cart ? window.Cart.removeCoupon() : null"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <!-- Coupon Input Form -->
+                            <form id="form-coupon-apply" class="coupon-input-form" style="<?= empty($cart['coupon_code']) ? 'display: flex;' : 'display: none;' ?>" onsubmit="if(window.Cart) { window.Cart.applyCoupon(document.getElementById('coupon-input-code').value); } return false;">
+                                <input 
+                                    type="text" 
+                                    id="coupon-input-code" 
+                                    class="coupon-text-input" 
+                                    placeholder="ENTER CODE" 
+                                    maxlength="50"
+                                    autocomplete="off"
+                                    oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')"
+                                >
+                                <button type="submit" class="btn-apply-coupon" id="btn-apply-coupon">
+                                    <span>APPLY</span>
+                                </button>
+                            </form>
+
+                            <!-- Dynamic Feedback Message -->
+                            <div class="coupon-feedback-msg" id="coupon-feedback-msg" style="display: none;"></div>
                         </div>
 
                         <div class="summary-divider"></div>

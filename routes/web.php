@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
@@ -92,6 +93,12 @@ $router->post('/cart/remove/{id}', [CartController::class, 'remove']);
 $router->post('/api/cart/remove', [CartController::class, 'remove']);
 $router->post('/cart/clear', [CartController::class, 'clear']);
 $router->post('/api/cart/clear', [CartController::class, 'clear']);
+
+// Coupon System (Phase 07 - Step 23)
+$router->post('/cart/coupon/apply', [CartController::class, 'applyCoupon']);
+$router->post('/api/cart/coupon/apply', [CartController::class, 'applyCoupon']);
+$router->post('/cart/coupon/remove', [CartController::class, 'removeCoupon']);
+$router->post('/api/cart/coupon/remove', [CartController::class, 'removeCoupon']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [
@@ -214,6 +221,17 @@ $router->get('/admin/inventory', [InventoryController::class, 'index'], [AdminAu
 $router->post('/admin/inventory/{id}/adjust', [InventoryController::class, 'adjust'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/inventory/{id}/threshold', [InventoryController::class, 'updateThreshold'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/inventory/logs', [InventoryController::class, 'logs'], [AdminAuthMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Coupon Management (PRD Section 94)
+// ----------------------------------------------------
+$router->get('/admin/coupons', [AdminCouponController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/coupons/create', [AdminCouponController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/coupons', [AdminCouponController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/coupons/{id}/edit', [AdminCouponController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/coupons/{id}', [AdminCouponController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/coupons/{id}/delete', [AdminCouponController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/coupons/{id}/toggle-status', [AdminCouponController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 
 

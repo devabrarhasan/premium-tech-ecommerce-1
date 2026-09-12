@@ -4632,6 +4632,181 @@ img {
     margin: 18px 0;
 }
 
+/* Coupon Code Badge & Pill */
+.coupon-code-pill {
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+    color: #60A5FA;
+    background: rgba(37, 99, 235, 0.15);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+}
+
+/* Coupon UI Box (PRD Section 57) */
+.cart-coupon-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.coupon-box-header {
+    margin-bottom: 12px;
+}
+
+.coupon-box-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFF;
+    letter-spacing: -0.01em;
+}
+
+/* Active Applied Coupon State */
+.coupon-active-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.coupon-badge-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coupon-applied-icon {
+    width: 22px;
+    height: 22px;
+    background: #10B981;
+    color: #FFF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.coupon-applied-code {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #34D399;
+    font-family: monospace;
+    letter-spacing: 0.04em;
+}
+
+.coupon-applied-desc {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+}
+
+.coupon-remove-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.coupon-remove-btn:hover {
+    color: #EF4444;
+    background: rgba(239, 68, 68, 0.15);
+}
+
+/* Input Form */
+.coupon-input-form {
+    display: flex;
+    gap: 8px;
+}
+
+.coupon-text-input {
+    flex: 1;
+    height: 40px;
+    background: #0B0D10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 0 14px;
+    color: #FFF;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: monospace;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coupon-text-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.coupon-text-input::placeholder {
+    color: var(--text-muted);
+    font-family: sans-serif;
+    font-weight: 500;
+    letter-spacing: normal;
+}
+
+.btn-apply-coupon {
+    height: 40px;
+    padding: 0 18px;
+    background: var(--accent-primary);
+    border: none;
+    border-radius: 8px;
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-apply-coupon:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-apply-coupon:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.coupon-feedback-msg {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.coupon-feedback-msg.success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #34D399;
+}
+
+.coupon-feedback-msg.error {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #F87171;
+}
+
 .summary-total-row {
     display: flex;
     justify-content: space-between;

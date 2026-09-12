@@ -1970,8 +1970,28 @@
                 if (summary.discount > 0) {
                     discountRow.style.display = 'flex';
                     discountEl.textContent = `-৳${Math.round(summary.discount).toLocaleString()}`;
+                    const codeEl = document.getElementById('summary-coupon-code');
+                    if (codeEl && summary.coupon_code) codeEl.textContent = summary.coupon_code;
                 } else {
                     discountRow.style.display = 'none';
+                }
+            }
+
+            // Sync coupon input vs active coupon badge (PRD Section 57)
+            const couponActiveBadge = document.getElementById('coupon-active-badge');
+            const couponForm = document.getElementById('form-coupon-apply');
+            const couponCodeEl = document.getElementById('coupon-applied-code');
+            const couponDescEl = document.getElementById('coupon-applied-desc');
+
+            if (couponActiveBadge && couponForm) {
+                if (summary.coupon_code && summary.discount > 0) {
+                    couponActiveBadge.style.display = 'flex';
+                    couponForm.style.display = 'none';
+                    if (couponCodeEl) couponCodeEl.textContent = summary.coupon_code;
+                    if (couponDescEl) couponDescEl.textContent = `Coupon applied — You saved ৳${Math.round(summary.discount).toLocaleString()}`;
+                } else {
+                    couponActiveBadge.style.display = 'none';
+                    couponForm.style.display = 'flex';
                 }
             }
 
@@ -1993,6 +2013,123 @@
                     const toFree = Math.round(summary.amount_to_free_shipping || 0);
                     freeMsg.innerHTML = `Add <strong style="color: #60A5FA;">৳${toFree.toLocaleString()}</strong> more for <strong>FREE Delivery</strong>`;
                 }
+            }
+        },
+
+        /**
+         * Apply coupon code to cart (PRD Section 57).
+         */
+        async applyCoupon(code) {
+            const rawCode = (code || '').trim().toUpperCase();
+            const feedbackEl = document.getElementById('coupon-feedback-msg');
+            const applyBtn = document.getElementById('btn-apply-coupon');
+
+            if (!rawCode) {
+                if (feedbackEl) {
+                    feedbackEl.style.display = 'block';
+                    feedbackEl.className = 'coupon-feedback-msg error';
+                    feedbackEl.textContent = 'Please enter a coupon code.';
+                }
+                Toast.error('Please enter a coupon code.');
+                return;
+            }
+
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.classList.add('loading');
+            }
+            if (feedbackEl) {
+                feedbackEl.style.display = 'none';
+            }
+
+            try {
+                const res = await fetch('/api/cart/coupon/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ code: rawCode, coupon_code: rawCode })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (feedbackEl) {
+                        feedbackEl.style.display = 'block';
+                        feedbackEl.className = 'coupon-feedback-msg success';
+                        feedbackEl.textContent = data.message || `Coupon applied — You saved ৳${Math.round(data.discount || 0).toLocaleString()}`;
+                    }
+                    Toast.success(data.message || 'Coupon applied successfully!');
+
+                    if (data.cart_summary) {
+                        this.updateDOMSummary(data.cart_summary);
+                    }
+                } else {
+                    const errMsg = data.message || 'This coupon is invalid or expired.';
+                    if (feedbackEl) {
+                        feedbackEl.style.display = 'block';
+                        feedbackEl.className = 'coupon-feedback-msg error';
+                        feedbackEl.textContent = errMsg;
+                    }
+                    Toast.error(errMsg);
+                }
+            } catch (err) {
+                console.error('Coupon apply failed:', err);
+                if (feedbackEl) {
+                    feedbackEl.style.display = 'block';
+                    feedbackEl.className = 'coupon-feedback-msg error';
+                    feedbackEl.textContent = 'Failed to apply coupon. Please try again.';
+                }
+                Toast.error('Network error while applying coupon.');
+            } finally {
+                if (applyBtn) {
+                    applyBtn.disabled = false;
+                    applyBtn.classList.remove('loading');
+                }
+            }
+        },
+
+        /**
+         * Remove active coupon from cart.
+         */
+        async removeCoupon() {
+            const feedbackEl = document.getElementById('coupon-feedback-msg');
+            const removeBtn = document.getElementById('btn-remove-coupon');
+            const inputCode = document.getElementById('coupon-input-code');
+
+            if (removeBtn) removeBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/cart/coupon/remove', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (inputCode) inputCode.value = '';
+                    if (feedbackEl) {
+                        feedbackEl.style.display = 'none';
+                    }
+                    Toast.info(data.message || 'Coupon removed.');
+
+                    if (data.cart_summary) {
+                        this.updateDOMSummary(data.cart_summary);
+                    }
+                } else {
+                    Toast.error(data.message || 'Failed to remove coupon.');
+                }
+            } catch (err) {
+                console.error('Coupon removal failed:', err);
+                Toast.error('Network error while removing coupon.');
+            } finally {
+                if (removeBtn) removeBtn.disabled = false;
             }
         },
 
