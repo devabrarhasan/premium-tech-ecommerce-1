@@ -233,6 +233,36 @@ $router->post('/account/security/password', [AccountController::class, 'changePa
     CsrfMiddleware::class,
 ]);
 
+// Customer Product Reviews (PRD Section 72 - Step 31)
+$router->get('/account/reviews', [AccountController::class, 'reviews'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/reviews', [AccountController::class, 'storeReview'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/reviews/{id}/delete', [AccountController::class, 'deleteReview'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Notifications (PRD Section 73 - Step 31)
+$router->get('/account/notifications', [AccountController::class, 'notifications'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/notifications/{id}/read', [AccountController::class, 'markNotificationRead'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/notifications/mark-all-read', [AccountController::class, 'markAllNotificationsRead'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/notifications/{id}/delete', [AccountController::class, 'deleteNotification'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
 // ----------------------------------------------------
 // Admin Authentication & Console Routes (PRD Section 112 & 141)
 // ----------------------------------------------------

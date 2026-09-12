@@ -140,20 +140,183 @@ class ReviewRepository extends BaseRepository
      */
     public function recalculateProductRating(int $productId): void
     {
-        $sql = "UPDATE `products` p
-                JOIN (
-                    SELECT product_id, COUNT(*) as cnt, ROUND(AVG(rating), 2) as avg_rating
-                    FROM `{$this->table}`
-                    WHERE product_id = :pid1 AND status = 'approved'
-                    GROUP BY product_id
-                ) r ON p.id = r.product_id
-                SET p.rating = r.avg_rating, p.reviews_count = r.cnt
-                WHERE p.id = :pid2";
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT COUNT(*) as cnt, COALESCE(ROUND(AVG(rating), 2), 0.00) as avg_rating
+            FROM `{$this->table}`
+            WHERE product_id = :pid AND status = 'approved'
+        ");
+        $stmt->execute(['pid' => $productId]);
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $cnt = (int) ($res['cnt'] ?? 0);
+        $avg = (float) ($res['avg_rating'] ?? 0);
+
+        $upStmt = $db->prepare("
+            UPDATE `products`
+            SET rating = :avg, reviews_count = :cnt
+            WHERE id = :pid
+        ");
+        $upStmt->execute(['avg' => $avg, 'cnt' => $cnt, 'pid' => $productId]);
+    }
+
+    /**
+     * Check if a customer is eligible to review a product.
+     * PRD Section 72 & Worklog Page 19: Only customers who have purchased
+     * the delivered product can submit a review.
+     *
+     * @param int $userId
+     * @param int $productId
+     * @return bool
+     */
+    public function isCustomerEligible(int $userId, int $productId): bool
+    {
+        if ($userId <= 0 || $productId <= 0) {
+            return false;
+        }
+
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT COUNT(*) FROM `orders` o
+            JOIN `order_items` oi ON o.id = oi.order_id
+            WHERE o.user_id = :uid
+              AND oi.product_id = :pid
+              AND o.order_status = 'delivered'
+        ");
+        $stmt->execute(['uid' => $userId, 'pid' => $productId]);
+        return ((int) $stmt->fetchColumn()) > 0;
+    }
+
+    /**
+     * Check if a user has already reviewed a product.
+     *
+     * @param int $userId
+     * @param int $productId
+     * @return bool
+     */
+    public function hasUserReviewed(int $userId, int $productId): bool
+    {
+        if ($userId <= 0 || $productId <= 0) {
+            return false;
+        }
+
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT COUNT(*) FROM `{$this->table}`
+            WHERE `user_id` = :uid AND `product_id` = :pid
+        ");
+        $stmt->execute(['uid' => $userId, 'pid' => $productId]);
+        return ((int) $stmt->fetchColumn()) > 0;
+    }
+
+    /**
+     * Get all reviews submitted by a specific customer.
+     *
+     * @param int $userId
+     * @return array<Review>
+     */
+    public function getByUserId(int $userId): array
+    {
+        $sql = "SELECT r.*, p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail
+                FROM `{$this->table}` r
+                JOIN `products` p ON r.product_id = p.id
+                WHERE r.user_id = :uid
+                ORDER BY r.id DESC";
 
         $stmt = $this->getConnection()->prepare($sql);
-        $stmt->execute([
-            'pid1' => $productId,
-            'pid2' => $productId,
-        ]);
+        $stmt->execute(['uid' => $userId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Review($row), $rows);
+    }
+
+    /**
+     * Get products from delivered orders that the customer has not yet reviewed.
+     *
+     * @param int $userId
+     * @return array<array<string, mixed>>
+     */
+    public function getEligiblePendingProducts(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $sql = "SELECT DISTINCT p.id, p.name, p.slug, p.thumbnail, p.price, o.order_number, o.created_at as ordered_at
+                FROM `orders` o
+                JOIN `order_items` oi ON o.id = oi.order_id
+                JOIN `products` p ON oi.product_id = p.id
+                WHERE o.user_id = :uid
+                  AND o.order_status = 'delivered'
+                  AND p.id NOT IN (
+                      SELECT product_id FROM `{$this->table}` WHERE user_id = :uid2
+                  )
+                ORDER BY o.id DESC";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute(['uid' => $userId, 'uid2' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Delete a review for a user and recalculate rating.
+     *
+     * @param int $id
+     * @param int $userId
+     * @return bool
+     */
+    public function deleteForUser(int $id, int $userId): bool
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("SELECT product_id, status FROM `{$this->table}` WHERE `id` = :id AND `user_id` = :uid LIMIT 1");
+        $stmt->execute(['id' => $id, 'uid' => $userId]);
+        $review = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$review) {
+            return false;
+        }
+
+        $delStmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id AND `user_id` = :uid");
+        $deleted = $delStmt->execute(['id' => $id, 'uid' => $userId]);
+
+        if ($deleted && $review['status'] === 'approved') {
+            $this->recalculateProductRating((int) $review['product_id']);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Update review moderation status.
+     *
+     * @param int $id
+     * @param string $status ('approved', 'pending', 'rejected')
+     * @return bool
+     */
+    public function updateStatus(int $id, string $status): bool
+    {
+        $db = $this->getConnection();
+        $allowed = ['pending', 'approved', 'rejected'];
+        if (!in_array($status, $allowed, true)) {
+            return false;
+        }
+
+        $stmt = $db->prepare("SELECT product_id FROM `{$this->table}` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $productId = $stmt->fetchColumn();
+
+        if ($productId === false) {
+            return false;
+        }
+
+        $upStmt = $db->prepare("UPDATE `{$this->table}` SET `status` = :status, `updated_at` = NOW() WHERE `id` = :id");
+        $success = $upStmt->execute(['status' => $status, 'id' => $id]);
+
+        if ($success) {
+            $this->recalculateProductRating((int) $productId);
+        }
+
+        return $success;
     }
 }

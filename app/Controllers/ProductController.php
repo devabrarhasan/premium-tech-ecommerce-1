@@ -159,6 +159,31 @@ class ProductController extends Controller
         }
 
         $userId = Session::get('user_id');
+        $isVerified = 0;
+
+        if ($userId) {
+            // Verify eligibility (PRD Section 72 & Worklog Page 19)
+            if (!$this->reviewRepository->isCustomerEligible((int) $userId, (int) $product->id)) {
+                $msg = 'Only customers who have purchased and received this product (delivered order) are eligible to leave a review.';
+                if ($request->isAjax()) {
+                    return $this->json(['success' => false, 'message' => $msg], 403);
+                }
+                Session::flash('error', $msg);
+                return $this->redirect('/product/' . $slug . '#reviews-tab');
+            }
+
+            // Check duplicate review
+            if ($this->reviewRepository->hasUserReviewed((int) $userId, (int) $product->id)) {
+                $msg = 'You have already submitted a review for this product.';
+                if ($request->isAjax()) {
+                    return $this->json(['success' => false, 'message' => $msg], 422);
+                }
+                Session::flash('info', $msg);
+                return $this->redirect('/product/' . $slug . '#reviews-tab');
+            }
+
+            $isVerified = 1;
+        }
 
         $this->reviewRepository->submitReview([
             'product_id' => (int) $product->id,
@@ -167,7 +192,7 @@ class ProductController extends Controller
             'rating' => max(1, min(5, $rating)),
             'title' => $title,
             'comment' => $comment,
-            'is_verified_purchase' => $userId ? 1 : 0,
+            'is_verified_purchase' => $isVerified,
             'status' => 'approved',
         ]);
 

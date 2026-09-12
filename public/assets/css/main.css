@@ -8164,3 +8164,567 @@ img {
     }
 }
 
+/* ==========================================================================
+   CUSTOMER REVIEWS & NOTIFICATIONS STYLES (Phase 09 - Step 31)
+   PRD Section 72, 73 & Worklog Page 19
+   ========================================================================== */
+
+/* Unread Badge in Account Sidebar */
+.badge-unread-notif {
+    background: #EF4444 !important;
+    color: #FFF !important;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    font-weight: 700;
+}
+
+/* Section Subheading Bar */
+.section-subheading-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 20px;
+}
+
+.subheading-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFF;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.subheading-title .count-pill {
+    font-size: 11px;
+    background: rgba(37, 99, 235, 0.2);
+    color: #60A5FA;
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.subheading-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Awaiting Reviews Grid & Cards (PRD Section 72) */
+.awaiting-products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.awaiting-product-card {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s ease;
+}
+
+.awaiting-product-card:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.awaiting-prod-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    background: #0B0D10;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.awaiting-prod-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.awaiting-prod-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.awaiting-prod-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.awaiting-prod-title a {
+    color: #F3F4F6;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.awaiting-prod-title a:hover {
+    color: #3B82F6;
+}
+
+.awaiting-prod-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.order-ref-badge {
+    color: var(--text-muted);
+    font-size: 11.5px;
+}
+
+.price-tag {
+    color: #34D399;
+    font-weight: 600;
+}
+
+.awaiting-prod-action {
+    flex-shrink: 0;
+}
+
+.account-empty-inline {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+/* Star Rating Selector Form Component */
+.star-rating-selector {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.star-rating-selector input[type="radio"] {
+    display: none;
+}
+
+.star-rating-selector label {
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.2);
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.star-rating-selector label:hover,
+.star-rating-selector label:hover ~ label,
+.star-rating-selector input[type="radio"]:checked ~ label {
+    color: #FBBF24;
+    transform: scale(1.1);
+}
+
+/* Customer Submitted Reviews Listing (PRD Section 72) */
+.customer-reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.review-display-card {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: all 0.2s ease;
+}
+
+.review-display-card:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.review-card-product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+}
+
+.review-product-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.review-thumb-mini {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #0B0D10;
+    object-fit: contain;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.review-prod-details {
+    min-width: 0;
+}
+
+.review-prod-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.review-prod-title a {
+    color: #F3F4F6;
+    text-decoration: none;
+}
+
+.review-prod-title a:hover {
+    color: #3B82F6;
+}
+
+.review-date-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.badge-verified-purchase {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #34D399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Moderation Status Pills (PRD Section 72) */
+.badge-moderation {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.badge-approved {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge-pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: #F59E0B;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.badge-rejected {
+    background: rgba(239, 68, 68, 0.12);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.dot-green, .dot-amber, .dot-red {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.dot-green { background: #10B981; }
+.dot-amber { background: #F59E0B; }
+.dot-red { background: #EF4444; }
+
+.review-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.stars-gold {
+    color: #FBBF24;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.star-icon.empty {
+    color: rgba(255, 255, 255, 0.15);
+}
+
+.rating-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFF;
+}
+
+.review-headline {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #F3F4F6;
+    margin: 0 0 6px;
+}
+
+.review-comment-text {
+    font-size: 13.5px;
+    color: #D1D5DB;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.review-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-delete-review:hover {
+    color: #EF4444;
+    border-color: rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* Notifications Page Styles (PRD Section 73) */
+.title-with-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.unread-header-pill {
+    background: #EF4444;
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4);
+}
+
+.notifications-filter-bar {
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 14px;
+}
+
+.notification-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.notif-filter-pill {
+    padding: 7px 16px;
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.notif-filter-pill:hover,
+.notif-filter-pill.active {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFF;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.notification-item-card {
+    background: #12151C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: all 0.2s ease;
+}
+
+.notification-item-card.is-unread {
+    border-color: rgba(37, 99, 235, 0.4);
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.06) 0%, #12151C 100%);
+}
+
+.notification-item-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.notif-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notif-icon-wrap.type-order {
+    background: rgba(37, 99, 235, 0.15);
+    color: #3B82F6;
+}
+
+.notif-icon-wrap.type-payment {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10B981;
+}
+
+.notif-icon-wrap.type-delivery {
+    background: rgba(245, 158, 11, 0.15);
+    color: #F59E0B;
+}
+
+.notif-icon-wrap.type-promotion {
+    background: rgba(168, 85, 247, 0.15);
+    color: #C084FC;
+}
+
+.notif-icon-wrap.type-system {
+    background: rgba(156, 163, 175, 0.15);
+    color: #9CA3AF;
+}
+
+.notif-content-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 12px;
+}
+
+.notif-item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFF;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.unread-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3B82F6;
+    box-shadow: 0 0 8px #3B82F6;
+}
+
+.notif-timestamp {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.notif-message-text {
+    font-size: 13.5px;
+    color: #D1D5DB;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+.notif-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-notif-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #3B82F6;
+    text-decoration: none;
+}
+
+.btn-notif-link:hover {
+    text-decoration: underline;
+}
+
+.btn-notif-action {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-notif-action:hover {
+    color: #FFF;
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-notif-delete:hover {
+    color: #EF4444;
+    border-color: rgba(239, 68, 68, 0.3);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+@media (max-width: 768px) {
+    .awaiting-products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .review-card-product-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+

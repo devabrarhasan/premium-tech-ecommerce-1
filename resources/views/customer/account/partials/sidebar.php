@@ -16,6 +16,11 @@
     $userInitials = strtoupper(mb_substr(trim($userName), 0, 2) ?: 'C');
     $currentTab = $activeTab ?? 'dashboard';
     $wlCount = isset($wishlistCount) ? (int) $wishlistCount : 0;
+    $unreadNotifCount = isset($unreadNotificationsCount) ? (int) $unreadNotificationsCount : 0;
+    $uid = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+    if ($unreadNotifCount === 0 && $uid > 0) {
+        $unreadNotifCount = (new \App\Repositories\NotificationRepository())->getUnreadCount($uid);
+    }
 ?>
 
 <aside class="account-sidebar" aria-label="Customer Account Navigation">
@@ -140,6 +145,9 @@
                         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                     </svg>
                     <span>Notifications</span>
+                    <?php if ($unreadNotifCount > 0): ?>
+                        <span class="account-nav-pill badge-unread-notif"><?= $unreadNotifCount ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
 

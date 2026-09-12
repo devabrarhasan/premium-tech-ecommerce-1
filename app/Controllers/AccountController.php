@@ -11,7 +11,9 @@ use App\Core\Session;
 use App\Core\View;
 use App\Repositories\AddressRepository;
 use App\Repositories\CartRepository;
+use App\Repositories\NotificationRepository;
 use App\Repositories\OrderRepository;
+use App\Repositories\ReviewRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\AuthService;
@@ -24,6 +26,8 @@ class AccountController extends Controller
     private AuthService $authService;
     private CartRepository $cartRepo;
     private AddressRepository $addressRepo;
+    private ReviewRepository $reviewRepo;
+    private NotificationRepository $notificationRepo;
 
     public function __construct(
         ?OrderRepository $orderRepo = null,
@@ -31,7 +35,9 @@ class AccountController extends Controller
         ?UserRepository $userRepo = null,
         ?AuthService $authService = null,
         ?CartRepository $cartRepo = null,
-        ?AddressRepository $addressRepo = null
+        ?AddressRepository $addressRepo = null,
+        ?ReviewRepository $reviewRepo = null,
+        ?NotificationRepository $notificationRepo = null
     ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->wishlistRepo = $wishlistRepo ?? new WishlistRepository();
@@ -39,6 +45,8 @@ class AccountController extends Controller
         $this->authService = $authService ?? new AuthService();
         $this->cartRepo = $cartRepo ?? new CartRepository();
         $this->addressRepo = $addressRepo ?? new AddressRepository();
+        $this->reviewRepo = $reviewRepo ?? new ReviewRepository();
+        $this->notificationRepo = $notificationRepo ?? new NotificationRepository();
     }
 
     /**
@@ -576,6 +584,228 @@ class AccountController extends Controller
 
         Session::flash('success', 'Your password has been changed successfully.');
         return $this->redirect('/account/security');
+    }
+
+    // =========================================================================
+    // STEP 31: CUSTOMER REVIEWS (PRD Section 72 & Worklog Page 19)
+    // =========================================================================
+
+    /**
+     * Customer Reviews View (PRD Section 72: Submitted Reviews & Eligible Products).
+     */
+    public function reviews(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/reviews');
+            Session::flash('error', 'Please log in to access your product reviews.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $submittedReviews = $this->reviewRepo->getByUserId($userId);
+        $pendingProducts = $this->reviewRepo->getEligiblePendingProducts($userId);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+        $unreadNotificationsCount = $this->notificationRepo->getUnreadCount($userId);
+
+        return $this->view('customer/account/reviews', [
+            'pageTitle' => 'My Reviews & Ratings — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'submittedReviews' => $submittedReviews,
+            'pendingProducts' => $pendingProducts,
+            'wishlistCount' => $wishlistCount,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
+            'activeTab' => 'reviews',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Reviews', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Submit a Product Review from Account (PRD Section 72 & Worklog Page 19).
+     */
+    public function storeReview(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to submit a review.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
+
+        $productId = (int) $request->post('product_id', 0);
+        $rating = max(1, min(5, (int) $request->post('rating', 5)));
+        $title = trim((string) $request->post('title', ''));
+        $comment = trim((string) $request->post('comment', ''));
+
+        if ($productId <= 0 || empty($comment)) {
+            Session::flash('error', 'Please select a valid rating and write your review comments.');
+            return $this->redirect('/account/reviews');
+        }
+
+        // Strict Review Eligibility (PRD Section 72 & Worklog Page 19)
+        if (!$this->reviewRepo->isCustomerEligible($userId, $productId)) {
+            Session::flash('error', 'Only customers who have purchased and received this product (delivered order) are eligible to leave a review.');
+            return $this->redirect('/account/reviews');
+        }
+
+        // Check for duplicate review
+        if ($this->reviewRepo->hasUserReviewed($userId, $productId)) {
+            Session::flash('info', 'You have already submitted a review for this product.');
+            return $this->redirect('/account/reviews');
+        }
+
+        $this->reviewRepo->submitReview([
+            'product_id' => $productId,
+            'user_id' => $userId,
+            'customer_name' => $userName,
+            'rating' => $rating,
+            'title' => !empty($title) ? $title : null,
+            'comment' => $comment,
+            'is_verified_purchase' => 1,
+            'status' => 'approved',
+        ]);
+
+        // Send a customer notification
+        $this->notificationRepo->createNotification(
+            $userId,
+            'system',
+            'Review Published Successfully',
+            'Thank you for reviewing your purchased product! Your feedback is now live on the store.',
+            '/account/reviews'
+        );
+
+        Session::flash('success', 'Thank you! Your verified customer review has been published.');
+        return $this->redirect('/account/reviews');
+    }
+
+    /**
+     * Delete a customer\'s own review.
+     */
+    public function deleteReview(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in to delete review.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $reviewId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('review_id', 0));
+
+        $deleted = $this->reviewRepo->deleteForUser($reviewId, $userId);
+        if ($deleted) {
+            Session::flash('success', 'Your review has been removed.');
+        } else {
+            Session::flash('error', 'Review could not be found or unauthorized.');
+        }
+
+        return $this->redirect('/account/reviews');
+    }
+
+    // =========================================================================
+    // STEP 31: CUSTOMER NOTIFICATIONS (PRD Section 73 & Worklog Page 19)
+    // =========================================================================
+
+    /**
+     * Customer Notifications View (PRD Section 73).
+     */
+    public function notifications(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/notifications');
+            Session::flash('error', 'Please log in to view your notifications.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $type = $request->query('type');
+        $notifications = $this->notificationRepo->getByUserId($userId, 50, !empty($type) ? (string) $type : null);
+        $unreadCount = $this->notificationRepo->getUnreadCount($userId);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->view('customer/account/notifications', [
+            'pageTitle' => 'My Notifications — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'notifications' => $notifications,
+            'currentType' => $type ?? 'all',
+            'unreadCount' => $unreadCount,
+            'unreadNotificationsCount' => $unreadCount,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'notifications',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Notifications', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Mark a single notification as read.
+     */
+    public function markNotificationRead(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $request->isAjax() ? $this->json(['success' => false], 401) : $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $notifId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('notification_id', 0));
+
+        $this->notificationRepo->markAsRead($notifId, $userId);
+
+        if ($request->isAjax()) {
+            $unreadCount = $this->notificationRepo->getUnreadCount($userId);
+            return $this->json(['success' => true, 'unread_count' => $unreadCount]);
+        }
+
+        return $this->redirect('/account/notifications');
+    }
+
+    /**
+     * Mark all notifications for user as read.
+     */
+    public function markAllNotificationsRead(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $this->notificationRepo->markAllAsRead($userId);
+
+        Session::flash('success', 'All notifications marked as read.');
+        return $this->redirect('/account/notifications');
+    }
+
+    /**
+     * Delete a single notification.
+     */
+    public function deleteNotification(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::flash('error', 'Please log in.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $notifId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('notification_id', 0));
+
+        $this->notificationRepo->deleteForUser($notifId, $userId);
+
+        Session::flash('success', 'Notification removed.');
+        return $this->redirect('/account/notifications');
     }
 
     /**
