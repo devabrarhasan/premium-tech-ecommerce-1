@@ -1,0 +1,352 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Session;
+use App\Models\Cart;
+use App\Repositories\CartRepository;
+use App\Repositories\OrderRepository;
+use App\Repositories\UserRepository;
+use RuntimeException;
+use Throwable;
+
+class CheckoutController extends Controller
+{
+    private CartRepository $cartRepo;
+    private OrderRepository $orderRepo;
+    private UserRepository $userRepo;
+
+    public const BANGLADESH_DISTRICTS = [
+        'Dhaka', 'Gazipur', 'Narayanganj', 'Tangail', 'Kishoreganj', 'Manikganj', 'Munshiganj', 'Narsingdi',
+        'Faridpur', 'Gopalganj', 'Madaripur', 'Rajbari', 'Shariatpur', 'Chattogram', 'Cox\'s Bazar', 'Cumilla',
+        'Feni', 'Brahmanbaria', 'Chandpur', 'Noakhali', 'Lakshmipur', 'Khagrachhari', 'Rangamati', 'Bandarban',
+        'Sylhet', 'Moulvibazar', 'Habiganj', 'Sunamganj', 'Rajshahi', 'Bogura', 'Joypurhat', 'Naogaon',
+        'Natore', 'Chapainawabganj', 'Pabna', 'Sirajganj', 'Khulna', 'Jashore', 'Satkhira', 'Bagerhat',
+        'Kushtia', 'Chuadanga', 'Meherpur', 'Jhenaidah', 'Magura', 'Narail', 'Barishal', 'Bhola',
+        'Jhalokathi', 'Pirojpur', 'Barguna', 'Patuakhali', 'Rangpur', 'Dinajpur', 'Gaibandha', 'Kurigram',
+        'Lalmonirhat', 'Nilphamari', 'Panchagarh', 'Thakurgaon', 'Mymensingh', 'Jamalpur', 'Netrokona', 'Sherpur',
+    ];
+
+    public function __construct(
+        ?CartRepository $cartRepo = null,
+        ?OrderRepository $orderRepo = null,
+        ?UserRepository $userRepo = null
+    ) {
+        $this->cartRepo = $cartRepo ?? new CartRepository();
+        $this->orderRepo = $orderRepo ?? new OrderRepository();
+        $this->userRepo = $userRepo ?? new UserRepository();
+    }
+
+    /**
+     * Resolve active cart model.
+     */
+    private function resolveCart(): Cart
+    {
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        $userId = $userId !== null ? (int) $userId : null;
+        $sessionId = session_id() ?: null;
+
+        return $this->cartRepo->getOrCreateCart($userId, $sessionId);
+    }
+
+    /**
+     * Display Single-Page Checkout view (PRD Section 58 & Worklog Step 24).
+     */
+    public function index(Request $request): Response
+    {
+        $cart = $this->resolveCart();
+        $cartDetails = $this->cartRepo->getCartDetails((int) $cart->id);
+
+        if (!empty($cartDetails['is_empty'])) {
+            Session::flash('warning', 'Your shopping cart is empty. Please add products before checking out.');
+            return $this->redirect('/cart');
+        }
+
+        if (!empty($cartDetails['has_stock_issues'])) {
+            Session::flash('error', 'Some items in your cart have stock availability issues. Please review your cart.');
+            return $this->redirect('/cart');
+        }
+
+        // Customer Prefill Data
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        $prefill = [
+            'name' => '',
+            'email' => '',
+            'phone' => '',
+            'address' => '',
+            'district' => 'Dhaka',
+            'area' => '',
+            'customer_notes' => '',
+        ];
+
+        if ($userId) {
+            $user = $this->userRepo->find((int) $userId);
+            if ($user) {
+                $prefill['name'] = (string) $user->name;
+                $prefill['email'] = (string) $user->email;
+                $prefill['phone'] = (string) ($user->phone ?? '');
+            }
+        }
+
+        $flashOld = Session::getFlash('old_checkout') ?? [];
+        if (is_array($flashOld) && !empty($flashOld)) {
+            $prefill = array_merge($prefill, $flashOld);
+        }
+
+        $selectedDistrict = !empty($prefill['district']) ? (string) $prefill['district'] : 'Dhaka';
+        $shipping = $this->orderRepo->calculateShipping((float) $cartDetails['subtotal'], $selectedDistrict);
+        $cartDetails['shipping'] = $shipping;
+        $cartDetails['total'] = max(0.00, round((float) $cartDetails['subtotal'] - (float) $cartDetails['discount'] + $shipping, 2));
+
+        return $this->view('customer/checkout/index', [
+            'pageTitle' => 'Secure Checkout — ' . config('app.name', 'TechStore'),
+            'cart' => $cartDetails,
+            'districts' => self::BANGLADESH_DISTRICTS,
+            'prefill' => $prefill,
+            'selectedDistrict' => $selectedDistrict,
+            'errors' => Session::getFlash('checkout_errors') ?? [],
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Cart', 'url' => '/cart'],
+                ['name' => 'Checkout', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Recalculate shipping and grand total dynamically via AJAX when delivery district changes.
+     */
+    public function calculateSummary(Request $request): Response
+    {
+        $cart = $this->resolveCart();
+        $cartDetails = $this->cartRepo->getCartDetails((int) $cart->id);
+
+        if (!empty($cartDetails['is_empty'])) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Cart is empty.',
+            ], 400);
+        }
+
+        $district = (string) ($request->input('district') ?? 'Dhaka');
+        $subtotal = (float) $cartDetails['subtotal'];
+        $discount = (float) $cartDetails['discount'];
+        $shipping = $this->orderRepo->calculateShipping($subtotal, $district);
+        $total = max(0.00, round($subtotal - $discount + $shipping, 2));
+
+        return $this->json([
+            'success' => true,
+            'subtotal' => $subtotal,
+            'formatted_subtotal' => '৳' . number_format($subtotal, 0),
+            'shipping' => $shipping,
+            'formatted_shipping' => $shipping > 0 ? '৳' . number_format($shipping, 0) : 'Free',
+            'discount' => $discount,
+            'formatted_discount' => $discount > 0 ? '-৳' . number_format($discount, 0) : '৳0',
+            'coupon_code' => $cartDetails['coupon_code'],
+            'total' => $total,
+            'formatted_total' => '৳' . number_format($total, 0),
+            'district' => $district,
+        ]);
+    }
+
+    /**
+     * Process checkout submission with strict server-side validation (PRD Section 59).
+     */
+    public function process(Request $request): Response
+    {
+        $isAjax = $request->isAjax() || $request->isJson() || str_starts_with($request->uri(), '/api/');
+        $cart = $this->resolveCart();
+        $cartDetails = $this->cartRepo->getCartDetails((int) $cart->id);
+
+        if (!empty($cartDetails['is_empty'])) {
+            if ($isAjax) {
+                return $this->json(['success' => false, 'message' => 'Your cart is empty.'], 400);
+            }
+            Session::flash('warning', 'Your shopping cart is empty.');
+            return $this->redirect('/cart');
+        }
+
+        // 1. Gather Inputs
+        $customerName = trim((string) $request->input('customer_name', ''));
+        $customerEmail = strtolower(trim((string) $request->input('customer_email', '')));
+        $customerPhone = trim((string) $request->input('customer_phone', ''));
+        $shippingAddress = trim((string) $request->input('shipping_address', ''));
+        $shippingDistrict = trim((string) $request->input('shipping_district', ''));
+        $shippingArea = trim((string) $request->input('shipping_area', ''));
+        $shippingDivision = trim((string) $request->input('shipping_division', ''));
+        $paymentMethod = strtolower(trim((string) $request->input('payment_method', 'zinipay')));
+        $customerNotes = trim((string) $request->input('customer_notes', ''));
+
+        // 2. Strict Server-Side Validation (PRD Section 59)
+        $errors = [];
+
+        if ($customerName === '') {
+            $errors['customer_name'] = 'Full name is required.';
+        } elseif (mb_strlen($customerName) < 2) {
+            $errors['customer_name'] = 'Full name must be at least 2 characters.';
+        } elseif (mb_strlen($customerName) > 100) {
+            $errors['customer_name'] = 'Full name cannot exceed 100 characters.';
+        }
+
+        if ($customerEmail === '') {
+            $errors['customer_email'] = 'Email address is required.';
+        } elseif (!filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+            $errors['customer_email'] = 'Please enter a valid email address.';
+        }
+
+        // Bangladeshi Phone Validation: 01XXXXXXXXX or +8801XXXXXXXXX
+        $cleanPhone = preg_replace('/[\s\-]/', '', $customerPhone);
+        if ($cleanPhone === '') {
+            $errors['customer_phone'] = 'Phone number is required.';
+        } elseif (!preg_match('/^(?:\+?880|0)1[3-9]\d{8}$/', $cleanPhone)) {
+            $errors['customer_phone'] = 'Please enter a valid Bangladeshi phone number (e.g. 017XXXXXXXX).';
+        }
+
+        if ($shippingAddress === '') {
+            $errors['shipping_address'] = 'Street delivery address is required.';
+        } elseif (mb_strlen($shippingAddress) < 5) {
+            $errors['shipping_address'] = 'Please provide a complete street delivery address (minimum 5 characters).';
+        }
+
+        if ($shippingDistrict === '') {
+            $errors['shipping_district'] = 'Please select a delivery district.';
+        }
+
+        if (!in_array($paymentMethod, ['zinipay', 'cod'], true)) {
+            $errors['payment_method'] = 'Please choose a valid payment method (ZiniPay Escrow or Cash on Delivery).';
+        }
+
+        // Return validation errors if any
+        if (!empty($errors)) {
+            if ($isAjax) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Please check the entered information and resolve the highlighted errors.',
+                    'errors' => $errors,
+                ], 422);
+            }
+
+            Session::flash('checkout_errors', $errors);
+            Session::flash('old_checkout', [
+                'name' => $customerName,
+                'email' => $customerEmail,
+                'phone' => $customerPhone,
+                'address' => $shippingAddress,
+                'district' => $shippingDistrict,
+                'area' => $shippingArea,
+                'customer_notes' => $customerNotes,
+            ]);
+            Session::flash('error', 'Please resolve the highlighted checkout errors.');
+            return $this->redirect('/checkout');
+        }
+
+        // 3. Atomically Create Order
+        try {
+            $userId = Session::get('user_id') ?? Session::get('customer_id');
+            $userId = $userId !== null ? (int) $userId : null;
+
+            $result = $this->orderRepo->createOrderFromCart(
+                (int) $cart->id,
+                [
+                    'name' => $customerName,
+                    'email' => $customerEmail,
+                    'phone' => $cleanPhone,
+                    'user_id' => $userId,
+                ],
+                [
+                    'address' => $shippingAddress,
+                    'district' => $shippingDistrict,
+                    'area' => $shippingArea,
+                    'division' => $shippingDivision,
+                ],
+                $paymentMethod,
+                $customerNotes !== '' ? $customerNotes : null
+            );
+
+            $orderNumber = $result['order_number'];
+            Session::set('last_order_number', $orderNumber);
+            Session::set('cart_count', 0);
+
+            $redirectUrl = '/order-success/' . urlencode($orderNumber);
+
+            if ($isAjax) {
+                return $this->json([
+                    'success' => true,
+                    'message' => 'Order placed successfully.',
+                    'order_number' => $orderNumber,
+                    'payment_method' => $paymentMethod,
+                    'redirect' => $redirectUrl,
+                ]);
+            }
+
+            Session::flash('success', 'Your order has been placed successfully!');
+            return $this->redirect($redirectUrl);
+        } catch (RuntimeException $re) {
+            if ($isAjax) {
+                return $this->json([
+                    'success' => false,
+                    'message' => $re->getMessage(),
+                ], 400);
+            }
+
+            Session::flash('error', $re->getMessage());
+            Session::flash('old_checkout', [
+                'name' => $customerName,
+                'email' => $customerEmail,
+                'phone' => $customerPhone,
+                'address' => $shippingAddress,
+                'district' => $shippingDistrict,
+                'area' => $shippingArea,
+                'customer_notes' => $customerNotes,
+            ]);
+            return $this->redirect('/checkout');
+        } catch (Throwable $e) {
+            error_log("[CheckoutController::process] Unexpected error: " . $e->getMessage());
+
+            if ($isAjax) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'An unexpected server error occurred while processing your order. Please try again.',
+                ], 500);
+            }
+
+            Session::flash('error', 'Unable to complete your order at this time. Please try again.');
+            return $this->redirect('/checkout');
+        }
+    }
+
+    /**
+     * Display Order Success view (PRD Section 62).
+     */
+    public function success(Request $request, ?string $orderNumber = null): Response
+    {
+        if ($orderNumber === null || trim($orderNumber) === '') {
+            $orderNumber = (string) ($request->input('order_number') ?? Session::get('last_order_number') ?? '');
+        }
+
+        $orderNumber = trim($orderNumber);
+        if ($orderNumber === '') {
+            return $this->redirect('/shop');
+        }
+
+        $order = $this->orderRepo->findByOrderNumber($orderNumber);
+
+        if (!$order) {
+            Session::flash('error', 'Order not found or invalid order number.');
+            return $this->redirect('/shop');
+        }
+
+        return $this->view('customer/checkout/success', [
+            'pageTitle' => 'Order Confirmed — ' . config('app.name', 'TechStore'),
+            'order' => $order,
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'Order Confirmed', 'url' => null],
+            ],
+        ]);
+    }
+}

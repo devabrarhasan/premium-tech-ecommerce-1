@@ -22,6 +22,7 @@ use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
 use App\Controllers\CartController;
+use App\Controllers\CheckoutController;
 use App\Controllers\CompareController;
 use App\Controllers\RecentlyViewedController;
 use App\Controllers\WishlistController;
@@ -99,6 +100,14 @@ $router->post('/cart/coupon/apply', [CartController::class, 'applyCoupon']);
 $router->post('/api/cart/coupon/apply', [CartController::class, 'applyCoupon']);
 $router->post('/cart/coupon/remove', [CartController::class, 'removeCoupon']);
 $router->post('/api/cart/coupon/remove', [CartController::class, 'removeCoupon']);
+
+// Checkout & Order Placement (Phase 07 - Step 24)
+$router->get('/checkout', [CheckoutController::class, 'index']);
+$router->post('/checkout', [CheckoutController::class, 'process']);
+$router->post('/api/checkout', [CheckoutController::class, 'process']);
+$router->post('/api/checkout/calculate', [CheckoutController::class, 'calculateSummary']);
+$router->get('/order-success/{orderNumber}', [CheckoutController::class, 'success']);
+$router->get('/order-success', [CheckoutController::class, 'success']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [

@@ -1,0 +1,459 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
+use PDO;
+use RuntimeException;
+
+class OrderRepository extends BaseRepository
+{
+    protected string $table = 'orders';
+    protected ?string $modelClass = Order::class;
+
+    /**
+     * Create an order atomically from an active cart.
+     *
+     * @param int $cartId
+     * @param array $customerData ['name' => string, 'email' => string, 'phone' => string, 'user_id' => ?int]
+     * @param array $deliveryData ['address' => string, 'district' => string, 'area' => ?string, 'division' => ?string]
+     * @param string $paymentMethod 'zinipay' | 'cod'
+     * @param string|null $customerNotes
+     * @return array
+     * @throws RuntimeException
+     */
+    public function createOrderFromCart(
+        int $cartId,
+        array $customerData,
+        array $deliveryData,
+        string $paymentMethod,
+        ?string $customerNotes = null
+    ): array {
+        $db = $this->getConnection();
+        $db->beginTransaction();
+
+        try {
+            // 1. Fetch Cart Record
+            $cartStmt = $db->prepare("SELECT * FROM `carts` WHERE `id` = :id FOR UPDATE");
+            $cartStmt->execute(['id' => $cartId]);
+            $cart = $cartStmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$cart) {
+                throw new RuntimeException("Cart session not found.");
+            }
+
+            // 2. Fetch Cart Items with Product & Variant Data
+            $itemsStmt = $db->prepare(
+                "SELECT ci.id, ci.cart_id, ci.product_id, ci.variant_id, ci.quantity, ci.price,
+                        p.name AS product_name, p.sku AS product_sku, p.thumbnail AS product_thumbnail,
+                        p.stock AS product_stock, p.status AS product_status,
+                        pv.name AS variant_name, pv.sku AS variant_sku, pv.stock AS variant_stock
+                 FROM `cart_items` ci
+                 JOIN `products` p ON ci.product_id = p.id
+                 LEFT JOIN `product_variants` pv ON ci.variant_id = pv.id
+                 WHERE ci.cart_id = :cart_id
+                 ORDER BY ci.id ASC
+                 FOR UPDATE"
+            );
+            $itemsStmt->execute(['cart_id' => $cartId]);
+            $cartItems = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (empty($cartItems)) {
+                throw new RuntimeException("Your cart is empty. Please add products before checking out.");
+            }
+
+            // 3. Real-time Stock and Status Verification
+            $subtotal = 0.00;
+            foreach ($cartItems as $item) {
+                $qty = (int) $item['quantity'];
+                $itemPrice = (float) $item['price'];
+                $subtotal += round($itemPrice * $qty, 2);
+
+                if (($item['product_status'] ?? '') !== 'published') {
+                    throw new RuntimeException("Product '{$item['product_name']}' is no longer available.");
+                }
+
+                $availableStock = $item['variant_id'] !== null
+                    ? (int) ($item['variant_stock'] ?? 0)
+                    : (int) ($item['product_stock'] ?? 0);
+
+                if ($availableStock <= 0) {
+                    throw new RuntimeException("Product '{$item['product_name']}' is currently out of stock.");
+                }
+
+                if ($qty > $availableStock) {
+                    throw new RuntimeException("Only {$availableStock} units of '{$item['product_name']}' are currently available in stock.");
+                }
+            }
+
+            // 4. Calculate Shipping
+            $district = trim((string) ($deliveryData['district'] ?? ''));
+            $shippingCost = $this->calculateShipping($subtotal, $district);
+
+            // 5. Coupon Verification & Calculation
+            $couponCode = !empty($cart['coupon_code']) ? trim((string) $cart['coupon_code']) : null;
+            $discountAmount = 0.00;
+            $couponModel = null;
+
+            if ($couponCode !== null) {
+                $couponRepo = new CouponRepository($db);
+                $userId = !empty($customerData['user_id']) ? (int) $customerData['user_id'] : null;
+                $couponValidation = $couponRepo->validateAndCalculate($couponCode, $subtotal, $userId);
+
+                if ($couponValidation['valid']) {
+                    $discountAmount = (float) $couponValidation['discount'];
+                    $couponModel = $couponValidation['coupon'];
+                } else {
+                    // Coupon no longer meets criteria
+                    $couponCode = null;
+                    $discountAmount = 0.00;
+                }
+            }
+
+            $taxAmount = 0.00; // Inclusive in BDT tech pricing
+            $totalAmount = max(0.00, round($subtotal - $discountAmount + $shippingCost + $taxAmount, 2));
+
+            // 6. Generate Unique Order Number
+            $orderNumber = $this->generateUniqueOrderNumber();
+
+            // 7. Initial Status based on Payment Method
+            $paymentMethod = in_array(strtolower($paymentMethod), ['zinipay', 'cod'], true)
+                ? strtolower($paymentMethod)
+                : 'zinipay';
+
+            if ($paymentMethod === 'cod') {
+                $paymentStatus = 'pending';
+                $orderStatus = 'confirmed'; // Cash on Delivery is confirmed for processing
+            } else {
+                $paymentStatus = 'pending';
+                $orderStatus = 'pending'; // ZiniPay awaits gateway redirect and verification
+            }
+
+            $userId = !empty($customerData['user_id']) ? (int) $customerData['user_id'] : null;
+
+            // 8. Insert Order Record
+            $insertOrderSql = "INSERT INTO `orders` (
+                `order_number`, `user_id`, `customer_name`, `customer_email`, `customer_phone`,
+                `shipping_address`, `shipping_area`, `shipping_district`, `shipping_division`,
+                `subtotal`, `discount_amount`, `coupon_code`, `shipping_cost`, `tax_amount`, `total_amount`,
+                `payment_method`, `payment_status`, `order_status`, `customer_notes`, `placed_at`,
+                `created_at`, `updated_at`
+            ) VALUES (
+                :order_number, :user_id, :customer_name, :customer_email, :customer_phone,
+                :shipping_address, :shipping_area, :shipping_district, :shipping_division,
+                :subtotal, :discount_amount, :coupon_code, :shipping_cost, :tax_amount, :total_amount,
+                :payment_method, :payment_status, :order_status, :customer_notes, NOW(),
+                NOW(), NOW()
+            )";
+
+            $orderStmt = $db->prepare($insertOrderSql);
+            $orderStmt->execute([
+                'order_number' => $orderNumber,
+                'user_id' => $userId,
+                'customer_name' => trim((string) $customerData['name']),
+                'customer_email' => strtolower(trim((string) $customerData['email'])),
+                'customer_phone' => trim((string) $customerData['phone']),
+                'shipping_address' => trim((string) $deliveryData['address']),
+                'shipping_area' => !empty($deliveryData['area']) ? trim((string) $deliveryData['area']) : null,
+                'shipping_district' => $district,
+                'shipping_division' => !empty($deliveryData['division']) ? trim((string) $deliveryData['division']) : null,
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountAmount,
+                'coupon_code' => $couponCode,
+                'shipping_cost' => $shippingCost,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentStatus,
+                'order_status' => $orderStatus,
+                'customer_notes' => !empty($customerNotes) ? trim((string) $customerNotes) : null,
+            ]);
+
+            $orderId = (int) $db->lastInsertId();
+
+            // 9. Snapshot Order Items
+            $itemInsertStmt = $db->prepare(
+                "INSERT INTO `order_items` (
+                    `order_id`, `product_id`, `variant_id`, `product_name`, `sku`,
+                    `price`, `variant_info`, `quantity`, `subtotal`, `thumbnail`, `created_at`
+                ) VALUES (
+                    :order_id, :product_id, :variant_id, :product_name, :sku,
+                    :price, :variant_info, :quantity, :subtotal, :thumbnail, NOW()
+                )"
+            );
+
+            foreach ($cartItems as $ci) {
+                $itemQty = (int) $ci['quantity'];
+                $itemPrice = (float) $ci['price'];
+                $itemSubtotal = round($itemPrice * $itemQty, 2);
+                $sku = !empty($ci['variant_sku']) ? (string) $ci['variant_sku'] : (string) $ci['product_sku'];
+                $variantInfo = !empty($ci['variant_name']) ? (string) $ci['variant_name'] : null;
+
+                $itemInsertStmt->execute([
+                    'order_id' => $orderId,
+                    'product_id' => (int) $ci['product_id'],
+                    'variant_id' => !empty($ci['variant_id']) ? (int) $ci['variant_id'] : null,
+                    'product_name' => (string) $ci['product_name'],
+                    'sku' => $sku,
+                    'price' => $itemPrice,
+                    'variant_info' => $variantInfo,
+                    'quantity' => $itemQty,
+                    'subtotal' => $itemSubtotal,
+                    'thumbnail' => !empty($ci['product_thumbnail']) ? (string) $ci['product_thumbnail'] : null,
+                ]);
+
+                // 10. Stock Deduction for Confirmed Orders (e.g. Cash on Delivery)
+                if ($orderStatus === 'confirmed') {
+                    $this->deductStock(
+                        $db,
+                        (int) $ci['product_id'],
+                        !empty($ci['variant_id']) ? (int) $ci['variant_id'] : null,
+                        $itemQty,
+                        $orderId,
+                        $orderNumber
+                    );
+                }
+            }
+
+            // 11. Initial Audit History Log
+            $historyStmt = $db->prepare(
+                "INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `notified_customer`, `created_at`)
+                 VALUES (:order_id, :status, :notes, 0, NOW())"
+            );
+            $historyStmt->execute([
+                'order_id' => $orderId,
+                'status' => $orderStatus,
+                'notes' => $paymentMethod === 'cod'
+                    ? "Order placed via Cash on Delivery. Order confirmed."
+                    : "Order placed. Awaiting ZiniPay payment verification.",
+            ]);
+
+            // 12. Record Coupon Redemption
+            if ($couponCode !== null && $couponModel !== null) {
+                $couponUsageStmt = $db->prepare(
+                    "INSERT INTO `coupon_usages` (`coupon_id`, `user_id`, `order_id`, `discount_amount`, `used_at`)
+                     VALUES (:coupon_id, :user_id, :order_id, :discount_amount, NOW())"
+                );
+                $couponUsageStmt->execute([
+                    'coupon_id' => (int) $couponModel->id,
+                    'user_id' => $userId,
+                    'order_id' => $orderId,
+                    'discount_amount' => $discountAmount,
+                ]);
+
+                $incCouponStmt = $db->prepare("UPDATE `coupons` SET `used_count` = `used_count` + 1 WHERE `id` = :id");
+                $incCouponStmt->execute(['id' => (int) $couponModel->id]);
+            }
+
+            // 13. Clear Cart Items and Reset Cart Coupon
+            $clearItemsStmt = $db->prepare("DELETE FROM `cart_items` WHERE `cart_id` = :cart_id");
+            $clearItemsStmt->execute(['cart_id' => $cartId]);
+
+            $resetCartStmt = $db->prepare("UPDATE `carts` SET `coupon_code` = NULL, `discount_amount` = 0.00, `updated_at` = NOW() WHERE `id` = :id");
+            $resetCartStmt->execute(['id' => $cartId]);
+
+            $db->commit();
+
+            return [
+                'success' => true,
+                'order_id' => $orderId,
+                'order_number' => $orderNumber,
+                'order' => $this->findById($orderId),
+            ];
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw new RuntimeException($e->getMessage(), (int) $e->getCode(), $e);
+        }
+    }
+
+    /**
+     * Calculate delivery fee based on order subtotal and destination district.
+     */
+    public function calculateShipping(float $subtotal, string $district): float
+    {
+        $freeThreshold = (float) config('shipping.free_threshold', 50000.00);
+        if ($subtotal > 0 && $subtotal >= $freeThreshold) {
+            return 0.00;
+        }
+
+        $insideDhaka = (float) config('shipping.inside_dhaka', 60.00);
+        $outsideDhaka = (float) config('shipping.outside_dhaka', 120.00);
+
+        if (strcasecmp(trim($district), 'Dhaka') === 0) {
+            return $insideDhaka;
+        }
+
+        return $outsideDhaka;
+    }
+
+    /**
+     * Deduct inventory stock and record audit log.
+     */
+    public function deductStock(
+        PDO $db,
+        int $productId,
+        ?int $variantId,
+        int $quantity,
+        int $orderId,
+        string $orderNumber
+    ): void {
+        // Deduct Variant Stock if exists
+        if ($variantId !== null) {
+            $vStmt = $db->prepare("SELECT `stock` FROM `product_variants` WHERE `id` = :vid FOR UPDATE");
+            $vStmt->execute(['vid' => $variantId]);
+            $prevVarStock = (int) $vStmt->fetchColumn();
+            $newVarStock = max(0, $prevVarStock - $quantity);
+
+            $updVar = $db->prepare("UPDATE `product_variants` SET `stock` = :stock WHERE `id` = :vid");
+            $updVar->execute(['stock' => $newVarStock, 'vid' => $variantId]);
+        }
+
+        // Deduct Product Stock
+        $pStmt = $db->prepare("SELECT `stock` FROM `products` WHERE `id` = :pid FOR UPDATE");
+        $pStmt->execute(['pid' => $productId]);
+        $prevProdStock = (int) $pStmt->fetchColumn();
+        $newProdStock = max(0, $prevProdStock - $quantity);
+
+        $updProd = $db->prepare("UPDATE `products` SET `stock` = :stock WHERE `id` = :pid");
+        $updProd->execute(['stock' => $newProdStock, 'pid' => $productId]);
+
+        // Deduct in Inventory table
+        $invSql = "SELECT `quantity` FROM `inventory` WHERE `product_id` = :pid";
+        $invParams = ['pid' => $productId];
+        if ($variantId !== null) {
+            $invSql .= " AND `variant_id` = :vid";
+            $invParams['vid'] = $variantId;
+        } else {
+            $invSql .= " AND `variant_id` IS NULL";
+        }
+        $invStmt = $db->prepare($invSql . " FOR UPDATE");
+        $invStmt->execute($invParams);
+        $prevInvStock = $invStmt->fetchColumn();
+
+        if ($prevInvStock !== false) {
+            $prevStockInt = (int) $prevInvStock;
+            $newStockInt = max(0, $prevStockInt - $quantity);
+            $invStatus = $newStockInt <= 0 ? 'out_of_stock' : ($newStockInt <= 5 ? 'low_stock' : 'in_stock');
+
+            $updInvSql = "UPDATE `inventory` SET `quantity` = :qty, `status` = :status, `updated_at` = NOW() WHERE `product_id` = :pid";
+            $updInvParams = ['qty' => $newStockInt, 'status' => $invStatus, 'pid' => $productId];
+            if ($variantId !== null) {
+                $updInvSql .= " AND `variant_id` = :vid";
+                $updInvParams['vid'] = $variantId;
+            } else {
+                $updInvSql .= " AND `variant_id` IS NULL";
+            }
+            $updInv = $db->prepare($updInvSql);
+            $updInv->execute($updInvParams);
+        } else {
+            $prevStockInt = $prevProdStock;
+            $newStockInt = $newProdStock;
+        }
+
+        // Insert inventory log entry
+        $logStmt = $db->prepare(
+            "INSERT INTO `inventory_logs` (
+                `product_id`, `variant_id`, `order_id`, `change_type`,
+                `quantity_change`, `previous_stock`, `current_stock`, `reason`, `created_at`
+            ) VALUES (
+                :product_id, :variant_id, :order_id, 'sale',
+                :quantity_change, :previous_stock, :current_stock, :reason, NOW()
+            )"
+        );
+        $logStmt->execute([
+            'product_id' => $productId,
+            'variant_id' => $variantId,
+            'order_id' => $orderId,
+            'quantity_change' => -$quantity,
+            'previous_stock' => $prevStockInt,
+            'current_stock' => $newStockInt,
+            'reason' => "Order #{$orderNumber} placement",
+        ]);
+    }
+
+    /**
+     * Find order by unique order number including order items.
+     */
+    public function findByOrderNumber(string $orderNumber): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `order_number` = :order_number LIMIT 1");
+        $stmt->execute(['order_number' => $orderNumber]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return null;
+        }
+
+        $itemsStmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :order_id ORDER BY `id` ASC");
+        $itemsStmt->execute(['order_id' => (int) $order['id']]);
+        $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $histStmt = $db->prepare("SELECT * FROM `order_status_history` WHERE `order_id` = :order_id ORDER BY `created_at` ASC");
+        $histStmt->execute(['order_id' => (int) $order['id']]);
+        $order['history'] = $histStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $order;
+    }
+
+    /**
+     * Find order by ID including order items.
+     */
+    public function findById(int $id): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return null;
+        }
+
+        $itemsStmt = $db->prepare("SELECT * FROM `order_items` WHERE `order_id` = :order_id ORDER BY `id` ASC");
+        $itemsStmt->execute(['order_id' => $id]);
+        $order['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $order;
+    }
+
+    /**
+     * Retrieve orders for a specific customer user ID.
+     */
+    public function getOrdersByUser(int $userId, int $limit = 20, int $offset = 0): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare(
+            "SELECT * FROM `orders`
+             WHERE `user_id` = :user_id
+             ORDER BY `placed_at` DESC
+             LIMIT {$limit} OFFSET {$offset}"
+        );
+        $stmt->execute(['user_id' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Generate a unique order number conforming to PRD specifications (e.g. ORD-TN-10245).
+     */
+    protected function generateUniqueOrderNumber(): string
+    {
+        $db = $this->getConnection();
+        $checkStmt = $db->prepare("SELECT COUNT(*) FROM `orders` WHERE `order_number` = :num");
+
+        do {
+            $randomPart = (string) mt_rand(10000, 99999);
+            $orderNumber = "ORD-TN-{$randomPart}";
+            $checkStmt->execute(['num' => $orderNumber]);
+            $exists = (int) $checkStmt->fetchColumn() > 0;
+        } while ($exists);
+
+        return $orderNumber;
+    }
+}

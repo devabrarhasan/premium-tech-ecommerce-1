@@ -1,0 +1,172 @@
+<?php
+    /**
+     * Customer Order Confirmed View (Phase 07 - Step 24 & PRD Section 62)
+     * Single Source of Truth: PRD Section 62 (Checkmark, Order Confirmed, Order #TN-XXXXX, Total, Track Order, Continue Shopping)
+     * 
+     * @var array $order
+     * @var array $breadcrumbs
+     * @var string $pageTitle
+     */
+    use App\Core\View;
+
+    $orderNumber = $order['order_number'] ?? '';
+    // Display format: Order #TN-10245
+    $displayOrderNum = str_replace('ORD-', '', $orderNumber);
+    $totalAmount = (float) ($order['total_amount'] ?? 0);
+    $subtotal = (float) ($order['subtotal'] ?? 0);
+    $shippingCost = (float) ($order['shipping_cost'] ?? 0);
+    $discountAmount = (float) ($order['discount_amount'] ?? 0);
+    $paymentMethod = $order['payment_method'] ?? 'zinipay';
+    $paymentStatus = $order['payment_status'] ?? 'pending';
+    $orderStatus = $order['order_status'] ?? 'pending';
+    $items = $order['items'] ?? [];
+?>
+
+<div class="order-success-page">
+    <div class="container">
+
+        <!-- Breadcrumbs -->
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <ol class="breadcrumb-list">
+                <?php foreach ($breadcrumbs as $crumb): ?>
+                    <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
+                        <?php if ($crumb['url'] !== null): ?>
+                            <a href="<?= View::e($crumb['url']) ?>"><?= View::e($crumb['name']) ?></a>
+                        <?php else: ?>
+                            <span><?= View::e($crumb['name']) ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+
+        <div class="order-success-container">
+            
+            <!-- Radiant Success Icon -->
+            <div class="order-success-icon-wrap">
+                <div class="order-success-glow"></div>
+                <div class="order-success-circle">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Header Titles -->
+            <h1 class="order-success-title">Order Confirmed</h1>
+            <p class="order-success-subtitle">Thank you for your purchase. We have received your order and our logistics team is preparing it for dispatch.</p>
+
+            <!-- Order Reference Card -->
+            <div class="order-meta-card">
+                <div class="order-meta-grid">
+                    <div class="order-meta-item">
+                        <span class="meta-label">Order Reference</span>
+                        <span class="meta-value order-id-highlight">Order #<?= View::e($displayOrderNum) ?></span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="meta-label">Grand Total</span>
+                        <span class="meta-value total-highlight">৳<?= number_format($totalAmount, 0) ?></span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="meta-label">Payment Method</span>
+                        <span class="meta-value">
+                            <?= $paymentMethod === 'cod' ? 'Cash on Delivery' : 'ZiniPay Escrow Gateway' ?>
+                        </span>
+                    </div>
+                    <div class="order-meta-item">
+                        <span class="meta-label">Order Status</span>
+                        <span class="order-status-badge status-<?= View::e($orderStatus) ?>">
+                            <?= ucfirst($orderStatus) ?>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery & Details Breakdown -->
+            <div class="order-details-card">
+                <div class="order-details-split">
+                    
+                    <!-- Left: Delivery Address -->
+                    <div class="order-delivery-info">
+                        <h3 class="card-mini-title">Delivery Destination</h3>
+                        <p class="customer-name-bold"><?= View::e($order['customer_name']) ?></p>
+                        <p class="delivery-address-text"><?= View::e($order['shipping_address']) ?></p>
+                        <p class="delivery-location-text">
+                            <?= !empty($order['shipping_area']) ? View::e($order['shipping_area']) . ', ' : '' ?>
+                            <?= View::e($order['shipping_district']) ?>, Bangladesh
+                        </p>
+                        <p class="delivery-contact-text">
+                            <span>📞 <?= View::e($order['customer_phone']) ?></span> &bull; 
+                            <span>✉️ <?= View::e($order['customer_email']) ?></span>
+                        </p>
+                    </div>
+
+                    <!-- Right: Line Items Snapshot -->
+                    <div class="order-items-summary">
+                        <h3 class="card-mini-title">Purchased Items (<?= count($items) ?>)</h3>
+                        <div class="order-summary-items-list">
+                            <?php foreach ($items as $item): ?>
+                                <div class="order-summary-item-row">
+                                    <div class="summary-item-left">
+                                        <span class="summary-item-qty"><?= (int) $item['quantity'] ?>×</span>
+                                        <div class="summary-item-text">
+                                            <span class="summary-item-name"><?= View::e($item['product_name']) ?></span>
+                                            <?php if (!empty($item['variant_info'])): ?>
+                                                <span class="summary-item-variant"><?= View::e($item['variant_info']) ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <span class="summary-item-price">৳<?= number_format((float) $item['subtotal'], 0) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <!-- Mini Financial Summary -->
+                        <div class="order-mini-financials">
+                            <div class="mini-fin-row">
+                                <span>Subtotal</span>
+                                <span>৳<?= number_format($subtotal, 0) ?></span>
+                            </div>
+                            <?php if ($discountAmount > 0): ?>
+                                <div class="mini-fin-row text-success">
+                                    <span>Discount (<?= View::e($order['coupon_code'] ?? '') ?>)</span>
+                                    <span>-৳<?= number_format($discountAmount, 0) ?></span>
+                                </div>
+                            <?php endif; ?>
+                            <div class="mini-fin-row">
+                                <span>Shipping</span>
+                                <span><?= $shippingCost > 0 ? '৳' . number_format($shippingCost, 0) : 'Free' ?></span>
+                            </div>
+                            <div class="mini-fin-row grand-total-row">
+                                <strong>Total</strong>
+                                <strong>৳<?= number_format($totalAmount, 0) ?></strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Primary Actions (PRD Section 62: [Track Order] [Continue Shopping]) -->
+            <div class="order-success-actions">
+                <a href="/account" class="btn btn-primary btn-lg btn-track-order" id="btn-track-order">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    <span>Track Order</span>
+                </a>
+
+                <a href="/shop" class="btn btn-secondary btn-lg btn-continue-shopping" id="btn-continue-shopping">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"/>
+                        <polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                    <span>Continue Shopping</span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</div>

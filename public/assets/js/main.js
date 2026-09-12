@@ -2199,6 +2199,304 @@
         }
     };
 
+    // Single-Page Checkout Controller (PRD Section 58-60, Step 24)
+    const Checkout = {
+        isSubmitting: false,
+
+        init() {
+            const form = document.getElementById('checkout-form');
+            const toggleBar = document.getElementById('mobile-summary-toggle');
+            const summaryCard = document.getElementById('checkout-summary-card');
+
+            if (toggleBar && summaryCard) {
+                toggleBar.addEventListener('click', () => {
+                    summaryCard.classList.toggle('mobile-open');
+                    const chevron = toggleBar.querySelector('.mobile-summary-chevron');
+                    if (chevron) {
+                        chevron.classList.toggle('rotated');
+                    }
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    this.handleSubmit(e);
+                });
+
+                // Clear inline field errors on typing
+                form.querySelectorAll('input, select, textarea').forEach(input => {
+                    input.addEventListener('input', () => {
+                        const group = input.closest('.checkout-form-group');
+                        if (group && group.classList.contains('has-error')) {
+                            group.classList.remove('has-error');
+                            const errEl = group.querySelector('.checkout-error-text');
+                            if (errEl) errEl.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        },
+
+        onPaymentMethodChange(method) {
+            const zinipayCard = document.getElementById('pay-card-zinipay');
+            const codCard = document.getElementById('pay-card-cod');
+            if (zinipayCard && codCard) {
+                if (method === 'zinipay') {
+                    zinipayCard.classList.add('active');
+                    codCard.classList.remove('active');
+                } else {
+                    codCard.classList.add('active');
+                    zinipayCard.classList.remove('active');
+                }
+            }
+        },
+
+        async onDistrictChange(district) {
+            const shippingEl = document.getElementById('summary-shipping');
+            const shippingHintEl = document.getElementById('summary-shipping-hint');
+            const totalEl = document.getElementById('summary-grand-total');
+            const btnLabelEl = document.getElementById('btn-order-label');
+            const mobileTotalEl = document.getElementById('mobile-summary-total');
+
+            try {
+                const res = await fetch('/api/checkout/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ district: district })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success) {
+                        if (shippingEl) {
+                            shippingEl.textContent = data.formatted_shipping;
+                            if (data.shipping === 0) {
+                                shippingEl.classList.add('free-shipping-text');
+                            } else {
+                                shippingEl.classList.remove('free-shipping-text');
+                            }
+                        }
+                        if (shippingHintEl) {
+                            shippingHintEl.textContent = district.toLowerCase() === 'dhaka'
+                                ? 'Inside Dhaka Express'
+                                : 'Nationwide Courier';
+                        }
+                        if (totalEl) totalEl.textContent = data.formatted_total;
+                        if (mobileTotalEl) mobileTotalEl.textContent = data.formatted_total;
+                        if (btnLabelEl) btnLabelEl.textContent = 'Place Order • ' + data.formatted_total;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to recalculate shipping:', err);
+            }
+        },
+
+        async applyCoupon(code) {
+            const trimmed = (code || '').trim();
+            const feedbackEl = document.getElementById('checkout-coupon-feedback');
+            const appliedBox = document.getElementById('checkout-coupon-applied-box');
+            const formEl = document.getElementById('checkout-coupon-form');
+            const codeText = document.getElementById('checkout-applied-code-text');
+            const applyBtn = document.getElementById('btn-checkout-apply-coupon');
+
+            if (!trimmed) {
+                if (feedbackEl) {
+                    feedbackEl.className = 'coupon-feedback-msg error';
+                    feedbackEl.textContent = 'Please enter a coupon code.';
+                    feedbackEl.style.display = 'block';
+                }
+                return;
+            }
+
+            if (applyBtn) applyBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/cart/coupon/apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ coupon_code: trimmed })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (feedbackEl) {
+                        feedbackEl.className = 'coupon-feedback-msg success';
+                        feedbackEl.textContent = data.message || 'Coupon applied successfully!';
+                        feedbackEl.style.display = 'block';
+                    }
+                    if (appliedBox) appliedBox.style.display = 'flex';
+                    if (formEl) formEl.style.display = 'none';
+                    if (codeText) codeText.textContent = trimmed.toUpperCase();
+
+                    // Trigger district recalculate to update summary totals
+                    const distSelect = document.getElementById('shipping_district');
+                    if (distSelect) {
+                        this.onDistrictChange(distSelect.value);
+                    }
+
+                    // Update discount row
+                    const discountRow = document.getElementById('summary-discount-row');
+                    const discountVal = document.getElementById('summary-discount');
+                    if (data.cart_summary && data.cart_summary.discount > 0) {
+                        if (discountRow) discountRow.style.display = 'flex';
+                        if (discountVal) discountVal.textContent = '-৳' + Number(data.cart_summary.discount).toLocaleString();
+                    }
+
+                    Toast.success(data.message || 'Coupon applied!');
+                } else {
+                    if (feedbackEl) {
+                        feedbackEl.className = 'coupon-feedback-msg error';
+                        feedbackEl.textContent = data.message || 'Invalid or expired coupon.';
+                        feedbackEl.style.display = 'block';
+                    }
+                    Toast.error(data.message || 'Invalid coupon.');
+                }
+            } catch (err) {
+                console.error('Checkout coupon apply error:', err);
+                if (feedbackEl) {
+                    feedbackEl.className = 'coupon-feedback-msg error';
+                    feedbackEl.textContent = 'Network error while validating coupon.';
+                    feedbackEl.style.display = 'block';
+                }
+            } finally {
+                if (applyBtn) applyBtn.disabled = false;
+            }
+        },
+
+        async removeCoupon() {
+            const feedbackEl = document.getElementById('checkout-coupon-feedback');
+            const appliedBox = document.getElementById('checkout-coupon-applied-box');
+            const formEl = document.getElementById('checkout-coupon-form');
+            const inputEl = document.getElementById('checkout-coupon-code');
+            const discountRow = document.getElementById('summary-discount-row');
+            const removeBtn = document.getElementById('btn-checkout-remove-coupon');
+
+            if (removeBtn) removeBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/cart/coupon/remove', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (appliedBox) appliedBox.style.display = 'none';
+                    if (formEl) formEl.style.display = 'flex';
+                    if (inputEl) inputEl.value = '';
+                    if (feedbackEl) feedbackEl.style.display = 'none';
+                    if (discountRow) discountRow.style.display = 'none';
+
+                    const distSelect = document.getElementById('shipping_district');
+                    if (distSelect) {
+                        this.onDistrictChange(distSelect.value);
+                    }
+
+                    Toast.info('Coupon removed.');
+                }
+            } catch (err) {
+                console.error('Checkout coupon removal error:', err);
+            } finally {
+                if (removeBtn) removeBtn.disabled = false;
+            }
+        },
+
+        handleSubmit(e) {
+            const form = document.getElementById('checkout-form');
+            if (!form) return;
+
+            // Client-side quick check
+            const name = (document.getElementById('customer_name')?.value || '').trim();
+            const email = (document.getElementById('customer_email')?.value || '').trim();
+            const phone = (document.getElementById('customer_phone')?.value || '').trim().replace(/[\s\-]/g, '');
+            const address = (document.getElementById('shipping_address')?.value || '').trim();
+            const district = (document.getElementById('shipping_district')?.value || '').trim();
+
+            let hasClientError = false;
+
+            if (name.length < 2) {
+                this.showFieldError('customer_name', 'Please enter your full name (minimum 2 characters).');
+                hasClientError = true;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                this.showFieldError('customer_email', 'Please enter a valid email address.');
+                hasClientError = true;
+            }
+
+            const phoneRegex = /^(?:\+?880|0)1[3-9]\d{8}$/;
+            if (!phoneRegex.test(phone)) {
+                this.showFieldError('customer_phone', 'Please enter a valid Bangladeshi mobile number (e.g. 017XXXXXXXX).');
+                hasClientError = true;
+            }
+
+            if (address.length < 5) {
+                this.showFieldError('shipping_address', 'Please provide a complete street address (minimum 5 characters).');
+                hasClientError = true;
+            }
+
+            if (!district) {
+                this.showFieldError('shipping_district', 'Please select your delivery district.');
+                hasClientError = true;
+            }
+
+            if (hasClientError) {
+                e.preventDefault();
+                Toast.error('Please resolve the highlighted fields to proceed.');
+                const firstErr = document.querySelector('.checkout-form-group.has-error');
+                if (firstErr) {
+                    firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // Client check passed: enable loading spinner
+            if (this.isSubmitting) {
+                e.preventDefault();
+                return;
+            }
+            this.isSubmitting = true;
+
+            const submitBtn = document.getElementById('btn-submit-order');
+            const spinner = document.getElementById('btn-order-spinner');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                if (spinner) spinner.style.display = 'inline-block';
+            }
+        },
+
+        showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            if (!field) return;
+            const group = field.closest('.checkout-form-group');
+            if (group) {
+                group.classList.add('has-error');
+                let errEl = group.querySelector('.checkout-error-text');
+                if (!errEl) {
+                    errEl = document.createElement('div');
+                    errEl.className = 'checkout-error-text';
+                    group.appendChild(errEl);
+                }
+                errEl.textContent = message;
+                errEl.style.display = 'flex';
+            }
+        }
+    };
+
     // Keyboard Shortcuts & Click Outside Handlers
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -2222,6 +2520,7 @@
             RecentlyViewed.init();
             Compare.init();
             Cart.init();
+            Checkout.init();
         });
     } else {
         SearchAutocomplete.init();
@@ -2230,6 +2529,7 @@
         RecentlyViewed.init();
         Compare.init();
         Cart.init();
+        Checkout.init();
     }
 
     // Expose Global APIs
@@ -2242,6 +2542,7 @@
     window.RecentlyViewed = RecentlyViewed;
     window.Compare = Compare;
     window.Cart = Cart;
+    window.Checkout = Checkout;
 
 })();
 
