@@ -725,4 +725,192 @@ class ProductRepository extends BaseRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Find product with full details: categories, parent category, brand, images, variants, specs, reviews, inventory.
+     */
+    public function findWithFullDetailsBySlug(string $slug): ?array
+    {
+        $sql = "SELECT p.*, 
+                       c.name AS category_name, c.slug AS category_slug, c.parent_id AS category_parent_id,
+                       b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE (p.slug = :slug OR p.id = :slug_id) AND p.status = 'published'
+                LIMIT 1";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute([
+            'slug' => $slug,
+            'slug_id' => is_numeric($slug) ? (int) $slug : 0,
+        ]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            return null;
+        }
+
+        $product = new Product($row);
+        $productId = (int) $product->id;
+
+        // Fetch parent category if category has parent
+        $parentCategory = null;
+        if (!empty($row['category_parent_id'])) {
+            $pStmt = $this->getConnection()->prepare("SELECT id, name, slug FROM `categories` WHERE id = :pid LIMIT 1");
+            $pStmt->execute(['pid' => (int) $row['category_parent_id']]);
+            $parentCategory = $pStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+
+        // Fetch gallery images
+        $images = $this->getImages($productId);
+        if (empty($images) && !empty($product->thumbnail)) {
+            $images = [
+                new ProductImage([
+                    'id' => 0,
+                    'product_id' => $productId,
+                    'image_path' => $product->thumbnail,
+                    'alt_text' => $product->name,
+                    'sort_order' => 0,
+                ])
+            ];
+        }
+
+        // Fetch variants
+        $variants = $this->getVariants($productId);
+
+        // Fetch specifications grouped
+        $specStmt = $this->getConnection()->prepare(
+            "SELECT ps.*, f.name AS field_name, f.field_type, f.unit, g.name AS group_name, g.id AS group_id
+             FROM `product_specifications` ps
+             JOIN `specification_fields` f ON ps.field_id = f.id
+             JOIN `specification_groups` g ON f.group_id = g.id
+             WHERE ps.product_id = :pid
+             ORDER BY g.sort_order ASC, g.id ASC, f.sort_order ASC, f.id ASC"
+        );
+        $specStmt->execute(['pid' => $productId]);
+        $specRows = $specStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $specGroups = [];
+        foreach ($specRows as $sRow) {
+            $gName = $sRow['group_name'] ?: 'Technical Specifications';
+            if (!isset($specGroups[$gName])) {
+                $specGroups[$gName] = [];
+            }
+            $specGroups[$gName][] = [
+                'field_name' => $sRow['field_name'],
+                'value' => $sRow['value'],
+                'unit' => $sRow['unit'] ?? '',
+                'field_type' => $sRow['field_type'] ?? 'text',
+            ];
+        }
+
+        // Fetch reviews & rating breakdown
+        $reviewRepo = new ReviewRepository();
+        $reviews = $reviewRepo->getReviewsForProduct($productId, 50);
+        $ratingBreakdown = $reviewRepo->getRatingBreakdown($productId);
+
+        // Fetch inventory info
+        $invStmt = $this->getConnection()->prepare("SELECT * FROM `inventory` WHERE product_id = :pid AND variant_id IS NULL LIMIT 1");
+        $invStmt->execute(['pid' => $productId]);
+        $inventory = $invStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        return [
+            'product' => $product,
+            'parent_category' => $parentCategory,
+            'images' => $images,
+            'variants' => $variants,
+            'spec_groups' => $specGroups,
+            'reviews' => $reviews,
+            'rating_breakdown' => $ratingBreakdown,
+            'inventory' => $inventory,
+        ];
+    }
+
+    /**
+     * Get related products matching category or brand.
+     */
+    public function getRelatedProducts(int $productId, ?int $categoryId, ?int $brandId, int $limit = 4): array
+    {
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE p.status = 'published' AND p.id != :pid";
+
+        $params = ['pid' => $productId];
+
+        if ($categoryId && $brandId) {
+            $sql .= " AND (p.category_id = :cid OR p.brand_id = :bid)";
+            $params['cid'] = $categoryId;
+            $params['bid'] = $brandId;
+        } elseif ($categoryId) {
+            $sql .= " AND p.category_id = :cid";
+            $params['cid'] = $categoryId;
+        } elseif ($brandId) {
+            $sql .= " AND p.brand_id = :bid";
+            $params['bid'] = $brandId;
+        }
+
+        $sql .= " ORDER BY (p.category_id = :cid_match) DESC, p.is_featured DESC, p.sales_count DESC, p.id DESC LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue(':' . $k, $v);
+        }
+        $stmt->bindValue(':cid_match', $categoryId ?: 0, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Fallback: If less than limit, grab other published products
+        if (count($rows) < $limit) {
+            $excludeIds = array_merge([$productId], array_column($rows, 'id'));
+            $inClause = implode(',', array_map('intval', $excludeIds));
+            $needed = $limit - count($rows);
+
+            $fallbackStmt = $this->getConnection()->prepare(
+                "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                 FROM `{$this->table}` p
+                 LEFT JOIN `categories` c ON p.category_id = c.id
+                 LEFT JOIN `brands` b ON p.brand_id = b.id
+                 WHERE p.status = 'published' AND p.id NOT IN ({$inClause})
+                 ORDER BY p.sales_count DESC, p.id DESC
+                 LIMIT :needed"
+            );
+            $fallbackStmt->bindValue(':needed', $needed, PDO::PARAM_INT);
+            $fallbackStmt->execute();
+            $fallbackRows = $fallbackStmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = array_merge($rows, $fallbackRows);
+        }
+
+        return array_map(fn($r) => new Product($r), $rows);
+    }
+
+    /**
+     * Get recommended products for recommendations carousel.
+     */
+    public function getRecommended(int $limit = 4, array $excludeIds = []): array
+    {
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE p.status = 'published'";
+
+        if (!empty($excludeIds)) {
+            $inClause = implode(',', array_map('intval', $excludeIds));
+            $sql .= " AND p.id NOT IN ({$inClause})";
+        }
+
+        $sql .= " ORDER BY p.is_bestseller DESC, p.rating DESC, p.sales_count DESC, p.id DESC LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($r) => new Product($r), $rows);
+    }
 }
+

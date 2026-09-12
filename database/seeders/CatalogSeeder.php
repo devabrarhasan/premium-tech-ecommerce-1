@@ -514,6 +514,180 @@ class CatalogSeeder extends Seeder
                     $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $storageFieldId, 'val' => '2TB SSD']);
                 }
             }
+
+            // Display & Graphics Specification Group
+            $db->prepare("
+                INSERT INTO `specification_groups` (`category_id`, `name`, `sort_order`)
+                VALUES (:cid, 'Display & Visuals', 2)
+                ON DUPLICATE KEY UPDATE `sort_order` = VALUES(`sort_order`)
+            ")->execute(['cid' => $laptopCatId]);
+
+            $grp2Stmt = $db->prepare("SELECT id FROM `specification_groups` WHERE `category_id` = :cid AND `name` = 'Display & Visuals'");
+            $grp2Stmt->execute(['cid' => $laptopCatId]);
+            $displayGroupId = (int) $grp2Stmt->fetchColumn();
+
+            if ($displayGroupId) {
+                $specFieldStmt2 = $db->prepare("
+                    INSERT INTO `specification_fields` (`group_id`, `name`, `field_type`, `unit`, `is_filterable`, `sort_order`)
+                    VALUES (:gid, :name, :type, :unit, 1, :sort)
+                    ON DUPLICATE KEY UPDATE `is_filterable` = 1
+                ");
+                $specFieldStmt2->execute(['gid' => $displayGroupId, 'name' => 'Screen Size', 'type' => 'text', 'unit' => 'inch', 'sort' => 1]);
+                $specFieldStmt2->execute(['gid' => $displayGroupId, 'name' => 'Panel Type', 'type' => 'text', 'unit' => null, 'sort' => 2]);
+                $specFieldStmt2->execute(['gid' => $displayGroupId, 'name' => 'Refresh Rate', 'type' => 'text', 'unit' => 'Hz', 'sort' => 3]);
+                $specFieldStmt2->execute(['gid' => $displayGroupId, 'name' => 'Graphics Card', 'type' => 'text', 'unit' => null, 'sort' => 4]);
+
+                $getFId2 = function(string $name) use ($db, $displayGroupId): int {
+                    $s = $db->prepare("SELECT id FROM `specification_fields` WHERE `group_id` = :gid AND `name` = :name");
+                    $s->execute(['gid' => $displayGroupId, 'name' => $name]);
+                    return (int) $s->fetchColumn();
+                };
+
+                $szId = $getFId2('Screen Size');
+                $panelId = $getFId2('Panel Type');
+                $hzId = $getFId2('Refresh Rate');
+                $gpuId = $getFId2('Graphics Card');
+
+                if ($mbpId) {
+                    if ($szId) $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $szId, 'val' => '16.2"']);
+                    if ($panelId) $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $panelId, 'val' => 'Liquid Retina XDR (Mini-LED)']);
+                    if ($hzId) $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $hzId, 'val' => '120Hz ProMotion']);
+                    if ($gpuId) $prodSpecStmt->execute(['pid' => $mbpId, 'fid' => $gpuId, 'val' => '40-Core Apple GPU']);
+                }
+
+                if ($rogId) {
+                    if ($szId) $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $szId, 'val' => '16.0"']);
+                    if ($panelId) $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $panelId, 'val' => 'ROG Nebula OLED (2.5K)']);
+                    if ($hzId) $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $hzId, 'val' => '240Hz 0.2ms']);
+                    if ($gpuId) $prodSpecStmt->execute(['pid' => $rogId, 'fid' => $gpuId, 'val' => 'NVIDIA GeForce RTX 5090 16GB']);
+                }
+            }
+        }
+
+        // 7. Seed Gallery Images for Flagship Products
+        $imgStmt = $db->prepare("
+            INSERT INTO `product_images` (`product_id`, `image_path`, `alt_text`, `sort_order`)
+            VALUES (:pid, :path, :alt, :sort)
+        ");
+
+        $seedGallery = [
+            'MBP16-M3MAX-128' => [
+                ['https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=85', 'MacBook Pro 16 Front View', 1],
+                ['https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=1200&q=85', 'MacBook Pro 16 Profile & Ports', 2],
+                ['https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=1200&q=85', 'MacBook Pro Keyboard & Trackpad', 3],
+                ['https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1200&q=85', 'MacBook Pro Retina Display', 4],
+            ],
+            'ROG-G16-RTX5090' => [
+                ['https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=1200&q=85', 'ROG Zephyrus G16 Gaming Laptop', 1],
+                ['https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=1200&q=85', 'ROG G16 Aluminum Chassis', 2],
+                ['https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=1200&q=85', 'ROG G16 RGB Keyboard', 3],
+            ],
+            'SONY-WH1000XM5-BLK' => [
+                ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=85', 'Sony WH-1000XM5 Studio ANC', 1],
+                ['https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=1200&q=85', 'Sony Headphones Earcups Detail', 2],
+                ['https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=85', 'Sony Headphones Lifestyle', 3],
+            ],
+            'IPH16PM-512-NAT' => [
+                ['https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1200&q=85', 'iPhone 16 Pro Max Natural Titanium', 1],
+                ['https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1200&q=85', 'iPhone 16 Pro Max Camera Bump', 2],
+            ],
+        ];
+
+        foreach ($seedGallery as $sku => $galleryList) {
+            $pId = $productIds[$sku] ?? null;
+            if ($pId) {
+                // Remove existing
+                $db->prepare("DELETE FROM `product_images` WHERE `product_id` = :pid")->execute(['pid' => $pId]);
+                foreach ($galleryList as $item) {
+                    $imgStmt->execute([
+                        'pid' => $pId,
+                        'path' => $item[0],
+                        'alt' => $item[1],
+                        'sort' => $item[2],
+                    ]);
+                }
+            }
+        }
+
+        // 8. Seed Product Variants for Multi-Configuration Hardware
+        $varStmt = $db->prepare("
+            INSERT INTO `product_variants` (`product_id`, `name`, `sku`, `price`, `sale_price`, `stock`, `status`)
+            VALUES (:pid, :name, :sku, :price, :sale_price, :stock, 'active')
+        ");
+
+        $seedVariants = [
+            'MBP16-M3MAX-128' => [
+                ['36GB RAM / 512GB SSD', 'MBP16-M3-36-512', 389000.00, null, 10],
+                ['36GB RAM / 1TB SSD', 'MBP16-M3-36-1TB', 415000.00, 399000.00, 8],
+                ['128GB RAM / 2TB SSD', 'MBP16-M3MAX-128', 449900.00, 429900.00, 12],
+            ],
+            'ROG-G16-RTX5090' => [
+                ['32GB RAM / 1TB SSD (RTX 5080)', 'ROG-G16-RTX5080', 335000.00, 319000.00, 5],
+                ['64GB RAM / 2TB SSD (RTX 5090)', 'ROG-G16-RTX5090', 385000.00, 369000.00, 8],
+            ],
+            'SONY-WH1000XM5-BLK' => [
+                ['Midnight Black', 'SONY-WH1000XM5-BLK', 39500.00, 36500.00, 25],
+                ['Platinum Silver', 'SONY-WH1000XM5-SLV', 39500.00, 36500.00, 15],
+                ['Midnight Blue Special', 'SONY-WH1000XM5-BLU', 42000.00, null, 4],
+            ],
+        ];
+
+        foreach ($seedVariants as $sku => $varList) {
+            $pId = $productIds[$sku] ?? null;
+            if ($pId) {
+                $db->prepare("DELETE FROM `product_variants` WHERE `product_id` = :pid")->execute(['pid' => $pId]);
+                foreach ($varList as $varItem) {
+                    $varStmt->execute([
+                        'pid' => $pId,
+                        'name' => $varItem[0],
+                        'sku' => $varItem[1],
+                        'price' => $varItem[2],
+                        'sale_price' => $varItem[3],
+                        'stock' => $varItem[4],
+                    ]);
+                }
+            }
+        }
+
+        // 9. Seed Additional Verified Customer Reviews
+        $revStmt = $db->prepare("
+            INSERT INTO `reviews` (`product_id`, `user_id`, `customer_name`, `rating`, `title`, `comment`, `is_verified_purchase`, `status`, `created_at`)
+            VALUES (:pid, NULL, :name, :rating, :title, :comment, 1, 'approved', :created_at)
+        ");
+
+        $extraReviews = [
+            'MBP16-M3MAX-128' => [
+                ['Mahmudul Hasan', 5, 'Xcode build times cut in half', 'Compiling large Swift applications takes seconds now. The battery comfortably lasts 14 hours on a flight without plugging in.', '2026-08-15 14:30:00'],
+                ['Sadia Karim', 4, 'Heavy but peak engineering', 'Display is the most color accurate panel I have worked on in Bangladesh. A bit weighty for daily backpack commuting, but performance makes up for it.', '2026-08-20 18:45:00'],
+                ['Kamrul Islam', 5, 'Seamless bKash escrow checkout', 'Got the machine sealed with official Apple care registration. Very impressed by the prompt customer support.', '2026-09-01 10:15:00'],
+            ],
+            'ROG-G16-RTX5090' => [
+                ['Arif Chowdhury', 5, 'Cyberpunk 2077 Path Tracing 100+ FPS', 'DLSS 3.5 + Frame Gen on this OLED is breathtaking. The vapor chamber cooling keeps temps under 78C under peak load.', '2026-08-28 22:10:00'],
+                ['Zubair Hossain', 4, 'Fans get loud in Turbo mode', 'In performance mode it is whisper quiet, but in Turbo the fans definitely spin up. Frame rates are unbelievable though.', '2026-09-05 16:20:00'],
+            ],
+            'SONY-WH1000XM5-BLK' => [
+                ['Mehedi Hasan', 5, 'Best ANC headset for remote work', 'Microphone voice isolation during client meetings is crystal clear even with background AC fan noise.', '2026-08-22 11:00:00'],
+                ['Farzana Yeasmin', 5, 'Battery lasts for full weekly commute', 'Charges super fast via USB-C PD. Foldable case fits easily into laptop sleeve.', '2026-09-08 09:30:00'],
+            ],
+        ];
+
+        foreach ($extraReviews as $sku => $rList) {
+            $pId = $productIds[$sku] ?? null;
+            if ($pId) {
+                foreach ($rList as $rev) {
+                    $revStmt->execute([
+                        'pid' => $pId,
+                        'name' => $rev[0],
+                        'rating' => $rev[1],
+                        'title' => $rev[2],
+                        'comment' => $rev[3],
+                        'created_at' => $rev[4],
+                    ]);
+                }
+                // Recalculate metrics
+                (new \App\Repositories\ReviewRepository())->recalculateProductRating($pId);
+            }
         }
     }
 }
+

@@ -93,4 +93,5 @@ premium-tech-ecommerce-1/
 - [x] **Phase 05 — Step 15:** Homepage (`feat: build premium homepage`)
 - [x] **Phase 05 — Step 16:** Shop & Category Pages (`feat: build shop and category system`)
 - [x] **Phase 05 — Step 17:** Search System (`feat: implement product search`)
-- [ ] **Phase 05 — Step 18:** Product Details Page (`feat: build product details page`)
+- [x] **Phase 05 — Step 18:** Product Details Page (`feat: build product details page`)
+- [ ] **Phase 06 — Step 19:** Wishlist System (`feat: implement customer wishlist`)

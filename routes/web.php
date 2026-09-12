@@ -12,10 +12,11 @@ use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
 use App\Controllers\Admin\InventoryController;
-use App\Controllers\Admin\ProductController;
+use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\ProductController;
 use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
@@ -41,6 +42,11 @@ $router->get('/deals', [ShopController::class, 'deals']);
 $router->get('/search', [SearchController::class, 'index']);
 $router->get('/search/suggest', [SearchController::class, 'suggest']);
 $router->get('/api/search', [SearchController::class, 'suggest']);
+
+// Storefront Product Details (Phase 05 - Step 18)
+$router->get('/product/{slug}', [ProductController::class, 'show']);
+$router->get('/products/{slug}', [ProductController::class, 'show']);
+$router->post('/product/{slug}/reviews', [ProductController::class, 'submitReview']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [
@@ -147,14 +153,14 @@ $router->get('/admin/specifications/category/{categoryId}', [SpecificationContro
 // ----------------------------------------------------
 // Admin Product Management (PRD Section 83 & 84)
 // ----------------------------------------------------
-$router->get('/admin/products', [ProductController::class, 'index'], [AdminAuthMiddleware::class]);
-$router->get('/admin/products/create', [ProductController::class, 'create'], [AdminAuthMiddleware::class]);
-$router->post('/admin/products', [ProductController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/products/{id}/edit', [ProductController::class, 'edit'], [AdminAuthMiddleware::class]);
-$router->post('/admin/products/{id}', [ProductController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/products/{id}/toggle-status', [ProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/products/category-specs/{categoryId}', [ProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
+$router->get('/admin/products', [AdminProductController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/products/create', [AdminProductController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/products', [AdminProductController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/products/{id}/edit', [AdminProductController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/products/{id}', [AdminProductController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/products/{id}/delete', [AdminProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/products/{id}/toggle-status', [AdminProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/products/category-specs/{categoryId}', [AdminProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Inventory Management (PRD Section 88 & 89)

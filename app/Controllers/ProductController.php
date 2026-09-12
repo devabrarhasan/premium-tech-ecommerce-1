@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Session;
+use App\Repositories\ProductRepository;
+use App\Repositories\ReviewRepository;
+
+class ProductController extends Controller
+{
+    private ProductRepository $productRepository;
+    private ReviewRepository $reviewRepository;
+
+    public function __construct(
+        ?ProductRepository $productRepository = null,
+        ?ReviewRepository $reviewRepository = null
+    ) {
+        $this->productRepository = $productRepository ?? new ProductRepository();
+        $this->reviewRepository = $reviewRepository ?? new ReviewRepository();
+    }
+
+    /**
+     * Display the comprehensive product details page.
+     */
+    public function show(Request $request, string $slug): Response
+    {
+        $details = $this->productRepository->findWithFullDetailsBySlug($slug);
+
+        if (!$details) {
+            return $this->view('customer/errors/404', [
+                'pageTitle' => 'Hardware Not Found - ' . config('app.name', 'TechStore'),
+                'message' => "The product '{$slug}' could not be located in our active catalog.",
+            ], 'layouts/main')->setStatusCode(404);
+        }
+
+        $product = $details['product'];
+        $productId = (int) $product->id;
+
+        // Increment views count passively
+        try {
+            $this->productRepository->update($productId, [
+                'views_count' => (int) ($product->views_count ?? 0) + 1,
+            ]);
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        // Fetch related products (same category or brand)
+        $relatedProducts = $this->productRepository->getRelatedProducts(
+            $productId,
+            !empty($product->category_id) ? (int) $product->category_id : null,
+            !empty($product->brand_id) ? (int) $product->brand_id : null,
+            4
+        );
+
+        // Fetch recommended products
+        $recommendedProducts = $this->productRepository->getRecommended(4, [$productId]);
+
+        // Construct SEO & breadcrumbs
+        $breadcrumbs = [
+            ['name' => 'Home', 'url' => '/'],
+        ];
+
+        if (!empty($details['parent_category'])) {
+            $breadcrumbs[] = [
+                'name' => $details['parent_category']['name'],
+                'url' => '/category/' . $details['parent_category']['slug'],
+            ];
+        }
+
+        if (!empty($product->category_name) && !empty($product->category_slug)) {
+            $catUrl = !empty($details['parent_category'])
+                ? '/category/' . $details['parent_category']['slug'] . '/' . $product->category_slug
+                : '/category/' . $product->category_slug;
+
+            $breadcrumbs[] = [
+                'name' => $product->category_name,
+                'url' => $catUrl,
+            ];
+        }
+
+        $breadcrumbs[] = [
+            'name' => $product->name,
+            'url' => null, // Current page
+        ];
+
+        // Delivery fee settings from configuration or defaults
+        $shippingInsideDhaka = (float) config('shipping.delivery_inside_dhaka', 60);
+        $shippingOutsideDhaka = (float) config('shipping.delivery_outside_dhaka', 120);
+
+        return $this->view('customer/product/show', [
+            'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
+            'metaDescription' => $product->meta_description ?: ($product->short_description ?: substr(strip_tags((string) $product->description), 0, 160)),
+            'product' => $product,
+            'images' => $details['images'],
+            'variants' => $details['variants'],
+            'specGroups' => $details['spec_groups'],
+            'reviews' => $details['reviews'],
+            'ratingBreakdown' => $details['rating_breakdown'],
+            'inventory' => $details['inventory'],
+            'relatedProducts' => $relatedProducts,
+            'recommendedProducts' => $recommendedProducts,
+            'breadcrumbs' => $breadcrumbs,
+            'shippingInsideDhaka' => $shippingInsideDhaka,
+            'shippingOutsideDhaka' => $shippingOutsideDhaka,
+        ], 'layouts/main');
+    }
+
+    /**
+     * Submit a customer product review.
+     */
+    public function submitReview(Request $request, string $slug): Response
+    {
+        $details = $this->productRepository->findWithFullDetailsBySlug($slug);
+
+        if (!$details) {
+            return $this->json(['success' => false, 'message' => 'Product not found.'], 404);
+        }
+
+        $product = $details['product'];
+        $customerName = trim((string) $request->input('customer_name', ''));
+        $rating = (int) $request->input('rating', 5);
+        $title = trim((string) $request->input('title', ''));
+        $comment = trim((string) $request->input('comment', ''));
+
+        if ($customerName === '' || $comment === '') {
+            if ($request->isAjax()) {
+                return $this->json(['success' => false, 'message' => 'Name and review comments are required.'], 422);
+            }
+            Session::flash('error', 'Please provide both your name and review comments.');
+            return $this->redirect('/product/' . $slug . '#reviews-tab');
+        }
+
+        $userId = Session::get('user_id');
+
+        $this->reviewRepository->submitReview([
+            'product_id' => (int) $product->id,
+            'user_id' => $userId ? (int) $userId : null,
+            'customer_name' => $customerName,
+            'rating' => max(1, min(5, $rating)),
+            'title' => $title,
+            'comment' => $comment,
+            'is_verified_purchase' => $userId ? 1 : 0,
+            'status' => 'approved',
+        ]);
+
+        if ($request->isAjax()) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Your review has been successfully published!',
+            ]);
+        }
+
+        Session::flash('success', 'Thank you! Your review has been published.');
+        return $this->redirect('/product/' . $slug . '#reviews-tab');
+    }
+}
