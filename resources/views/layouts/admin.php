@@ -155,7 +155,7 @@
             <a href="/admin/promotions" class="nav-item"><span>⚡</span> Promotions</a>
 
             <div class="nav-group-title">Customers</div>
-            <a href="/admin/customers" class="nav-item"><span>👥</span> Customers</a>
+            <a href="/admin/customers" class="nav-item <?= str_starts_with($currentUri, '/admin/customers') ? 'active' : '' ?>"><span>👥</span> Customers</a>
             <a href="/admin/reviews" class="nav-item"><span>⭐</span> Reviews</a>
             <a href="/admin/notifications" class="nav-item"><span>🔔</span> Notifications</a>
 

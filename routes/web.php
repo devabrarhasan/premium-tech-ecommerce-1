@@ -16,6 +16,7 @@ use App\Controllers\Admin\CategoryController;
 use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
+use App\Controllers\Admin\AdminCustomerController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -364,3 +365,11 @@ $router->post('/admin/orders/{id}/status', [AdminOrderController::class, 'update
 $router->post('/admin/orders/{id}/payment', [AdminOrderController::class, 'updatePayment'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/notes', [AdminOrderController::class, 'updateNotes'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/cancel', [AdminOrderController::class, 'cancel'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Customers Management (PRD Section 92)
+// ----------------------------------------------------
+$router->get('/admin/customers', [AdminCustomerController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/customers/{id}', [AdminCustomerController::class, 'show'], [AdminAuthMiddleware::class]);
+$router->post('/admin/customers/{id}/status', [AdminCustomerController::class, 'updateStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
