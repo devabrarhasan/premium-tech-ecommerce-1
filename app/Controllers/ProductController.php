@@ -92,6 +92,15 @@ class ProductController extends Controller
         $shippingInsideDhaka = (float) config('shipping.delivery_inside_dhaka', 60);
         $shippingOutsideDhaka = (float) config('shipping.delivery_outside_dhaka', 120);
 
+        // Check if item is in customer/guest wishlist
+        $userId = Session::get('user_id');
+        $sessionId = Session::get('guest_session_id') ?: session_id();
+        $isInWishlist = (new \App\Repositories\WishlistRepository())->isInWishlist(
+            $productId,
+            $userId ? (int) $userId : null,
+            $sessionId ?: null
+        );
+
         return $this->view('customer/product/show', [
             'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
             'metaDescription' => $product->meta_description ?: ($product->short_description ?: substr(strip_tags((string) $product->description), 0, 160)),
@@ -107,6 +116,7 @@ class ProductController extends Controller
             'breadcrumbs' => $breadcrumbs,
             'shippingInsideDhaka' => $shippingInsideDhaka,
             'shippingOutsideDhaka' => $shippingOutsideDhaka,
+            'isInWishlist' => $isInWishlist,
         ], 'layouts/main');
     }
 

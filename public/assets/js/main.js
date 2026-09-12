@@ -917,6 +917,272 @@
         }
     };
 
+    // Customer Wishlist Controller (PRD Section 53, Step 19)
+    const Wishlist = {
+        isBusy: false,
+
+        /**
+         * Toggle product presence in wishlist.
+         */
+        async toggle(productId, triggerBtn = null) {
+            if (!productId || this.isBusy) return;
+
+            const pid = parseInt(productId, 10);
+            if (isNaN(pid) || pid <= 0) return;
+
+            if (triggerBtn) {
+                triggerBtn.classList.add('loading');
+                triggerBtn.disabled = true;
+            }
+
+            try {
+                const response = await fetch('/wishlist/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: pid })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    // Update header badges
+                    this.updateBadges(data.count);
+
+                    // Update trigger button state
+                    this.updateTriggerBtnState(triggerBtn, data.in_wishlist);
+
+                    // Also update any other buttons on page for this product
+                    document.querySelectorAll(`[data-product-id="${pid}"]`).forEach(btn => {
+                        if (btn.classList.contains('wishlist-btn') || btn.classList.contains('btn-wishlist-toggle')) {
+                            this.updateTriggerBtnState(btn, data.in_wishlist);
+                        }
+                    });
+
+                    // Toast notification
+                    if (window.Toast) {
+                        if (data.in_wishlist) {
+                            window.Toast.success(data.message || 'Saved to Wishlist');
+                        } else {
+                            window.Toast.info(data.message || 'Removed from Wishlist');
+                        }
+                    }
+
+                    // If on the wishlist page and an item was removed, animate-out row
+                    if (!data.in_wishlist) {
+                        this.handleRowRemoval(pid, data.count);
+                    }
+                } else {
+                    if (window.Toast) window.Toast.error(data.message || 'Could not update wishlist.');
+                }
+            } catch (err) {
+                console.error('[Wishlist.toggle] Error:', err);
+                if (window.Toast) window.Toast.error('Network error updating wishlist.');
+            } finally {
+                if (triggerBtn) {
+                    triggerBtn.classList.remove('loading');
+                    triggerBtn.disabled = false;
+                }
+            }
+        },
+
+        /**
+         * Remove an item directly from the wishlist (e.g. from wishlist table).
+         */
+        async remove(productId) {
+            const pid = parseInt(productId, 10);
+            if (isNaN(pid) || pid <= 0 || this.isBusy) return;
+
+            const row = document.getElementById(`wishlist-item-row-${pid}`);
+            if (row) {
+                row.style.opacity = '0.4';
+                row.style.pointerEvents = 'none';
+            }
+
+            try {
+                const response = await fetch(`/wishlist/remove/${pid}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: pid })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    this.updateBadges(data.count);
+                    this.handleRowRemoval(pid, data.count);
+                    if (window.Toast) window.Toast.info(data.message || 'Item removed from Wishlist');
+                } else {
+                    if (row) {
+                        row.style.opacity = '1';
+                        row.style.pointerEvents = '';
+                    }
+                    if (window.Toast) window.Toast.error(data.message || 'Could not remove item.');
+                }
+            } catch (err) {
+                console.error('[Wishlist.remove] Error:', err);
+                if (row) {
+                    row.style.opacity = '1';
+                    row.style.pointerEvents = '';
+                }
+                if (window.Toast) window.Toast.error('Network error removing item.');
+            }
+        },
+
+        /**
+         * Clear all items in wishlist.
+         */
+        async clear() {
+            if (!confirm('Are you sure you want to clear your entire wishlist?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/wishlist/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    this.updateBadges(0);
+                    this.renderEmptyState();
+                    if (window.Toast) window.Toast.info('Your wishlist has been cleared.');
+                }
+            } catch (err) {
+                console.error('[Wishlist.clear] Error:', err);
+                if (window.Toast) window.Toast.error('Could not clear wishlist.');
+            }
+        },
+
+        /**
+         * Add product to cart from wishlist.
+         */
+        addToCart(productId, triggerBtn = null) {
+            const name = triggerBtn?.getAttribute('data-product-name') || 'Product';
+            if (window.Cart && typeof window.Cart.add === 'function') {
+                window.Cart.add(productId, 1);
+            } else if (window.Toast) {
+                window.Toast.success(`Added ${name} to cart!`);
+            }
+        },
+
+        /**
+         * Update visual button state (heart filled/empty and active class).
+         */
+        updateTriggerBtnState(btn, inWishlist) {
+            if (!btn) return;
+
+            if (inWishlist) {
+                btn.classList.add('active');
+                btn.setAttribute('title', 'Remove from Wishlist');
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.setAttribute('fill', '#EF4444');
+                    svg.setAttribute('stroke', '#EF4444');
+                } else {
+                    btn.innerHTML = '❤️';
+                }
+            } else {
+                btn.classList.remove('active');
+                btn.setAttribute('title', 'Save to Wishlist');
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', 'currentColor');
+                } else {
+                    btn.innerHTML = '🤍';
+                }
+            }
+        },
+
+        /**
+         * Smoothly animate out and remove item row on wishlist page.
+         */
+        handleRowRemoval(productId, remainingCount) {
+            const row = document.getElementById(`wishlist-item-row-${productId}`);
+            if (row) {
+                row.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(20px)';
+                setTimeout(() => {
+                    row.remove();
+                    if (remainingCount <= 0) {
+                        this.renderEmptyState();
+                    }
+                }, 300);
+            } else if (remainingCount <= 0) {
+                this.renderEmptyState();
+            }
+
+            // Update page count badge if on wishlist page
+            const pageBadgeNum = document.getElementById('wishlist-page-count-num');
+            if (pageBadgeNum) {
+                pageBadgeNum.textContent = remainingCount;
+            }
+        },
+
+        /**
+         * Switch view on wishlist page to empty state.
+         */
+        renderEmptyState() {
+            const tableWrap = document.getElementById('wishlist-table-wrapper');
+            const actions = document.getElementById('wishlist-header-actions');
+            const emptyState = document.getElementById('wishlist-empty-state');
+            const pageBadgeNum = document.getElementById('wishlist-page-count-num');
+
+            if (tableWrap) tableWrap.style.display = 'none';
+            if (actions) actions.style.display = 'none';
+            if (emptyState) {
+                emptyState.style.display = 'flex';
+                emptyState.style.opacity = '0';
+                emptyState.style.transform = 'translateY(12px)';
+                setTimeout(() => {
+                    emptyState.style.transition = 'all 0.4s ease';
+                    emptyState.style.opacity = '1';
+                    emptyState.style.transform = 'translateY(0)';
+                }, 50);
+            }
+            if (pageBadgeNum) pageBadgeNum.textContent = '0';
+        },
+
+        /**
+         * Update badge numbers across desktop header, mobile drawer, etc.
+         */
+        updateBadges(count) {
+            const val = parseInt(count, 10) || 0;
+            const badges = document.querySelectorAll('#header-wishlist-badge, #mobile-wishlist-badge, .header-wishlist-badge');
+            badges.forEach(b => {
+                b.textContent = val;
+                if (val > 0) {
+                    b.style.display = b.id === 'mobile-wishlist-badge' ? 'inline-flex' : 'flex';
+                } else {
+                    b.style.display = 'none';
+                }
+            });
+        },
+
+        /**
+         * Initial check / fetch if required.
+         */
+        init() {
+            // Check active state of buttons if needed
+        }
+    };
+
     // Keyboard Shortcuts & Click Outside Handlers
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -936,10 +1202,12 @@
         document.addEventListener('DOMContentLoaded', () => {
             SearchAutocomplete.init();
             ProductDetails.init();
+            Wishlist.init();
         });
     } else {
         SearchAutocomplete.init();
         ProductDetails.init();
+        Wishlist.init();
     }
 
     // Expose Global APIs
@@ -948,6 +1216,7 @@
     window.MobileNav = MobileNav;
     window.SearchAutocomplete = SearchAutocomplete;
     window.ProductDetails = ProductDetails;
+    window.Wishlist = Wishlist;
 
 })();
 

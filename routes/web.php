@@ -20,6 +20,7 @@ use App\Controllers\ProductController;
 use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
+use App\Controllers\WishlistController;
 use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
@@ -47,6 +48,16 @@ $router->get('/api/search', [SearchController::class, 'suggest']);
 $router->get('/product/{slug}', [ProductController::class, 'show']);
 $router->get('/products/{slug}', [ProductController::class, 'show']);
 $router->post('/product/{slug}/reviews', [ProductController::class, 'submitReview']);
+
+// Customer Wishlist System (Phase 06 - Step 19)
+$router->get('/wishlist', [WishlistController::class, 'index']);
+$router->post('/wishlist/toggle', [WishlistController::class, 'toggle']);
+$router->post('/wishlist/add', [WishlistController::class, 'add']);
+$router->post('/wishlist/remove', [WishlistController::class, 'remove']);
+$router->post('/wishlist/remove/{id}', [WishlistController::class, 'remove']);
+$router->post('/wishlist/clear', [WishlistController::class, 'clear']);
+$router->get('/wishlist/count', [WishlistController::class, 'count']);
+$router->get('/api/wishlist', [WishlistController::class, 'items']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [

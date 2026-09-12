@@ -39,9 +39,10 @@
         <div class="product-floating-actions">
             <button 
                 type="button" 
-                class="action-btn-circle" 
-                title="Add to Wishlist"
-                onclick="window.Toast.info('Added to wishlist!');"
+                class="action-btn-circle wishlist-btn" 
+                title="Save to Wishlist"
+                data-product-id="<?= (int) ($p->id ?? 0) ?>"
+                onclick="window.Wishlist ? window.Wishlist.toggle(<?= (int) ($p->id ?? 0) ?>, this) : null"
             >
                 🤍
             </button>

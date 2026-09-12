@@ -190,9 +190,25 @@ class AuthService extends BaseService
 
     private function establishSession(User $user): void
     {
+        $guestSessionId = session_id() ?: Session::get('guest_session_id', '');
         Session::regenerate(true);
         Session::set('user_id', (int) $user->id);
         Session::set('user_name', (string) $user->name);
         Session::set('user_email', (string) $user->email);
+
+        if (!empty($guestSessionId)) {
+            try {
+                (new \App\Repositories\WishlistRepository())->mergeGuestWishlist($guestSessionId, (int) $user->id);
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+        }
+
+        try {
+            $count = (new \App\Repositories\WishlistRepository())->getWishlistCount((int) $user->id, null);
+            Session::set('wishlist_count', $count);
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
     }
 }

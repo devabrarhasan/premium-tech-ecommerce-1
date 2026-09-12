@@ -1,8 +1,21 @@
 <?php
-    $customerName = \App\Core\Session::get('customer_name');
-    $customerId = \App\Core\Session::get('customer_id');
+    $customerName = \App\Core\Session::get('user_name') ?? \App\Core\Session::get('customer_name');
+    $customerId = \App\Core\Session::get('user_id') ?? \App\Core\Session::get('customer_id');
     $cartCount = \App\Core\Session::get('cart_count', 0);
-    $wishlistCount = \App\Core\Session::get('wishlist_count', 0);
+    
+    // Dynamically retrieve wishlist count
+    $wishlistCount = \App\Core\Session::get('wishlist_count');
+    if ($wishlistCount === null) {
+        try {
+            $wishlistCount = (new \App\Repositories\WishlistRepository())->getWishlistCount(
+                $customerId ? (int) $customerId : null,
+                session_id() ?: null
+            );
+            \App\Core\Session::set('wishlist_count', $wishlistCount);
+        } catch (\Throwable $e) {
+            $wishlistCount = 0;
+        }
+    }
 ?>
 
 <!-- Announcement Bar (PRD Section 16) -->
@@ -73,13 +86,11 @@
         <!-- Right Header Actions -->
         <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
             <!-- Wishlist -->
-            <a href="/wishlist" class="btn-icon btn-ghost" title="Wishlist" style="position: relative;">
+            <a href="/wishlist" class="btn-icon btn-ghost" title="Wishlist" style="position: relative;" id="header-wishlist-link">
                 <span style="font-size: 18px;">🤍</span>
-                <?php if ($wishlistCount > 0): ?>
-                    <span style="position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-primary); color: #FFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">
-                        <?= (int) $wishlistCount ?>
-                    </span>
-                <?php endif; ?>
+                <span id="header-wishlist-badge" class="header-wishlist-badge" style="position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9999px; background: var(--accent-primary); color: #FFF; font-size: 10px; font-weight: 700; display: <?= $wishlistCount > 0 ? 'flex' : 'none' ?>; align-items: center; justify-content: center; line-height: 1;">
+                    <?= (int) $wishlistCount ?>
+                </span>
             </a>
 
             <!-- Cart Drawer Trigger -->
@@ -139,6 +150,12 @@
         <a href="/products?category=smartphones" class="btn btn-ghost" style="justify-content: flex-start;">Flagship Smartphones</a>
         <a href="/products?category=audio" class="btn btn-ghost" style="justify-content: flex-start;">Studio Audio &amp; ANC</a>
         <a href="/products?category=accessories" class="btn btn-ghost" style="justify-content: flex-start;">MagSafe &amp; Power</a>
+        <a href="/wishlist" class="btn btn-ghost" style="justify-content: space-between;">
+            <span>🤍 My Wishlist</span>
+            <span id="mobile-wishlist-badge" class="header-wishlist-badge" style="min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9999px; background: var(--accent-primary); color: #FFF; font-size: 11px; font-weight: 700; display: <?= $wishlistCount > 0 ? 'inline-flex' : 'none' ?>; align-items: center; justify-content: center;">
+                <?= (int) $wishlistCount ?>
+            </span>
+        </a>
         <a href="/deals" class="btn btn-ghost" style="justify-content: flex-start; color: #F59E0B;">⚡ Flash Offers</a>
     </nav>
 
