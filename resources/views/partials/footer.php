@@ -38,6 +38,7 @@
                     <li><a href="/products?category=audio" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">Studio Audio &amp; Acoustics</a></li>
                     <li><a href="/products?category=accessories" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">MagSafe &amp; Thunderbolt Docks</a></li>
                     <li><a href="/deals" style="color: #F59E0B; font-weight: 600;">Flash Sales &amp; Bundles</a></li>
+                    <li><a href="/compare" style="transition: color 0.15s;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--text-secondary)'">⚖️ Compare Hardware</a></li>
                 </ul>
             </div>
 

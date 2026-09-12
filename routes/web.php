@@ -20,6 +20,7 @@ use App\Controllers\ProductController;
 use App\Controllers\SearchController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
+use App\Controllers\CompareController;
 use App\Controllers\RecentlyViewedController;
 use App\Controllers\WishlistController;
 use App\Middleware\AdminAuthMiddleware;
@@ -67,6 +68,15 @@ $router->post('/api/recently-viewed/record', [RecentlyViewedController::class, '
 $router->post('/api/recently-viewed/sync', [RecentlyViewedController::class, 'sync']);
 $router->post('/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
 $router->post('/api/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
+
+// Product Comparison System (Phase 06 - Step 21)
+$router->get('/compare', [CompareController::class, 'index']);
+$router->get('/api/compare', [CompareController::class, 'data']);
+$router->post('/compare/add', [CompareController::class, 'add']);
+$router->post('/compare/remove', [CompareController::class, 'remove']);
+$router->post('/compare/remove/{id}', [CompareController::class, 'remove']);
+$router->post('/compare/clear', [CompareController::class, 'clear']);
+$router->post('/api/compare/clear', [CompareController::class, 'clear']);
 
 // Core MVC Pipeline Verification Route
 $router->get('/test-mvc', [TestController::class, 'testMvc'], [

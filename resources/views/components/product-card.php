@@ -48,6 +48,15 @@
             </button>
             <button 
                 type="button" 
+                class="action-btn-circle compare-btn" 
+                title="Compare Hardware"
+                data-product-id="<?= (int) ($p->id ?? 0) ?>"
+                onclick="window.Compare ? window.Compare.toggle(<?= (int) ($p->id ?? 0) ?>, this) : null"
+            >
+                ⚖️
+            </button>
+            <button 
+                type="button" 
                 class="action-btn-circle" 
                 title="Quick View"
                 onclick="window.Modal.open('modal-quickview-<?= $p->id ?>')"

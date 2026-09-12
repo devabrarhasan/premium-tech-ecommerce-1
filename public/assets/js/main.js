@@ -1080,6 +1080,7 @@
                 } catch (e) {}
             }
         }
+    };
 
     // Customer Wishlist Controller (PRD Section 53, Step 19)
     const Wishlist = {
@@ -1347,6 +1348,329 @@
         }
     };
 
+    // Product Comparison Controller (PRD Section 52, Step 21)
+    const Compare = {
+        STORAGE_KEY: 'techstore_compare_ids',
+        MAX_ITEMS: 4,
+        isBusy: false,
+
+        /**
+         * Get array of numeric product IDs currently in compare.
+         */
+        getIds() {
+            try {
+                const stored = localStorage.getItem(this.STORAGE_KEY);
+                if (!stored) return [];
+                const parsed = JSON.parse(stored);
+                return Array.isArray(parsed) ? parsed.map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n > 0) : [];
+            } catch (e) {
+                return [];
+            }
+        },
+
+        /**
+         * Save array of IDs to localStorage and sync bar / button states.
+         */
+        saveIds(ids) {
+            const clean = Array.from(new Set(ids.map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n > 0))).slice(0, this.MAX_ITEMS);
+            try {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(clean));
+            } catch (e) {}
+            this.updateButtonStates(clean);
+            this.updateBar(clean);
+            this.updateBadges(clean.length);
+            return clean;
+        },
+
+        /**
+         * Toggle product presence in comparison.
+         */
+        async toggle(productId, triggerBtn = null) {
+            const pid = parseInt(productId, 10);
+            if (isNaN(pid) || pid <= 0 || this.isBusy) return;
+
+            const currentIds = this.getIds();
+            const exists = currentIds.includes(pid);
+
+            if (!exists && currentIds.length >= this.MAX_ITEMS) {
+                if (window.Toast) {
+                    window.Toast.warning('Maximum 4 products can be compared at a time. Remove one to add this.');
+                }
+                return;
+            }
+
+            if (triggerBtn) {
+                triggerBtn.classList.add('loading');
+                triggerBtn.disabled = true;
+            }
+            this.isBusy = true;
+
+            try {
+                const endpoint = exists ? '/compare/remove' : '/compare/add';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: pid })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    let updatedIds;
+                    if (exists) {
+                        updatedIds = currentIds.filter(id => id !== pid);
+                        if (window.Toast) window.Toast.info(data.message || 'Removed from comparison');
+                    } else {
+                        updatedIds = [...currentIds, pid];
+                        if (window.Toast) window.Toast.success(data.message || 'Added to comparison matrix');
+                    }
+
+                    this.saveIds(updatedIds);
+
+                    // If on /compare page and removed, reload or redirect
+                    if (exists && window.location.pathname.startsWith('/compare')) {
+                        setTimeout(() => {
+                            if (updatedIds.length > 0) {
+                                window.location.href = `/compare?ids=${updatedIds.join(',')}`;
+                            } else {
+                                window.location.href = '/compare';
+                            }
+                        }, 250);
+                    }
+                } else {
+                    if (window.Toast) {
+                        window.Toast.error(data.message || 'Could not update comparison.');
+                    }
+                }
+            } catch (err) {
+                console.error('[Compare.toggle] Error:', err);
+                if (window.Toast) window.Toast.error('Network error updating comparison.');
+            } finally {
+                this.isBusy = false;
+                if (triggerBtn) {
+                    triggerBtn.classList.remove('loading');
+                    triggerBtn.disabled = false;
+                }
+            }
+        },
+
+        /**
+         * Explicitly remove product from comparison.
+         */
+        async remove(productId) {
+            const pid = parseInt(productId, 10);
+            if (isNaN(pid) || pid <= 0) return;
+
+            try {
+                const response = await fetch(`/compare/remove/${pid}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: pid })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const currentIds = this.getIds().filter(id => id !== pid);
+                    this.saveIds(currentIds);
+
+                    if (window.Toast) window.Toast.info(data.message || 'Product removed from comparison');
+
+                    // If on /compare page, navigate with updated list
+                    if (window.location.pathname.startsWith('/compare')) {
+                        if (currentIds.length > 0) {
+                            window.location.href = `/compare?ids=${currentIds.join(',')}`;
+                        } else {
+                            window.location.href = '/compare';
+                        }
+                    }
+                } else if (window.Toast) {
+                    window.Toast.error(data.message || 'Could not remove product.');
+                }
+            } catch (err) {
+                console.error('[Compare.remove] Error:', err);
+                if (window.Toast) window.Toast.error('Network error removing product.');
+            }
+        },
+
+        /**
+         * Clear all items in comparison.
+         */
+        async clear() {
+            if (!confirm('Are you sure you want to clear your comparison matrix?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/compare/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    this.saveIds([]);
+                    if (window.Toast) window.Toast.info('Comparison cleared.');
+
+                    if (window.location.pathname.startsWith('/compare')) {
+                        window.location.href = '/compare';
+                    }
+                }
+            } catch (err) {
+                console.error('[Compare.clear] Error:', err);
+                if (window.Toast) window.Toast.error('Network error clearing comparison.');
+            }
+        },
+
+        /**
+         * Toggle highlighting difference rows in compare table.
+         */
+        toggleHighlightDifferences(isChecked) {
+            const tableWrap = document.getElementById('compare-table-wrapper');
+            const table = document.getElementById('compare-matrix-table');
+            if (tableWrap) {
+                tableWrap.classList.toggle('highlight-diff-active', isChecked);
+            }
+            if (table) {
+                table.classList.toggle('highlight-diff-active', isChecked);
+            }
+        },
+
+        /**
+         * Update visual active state of compare buttons across the page.
+         */
+        updateButtonStates(ids) {
+            const idList = ids || this.getIds();
+            document.querySelectorAll('.compare-btn, .btn-compare-toggle').forEach(btn => {
+                const pid = parseInt(btn.getAttribute('data-product-id'), 10);
+                if (pid && idList.includes(pid)) {
+                    btn.classList.add('active');
+                    btn.setAttribute('title', 'Remove from Comparison');
+                    btn.setAttribute('aria-pressed', 'true');
+                } else {
+                    btn.classList.remove('active');
+                    btn.setAttribute('title', 'Compare Hardware');
+                    btn.setAttribute('aria-pressed', 'false');
+                }
+            });
+        },
+
+        /**
+         * Update header / mobile badges if present.
+         */
+        updateBadges(count) {
+            const val = parseInt(count, 10) || 0;
+            const badges = document.querySelectorAll('#header-compare-badge, #mobile-compare-badge, .header-compare-badge');
+            badges.forEach(b => {
+                b.textContent = val;
+                if (val > 0) {
+                    b.style.display = b.id === 'mobile-compare-badge' ? 'inline-flex' : 'flex';
+                } else {
+                    b.style.display = 'none';
+                }
+            });
+        },
+
+        /**
+         * Render or update floating comparison dock at bottom of viewport.
+         */
+        updateBar(ids) {
+            const currentIds = ids || this.getIds();
+            let bar = document.getElementById('floating-compare-bar');
+
+            // Do not show floating bar if user is already on the compare page or if no items
+            if (window.location.pathname.startsWith('/compare') || currentIds.length === 0) {
+                if (bar) {
+                    bar.style.opacity = '0';
+                    bar.style.transform = 'translateX(-50%) translateY(40px)';
+                    setTimeout(() => { if (bar) bar.remove(); }, 350);
+                }
+                return;
+            }
+
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'floating-compare-bar';
+                bar.className = 'floating-compare-bar';
+                document.body.appendChild(bar);
+            }
+
+            const count = currentIds.length;
+            const queryIds = currentIds.join(',');
+
+            bar.innerHTML = `
+                <div class="floating-bar-left">
+                    <span class="floating-bar-icon">⚖️</span>
+                    <div class="floating-bar-text">
+                        <strong>Compare Hardware</strong>
+                        <span class="floating-bar-counter">${count} of 4 selected</span>
+                    </div>
+                </div>
+                <div class="floating-bar-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="window.Compare.clear()" style="color: var(--text-muted); font-size: 13px;">
+                        Clear
+                    </button>
+                    <a href="/compare?ids=${queryIds}" class="btn btn-primary btn-sm floating-bar-cta" style="gap: 6px;">
+                        <span>Compare Now (${count})</span>
+                        <span>→</span>
+                    </a>
+                </div>
+            `;
+
+            // Animate in
+            requestAnimationFrame(() => {
+                bar.style.opacity = '1';
+                bar.style.transform = 'translateX(-50%) translateY(0)';
+            });
+        },
+
+        /**
+         * Initialize comparison client module.
+         */
+        async init() {
+            // Read local storage IDs
+            let ids = this.getIds();
+
+            // Check if on compare page with difference checkbox pre-checked
+            const toggleDiff = document.getElementById('toggle-highlight-diff');
+            if (toggleDiff && toggleDiff.checked) {
+                this.toggleHighlightDifferences(true);
+            }
+
+            // Sync with server if session has items
+            try {
+                const res = await fetch('/api/compare', {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.products)) {
+                        const serverIds = data.products.map(p => parseInt(p.id, 10));
+                        if (ids.length === 0 && serverIds.length > 0) {
+                            ids = serverIds;
+                            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(ids));
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            this.updateButtonStates(ids);
+            this.updateBar(ids);
+            this.updateBadges(ids.length);
+        }
+    };
+
     // Keyboard Shortcuts & Click Outside Handlers
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -1368,12 +1692,14 @@
             ProductDetails.init();
             Wishlist.init();
             RecentlyViewed.init();
+            Compare.init();
         });
     } else {
         SearchAutocomplete.init();
         ProductDetails.init();
         Wishlist.init();
         RecentlyViewed.init();
+        Compare.init();
     }
 
     // Expose Global APIs
@@ -1384,6 +1710,7 @@
     window.ProductDetails = ProductDetails;
     window.Wishlist = Wishlist;
     window.RecentlyViewed = RecentlyViewed;
+    window.Compare = Compare;
 
 })();
 

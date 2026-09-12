@@ -312,6 +312,18 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                             </svg>
                         </button>
+
+                        <button 
+                            type="button" 
+                            class="action-btn-circle btn-compare-toggle" 
+                            id="btn-compare-toggle" 
+                            title="Compare Hardware"
+                            aria-label="Compare"
+                            data-product-id="<?= (int) $product->id ?>"
+                            onclick="window.Compare ? window.Compare.toggle(<?= (int) $product->id ?>, this) : null"
+                        >
+                            <span style="font-size: 16px;">⚖️</span>
+                        </button>
                     </div>
                 </div>
 

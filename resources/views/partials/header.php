@@ -16,6 +16,10 @@
             $wishlistCount = 0;
         }
     }
+
+    // Compare count
+    $compareIds = \App\Core\Session::get('compare_ids', []);
+    $compareCount = is_array($compareIds) ? count($compareIds) : 0;
 ?>
 
 <!-- Announcement Bar (PRD Section 16) -->
@@ -85,6 +89,14 @@
 
         <!-- Right Header Actions -->
         <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+            <!-- Compare -->
+            <a href="/compare" class="btn-icon btn-ghost" title="Compare Hardware" style="position: relative;" id="header-compare-link">
+                <span style="font-size: 17px;">⚖️</span>
+                <span id="header-compare-badge" class="header-compare-badge" style="position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9999px; background: var(--accent-primary); color: #FFF; font-size: 10px; font-weight: 700; display: <?= $compareCount > 0 ? 'flex' : 'none' ?>; align-items: center; justify-content: center; line-height: 1;">
+                    <?= (int) $compareCount ?>
+                </span>
+            </a>
+
             <!-- Wishlist -->
             <a href="/wishlist" class="btn-icon btn-ghost" title="Wishlist" style="position: relative;" id="header-wishlist-link">
                 <span style="font-size: 18px;">🤍</span>
@@ -150,6 +162,12 @@
         <a href="/products?category=smartphones" class="btn btn-ghost" style="justify-content: flex-start;">Flagship Smartphones</a>
         <a href="/products?category=audio" class="btn btn-ghost" style="justify-content: flex-start;">Studio Audio &amp; ANC</a>
         <a href="/products?category=accessories" class="btn btn-ghost" style="justify-content: flex-start;">MagSafe &amp; Power</a>
+        <a href="/compare" class="btn btn-ghost" style="justify-content: space-between;">
+            <span>⚖️ Compare Hardware</span>
+            <span id="mobile-compare-badge" class="header-compare-badge" style="min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9999px; background: var(--accent-primary); color: #FFF; font-size: 11px; font-weight: 700; display: <?= $compareCount > 0 ? 'inline-flex' : 'none' ?>; align-items: center; justify-content: center;">
+                <?= (int) $compareCount ?>
+            </span>
+        </a>
         <a href="/wishlist" class="btn btn-ghost" style="justify-content: space-between;">
             <span>🤍 My Wishlist</span>
             <span id="mobile-wishlist-badge" class="header-wishlist-badge" style="min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9999px; background: var(--accent-primary); color: #FFF; font-size: 11px; font-weight: 700; display: <?= $wishlistCount > 0 ? 'inline-flex' : 'none' ?>; align-items: center; justify-content: center;">
