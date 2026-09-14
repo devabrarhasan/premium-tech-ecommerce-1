@@ -28,6 +28,7 @@ use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
 use App\Controllers\SearchController;
+use App\Controllers\SeoController;
 use App\Controllers\ShopController;
 use App\Controllers\TestController;
 use App\Controllers\CartController;
@@ -41,6 +42,10 @@ use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\ExampleMiddleware;
 use App\Middleware\RateLimitMiddleware;
+
+// SEO System Endpoints (Phase 13 - Step 41)
+$router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
+$router->get('/robots.txt', [SeoController::class, 'robots']);
 
 // Storefront Home (Phase 05 - Step 15)
 $router->get('/', [HomeController::class, 'index']);

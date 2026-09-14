@@ -3,10 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= \App\Core\View::e($pageTitle ?? config('app.name', 'TechStore')) ?></title>
-    
-    <!-- Meta SEO -->
-    <meta name="description" content="<?= \App\Core\View::e($metaDescription ?? 'Premium high-performance technology store. Shop flagship laptops, smartphones, acoustics, and accessories with official warranty.') ?>">
+    <!-- SEO, Canonical, Open Graph & Search Console (PRD Sections 104, 107 & Step 41) -->
+    <?php
+    $seoPayload = array_merge([
+        'title' => $pageTitle ?? null,
+        'description' => $metaDescription ?? null,
+        'canonical' => $canonicalUrl ?? null,
+        'image' => $ogImage ?? null,
+        'type' => $ogType ?? 'website',
+        'robots' => $robotsMeta ?? null,
+    ], $seoData ?? []);
+
+    $activeSchemas = $jsonLdSchemas ?? [];
+    if (empty($activeSchemas) && function_exists('seo')) {
+        $activeSchemas = [
+            seo()->generateWebSiteSchema(),
+            seo()->generateOrganizationSchema(),
+        ];
+    }
+    ?>
+    <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'TechStore')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
+
+    <!-- JSON-LD Structured Data (PRD Section 105 & Step 41) -->
+    <?= function_exists('seo') ? seo()->renderJsonLd($activeSchemas) : '' ?>
     
     <!-- Global Design System Stylesheet -->
     <link rel="stylesheet" href="/assets/css/main.css">

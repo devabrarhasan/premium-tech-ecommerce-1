@@ -117,3 +117,13 @@ if (!function_exists('analytics')) {
     }
 }
 
+if (!function_exists('seo')) {
+    /**
+     * Access the SEO service (Phase 13 — Step 41).
+     */
+    function seo(): \App\Services\SEO\SeoService
+    {
+        return \App\Services\SEO\SeoService::getInstance();
+    }
+}
+

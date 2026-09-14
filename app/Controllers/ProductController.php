@@ -113,9 +113,27 @@ class ProductController extends Controller
             }
         }
 
+        // Prepare SEO & Structured Data (Phase 13 — Step 41)
+        $canonicalUrl = seo()->buildAbsoluteUrl('/product/' . $product->slug);
+        $ogImage = !empty($product->thumbnail) ? seo()->buildAbsoluteUrl($product->thumbnail) : seo()->getDefaultOgImage();
+
+        $jsonLdSchemas = [
+            seo()->generateWebSiteSchema(),
+            seo()->generateOrganizationSchema(),
+            seo()->generateProductSchema($product, $details['images'] ?? [], $canonicalUrl),
+        ];
+        $breadcrumbSchema = seo()->generateBreadcrumbsSchema($breadcrumbs);
+        if ($breadcrumbSchema) {
+            $jsonLdSchemas[] = $breadcrumbSchema;
+        }
+
         return $this->view('customer/product/show', [
             'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
             'metaDescription' => $product->meta_description ?: ($product->short_description ?: substr(strip_tags((string) $product->description), 0, 160)),
+            'canonicalUrl' => $canonicalUrl,
+            'ogImage' => $ogImage,
+            'ogType' => 'product',
+            'jsonLdSchemas' => $jsonLdSchemas,
             'product' => $product,
             'images' => $details['images'],
             'variants' => $details['variants'],

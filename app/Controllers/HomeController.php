@@ -134,6 +134,11 @@ class HomeController extends Controller
         return $this->view('customer/home', [
             'pageTitle' => config('app.name', 'TechStore') . ' - High Performance Tech Hardware & Audio',
             'metaDescription' => 'Engineered for extreme performance. Official Apple, ASUS ROG, Sony, and Razer flagship hardware with authentic warranty and same-day delivery in Bangladesh.',
+            'canonicalUrl' => seo()->buildAbsoluteUrl('/'),
+            'jsonLdSchemas' => [
+                seo()->generateWebSiteSchema(),
+                seo()->generateOrganizationSchema(),
+            ],
             'categories' => $categories,
             'featuredProducts' => $featuredProducts,
             'bestSellers' => $bestSellers,

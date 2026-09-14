@@ -173,12 +173,36 @@ class ShopController extends Controller
             ];
         }
 
-        $pageTitle = $currentCategory ? $currentCategory->name . ' - ' . config('app.name', 'TechStore') : 'Shop All Flagship Tech - ' . config('app.name', 'TechStore');
-        $metaDescription = $currentCategory ? ($currentCategory->description ?? "Explore {$currentCategory->name} at TechStore.") : 'Discover flagship laptops, smartphones, acoustics, and accessories with official warranty and rapid delivery.';
+        $pageTitle = $currentCategory 
+            ? (!empty($currentCategory->meta_title) ? $currentCategory->meta_title : ($currentCategory->name . ' - ' . config('app.name', 'TechStore'))) 
+            : 'Shop All Flagship Tech - ' . config('app.name', 'TechStore');
+        $metaDescription = $currentCategory 
+            ? (!empty($currentCategory->meta_description) ? $currentCategory->meta_description : ($currentCategory->description ?? "Explore {$currentCategory->name} at TechStore.")) 
+            : 'Discover flagship laptops, smartphones, acoustics, and accessories with official warranty and rapid delivery.';
+
+        // SEO canonical URL & Structured Data (Phase 13 — Step 41)
+        $canonicalUrl = $currentCategory 
+            ? seo()->buildAbsoluteUrl('/category/' . $currentCategory->slug) 
+            : seo()->buildAbsoluteUrl('/products');
+        $ogImage = ($currentCategory && !empty($currentCategory->image)) 
+            ? seo()->buildAbsoluteUrl($currentCategory->image) 
+            : seo()->getDefaultOgImage();
+
+        $jsonLdSchemas = [
+            seo()->generateWebSiteSchema(),
+            seo()->generateOrganizationSchema(),
+        ];
+        $breadcrumbSchema = seo()->generateBreadcrumbsSchema($breadcrumbs);
+        if ($breadcrumbSchema) {
+            $jsonLdSchemas[] = $breadcrumbSchema;
+        }
 
         return $this->view('customer/shop/index', [
             'pageTitle' => $pageTitle,
             'metaDescription' => $metaDescription,
+            'canonicalUrl' => $canonicalUrl,
+            'ogImage' => $ogImage,
+            'jsonLdSchemas' => $jsonLdSchemas,
             'products' => $products,
             'totalProducts' => $totalProducts,
             'page' => $page,
