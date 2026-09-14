@@ -23,6 +23,7 @@ use App\Controllers\Admin\AdminBannerController;
 use App\Controllers\Admin\AdminEmailLogController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\AdminPromotionController;
+use App\Controllers\Admin\AdminReportController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -433,5 +434,12 @@ $router->post('/admin/banners/{id}/toggle-status', [AdminBannerController::class
 // ----------------------------------------------------
 $router->get('/admin/email-logs', [AdminEmailLogController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/email-logs/test', [AdminEmailLogController::class, 'sendTest'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Analytics & Reports (Phase 14 — Step 43 & PRD Section 76, 100, 151)
+// ----------------------------------------------------
+$router->get('/admin/analytics', [AdminReportController::class, 'analytics'], [AdminAuthMiddleware::class]);
+$router->get('/admin/reports', [AdminReportController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/reports/export', [AdminReportController::class, 'export'], [AdminAuthMiddleware::class]);
 
 

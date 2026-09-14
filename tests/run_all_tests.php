@@ -44,10 +44,11 @@ $tests = [
     'test_google_analytics.php',
     'test_seo_system.php',
     'test_admin_dashboard.php',
+    'test_admin_reports.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (41 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (42 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;
