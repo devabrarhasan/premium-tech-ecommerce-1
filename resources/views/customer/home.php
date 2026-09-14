@@ -16,6 +16,7 @@
     $brands = $brands ?? [];
     $reviews = $reviews ?? [];
     $heroProduct = $heroProduct ?? (!empty($featuredProducts) ? $featuredProducts[0] : null);
+    $banners = $banners ?? [];
 
     $sections = $sections ?? null;
     $heroSec = $sections['hero'] ?? null;
@@ -155,6 +156,138 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
+
+<?php if (!empty($banners)): ?>
+<!-- DYNAMIC RESPONSIVE BANNER SLIDER (PRD Section 98, Step 37) -->
+<style>
+.banner-content-overlay {
+    padding: 0 48px;
+}
+@media (max-width: 768px) {
+    .banner-content-overlay {
+        padding: 0 20px !important;
+        background: linear-gradient(0deg, rgba(8, 11, 16, 0.95) 0%, rgba(8, 11, 16, 0.7) 60%, rgba(8, 11, 16, 0.3) 100%) !important;
+        align-items: flex-end !important;
+        padding-bottom: 36px !important;
+    }
+}
+</style>
+<section class="banner-showcase-section" id="banner-showcase" style="padding: 24px 0; background: var(--color-bg);">
+    <div class="container">
+        <div class="banner-slider-container" style="position: relative; border-radius: var(--radius-lg, 16px); overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--color-border, rgba(255,255,255,0.08));">
+            <div class="banner-slides-track" id="bannerSlidesTrack" style="display: flex; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);">
+                <?php foreach ($banners as $idx => $ban): ?>
+                    <div class="banner-slide" style="min-width: 100%; position: relative; display: flex; align-items: center;">
+                        <picture style="width: 100%; height: 100%; display: block;">
+                            <?php if (!empty($ban['mobile_image'])): ?>
+                                <source media="(max-width: 768px)" srcset="<?= htmlspecialchars($ban['mobile_image']) ?>">
+                            <?php endif; ?>
+                            <img src="<?= htmlspecialchars($ban['desktop_image']) ?>" 
+                                 alt="<?= htmlspecialchars($ban['title']) ?>" 
+                                 class="banner-img"
+                                 style="width: 100%; height: auto; min-height: 280px; max-height: 480px; object-fit: cover; display: block;">
+                        </picture>
+                        <div class="banner-content-overlay" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 11, 16, 0.92) 0%, rgba(8, 11, 16, 0.6) 50%, rgba(8, 11, 16, 0.1) 100%); display: flex; align-items: center;">
+                            <div style="max-width: 580px;">
+                                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: #93C5FD; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill, 9999px); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
+                                    <span>⚡</span> <?= htmlspecialchars(strtoupper($ban['position'] ?? 'Featured')) ?>
+                                </div>
+                                <h2 style="font-size: clamp(20px, 3.5vw, 36px); font-weight: 800; color: #FFF; line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em;">
+                                    <?= htmlspecialchars($ban['title']) ?>
+                                </h2>
+                                <?php if (!empty($ban['subtitle'])): ?>
+                                    <p style="font-size: clamp(13px, 1.5vw, 15px); color: #CBD5E1; line-height: 1.5; margin-bottom: 20px;">
+                                        <?= htmlspecialchars($ban['subtitle']) ?>
+                                    </p>
+                                <?php endif; ?>
+                                <?php if (!empty($ban['cta_text'])): ?>
+                                    <a href="<?= htmlspecialchars($ban['cta_link'] ?: '/products') ?>" class="btn btn-primary" style="gap: 8px; font-weight: 700;">
+                                        <span><?= htmlspecialchars($ban['cta_text']) ?></span>
+                                        <span>→</span>
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
+            <?php if (count($banners) > 1): ?>
+                <!-- Slider Nav Arrows -->
+                <button type="button" 
+                        onclick="prevBannerSlide()" 
+                        aria-label="Previous Banner"
+                        style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); color: #FFF; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.15s; z-index: 10;">
+                    ‹
+                </button>
+                <button type="button" 
+                        onclick="nextBannerSlide()" 
+                        aria-label="Next Banner"
+                        style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.2); color: #FFF; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.15s; z-index: 10;">
+                    ›
+                </button>
+
+                <!-- Slider Indicator Dots -->
+                <div style="position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10;">
+                    <?php foreach ($banners as $idx => $ban): ?>
+                        <button type="button" 
+                                onclick="goToBannerSlide(<?= $idx ?>)"
+                                class="banner-dot"
+                                data-slide-index="<?= $idx ?>"
+                                aria-label="Go to slide <?= $idx + 1 ?>"
+                                style="width: <?= $idx === 0 ? '24px' : '8px' ?>; height: 8px; border-radius: 4px; border: none; background: <?= $idx === 0 ? 'var(--color-primary, #2563EB)' : 'rgba(255,255,255,0.4)' ?>; cursor: pointer; transition: all 0.25s ease;">
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    let currentBannerIdx = 0;
+    const totalBanners = <?= count($banners) ?>;
+    const track = document.getElementById('bannerSlidesTrack');
+    if (!track || totalBanners <= 1) return;
+
+    window.goToBannerSlide = function(index) {
+        if (index < 0) index = totalBanners - 1;
+        if (index >= totalBanners) index = 0;
+        currentBannerIdx = index;
+        track.style.transform = `translateX(-${currentBannerIdx * 100}%)`;
+        
+        document.querySelectorAll('.banner-dot').forEach((dot, i) => {
+            if (i === currentBannerIdx) {
+                dot.style.width = '24px';
+                dot.style.background = 'var(--color-primary, #2563EB)';
+            } else {
+                dot.style.width = '8px';
+                dot.style.background = 'rgba(255,255,255,0.4)';
+            }
+        });
+    };
+
+    window.nextBannerSlide = function() {
+        window.goToBannerSlide(currentBannerIdx + 1);
+    };
+
+    window.prevBannerSlide = function() {
+        window.goToBannerSlide(currentBannerIdx - 1);
+    };
+
+    let slideInterval = setInterval(window.nextBannerSlide, 6000);
+    const container = track.closest('.banner-slider-container');
+    if (container) {
+        container.addEventListener('mouseenter', () => clearInterval(slideInterval));
+        container.addEventListener('mouseleave', () => {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(window.nextBannerSlide, 6000);
+        });
+    }
+})();
+</script>
 <?php endif; ?>
 
 <?php if ($isCategoriesActive): ?>

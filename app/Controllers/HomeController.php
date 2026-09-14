@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Repositories\BannerRepository;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
 use App\Repositories\HomepageSectionRepository;
@@ -22,6 +23,7 @@ class HomeController extends Controller
     private ReviewRepository $reviewRepository;
     private NewsletterRepository $newsletterRepository;
     private HomepageSectionRepository $sectionRepository;
+    private BannerRepository $bannerRepository;
 
     public function __construct(
         ?CategoryRepository $categoryRepository = null,
@@ -29,7 +31,8 @@ class HomeController extends Controller
         ?BrandRepository $brandRepository = null,
         ?ReviewRepository $reviewRepository = null,
         ?NewsletterRepository $newsletterRepository = null,
-        ?HomepageSectionRepository $sectionRepository = null
+        ?HomepageSectionRepository $sectionRepository = null,
+        ?BannerRepository $bannerRepository = null
     ) {
         $this->categoryRepository = $categoryRepository ?? new CategoryRepository();
         $this->productRepository = $productRepository ?? new ProductRepository();
@@ -37,6 +40,7 @@ class HomeController extends Controller
         $this->reviewRepository = $reviewRepository ?? new ReviewRepository();
         $this->newsletterRepository = $newsletterRepository ?? new NewsletterRepository();
         $this->sectionRepository = $sectionRepository ?? new HomepageSectionRepository();
+        $this->bannerRepository = $bannerRepository ?? new BannerRepository();
     }
 
     /**
@@ -137,6 +141,7 @@ class HomeController extends Controller
             'reviews' => $reviews,
             'heroProduct' => $heroProduct,
             'sections' => $activeSections,
+            'banners' => $this->bannerRepository->getActiveBanners(),
         ], 'layouts/main');
     }
 

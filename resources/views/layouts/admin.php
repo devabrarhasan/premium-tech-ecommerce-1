@@ -161,7 +161,7 @@
 
             <div class="nav-group-title">Content &amp; SEO</div>
             <a href="/admin/homepage" class="nav-item <?= str_starts_with($currentUri, '/admin/homepage') ? 'active' : '' ?>"><span>🏠</span> Homepage CMS</a>
-            <a href="/admin/banners" class="nav-item"><span>🖼️</span> Banners</a>
+            <a href="/admin/banners" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>"><span>🖼️</span> Banners</a>
 
             <div class="nav-group-title">System</div>
             <a href="/admin/analytics" class="nav-item"><span>📈</span> Analytics</a>
