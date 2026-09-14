@@ -1,6 +1,6 @@
 <?php
     /**
-     * Storefront Homepage View (Step 15)
+     * Storefront Homepage View (Step 15 & Step 36)
      * 
      * @var array<\App\Models\Category> $categories
      * @var array<\App\Models\Product> $featuredProducts
@@ -8,6 +8,7 @@
      * @var array<\App\Models\Brand> $brands
      * @var array<\App\Models\Review> $reviews
      * @var \App\Models\Product|null $heroProduct
+     * @var array<string, array>|null $sections
      */
     $categories = $categories ?? [];
     $featuredProducts = $featuredProducts ?? [];
@@ -15,8 +16,28 @@
     $brands = $brands ?? [];
     $reviews = $reviews ?? [];
     $heroProduct = $heroProduct ?? (!empty($featuredProducts) ? $featuredProducts[0] : null);
+
+    $sections = $sections ?? null;
+    $heroSec = $sections['hero'] ?? null;
+    $categoriesSec = $sections['categories'] ?? null;
+    $featuredSec = $sections['featured'] ?? null;
+    $promoSec = $sections['promotion'] ?? null;
+    $bestsellersSec = $sections['bestsellers'] ?? null;
+    $whyUsSec = $sections['why_us'] ?? null;
+    $reviewsSec = $sections['reviews'] ?? null;
+    $newsletterSec = $sections['newsletter'] ?? null;
+
+    $isHeroActive = ($sections === null || !empty($heroSec['is_active']));
+    $isCategoriesActive = ($sections === null || !empty($categoriesSec['is_active']));
+    $isFeaturedActive = ($sections === null || !empty($featuredSec['is_active']));
+    $isPromoActive = ($sections === null || !empty($promoSec['is_active']));
+    $isBestsellersActive = ($sections === null || !empty($bestsellersSec['is_active']));
+    $isWhyUsActive = ($sections === null || !empty($whyUsSec['is_active']));
+    $isReviewsActive = ($sections === null || !empty($reviewsSec['is_active']));
+    $isNewsletterActive = ($sections === null || !empty($newsletterSec['is_active']));
 ?>
 
+<?php if ($isHeroActive): ?>
 <!-- 1. HERO SECTION -->
 <section class="hero-section" id="hero">
     <div class="container">
@@ -25,25 +46,24 @@
             <div class="hero-content">
                 <div class="hero-badge-live">
                     <span class="hero-pulse-dot"></span>
-                    <span>Next-Gen Tech Commerce &bull; 2026 Flagship Release</span>
+                    <span><?= htmlspecialchars($heroSec['content_data']['badge_text'] ?? 'Next-Gen Tech Commerce • 2026 Flagship Release') ?></span>
                 </div>
 
                 <h1 class="hero-title">
-                    Extreme Performance.<br>
-                    <span class="gradient-text">Precision Engineered.</span>
+                    <?= !empty($heroSec['title']) ? $heroSec['title'] : 'Extreme Performance.<br><span class="gradient-text">Precision Engineered.</span>' ?>
                 </h1>
 
                 <p class="hero-description">
-                    Next-Gen Tech Commerce: Curated flagship workstations, studio acoustics, and esports hardware. Delivered same-day in Dhaka with official distributor warranty and ZiniPay instant escrow checkout.
+                    <?= htmlspecialchars($heroSec['subtitle'] ?? 'Next-Gen Tech Commerce: Curated flagship workstations, studio acoustics, and esports hardware. Delivered same-day in Dhaka with official distributor warranty and ZiniPay instant escrow checkout.') ?>
                 </p>
 
                 <div class="hero-cta-group">
-                    <a href="#featured" class="btn btn-primary btn-lg" style="gap: 10px;">
-                        <span>Shop Flagship Rig</span>
+                    <a href="<?= htmlspecialchars($heroSec['content_data']['cta_primary_link'] ?? '#featured') ?>" class="btn btn-primary btn-lg" style="gap: 10px;">
+                        <span><?= htmlspecialchars($heroSec['content_data']['cta_primary_text'] ?? 'Shop Flagship Rig') ?></span>
                         <span>→</span>
                     </a>
-                    <a href="#bestsellers" class="btn btn-secondary btn-lg">
-                        Explore Best Sellers
+                    <a href="<?= htmlspecialchars($heroSec['content_data']['cta_secondary_link'] ?? '#bestsellers') ?>" class="btn btn-secondary btn-lg">
+                        <?= htmlspecialchars($heroSec['content_data']['cta_secondary_text'] ?? 'Explore Best Sellers') ?>
                     </a>
                 </div>
 
@@ -79,7 +99,9 @@
                     </div>
 
                     <div class="hero-card-img-wrap">
-                        <?php if (!empty($heroProduct->thumbnail)): ?>
+                        <?php if (!empty($heroSec['content_data']['hero_image'])): ?>
+                            <img src="<?= \App\Core\View::e($heroSec['content_data']['hero_image']) ?>" alt="<?= \App\Core\View::e($heroProduct->name ?? 'Featured Flagship') ?>">
+                        <?php elseif (!empty($heroProduct->thumbnail)): ?>
                             <img src="<?= \App\Core\View::e($heroProduct->thumbnail) ?>" alt="<?= \App\Core\View::e($heroProduct->name) ?>">
                         <?php else: ?>
                             <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80" alt="Apple MacBook Pro M3 Max">
@@ -133,15 +155,17 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isCategoriesActive): ?>
 <!-- 2. TECHNOLOGY CATEGORIES GRID -->
 <section style="padding: 72px 0; background: var(--color-bg);" id="categories">
     <div class="container">
         <div class="section-head">
-            <div class="section-badge">Hardware Categories</div>
-            <h2 class="section-title">Engineered Across Every Workflow</h2>
+            <div class="section-badge"><?= htmlspecialchars($categoriesSec['content_data']['badge_text'] ?? 'Hardware Categories') ?></div>
+            <h2 class="section-title"><?= htmlspecialchars($categoriesSec['title'] ?? 'Engineered Across Every Workflow') ?></h2>
             <p class="section-subtitle">
-                Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.
+                <?= htmlspecialchars($categoriesSec['subtitle'] ?? 'Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.') ?>
             </p>
         </div>
 
@@ -203,16 +227,18 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isFeaturedActive): ?>
 <!-- 3. FEATURED PRODUCTS SECTION -->
 <section style="padding: 72px 0; background: var(--color-surface);" id="featured">
     <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px;" class="hide-mobile">
             <div class="section-head-start" style="margin-bottom: 0;">
-                <div class="section-badge">Flagship Highlights</div>
-                <h2 class="section-title" style="margin-bottom: 6px;">Hand-Picked High-Performance Tech</h2>
+                <div class="section-badge"><?= htmlspecialchars($featuredSec['content_data']['badge_text'] ?? 'Flagship Highlights') ?></div>
+                <h2 class="section-title" style="margin-bottom: 6px;"><?= htmlspecialchars($featuredSec['title'] ?? 'Hand-Picked High-Performance Tech') ?></h2>
                 <p class="section-subtitle">
-                    Curated tier-one devices for creators, software engineers, and competitive esports athletes.
+                    <?= htmlspecialchars($featuredSec['subtitle'] ?? 'Curated tier-one devices for creators, software engineers, and competitive esports athletes.') ?>
                 </p>
             </div>
             <a href="/products" class="btn btn-secondary btn-sm" style="flex-shrink: 0;">
@@ -221,8 +247,8 @@
         </div>
 
         <div class="show-mobile" style="display: none; margin-bottom: 24px; text-align: center;">
-            <div class="section-badge">Flagship Highlights</div>
-            <h2 class="section-title">Hand-Picked Tech</h2>
+            <div class="section-badge"><?= htmlspecialchars($featuredSec['content_data']['badge_text'] ?? 'Flagship Highlights') ?></div>
+            <h2 class="section-title"><?= htmlspecialchars($featuredSec['title'] ?? 'Hand-Picked Tech') ?></h2>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;">
@@ -238,21 +264,23 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isPromoActive): ?>
 <!-- 4. HIGH-CONTRAST PROMOTIONAL BANNER -->
 <section style="padding: 40px 0; background: var(--color-bg);" id="promotion">
     <div class="container">
-        <div class="promo-banner">
+        <div class="promo-banner" <?= !empty($promoSec['content_data']['banner_image']) ? 'style="background-image: linear-gradient(rgba(10, 15, 30, 0.88), rgba(10, 15, 30, 0.95)), url(\'' . htmlspecialchars($promoSec['content_data']['banner_image']) . '\'); background-size: cover; background-position: center;"' : '' ?>>
             <div class="promo-banner-grid">
                 <div>
                     <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: #93C5FD; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: var(--radius-pill); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em;">
-                        ⚡ Launch Deal &bull; Limited Allocation
+                        <?= htmlspecialchars($promoSec['content_data']['badge_text'] ?? '⚡ Launch Deal • Limited Allocation') ?>
                     </div>
                     <h2 style="font-size: 34px; font-weight: 900; color: #FFF; line-height: 1.2; margin-bottom: 12px; letter-spacing: -0.03em;">
-                        Studio Pro Acoustics & Extreme Workstations
+                        <?= htmlspecialchars($promoSec['title'] ?? 'Studio Pro Acoustics & Extreme Workstations') ?>
                     </h2>
                     <p style="font-size: 15px; color: #CBD5E1; line-height: 1.6; margin-bottom: 24px; max-width: 580px;">
-                        Upgrade your creative workstation with genuine audiophile fidelity and multi-threaded compilation speed. Enjoy an instant ৳5,000 discount on your first flagship checkout.
+                        <?= htmlspecialchars($promoSec['subtitle'] ?? 'Upgrade your creative workstation with genuine audiophile fidelity and multi-threaded compilation speed. Enjoy an instant ৳5,000 discount on your first flagship checkout.') ?>
                     </p>
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
                         <button 
@@ -264,28 +292,30 @@
                             <span>CODE: TECHPRO20</span>
                             <span style="font-size: 11px; opacity: 0.8;">📋 Copy</span>
                         </button>
-                        <span style="font-size: 13px; color: #94A3B8;">Instant ৳5,000 Off Orders Over ৳50,000</span>
+                        <span style="font-size: 13px; color: #94A3B8;"><?= htmlspecialchars($promoSec['content_data']['discount_highlight'] ?? 'Instant ৳5,000 Off Orders Over ৳50,000') ?></span>
                     </div>
                 </div>
 
                 <div style="text-align: right;" class="hide-mobile">
-                    <a href="#featured" class="btn btn-primary btn-lg" style="box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);">
-                        Claim Exclusive Deal →
+                    <a href="<?= htmlspecialchars($promoSec['content_data']['cta_link'] ?? '#featured') ?>" class="btn btn-primary btn-lg" style="box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);">
+                        <?= htmlspecialchars($promoSec['content_data']['cta_text'] ?? 'Claim Exclusive Deal →') ?>
                     </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isBestsellersActive): ?>
 <!-- 5. BEST SELLERS SECTION -->
 <section style="padding: 72px 0; background: var(--color-surface);" id="bestsellers">
     <div class="container">
         <div class="section-head">
-            <div class="section-badge">Community Favorites</div>
-            <h2 class="section-title">Best Sellers in Bangladesh</h2>
+            <div class="section-badge"><?= htmlspecialchars($bestsellersSec['content_data']['badge_text'] ?? 'Community Favorites') ?></div>
+            <h2 class="section-title"><?= htmlspecialchars($bestsellersSec['title'] ?? 'Best Sellers in Bangladesh') ?></h2>
             <p class="section-subtitle">
-                The most requested high-performance hardware selected by developers, creators, and studio producers.
+                <?= htmlspecialchars($bestsellersSec['subtitle'] ?? 'The most requested high-performance hardware selected by developers, creators, and studio producers.') ?>
             </p>
         </div>
 
@@ -302,15 +332,17 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isWhyUsActive): ?>
 <!-- 6. WHY CHOOSE US / VALUE PROPOSITION -->
 <section style="padding: 72px 0; background: var(--color-bg);" id="why-us">
     <div class="container">
         <div class="section-head">
-            <div class="section-badge">Why Choose TechStore</div>
-            <h2 class="section-title">The Gold Standard in Tech Commerce</h2>
+            <div class="section-badge"><?= htmlspecialchars($whyUsSec['content_data']['badge_text'] ?? 'Why Choose TechStore') ?></div>
+            <h2 class="section-title"><?= htmlspecialchars($whyUsSec['title'] ?? 'The Gold Standard in Tech Commerce') ?></h2>
             <p class="section-subtitle">
-                We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.
+                <?= htmlspecialchars($whyUsSec['subtitle'] ?? 'We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.') ?>
             </p>
         </div>
 
@@ -349,6 +381,7 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- 7. TRUST & SOCIAL PROOF METRICS -->
 <section style="padding: 64px 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);" id="trust">
@@ -395,14 +428,15 @@
     </div>
 </section>
 
+<?php if ($isReviewsActive): ?>
 <!-- 8. CUSTOMER REVIEWS & TESTIMONIALS -->
 <section style="padding: 72px 0; background: var(--color-bg);" id="reviews">
     <div class="container">
         <div class="section-head">
-            <div class="section-badge">Verified Feedback</div>
-            <h2 class="section-title">What Flagship Owners Say</h2>
+            <div class="section-badge"><?= htmlspecialchars($reviewsSec['content_data']['badge_text'] ?? 'Verified Feedback') ?></div>
+            <h2 class="section-title"><?= htmlspecialchars($reviewsSec['title'] ?? 'What Flagship Owners Say') ?></h2>
             <p class="section-subtitle">
-                Real experiences from developers, digital creators, and studio producers across Bangladesh.
+                <?= htmlspecialchars($reviewsSec['subtitle'] ?? 'Real experiences from developers, digital creators, and studio producers across Bangladesh.') ?>
             </p>
         </div>
 
@@ -520,21 +554,23 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if ($isNewsletterActive): ?>
 <!-- 9. NEWSLETTER SUBSCRIPTION SECTION -->
 <section style="padding: 72px 0 88px 0; background: var(--color-surface);" id="newsletter">
     <div class="container">
         <div class="newsletter-card">
             <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: var(--radius-pill); background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(59, 130, 246, 0.35); color: #93C5FD; font-size: 12px; font-weight: 700; margin-bottom: 16px;">
-                📬 VIP Hardware Club
+                <?= htmlspecialchars($newsletterSec['content_data']['badge_text'] ?? '📬 VIP Hardware Club') ?>
             </div>
             
             <h2 style="font-size: 32px; font-weight: 800; color: #FFF; margin-bottom: 12px; letter-spacing: -0.03em;">
-                Unlock Flagship Drops & Exclusive Perks
+                <?= htmlspecialchars($newsletterSec['title'] ?? 'Unlock Flagship Drops & Exclusive Perks') ?>
             </h2>
             
             <p style="font-size: 15px; color: var(--text-secondary); max-width: 540px; margin: 0 auto; line-height: 1.6;">
-                Subscribe to get priority allocations on limited GPU drops, Apple Silicon arrivals, and an instant ৳5,000 welcome coupon.
+                <?= htmlspecialchars($newsletterSec['subtitle'] ?? 'Subscribe to get priority allocations on limited GPU drops, Apple Silicon arrivals, and an instant ৳5,000 welcome coupon.') ?>
             </p>
 
             <form action="/newsletter/subscribe" method="POST" class="newsletter-form" id="newsletter-form">
@@ -563,6 +599,7 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- Newsletter AJAX Enhancement -->
 <script>

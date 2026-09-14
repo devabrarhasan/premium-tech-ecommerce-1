@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
+use App\Repositories\HomepageSectionRepository;
 use App\Repositories\NewsletterRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ReviewRepository;
@@ -20,43 +21,106 @@ class HomeController extends Controller
     private BrandRepository $brandRepository;
     private ReviewRepository $reviewRepository;
     private NewsletterRepository $newsletterRepository;
+    private HomepageSectionRepository $sectionRepository;
 
     public function __construct(
         ?CategoryRepository $categoryRepository = null,
         ?ProductRepository $productRepository = null,
         ?BrandRepository $brandRepository = null,
         ?ReviewRepository $reviewRepository = null,
-        ?NewsletterRepository $newsletterRepository = null
+        ?NewsletterRepository $newsletterRepository = null,
+        ?HomepageSectionRepository $sectionRepository = null
     ) {
         $this->categoryRepository = $categoryRepository ?? new CategoryRepository();
         $this->productRepository = $productRepository ?? new ProductRepository();
         $this->brandRepository = $brandRepository ?? new BrandRepository();
         $this->reviewRepository = $reviewRepository ?? new ReviewRepository();
         $this->newsletterRepository = $newsletterRepository ?? new NewsletterRepository();
+        $this->sectionRepository = $sectionRepository ?? new HomepageSectionRepository();
     }
 
     /**
-     * Display the flagship storefront homepage.
+     * Display the flagship storefront homepage with dynamic CMS sections.
      */
     public function index(Request $request): Response
     {
-        $categories = $this->categoryRepository->getFeatured(6);
-        $featuredProducts = $this->productRepository->getFeatured(8);
-        $bestSellers = $this->productRepository->getBestSellers(8);
-        $brands = $this->brandRepository->getFeatured(8);
-        $reviews = $this->reviewRepository->getApprovedReviews(4);
+        $activeSections = $this->sectionRepository->getActiveSections();
 
-        // Fallback for featured products if catalog is fresh
-        if (empty($featuredProducts)) {
-            $featuredProducts = $this->productRepository->getLatest(8);
+        // 1. Categories
+        $categoriesLimit = !empty($activeSections['categories']['content_data']['max_display']) 
+            ? (int) $activeSections['categories']['content_data']['max_display'] 
+            : 6;
+        $selectedCatIds = $activeSections['categories']['content_data']['selected_category_ids'] ?? [];
+        if (!empty($selectedCatIds)) {
+            $categories = [];
+            foreach ($selectedCatIds as $cId) {
+                $c = $this->categoryRepository->find((int) $cId);
+                if ($c) {
+                    $categories[] = $c;
+                }
+            }
+        } else {
+            $categories = $this->categoryRepository->getFeatured($categoriesLimit);
         }
 
-        // Highlight hero flagship product (M3 Max MacBook or first featured product)
+        // 2. Featured Products
+        $featuredLimit = !empty($activeSections['featured']['content_data']['max_display']) 
+            ? (int) $activeSections['featured']['content_data']['max_display'] 
+            : 8;
+        $selectedProdIds = $activeSections['featured']['content_data']['selected_product_ids'] ?? [];
+        if (!empty($selectedProdIds)) {
+            $featuredProducts = [];
+            foreach ($selectedProdIds as $pId) {
+                $p = $this->productRepository->find((int) $pId);
+                if ($p && $p->status === 'published') {
+                    $featuredProducts[] = $p;
+                }
+            }
+        } else {
+            $featuredProducts = $this->productRepository->getFeatured($featuredLimit);
+            if (empty($featuredProducts)) {
+                $featuredProducts = $this->productRepository->getLatest($featuredLimit);
+            }
+        }
+
+        // 3. Best Sellers
+        $bestSellersLimit = !empty($activeSections['bestsellers']['content_data']['max_display']) 
+            ? (int) $activeSections['bestsellers']['content_data']['max_display'] 
+            : 8;
+        $bestSellers = $this->productRepository->getBestSellers($bestSellersLimit);
+
+        // 4. Brands
+        $brands = $this->brandRepository->getFeatured(8);
+
+        // 5. Reviews
+        $reviewsLimit = !empty($activeSections['reviews']['content_data']['max_display']) 
+            ? (int) $activeSections['reviews']['content_data']['max_display'] 
+            : 4;
+        $selectedReviewIds = $activeSections['reviews']['content_data']['selected_review_ids'] ?? [];
+        if (!empty($selectedReviewIds)) {
+            $reviews = [];
+            foreach ($selectedReviewIds as $rId) {
+                $r = $this->reviewRepository->find((int) $rId);
+                if ($r && $r->status === 'approved') {
+                    $reviews[] = $r;
+                }
+            }
+        } else {
+            $reviews = $this->reviewRepository->getApprovedReviews($reviewsLimit);
+        }
+
+        // 6. Hero Flagship Product
         $heroProduct = null;
-        foreach ($featuredProducts as $p) {
-            if (str_contains(strtolower($p->name ?? ''), 'macbook') || str_contains(strtolower($p->name ?? ''), 'rog')) {
-                $heroProduct = $p;
-                break;
+        $heroFlagshipId = $activeSections['hero']['content_data']['flagship_product_id'] ?? null;
+        if (!empty($heroFlagshipId)) {
+            $heroProduct = $this->productRepository->find((int) $heroFlagshipId);
+        }
+        if (!$heroProduct) {
+            foreach ($featuredProducts as $p) {
+                if (str_contains(strtolower($p->name ?? ''), 'macbook') || str_contains(strtolower($p->name ?? ''), 'rog')) {
+                    $heroProduct = $p;
+                    break;
+                }
             }
         }
         if (!$heroProduct && !empty($featuredProducts)) {
@@ -72,6 +136,7 @@ class HomeController extends Controller
             'brands' => $brands,
             'reviews' => $reviews,
             'heroProduct' => $heroProduct,
+            'sections' => $activeSections,
         ], 'layouts/main');
     }
 

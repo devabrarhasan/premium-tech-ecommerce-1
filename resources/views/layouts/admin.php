@@ -160,7 +160,7 @@
             <a href="/admin/notifications" class="nav-item"><span>🔔</span> Notifications</a>
 
             <div class="nav-group-title">Content &amp; SEO</div>
-            <a href="/admin/homepage" class="nav-item"><span>🏠</span> Homepage CMS</a>
+            <a href="/admin/homepage" class="nav-item <?= str_starts_with($currentUri, '/admin/homepage') ? 'active' : '' ?>"><span>🏠</span> Homepage CMS</a>
             <a href="/admin/banners" class="nav-item"><span>🖼️</span> Banners</a>
 
             <div class="nav-group-title">System</div>

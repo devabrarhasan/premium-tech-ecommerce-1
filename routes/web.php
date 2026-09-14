@@ -17,6 +17,7 @@ use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
+use App\Controllers\Admin\AdminHomepageController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\ProductController as AdminProductController;
@@ -394,3 +395,12 @@ $router->get('/admin/promotions/{id}/edit', [AdminPromotionController::class, 'e
 $router->post('/admin/promotions/{id}', [AdminPromotionController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/promotions/{id}/delete', [AdminPromotionController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/promotions/{id}/toggle-status', [AdminPromotionController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Homepage CMS (Step 36 - PRD Content Management)
+// ----------------------------------------------------
+$router->get('/admin/homepage', [AdminHomepageController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/homepage/{sectionKey}/edit', [AdminHomepageController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/homepage/reorder', [AdminHomepageController::class, 'reorder'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/homepage/{sectionKey}/toggle', [AdminHomepageController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/homepage/{sectionKey}', [AdminHomepageController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
