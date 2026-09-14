@@ -863,5 +863,18 @@ document.addEventListener('DOMContentLoaded', function() {
             whatsappBtn.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
         });
     });
+
+    // Google Analytics GA4: view_item Event (PRD Section 106 & Step 40)
+    if (window.TechAnalytics) {
+        window.TechAnalytics.viewItem({
+            id: <?= json_encode((string) $mainProduct->id) ?>,
+            name: <?= json_encode($mainProduct->name) ?>,
+            price: <?= (float) $effectivePrice ?>,
+            brand: <?= json_encode($mainProduct->brand_name ?? 'TechStore') ?>,
+            category: <?= json_encode($mainProduct->category_name ?? 'Hardware') ?>,
+            variant: <?= json_encode(!empty($variants[0]->name) ? $variants[0]->name : '') ?>,
+            quantity: 1
+        });
+    }
 });
 </script>

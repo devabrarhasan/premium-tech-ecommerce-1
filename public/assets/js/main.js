@@ -1133,6 +1133,14 @@
                     if (window.Toast) {
                         if (data.in_wishlist) {
                             window.Toast.success(data.message || 'Saved to Wishlist');
+                            // Google Analytics GA4: add_to_wishlist Event (PRD Section 106 & Step 40)
+                            if (window.TechAnalytics) {
+                                window.TechAnalytics.addToWishlist({
+                                    id: pid,
+                                    name: (triggerBtn && triggerBtn.getAttribute('data-product-name')) || ('Product #' + pid),
+                                    price: (triggerBtn && parseFloat(triggerBtn.getAttribute('data-product-price') || 0)) || 0
+                                });
+                            }
                         } else {
                             window.Toast.info(data.message || 'Removed from Wishlist');
                         }
@@ -1708,6 +1716,17 @@
                 if (response.ok && data.success) {
                     this.updateBadges(data.items_count);
 
+                    // Google Analytics GA4: add_to_cart Event (PRD Section 106 & Step 40)
+                    if (window.TechAnalytics) {
+                        window.TechAnalytics.addToCart({
+                            id: pid,
+                            name: (triggerBtn && triggerBtn.getAttribute('data-product-name')) || ('Product #' + pid),
+                            price: (triggerBtn && parseFloat(triggerBtn.getAttribute('data-product-price') || 0)) || 0,
+                            quantity: qty,
+                            variant: variantId
+                        });
+                    }
+
                     if (window.Toast) {
                         window.Toast.success(data.message || 'Added to your cart!');
                     }
@@ -1868,6 +1887,16 @@
                 const data = await response.json();
 
                 if (response.ok && data.success) {
+                    // Google Analytics GA4: remove_from_cart Event (PRD Section 106 & Step 40)
+                    if (window.TechAnalytics) {
+                        var prodTitle = row ? (row.querySelector('.cart-product-title')?.textContent?.trim() || 'Cart Item') : 'Cart Item';
+                        window.TechAnalytics.removeFromCart({
+                            id: iid,
+                            name: prodTitle,
+                            quantity: 1
+                        });
+                    }
+
                     this.handleRowRemoval(iid, data.cart_summary);
                     if (window.Toast) window.Toast.info(data.message || 'Item removed from your cart.');
                 } else {

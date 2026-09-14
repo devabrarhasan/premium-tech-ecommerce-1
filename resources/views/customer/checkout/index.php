@@ -464,3 +464,42 @@
 
     </div>
 </div>
+
+<!-- Google Analytics GA4: begin_checkout and add_payment_info Events (PRD Section 106 & Step 40) -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var checkoutCartData = {
+        total: <?= (float) $total ?>,
+        coupon: <?= json_encode($couponCode) ?>,
+        items: <?= json_encode(array_map(function($it) {
+            return [
+                'id' => (string) ($it['product_id'] ?? $it['id'] ?? ''),
+                'name' => (string) ($it['product_name'] ?? $it['name'] ?? ''),
+                'price' => (float) ($it['price'] ?? 0),
+                'quantity' => (int) ($it['quantity'] ?? 1),
+                'variant' => (string) ($it['variant_info'] ?? $it['variant'] ?? '')
+            ];
+        }, $items), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+    };
+
+    // 1. Fire begin_checkout event
+    if (window.TechAnalytics) {
+        window.TechAnalytics.beginCheckout(checkoutCartData);
+    }
+
+    // 2. Fire add_payment_info on payment method radio changes
+    document.querySelectorAll('input[name="payment_method"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            if (radio.checked && window.TechAnalytics) {
+                window.TechAnalytics.addPaymentInfo(radio.value, checkoutCartData);
+            }
+        });
+    });
+
+    // Fire initial add_payment_info with selected default payment method
+    var checkedRadio = document.querySelector('input[name="payment_method"]:checked');
+    if (checkedRadio && window.TechAnalytics) {
+        window.TechAnalytics.addPaymentInfo(checkedRadio.value, checkoutCartData);
+    }
+});
+</script>

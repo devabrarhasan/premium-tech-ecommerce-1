@@ -15,6 +15,9 @@
     <?php if (!empty($extraCss)): ?>
         <style><?= $extraCss ?></style>
     <?php endif; ?>
+
+    <!-- Google Analytics Head Script (PRD Section 106 & Step 40) -->
+    <?= function_exists('analytics') ? analytics()->renderHeadScript() : '' ?>
 </head>
 <body>
     <!-- Global Storefront Header -->
@@ -153,6 +156,9 @@
         }
         </style>
     <?php endif; ?>
+
+    <!-- Google Analytics Tracking Engine (Step 40) -->
+    <script src="/assets/js/analytics.js"></script>
 
     <!-- Global Storefront JavaScript System -->
     <script src="/assets/js/main.js"></script>

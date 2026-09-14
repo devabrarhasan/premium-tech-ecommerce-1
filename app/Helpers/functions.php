@@ -107,3 +107,13 @@ if (!function_exists('whatsapp')) {
     }
 }
 
+if (!function_exists('analytics')) {
+    /**
+     * Access the Google Analytics service (Phase 13 — Step 40).
+     */
+    function analytics(): \App\Services\Analytics\AnalyticsService
+    {
+        return \App\Services\Analytics\AnalyticsService::getInstance();
+    }
+}
+

@@ -536,3 +536,14 @@
         </form>
     </div>
 </div>
+
+<?php if (!empty($search)): ?>
+<!-- Google Analytics GA4: search Event (PRD Section 106 & Step 40) -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.TechAnalytics) {
+        window.TechAnalytics.search(<?= json_encode($search) ?>);
+    }
+});
+</script>
+<?php endif; ?>

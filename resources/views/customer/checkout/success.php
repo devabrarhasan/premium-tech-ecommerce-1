@@ -212,3 +212,27 @@
 
     </div>
 </div>
+
+<!-- Google Analytics GA4: purchase Event (PRD Section 106 & Step 40) -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.TechAnalytics) {
+        window.TechAnalytics.purchase({
+            transaction_id: <?= json_encode($displayOrderNum) ?>,
+            total: <?= (float) $totalAmount ?>,
+            shipping: <?= (float) $shippingCost ?>,
+            tax: 0.00,
+            coupon: <?= json_encode($order['coupon_code'] ?? null) ?>,
+            items: <?= json_encode(array_map(function($it) {
+                return [
+                    'id' => (string) ($it['product_id'] ?? $it['id'] ?? ''),
+                    'name' => (string) ($it['product_name'] ?? $it['name'] ?? ''),
+                    'price' => (float) ($it['price'] ?? 0),
+                    'quantity' => (int) ($it['quantity'] ?? 1),
+                    'variant' => (string) ($it['variant_info'] ?? '')
+                ];
+            }, $items), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+        });
+    }
+});
+</script>
