@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\AccountController;
 use App\Controllers\OrderTrackingController;
 use App\Controllers\Admin\AdminAuthController;
+use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
 use App\Controllers\Admin\CouponController as AdminCouponController;
@@ -286,8 +287,11 @@ $router->post('/admin/login', [AdminAuthController::class, 'login'], [
 ]);
 $router->any('/admin/logout', [AdminAuthController::class, 'logout']);
 
-// Protected Admin Console Routes
-$router->get('/admin/dashboard', [AdminAuthController::class, 'dashboard'], [
+// Protected Admin Console Routes (Phase 14 — Step 42)
+$router->get('/admin/dashboard', [AdminDashboardController::class, 'index'], [
+    AdminAuthMiddleware::class,
+]);
+$router->get('/admin/api/dashboard/revenue-chart', [AdminDashboardController::class, 'revenueChartApi'], [
     AdminAuthMiddleware::class,
 ]);
 

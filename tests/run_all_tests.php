@@ -43,10 +43,11 @@ $tests = [
     'test_whatsapp_integration.php',
     'test_google_analytics.php',
     'test_seo_system.php',
+    'test_admin_dashboard.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (40 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (41 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;
