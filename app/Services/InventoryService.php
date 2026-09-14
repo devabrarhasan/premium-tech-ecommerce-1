@@ -9,19 +9,23 @@ use App\Core\Session;
 use App\Models\Inventory;
 use App\Repositories\InventoryRepository;
 use App\Repositories\ProductRepository;
+use App\Services\Mail\MailService;
 use App\Validators\Validator;
 
 class InventoryService extends BaseService
 {
     private InventoryRepository $inventoryRepository;
     private ProductRepository $productRepository;
+    private MailService $mailService;
 
     public function __construct(
         ?InventoryRepository $inventoryRepository = null,
-        ?ProductRepository $productRepository = null
+        ?ProductRepository $productRepository = null,
+        ?MailService $mailService = null
     ) {
         $this->inventoryRepository = $inventoryRepository ?? new InventoryRepository();
         $this->productRepository = $productRepository ?? new ProductRepository();
+        $this->mailService = $mailService ?? new MailService();
     }
 
     /**
@@ -128,6 +132,21 @@ class InventoryService extends BaseService
                 "Stock adjusted by {$quantityChange} units ({$result['previous_stock']} -> {$result['new_stock']}). Reason: {$reason}"
             );
 
+            // Check if stock has reached or dropped below threshold (PRD Section 103)
+            $lowThreshold = (int) ($result['item']->low_stock_threshold ?? 5);
+            if ($result['new_stock'] <= $lowThreshold) {
+                try {
+                    $this->mailService->sendAdminLowStock([[
+                        'name' => (string) $product->name,
+                        'sku' => (string) ($result['item']->sku ?? 'N/A'),
+                        'quantity' => (int) $result['new_stock'],
+                        'low_stock_threshold' => $lowThreshold,
+                    ]]);
+                } catch (\Throwable $mailErr) {
+                    // Non-blocking
+                }
+            }
+
             return $this->success(
                 $result,
                 "Stock updated successfully to {$result['new_stock']} units."
@@ -135,6 +154,27 @@ class InventoryService extends BaseService
         } catch (\Throwable $e) {
             return $this->error('Failed to update inventory: ' . $e->getMessage(), 500);
         }
+    }
+
+    /**
+     * Scan and dispatch consolidated low stock alert for all items currently below threshold.
+     */
+    public function sendLowStockAlerts(): int
+    {
+        $lowItems = $this->inventoryRepository->getAllWithProducts(['status' => 'low_stock'], 50, 0);
+        if (empty($lowItems)) {
+            return 0;
+        }
+
+        $payload = array_map(fn($item) => [
+            'name' => $item['product_name'] ?? 'Product',
+            'sku' => $item['sku'] ?? 'N/A',
+            'quantity' => (int) ($item['quantity'] ?? 0),
+            'low_stock_threshold' => (int) ($item['low_stock_threshold'] ?? 5),
+        ], $lowItems);
+
+        $this->mailService->sendAdminLowStock($payload);
+        return count($payload);
     }
 
     /**

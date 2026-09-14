@@ -8,15 +8,20 @@ use App\Core\Security\Hash;
 use App\Core\Session;
 use App\Models\User;
 use App\Repositories\UserRepository;
+use App\Services\Mail\MailService;
 use App\Validators\Validator;
 
 class AuthService extends BaseService
 {
     private UserRepository $userRepository;
+    private MailService $mailService;
 
-    public function __construct(?UserRepository $userRepository = null)
-    {
+    public function __construct(
+        ?UserRepository $userRepository = null,
+        ?MailService $mailService = null
+    ) {
         $this->userRepository = $userRepository ?? new UserRepository();
+        $this->mailService = $mailService ?? new MailService();
     }
 
     /**
@@ -51,6 +56,13 @@ class AuthService extends BaseService
 
         // Authenticate immediately upon registration
         $this->establishSession($user);
+
+        // Dispatch Welcome Email Notification (PRD Section 103)
+        try {
+            $this->mailService->sendWelcome((string) $user->email, (string) $user->name);
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
 
         return $this->success($user, 'Account registered and logged in successfully', 201);
     }
@@ -125,6 +137,14 @@ class AuthService extends BaseService
             $token = bin2hex(random_bytes(32));
             $expiresAt = date('Y-m-d H:i:s', time() + 3600); // 1 hour validity
             $this->userRepository->setResetToken((int) $user->id, $token, $expiresAt);
+
+            // Dispatch Password Reset Email (PRD Section 103)
+            try {
+                $resetUrl = config('app.url', 'http://localhost') . '/reset-password?token=' . urlencode($token);
+                $this->mailService->sendPasswordReset((string) $user->email, (string) $user->name, $resetUrl);
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
         }
 
         // Always return generic success to prevent email enumeration

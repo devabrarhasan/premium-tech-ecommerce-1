@@ -23,6 +23,7 @@ class CheckoutController extends Controller
     private UserRepository $userRepo;
     private PaymentService $paymentService;
     private PaymentRepository $paymentRepo;
+    private \App\Services\Mail\MailService $mailService;
 
     public const BANGLADESH_DISTRICTS = [
         'Dhaka', 'Gazipur', 'Narayanganj', 'Tangail', 'Kishoreganj', 'Manikganj', 'Munshiganj', 'Narsingdi',
@@ -40,13 +41,15 @@ class CheckoutController extends Controller
         ?OrderRepository $orderRepo = null,
         ?UserRepository $userRepo = null,
         ?PaymentService $paymentService = null,
-        ?PaymentRepository $paymentRepo = null
+        ?PaymentRepository $paymentRepo = null,
+        ?\App\Services\Mail\MailService $mailService = null
     ) {
         $this->cartRepo = $cartRepo ?? new CartRepository();
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->userRepo = $userRepo ?? new UserRepository();
         $this->paymentService = $paymentService ?? new PaymentService();
         $this->paymentRepo = $paymentRepo ?? new PaymentRepository();
+        $this->mailService = $mailService ?? new \App\Services\Mail\MailService();
     }
 
     /**
@@ -279,6 +282,15 @@ class CheckoutController extends Controller
             $createdOrder = $result['order'] ?? null;
             Session::set('last_order_number', $orderNumber);
             Session::set('cart_count', 0);
+
+            // Dispatch Order Placed Notifications (PRD Section 103)
+            try {
+                $orderItems = $this->orderRepo->getOrderItems((int) $result['order_id']);
+                $this->mailService->sendOrderPlaced($createdOrder, $orderItems);
+                $this->mailService->sendAdminNewOrder($createdOrder, $orderItems);
+            } catch (\Throwable $mailErr) {
+                // Non-blocking
+            }
 
             // ZiniPay Payment Flow (PRD Section 60 & Worklog Page 16)
             if ($paymentMethod === 'zinipay') {

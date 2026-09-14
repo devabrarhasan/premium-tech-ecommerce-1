@@ -1,0 +1,336 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Mail;
+
+use App\Models\Order;
+use App\Repositories\EmailLogRepository;
+use Throwable;
+
+class MailService
+{
+    private MailerInterface $mailer;
+    private EmailLogRepository $emailLogRepo;
+    private string $adminEmail;
+    private string $storeName;
+    private bool $simulateMode = false;
+
+    public function __construct(
+        ?MailerInterface $mailer = null,
+        ?EmailLogRepository $emailLogRepo = null
+    ) {
+        $this->mailer = $mailer ?? new SmtpMailer();
+        $this->emailLogRepo = $emailLogRepo ?? new EmailLogRepository();
+        $this->adminEmail = (string) config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com'));
+        $this->storeName = (string) config('app.name', 'TechStore');
+    }
+
+    public function setSimulateMode(bool $simulate): self
+    {
+        $this->simulateMode = $simulate;
+        return $this;
+    }
+
+    public function isSimulateMode(): bool
+    {
+        return $this->simulateMode;
+    }
+
+    /**
+     * Send email with automated template rendering and audit logging.
+     *
+     * @param string $to Recipient email address
+     * @param string|null $recipientName Recipient display name
+     * @param string $subject Email subject line
+     * @param string $template Template view path relative to resources/views/emails/
+     * @param array<string, mixed> $data View payload variables
+     * @param array<string, mixed> $options Additional mail options
+     * @return bool True if successfully dispatched or simulated; false on failure
+     */
+    public function sendMail(
+        string $to,
+        ?string $recipientName,
+        string $subject,
+        string $template,
+        array $data = [],
+        array $options = []
+    ): bool {
+        $to = trim($to);
+        if (empty($to) || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            $this->emailLogRepo->logEmail(
+                $to ?: 'invalid@recipient.com',
+                $recipientName,
+                $subject,
+                $template,
+                $data,
+                'failed',
+                'Invalid recipient email format'
+            );
+            return false;
+        }
+
+        try {
+            // Render template inside master email layout
+            $htmlBody = $this->renderTemplate($template, array_merge($data, [
+                'recipientName' => $recipientName,
+                'recipientEmail' => $to,
+                'subject' => $subject,
+                'storeName' => $this->storeName,
+                'storeUrl' => config('app.url', 'http://localhost'),
+                'supportEmail' => config('mail.from.address', 'support@techstore.com'),
+            ]));
+
+            if ($this->simulateMode) {
+                $this->emailLogRepo->logEmail(
+                    $to,
+                    $recipientName,
+                    $subject,
+                    $template,
+                    $data,
+                    'simulated'
+                );
+                return true;
+            }
+
+            $success = $this->mailer->send($to, $subject, $htmlBody, $options);
+            $lastErr = $this->mailer->getLastError();
+
+            $status = $success ? 'sent' : 'failed';
+            $this->emailLogRepo->logEmail(
+                $to,
+                $recipientName,
+                $subject,
+                $template,
+                $data,
+                $status,
+                $lastErr
+            );
+
+            return $success;
+        } catch (Throwable $e) {
+            error_log("[MailService::sendMail] Fatal error dispatching {$template} to {$to}: " . $e->getMessage());
+            $this->emailLogRepo->logEmail(
+                $to,
+                $recipientName,
+                $subject,
+                $template,
+                $data,
+                'failed',
+                $e->getMessage()
+            );
+
+            // Fault tolerance: Never crash caller on email failure
+            return false;
+        }
+    }
+
+    /**
+     * Render email template wrapped in standard email master layout.
+     */
+    public function renderTemplate(string $template, array $data): string
+    {
+        $templatePath = ROOT_PATH . '/resources/views/emails/' . ltrim($template, '/') . '.php';
+        $layoutPath = ROOT_PATH . '/resources/views/emails/layouts/main.php';
+
+        if (!file_exists($templatePath)) {
+            throw new \RuntimeException("Email template not found: {$templatePath}");
+        }
+
+        // Render inner template content
+        extract($data, EXTR_SKIP);
+        ob_start();
+        include $templatePath;
+        $content = ob_get_clean();
+
+        // Wrap with email layout if layout exists
+        if (file_exists($layoutPath)) {
+            ob_start();
+            include $layoutPath;
+            return ob_get_clean();
+        }
+
+        return (string) $content;
+    }
+
+    // =========================================================================
+    // 1. CUSTOMER TEMPLATES (PRD Section 103 & Worklog Page 23)
+    // =========================================================================
+
+    /**
+     * 1.1 Customer Welcome Email
+     */
+    public function sendWelcome(string $email, string $name): bool
+    {
+        $subject = "Welcome to {$this->storeName} — Official Tech Flagships";
+        return $this->sendMail($email, $name, $subject, 'customer/welcome', [
+            'name' => $name,
+            'email' => $email,
+        ]);
+    }
+
+    /**
+     * 1.2 Customer Email Verification
+     */
+    public function sendEmailVerification(string $email, string $name, string $verificationUrl): bool
+    {
+        $subject = "Verify Your {$this->storeName} Account";
+        return $this->sendMail($email, $name, $subject, 'customer/verify_email', [
+            'name' => $name,
+            'verificationUrl' => $verificationUrl,
+        ]);
+    }
+
+    /**
+     * 1.3 Customer Order Placed
+     */
+    public function sendOrderPlaced(array|Order $order, array $orderItems = []): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Order Confirmed: #{$orderNumber} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/order_placed', [
+            'order' => $orderData,
+            'orderItems' => $orderItems,
+            'orderNumber' => $orderNumber,
+        ]);
+    }
+
+    /**
+     * 1.4 Customer Payment Received
+     */
+    public function sendPaymentReceived(array|Order $order, float $amount, string $transactionId): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Payment Receipt for Order #{$orderNumber} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/payment_received', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+            'amount' => $amount,
+            'transactionId' => $transactionId,
+        ]);
+    }
+
+    /**
+     * 1.5 Customer Order Processing
+     */
+    public function sendOrderProcessing(array|Order $order): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Your Order #{$orderNumber} is Being Prepared — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/order_processing', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+        ]);
+    }
+
+    /**
+     * 1.6 Customer Order Shipped
+     */
+    public function sendOrderShipped(array|Order $order, ?string $trackingNumber = null, ?string $carrier = null): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Your Order #{$orderNumber} Has Shipped! 🚀";
+        return $this->sendMail($email, $name, $subject, 'customer/order_shipped', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+            'trackingNumber' => $trackingNumber,
+            'carrier' => $carrier ?? 'Steadfast Express / Dhaka Direct',
+        ]);
+    }
+
+    /**
+     * 1.7 Customer Order Delivered
+     */
+    public function sendOrderDelivered(array|Order $order): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Delivered: Order #{$orderNumber} — Enjoy Your Flagship Hardware!";
+        return $this->sendMail($email, $name, $subject, 'customer/order_delivered', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+        ]);
+    }
+
+    /**
+     * 1.8 Customer Password Reset
+     */
+    public function sendPasswordReset(string $email, string $name, string $resetUrl): bool
+    {
+        $subject = "Password Reset Request — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/password_reset', [
+            'name' => $name,
+            'resetUrl' => $resetUrl,
+        ]);
+    }
+
+    // =========================================================================
+    // 2. ADMIN TEMPLATES (PRD Section 103 & Worklog Page 23)
+    // =========================================================================
+
+    /**
+     * 2.1 Admin New Order Alert
+     */
+    public function sendAdminNewOrder(array|Order $order, array $orderItems = []): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+        $total = (float) ($orderData['total_amount'] ?? 0.0);
+
+        $subject = "⚡ New Order Received: #{$orderNumber} (৳" . number_format($total, 2) . ")";
+        return $this->sendMail($this->adminEmail, 'Store Administrator', $subject, 'admin/new_order', [
+            'order' => $orderData,
+            'orderItems' => $orderItems,
+            'orderNumber' => $orderNumber,
+        ]);
+    }
+
+    /**
+     * 2.2 Admin Payment Received Alert
+     */
+    public function sendAdminPaymentReceived(array|Order $order, float $amount, string $transactionId): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "💰 Payment Verified: #{$orderNumber} (৳" . number_format($amount, 2) . ") via ZiniPay";
+        return $this->sendMail($this->adminEmail, 'Store Administrator', $subject, 'admin/payment_received', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+            'amount' => $amount,
+            'transactionId' => $transactionId,
+        ]);
+    }
+
+    /**
+     * 2.3 Admin Low Stock Alert
+     */
+    public function sendAdminLowStock(array $lowStockProducts): bool
+    {
+        $count = count($lowStockProducts);
+        $subject = "⚠️ Low Stock Warning: {$count} Product" . ($count !== 1 ? 's' : '') . " Need Restocking";
+        return $this->sendMail($this->adminEmail, 'Store Administrator', $subject, 'admin/low_stock', [
+            'products' => $lowStockProducts,
+            'count' => $count,
+        ]);
+    }
+}

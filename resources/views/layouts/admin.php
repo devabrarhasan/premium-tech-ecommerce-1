@@ -164,6 +164,7 @@
             <a href="/admin/banners" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>"><span>🖼️</span> Banners</a>
 
             <div class="nav-group-title">System</div>
+            <a href="/admin/email-logs" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>"><span>✉️</span> Email Logs</a>
             <a href="/admin/analytics" class="nav-item"><span>📈</span> Analytics</a>
             <a href="/admin/reports" class="nav-item"><span>📑</span> Reports</a>
             <a href="/admin/settings" class="nav-item"><span>⚙️</span> Settings</a>

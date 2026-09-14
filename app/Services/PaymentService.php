@@ -441,6 +441,17 @@ class PaymentService extends BaseService
             }
 
             $db->commit();
+
+            // Dispatch Payment Received Notifications to Customer & Admin (PRD Section 103)
+            try {
+                $amount = (float) ($payment->amount ?? ($orderData['total_amount'] ?? 0.0));
+                $mailService = new \App\Services\Mail\MailService();
+                $mailService->sendPaymentReceived($orderData, $amount, $transactionId);
+                $mailService->sendAdminPaymentReceived($orderData, $amount, $transactionId);
+            } catch (Throwable $mailErr) {
+                // Non-blocking
+            }
+
             return true;
         } catch (Throwable $e) {
             if ($db->inTransaction()) {

@@ -9,14 +9,19 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\OrderRepository;
+use App\Services\Mail\MailService;
 
 class AdminOrderController extends Controller
 {
     private OrderRepository $orderRepo;
+    private MailService $mailService;
 
-    public function __construct(?OrderRepository $orderRepo = null)
-    {
+    public function __construct(
+        ?OrderRepository $orderRepo = null,
+        ?MailService $mailService = null
+    ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
+        $this->mailService = $mailService ?? new MailService();
     }
 
     /**
@@ -93,6 +98,22 @@ class AdminOrderController extends Controller
 
         if ($updated) {
             Session::flash('success', 'Order fulfillment status updated to ' . ucfirst($newStatus) . '.');
+
+            // Dispatch Lifecycle Status Email (PRD Section 103)
+            try {
+                $orderRecord = $this->orderRepo->findById($orderId);
+                if ($orderRecord) {
+                    if ($newStatus === 'processing') {
+                        $this->mailService->sendOrderProcessing($orderRecord);
+                    } elseif ($newStatus === 'shipped') {
+                        $this->mailService->sendOrderShipped($orderRecord, $notes ?: null);
+                    } elseif ($newStatus === 'delivered') {
+                        $this->mailService->sendOrderDelivered($orderRecord);
+                    }
+                }
+            } catch (\Throwable $mailErr) {
+                // Non-blocking
+            }
         } else {
             Session::flash('error', 'Failed to update order status.');
         }
