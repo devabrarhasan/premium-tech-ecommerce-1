@@ -35,10 +35,11 @@ $tests = [
     'test_reviews_notifications.php',
     'test_admin_order_management.php',
     'test_admin_customer_management.php',
+    'test_admin_review_moderation.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (32 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (33 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;

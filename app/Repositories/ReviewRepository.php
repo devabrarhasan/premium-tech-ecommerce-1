@@ -319,4 +319,236 @@ class ReviewRepository extends BaseRepository
 
         return $success;
     }
+
+    /**
+     * Retrieve paginated reviews for admin panel with search, filters, and tab counts.
+     * Conforms to PRD Section 93 (Review Admin) & Worklog Step 34.
+     *
+     * @param array $filters
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function getReviewsForAdmin(array $filters = [], int $page = 1, int $perPage = 15): array
+    {
+        $db = $this->getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        // 1. Tab Counts and KPI Metrics
+        $countsStmt = $db->query("
+            SELECT 
+                COUNT(*) AS count_all,
+                COALESCE(SUM(CASE WHEN `status` = 'pending' THEN 1 ELSE 0 END), 0) AS count_pending,
+                COALESCE(SUM(CASE WHEN `status` = 'approved' THEN 1 ELSE 0 END), 0) AS count_approved,
+                COALESCE(SUM(CASE WHEN `status` = 'rejected' THEN 1 ELSE 0 END), 0) AS count_rejected,
+                COALESCE(ROUND(AVG(CASE WHEN `status` = 'approved' THEN `rating` ELSE NULL END), 1), 0.0) AS avg_rating
+            FROM `{$this->table}`
+        ");
+        $countsRow = $countsStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $tabCounts = [
+            'all' => (int) ($countsRow['count_all'] ?? 0),
+            'pending' => (int) ($countsRow['count_pending'] ?? 0),
+            'approved' => (int) ($countsRow['count_approved'] ?? 0),
+            'rejected' => (int) ($countsRow['count_rejected'] ?? 0),
+        ];
+
+        $kpis = [
+            'total_reviews' => (int) ($countsRow['count_all'] ?? 0),
+            'pending_reviews' => (int) ($countsRow['count_pending'] ?? 0),
+            'approved_reviews' => (int) ($countsRow['count_approved'] ?? 0),
+            'rejected_reviews' => (int) ($countsRow['count_rejected'] ?? 0),
+            'average_rating' => (float) ($countsRow['avg_rating'] ?? 0.0),
+        ];
+
+        // 2. Build Filtered Query
+        $whereClauses = ["1=1"];
+        $params = [];
+
+        // Status tab / filter: pending, approved, rejected
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
+            $st = strtolower(trim((string) $filters['status']));
+            if (in_array($st, ['pending', 'approved', 'rejected'], true)) {
+                $whereClauses[] = "r.status = :filter_status";
+                $params['filter_status'] = $st;
+            }
+        }
+
+        // Rating filter: 1 to 5
+        if (!empty($filters['rating']) && $filters['rating'] !== 'all') {
+            $ratingVal = (int) $filters['rating'];
+            if ($ratingVal >= 1 && $ratingVal <= 5) {
+                $whereClauses[] = "r.rating = :filter_rating";
+                $params['filter_rating'] = $ratingVal;
+            }
+        }
+
+        // Search: product name, reviewer name, title, comment
+        if (!empty($filters['search'])) {
+            $searchTerm = trim((string) $filters['search']);
+            $whereClauses[] = "(p.name LIKE :q_pname OR r.customer_name LIKE :q_cname OR r.title LIKE :q_title OR r.comment LIKE :q_comment)";
+            $params['q_pname'] = '%' . $searchTerm . '%';
+            $params['q_cname'] = '%' . $searchTerm . '%';
+            $params['q_title'] = '%' . $searchTerm . '%';
+            $params['q_comment'] = '%' . $searchTerm . '%';
+        }
+
+        $whereSql = implode(' AND ', $whereClauses);
+
+        // 3. Sorting
+        $sort = strtolower(trim((string) ($filters['sort'] ?? 'newest')));
+        $orderBy = match ($sort) {
+            'oldest' => "r.created_at ASC, r.id ASC",
+            'rating_desc' => "r.rating DESC, r.created_at DESC",
+            'rating_asc' => "r.rating ASC, r.created_at DESC",
+            default => "r.created_at DESC, r.id DESC",
+        };
+
+        // 4. Total Count
+        $countSql = "SELECT COUNT(*) FROM `{$this->table}` r JOIN `products` p ON r.product_id = p.id WHERE {$whereSql}";
+        $countStmt = $db->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        // 5. Paginated Review Data
+        $dataSql = "
+            SELECT r.*,
+                   p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail,
+                   u.email AS customer_email
+            FROM `{$this->table}` r
+            JOIN `products` p ON r.product_id = p.id
+            LEFT JOIN `users` u ON r.user_id = u.id
+            WHERE {$whereSql}
+            ORDER BY {$orderBy}
+            LIMIT {$perPage} OFFSET {$offset}
+        ";
+
+        $dataStmt = $db->prepare($dataSql);
+        $dataStmt->execute($params);
+        $reviews = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'reviews' => $reviews,
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+            'tab_counts' => $tabCounts,
+            'kpis' => $kpis,
+            'filters' => [
+                'status' => $filters['status'] ?? 'all',
+                'rating' => $filters['rating'] ?? 'all',
+                'search' => $filters['search'] ?? '',
+                'sort' => $sort,
+            ],
+        ];
+    }
+
+    /**
+     * Find a single review with product and user details for admin.
+     *
+     * @param int $id
+     * @return array|null
+     */
+    public function findReviewForAdmin(int $id): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT r.*,
+                   p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail,
+                   u.email AS customer_email, u.phone AS customer_phone
+            FROM `{$this->table}` r
+            JOIN `products` p ON r.product_id = p.id
+            LEFT JOIN `users` u ON r.user_id = u.id
+            WHERE r.id = :id
+            LIMIT 1
+        ");
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * Approve a review for admin and recalculate product rating.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function approveReviewAdmin(int $id): bool
+    {
+        return $this->updateStatus($id, 'approved');
+    }
+
+    /**
+     * Reject a review for admin and recalculate product rating.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function rejectReviewAdmin(int $id): bool
+    {
+        return $this->updateStatus($id, 'rejected');
+    }
+
+    /**
+     * Delete a review for admin and recalculate product rating if it was approved.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function deleteReviewAdmin(int $id): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT product_id, status FROM `{$this->table}` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $review = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$review) {
+            return false;
+        }
+
+        $delStmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id");
+        $deleted = $delStmt->execute(['id' => $id]);
+
+        if ($deleted && $review['status'] === 'approved') {
+            $this->recalculateProductRating((int) $review['product_id']);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * Bulk moderate multiple reviews (approve, reject, delete).
+     *
+     * @param array $ids
+     * @param string $action ('approve', 'reject', 'delete')
+     * @return int Count of modified reviews
+     */
+    public function bulkModerate(array $ids, string $action): int
+    {
+        $count = 0;
+        foreach ($ids as $rawId) {
+            $id = (int) $rawId;
+            if ($id <= 0) {
+                continue;
+            }
+
+            $success = match ($action) {
+                'approve' => $this->approveReviewAdmin($id),
+                'reject' => $this->rejectReviewAdmin($id),
+                'delete' => $this->deleteReviewAdmin($id),
+                default => false,
+            };
+
+            if ($success) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
 }

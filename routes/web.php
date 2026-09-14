@@ -17,6 +17,7 @@ use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
+use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -372,4 +373,14 @@ $router->post('/admin/orders/{id}/cancel', [AdminOrderController::class, 'cancel
 $router->get('/admin/customers', [AdminCustomerController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->get('/admin/customers/{id}', [AdminCustomerController::class, 'show'], [AdminAuthMiddleware::class]);
 $router->post('/admin/customers/{id}/status', [AdminCustomerController::class, 'updateStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Reviews Moderation (PRD Section 93)
+// ----------------------------------------------------
+$router->get('/admin/reviews', [AdminReviewController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/reviews/bulk', [AdminReviewController::class, 'bulk'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/reviews/{id}/approve', [AdminReviewController::class, 'approve'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/reviews/{id}/reject', [AdminReviewController::class, 'reject'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/reviews/{id}/delete', [AdminReviewController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
 
