@@ -167,7 +167,7 @@
             <a href="/admin/email-logs" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>"><span>✉️</span> Email Logs</a>
             <a href="/admin/analytics" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>"><span>📈</span> Analytics</a>
             <a href="/admin/reports" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>"><span>📑</span> Reports</a>
-            <a href="/admin/settings" class="nav-item"><span>⚙️</span> Settings</a>
+            <a href="/admin/settings" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>"><span>⚙️</span> Settings</a>
         </nav>
     </aside>
 

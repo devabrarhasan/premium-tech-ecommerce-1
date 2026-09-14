@@ -22,8 +22,8 @@ class MailService
     ) {
         $this->mailer = $mailer ?? new SmtpMailer();
         $this->emailLogRepo = $emailLogRepo ?? new EmailLogRepository();
-        $this->adminEmail = (string) config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com'));
-        $this->storeName = (string) config('app.name', 'TechStore');
+        $this->adminEmail = (string) (function_exists('setting') ? setting('order_notification_email', config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com'))) : config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com')));
+        $this->storeName = (string) (function_exists('setting') ? setting('store_name', config('app.name', 'TechStore')) : config('app.name', 'TechStore'));
     }
 
     public function setSimulateMode(bool $simulate): self

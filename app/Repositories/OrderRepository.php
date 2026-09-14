@@ -277,13 +277,13 @@ class OrderRepository extends BaseRepository
      */
     public function calculateShipping(float $subtotal, string $district): float
     {
-        $freeThreshold = (float) config('shipping.free_threshold', 50000.00);
+        $freeThreshold = (float) (function_exists('setting') ? setting('free_shipping_threshold', config('shipping.free_threshold', 50000.00)) : config('shipping.free_threshold', 50000.00));
         if ($subtotal > 0 && $subtotal >= $freeThreshold) {
             return 0.00;
         }
 
-        $insideDhaka = (float) config('shipping.inside_dhaka', 60.00);
-        $outsideDhaka = (float) config('shipping.outside_dhaka', 120.00);
+        $insideDhaka = (float) (function_exists('setting') ? setting('delivery_inside_dhaka', config('shipping.inside_dhaka', 60.00)) : config('shipping.inside_dhaka', 60.00));
+        $outsideDhaka = (float) (function_exists('setting') ? setting('delivery_outside_dhaka', config('shipping.outside_dhaka', 120.00)) : config('shipping.outside_dhaka', 120.00));
 
         if (strcasecmp(trim($district), 'Dhaka') === 0) {
             return $insideDhaka;

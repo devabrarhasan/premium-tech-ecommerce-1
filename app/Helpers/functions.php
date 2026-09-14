@@ -127,3 +127,17 @@ if (!function_exists('seo')) {
     }
 }
 
+if (!function_exists('setting')) {
+    /**
+     * Retrieve a system setting from the database or defaults (Phase 15 — Step 44).
+     */
+    function setting(?string $key = null, mixed $default = null): mixed
+    {
+        $service = \App\Services\Admin\SettingService::getInstance();
+        if ($key === null) {
+            return $service;
+        }
+        return $service->get($key, $default);
+    }
+}
+

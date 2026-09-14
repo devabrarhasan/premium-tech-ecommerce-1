@@ -24,6 +24,7 @@ use App\Controllers\Admin\AdminEmailLogController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\AdminReportController;
+use App\Controllers\Admin\AdminSettingController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -441,5 +442,11 @@ $router->post('/admin/email-logs/test', [AdminEmailLogController::class, 'sendTe
 $router->get('/admin/analytics', [AdminReportController::class, 'analytics'], [AdminAuthMiddleware::class]);
 $router->get('/admin/reports', [AdminReportController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->get('/admin/reports/export', [AdminReportController::class, 'export'], [AdminAuthMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Settings System (Phase 15 — Step 44 & PRD Section 101, 151)
+// ----------------------------------------------------
+$router->get('/admin/settings', [AdminSettingController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/settings', [AdminSettingController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 
