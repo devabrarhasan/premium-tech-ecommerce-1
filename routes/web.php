@@ -18,6 +18,7 @@ use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
 use App\Controllers\Admin\AdminReviewController;
+use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
@@ -383,4 +384,13 @@ $router->post('/admin/reviews/{id}/approve', [AdminReviewController::class, 'app
 $router->post('/admin/reviews/{id}/reject', [AdminReviewController::class, 'reject'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/reviews/{id}/delete', [AdminReviewController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
-
+// ----------------------------------------------------
+// Admin Promotion Management (PRD Section 95 & 96)
+// ----------------------------------------------------
+$router->get('/admin/promotions', [AdminPromotionController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/promotions/create', [AdminPromotionController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/promotions', [AdminPromotionController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/promotions/{id}/edit', [AdminPromotionController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/promotions/{id}', [AdminPromotionController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/promotions/{id}/delete', [AdminPromotionController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/promotions/{id}/toggle-status', [AdminPromotionController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
