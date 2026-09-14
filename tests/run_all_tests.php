@@ -40,10 +40,11 @@ $tests = [
     'test_homepage_cms.php',
     'test_banner_management.php',
     'test_email_notifications.php',
+    'test_whatsapp_integration.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (37 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (38 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;

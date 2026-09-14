@@ -78,8 +78,18 @@
                         Join
                     </button>
                 </form>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                    Direct Hotline: <strong style="color: #FFF;">+880 1700-000000</strong>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; flex-direction: column; gap: 5px;">
+                    <div>Direct Hotline: <strong style="color: #FFF;"><?= \App\Core\View::e(whatsapp()->getFormattedNumber()) ?></strong></div>
+                    <?php if (whatsapp()->isEnabled()): ?>
+                        <div>
+                            <a href="<?= \App\Core\View::e(whatsapp()->getGeneralSupportUrl()) ?>" target="_blank" rel="noopener noreferrer" id="footer-whatsapp-chat" style="color: #25D366; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-weight: 500; transition: color 0.15s;" onmouseover="this.style.color='#34D399'" onmouseout="this.style.color='#25D366'">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                                </svg>
+                                <span>WhatsApp Concierge Chat</span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 

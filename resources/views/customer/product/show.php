@@ -325,6 +325,28 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <span style="font-size: 16px;">⚖️</span>
                         </button>
                     </div>
+
+                    <!-- WhatsApp Product Inquiry Action (PRD Section 102 & Worklog Step 39) -->
+                    <div class="product-whatsapp-action-wrap" style="margin-top: 12px;">
+                        <a 
+                            href="<?= View::e(whatsapp()->getProductChatUrl($mainProduct->name, null, $mainProduct->sku ?? null)) ?>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-whatsapp-inquiry"
+                            id="btn-whatsapp-chat"
+                            data-product-name="<?= View::e($mainProduct->name) ?>"
+                            data-phone="<?= View::e(whatsapp()->getSanitizedNumber()) ?>"
+                            style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 20px; background: rgba(37, 211, 102, 0.12); color: #25D366; border: 1px solid rgba(37, 211, 102, 0.35); border-radius: var(--radius-md, 8px); font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s ease; cursor: pointer;"
+                            onmouseover="this.style.background='rgba(37, 211, 102, 0.22)'; this.style.borderColor='#25D366'; this.style.transform='translateY(-1px)';"
+                            onmouseout="this.style.background='rgba(37, 211, 102, 0.12)'; this.style.borderColor='rgba(37, 211, 102, 0.35)'; this.style.transform='translateY(0)';"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                            </svg>
+                            <span>Chat on WhatsApp</span>
+                            <span style="font-size: 12px; opacity: 0.85; font-weight: 400; margin-left: 4px;">(Instant Support)</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- 5. Delivery & Trust Card (PRD Section 46) -->
@@ -814,4 +836,32 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     'shippingInsideDhaka' => $shippingInsideDhaka,
     'shippingOutsideDhaka' => $shippingOutsideDhaka,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var whatsappBtn = document.getElementById('btn-whatsapp-chat');
+    if (!whatsappBtn) return;
+
+    var baseName = whatsappBtn.getAttribute('data-product-name') || '';
+    var phone = whatsappBtn.getAttribute('data-phone') || '';
+
+    document.querySelectorAll('.variant-pill').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+            var variantName = pill.getAttribute('data-name') || '';
+            var sku = pill.getAttribute('data-sku') || '';
+            
+            var msg = "Hello, I'm interested in " + baseName;
+            if (variantName) {
+                msg += " - " + variantName;
+            }
+            if (sku) {
+                msg += " (SKU: " + sku + ")";
+            }
+            msg += ".";
+
+            whatsappBtn.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
+        });
+    });
+});
 </script>

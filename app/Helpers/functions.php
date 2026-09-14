@@ -97,3 +97,13 @@ if (!function_exists('str_slug')) {
     }
 }
 
+if (!function_exists('whatsapp')) {
+    /**
+     * Access the WhatsApp integration service (Phase 12 — Step 39).
+     */
+    function whatsapp(): \App\Services\WhatsApp\WhatsAppService
+    {
+        return \App\Services\WhatsApp\WhatsAppService::getInstance();
+    }
+}
+
