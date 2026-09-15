@@ -70,7 +70,7 @@ class CouponRepository extends BaseRepository
                 'valid' => false,
                 'coupon' => null,
                 'discount' => 0.00,
-                'error' => 'This coupon is invalid or expired.',
+                'error' => 'Coupon code is invalid or does not exist.',
                 'message' => null,
             ];
         }
@@ -103,7 +103,7 @@ class CouponRepository extends BaseRepository
                 'valid' => false,
                 'coupon' => $coupon,
                 'discount' => 0.00,
-                'error' => 'This coupon is invalid or expired.',
+                'error' => 'This coupon has expired.',
                 'message' => null,
             ];
         }

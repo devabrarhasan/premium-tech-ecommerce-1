@@ -158,3 +158,50 @@ if (!function_exists('cache')) {
     }
 }
 
+if (!function_exists('abort')) {
+    /**
+     * Abort the current request with an HTTP status code and message.
+     */
+    function abort(int $code, string $message = ''): never
+    {
+        http_response_code($code);
+
+        $isJson = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        $isJson = $isJson || (isset($_SERVER['CONTENT_TYPE']) && str_contains(strtolower($_SERVER['CONTENT_TYPE']), 'application/json'));
+
+        if ($isJson) {
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'status' => 'error',
+                'code' => $code,
+                'message' => $message ?: match ($code) {
+                    403 => 'Forbidden - Access Denied',
+                    404 => 'Page or Resource Not Found',
+                    500 => 'Internal Server Error',
+                    default => "Error {$code}",
+                },
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+
+        header('Content-Type: text/html; charset=UTF-8');
+
+        $viewFile = match ($code) {
+            403 => ROOT_PATH . '/resources/views/layouts/403.php',
+            404 => ROOT_PATH . '/resources/views/layouts/404.php',
+            500 => ROOT_PATH . '/resources/views/layouts/500.php',
+            default => null,
+        };
+
+        if ($viewFile && file_exists($viewFile)) {
+            $uri = $_SERVER['REQUEST_URI'] ?? '/';
+            require $viewFile;
+            exit;
+        }
+
+        echo "<h1>HTTP Error {$code}</h1><p>" . htmlspecialchars($message ?: 'An error occurred.', ENT_QUOTES, 'UTF-8') . "</p>";
+        exit;
+    }
+}
+
+
