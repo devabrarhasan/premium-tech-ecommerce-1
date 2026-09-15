@@ -141,3 +141,20 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('cache')) {
+    /**
+     * Access the global cache system (Phase 17 — Step 47).
+     *
+     * @param string|null $key
+     * @param mixed $default
+     * @return mixed
+     */
+    function cache(?string $key = null, mixed $default = null): mixed
+    {
+        if ($key === null) {
+            return \App\Core\Cache::class;
+        }
+        return \App\Core\Cache::get($key, $default);
+    }
+}
+

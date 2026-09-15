@@ -4,7 +4,7 @@
  * Color Theme: #0B0D10 Near-Black Surface, #2563EB Electric Blue Accent
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800;900&display=swap');
 
 :root {
     /* Color Palette */
@@ -60,6 +60,11 @@
     /* Transitions */
     --transition-fast: 0.15s ease;
     --transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Typography Families (PRD Section 10) */
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Manrope', 'Inter', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
 }
 
 /* Base Reset */
@@ -71,12 +76,13 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 80px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
     background-color: var(--color-bg);
     color: var(--text-primary);
     line-height: 1.5;
@@ -84,6 +90,13 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    text-rendering: optimizeLegibility;
+}
+
+/* Text Selection Highlight */
+::selection {
+    background: rgba(37, 99, 235, 0.25);
+    color: #FFFFFF;
 }
 
 /* Typography Hierarchy (PRD Section 10) */
@@ -95,14 +108,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .display-title {
+    font-family: var(--font-display);
     font-size: clamp(36px, 5vw, 64px);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
 }
 
-h1 { font-size: clamp(28px, 3.5vw, 42px); }
-h2 { font-size: clamp(24px, 2.8vw, 32px); }
+h1 { font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 42px); }
+h2 { font-family: var(--font-display); font-size: clamp(24px, 2.8vw, 32px); }
 h3 { font-size: clamp(20px, 2.2vw, 24px); }
 h4 { font-size: 18px; font-weight: 600; }
 
@@ -326,6 +340,7 @@ img {
     flex-direction: column;
     position: relative;
     transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+    will-change: transform;
 }
 
 .product-card:hover {
@@ -821,6 +836,7 @@ img {
 }
 
 .section-title {
+    font-family: var(--font-display);
     font-size: 32px;
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -875,6 +891,7 @@ img {
 }
 
 .hero-title {
+    font-family: var(--font-display);
     font-size: 48px;
     font-weight: 900;
     letter-spacing: -0.04em;
@@ -922,8 +939,11 @@ img {
 }
 
 .hero-trust-item span.icon {
-    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--accent-hover);
+    flex-shrink: 0;
 }
 
 /* Hero Showcase Card */
@@ -935,6 +955,7 @@ img {
     padding: 32px;
     box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(37, 99, 235, 0.15);
     transition: transform var(--transition-smooth), border-color var(--transition-smooth);
+    will-change: transform;
 }
 
 .hero-card:hover {
@@ -1013,6 +1034,7 @@ img {
     align-items: center;
     text-align: center;
     transition: all var(--transition-fast);
+    will-change: transform;
 }
 
 .category-card:hover {
@@ -8727,4 +8749,216 @@ img {
         align-items: flex-start;
     }
 }
+
+/* ==========================================================================
+   Step 45 — Premium Design Pass: Navigation, Animations & Accessibility
+   ========================================================================== */
+
+/* CSS-based nav link hover (replaces inline onmouseover JS) */
+.nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 4px 0;
+    position: relative;
+    transition: color var(--transition-fast);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent-primary);
+    border-radius: var(--radius-pill);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-smooth);
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+}
+
+.nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+.nav-link.active {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.nav-link.active::after {
+    transform: scaleX(1);
+}
+
+.nav-link-accent {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F59E0B;
+    text-decoration: none;
+    transition: opacity var(--transition-fast);
+}
+
+.nav-link-accent:hover {
+    opacity: 0.8;
+}
+
+/* Section Reveal Animation (CSS-only, triggered by .animate-reveal class) */
+@keyframes revealUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes revealFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.animate-reveal {
+    animation: revealUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-reveal-delay-1 { animation-delay: 0.1s; }
+.animate-reveal-delay-2 { animation-delay: 0.2s; }
+.animate-reveal-delay-3 { animation-delay: 0.3s; }
+.animate-reveal-delay-4 { animation-delay: 0.4s; }
+
+/* SVG Icon Utility (replaces emoji icons) */
+.icon-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+/* Section Divider */
+.section-divider {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin: 0;
+}
+
+/* Admin section-title uses same font-display */
+.section-title {
+    font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   Accessibility: prefers-reduced-motion Guard
+   Disables ALL decorative animations for users who have opted out
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .hero-pulse-dot,
+    .skeleton,
+    .spinner,
+    .animate-reveal,
+    .whatsapp-pulse-ring {
+        animation: none !important;
+    }
+
+    /* Keep functional transitions (e.g. modal open/close) but no decorative ones */
+    .modal-backdrop,
+    .modal-dialog {
+        transition: none !important;
+    }
+}
+
+/* ==========================================================================
+   Accessibility System (Phase 18 — Step 48 / PRD Section 124)
+   Skip to Content, Visible Focus Rings, Screen Reader Utilities
+   ========================================================================== */
+
+/* 1. Skip Navigation Link */
+.skip-link {
+    position: fixed;
+    top: -120px;
+    left: 20px;
+    background: var(--accent-primary, #3B82F6);
+    color: #FFFFFF !important;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: var(--radius-md, 8px);
+    z-index: 999999;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.9);
+    transition: top 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    top: 20px;
+    outline: 3px solid #FFFFFF !important;
+    outline-offset: 3px !important;
+}
+
+/* 2. Accessible Screen Reader Only Utility */
+.sr-only,
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* 3. Visible Focus Indicator System (WCAG 2.1 AA) */
+:focus-visible {
+    outline: 2px solid var(--accent-primary, #3B82F6) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25) !important;
+}
+
+/* Form Controls Focused State */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    border-color: var(--accent-primary, #3B82F6) !important;
+    outline: 2px solid var(--accent-primary, #3B82F6) !important;
+    outline-offset: 1px !important;
+}
+
+/* Remove default mouse pointer focus outlines while preserving keyboard */
+:focus:not(:focus-visible) {
+    outline: none !important;
+}
+
+/* Interactive Target Manipulation */
+button,
+a,
+input,
+select,
+textarea {
+    touch-action: manipulation;
+}
+
 

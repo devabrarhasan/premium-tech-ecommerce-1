@@ -6,7 +6,7 @@
         </div>
 
         <?php if ($error = \App\Core\Session::getFlash('error')): ?>
-            <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
+            <div role="alert" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
                 <?= \App\Core\View::e($error) ?>
             </div>
         <?php endif; ?>

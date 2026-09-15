@@ -50,21 +50,24 @@ class SettingService
     }
 
     /**
-     * Clear loaded in-memory settings cache.
+     * Clear loaded settings cache across memory and file store.
      */
     public function clearCache(): void
     {
         $this->cache = [];
         $this->loaded = false;
+        \App\Core\Cache::forget('system_settings_mapped');
     }
 
     /**
-     * Warm cache with all database settings.
+     * Warm cache with all database settings using file & memory cache.
      */
     private function loadCache(): void
     {
         if (!$this->loaded) {
-            $this->cache = $this->repository->getAllMapped();
+            $this->cache = \App\Core\Cache::remember('system_settings_mapped', 86400, function () {
+                return $this->repository->getAllMapped();
+            });
             $this->loaded = true;
         }
     }

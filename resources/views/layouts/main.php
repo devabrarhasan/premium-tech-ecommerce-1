@@ -23,10 +23,17 @@
     }
     ?>
     <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'TechStore')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
+    <meta name="csrf-token" content="<?= csrf_token() ?>">
 
     <!-- JSON-LD Structured Data (PRD Section 105 & Step 41) -->
     <?= function_exists('seo') ? seo()->renderJsonLd($activeSchemas) : '' ?>
     
+    <!-- Preconnect & DNS-Prefetch for External Assets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+
     <!-- Global Design System Stylesheet -->
     <link rel="stylesheet" href="/assets/css/main.css">
     
@@ -39,11 +46,14 @@
     <?= function_exists('analytics') ? analytics()->renderHeadScript() : '' ?>
 </head>
 <body>
+    <!-- Skip to Content Navigation Landmark (PRD Section 124 / Phase 18 - Step 48) -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <!-- Global Storefront Header -->
     <?php require ROOT_PATH . '/resources/views/partials/header.php'; ?>
 
     <!-- Main Content Slot -->
-    <main style="flex: 1; display: flex; flex-direction: column;">
+    <main id="main-content" tabindex="-1" style="flex: 1; display: flex; flex-direction: column; outline: none;">
         <?= $content ?? $slot ?? '' ?>
     </main>
 
@@ -177,10 +187,10 @@
     <?php endif; ?>
 
     <!-- Google Analytics Tracking Engine (Step 40) -->
-    <script src="/assets/js/analytics.js"></script>
+    <script src="/assets/js/analytics.js" defer></script>
 
     <!-- Global Storefront JavaScript System -->
-    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/main.js" defer></script>
 
     <!-- Optional Page Specific Scripts -->
     <?php if (!empty($extraJs)): ?>

@@ -15,6 +15,7 @@ use App\Repositories\NotificationRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\UserRepository;
+use App\Repositories\RecentlyViewedRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\AuthService;
 
@@ -28,6 +29,7 @@ class AccountController extends Controller
     private AddressRepository $addressRepo;
     private ReviewRepository $reviewRepo;
     private NotificationRepository $notificationRepo;
+    private RecentlyViewedRepository $recentRepo;
 
     public function __construct(
         ?OrderRepository $orderRepo = null,
@@ -37,7 +39,8 @@ class AccountController extends Controller
         ?CartRepository $cartRepo = null,
         ?AddressRepository $addressRepo = null,
         ?ReviewRepository $reviewRepo = null,
-        ?NotificationRepository $notificationRepo = null
+        ?NotificationRepository $notificationRepo = null,
+        ?RecentlyViewedRepository $recentRepo = null
     ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->wishlistRepo = $wishlistRepo ?? new WishlistRepository();
@@ -47,6 +50,7 @@ class AccountController extends Controller
         $this->addressRepo = $addressRepo ?? new AddressRepository();
         $this->reviewRepo = $reviewRepo ?? new ReviewRepository();
         $this->notificationRepo = $notificationRepo ?? new NotificationRepository();
+        $this->recentRepo = $recentRepo ?? new RecentlyViewedRepository();
     }
 
     /**
@@ -899,5 +903,59 @@ class AccountController extends Controller
             'cancelled_status' => $currentStatus,
             'current_status_label' => ucfirst($currentStatus),
         ];
+    }
+
+    /**
+     * Customer Recently Viewed Products (PRD Section 64 & Route Map).
+     */
+    public function recentlyViewed(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/recently-viewed');
+            Session::flash('error', 'Please log in to view your recently viewed products.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $products = $this->recentRepo->getRecentProductsForUser($userId, 20);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->view('customer/account/recently_viewed', [
+            'pageTitle' => 'Recently Viewed — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'products' => $products,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'recently-viewed',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Recently Viewed', 'url' => null],
+            ],
+        ], 'layouts/main');
+    }
+
+    /**
+     * Clear customer recently viewed products from database.
+     */
+    public function clearRecentlyViewed(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $this->recentRepo->clearForUser($userId);
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Your recently viewed history has been cleared.',
+            ]);
+        }
+
+        Session::flash('success', 'Your recently viewed history has been cleared.');
+        return $this->redirect('/account/recently-viewed');
     }
 }

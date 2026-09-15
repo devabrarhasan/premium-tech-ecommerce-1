@@ -6,6 +6,27 @@
 (function () {
     'use strict';
 
+    // Global Automatic CSRF Token Injection for fetch API
+    const _originalFetch = window.fetch;
+    if (_originalFetch) {
+        window.fetch = function(url, options = {}) {
+            if (options && options.method && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(options.method.toUpperCase())) {
+                const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                if (metaToken) {
+                    options.headers = options.headers || {};
+                    if (options.headers instanceof Headers) {
+                        if (!options.headers.has('X-CSRF-TOKEN')) options.headers.append('X-CSRF-TOKEN', metaToken);
+                    } else if (Array.isArray(options.headers)) {
+                        options.headers.push(['X-CSRF-TOKEN', metaToken]);
+                    } else {
+                        options.headers['X-CSRF-TOKEN'] = options.headers['X-CSRF-TOKEN'] || metaToken;
+                    }
+                }
+            }
+            return _originalFetch.call(this, url, options);
+        };
+    }
+
     // Toast Notification System
     const Toast = {
         container: null,
@@ -27,6 +48,8 @@
 
             const toast = document.createElement('div');
             toast.className = `toast toast-${type}`;
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            toast.setAttribute('aria-live', 'polite');
 
             let icon = 'ℹ️';
             if (type === 'success') icon = '✓';
@@ -57,11 +80,17 @@
 
     // Modal Controller
     const Modal = {
+        previousActiveElement: null,
+
         open(id) {
             const modal = document.getElementById(id);
             if (modal) {
+                this.previousActiveElement = document.activeElement;
                 modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
+                const focusable = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                if (focusable) focusable.focus();
             }
         },
 
@@ -69,36 +98,67 @@
             const modal = document.getElementById(id);
             if (modal) {
                 modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
                 document.body.style.overflow = '';
+                if (this.previousActiveElement && typeof this.previousActiveElement.focus === 'function') {
+                    this.previousActiveElement.focus();
+                    this.previousActiveElement = null;
+                }
             }
         },
 
         closeAll() {
             document.querySelectorAll('.modal-backdrop.active').forEach(m => {
                 m.classList.remove('active');
+                m.setAttribute('aria-hidden', 'true');
             });
             document.body.style.overflow = '';
+            if (this.previousActiveElement && typeof this.previousActiveElement.focus === 'function') {
+                this.previousActiveElement.focus();
+                this.previousActiveElement = null;
+            }
         }
     };
 
     // Mobile Navigation Controller
     const MobileNav = {
         isOpen: false,
+        previousActiveElement: null,
 
         toggle() {
             const drawer = document.getElementById('mobile-drawer');
             const overlay = document.getElementById('mobile-drawer-overlay');
+            const toggleBtn = document.getElementById('mobile-nav-toggle');
             if (!drawer) return;
 
             this.isOpen = !this.isOpen;
             if (this.isOpen) {
+                this.previousActiveElement = document.activeElement;
                 drawer.style.transform = 'translateX(0)';
+                drawer.setAttribute('aria-hidden', 'false');
                 if (overlay) overlay.style.display = 'block';
                 document.body.style.overflow = 'hidden';
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-expanded', 'true');
+                }
+                const firstFocusable = drawer.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                if (firstFocusable) {
+                    firstFocusable.focus();
+                }
             } else {
                 drawer.style.transform = 'translateX(-100%)';
+                drawer.setAttribute('aria-hidden', 'true');
                 if (overlay) overlay.style.display = 'none';
                 document.body.style.overflow = '';
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
+                if (this.previousActiveElement && typeof this.previousActiveElement.focus === 'function') {
+                    this.previousActiveElement.focus();
+                    this.previousActiveElement = null;
+                } else if (toggleBtn) {
+                    toggleBtn.focus();
+                }
             }
         },
 
@@ -225,6 +285,7 @@
 
                 popover.innerHTML = html;
                 popover.classList.add('active');
+                input.setAttribute('aria-expanded', 'true');
                 activeIndex = -1;
 
                 // Bind recent search click and remove events
@@ -342,6 +403,7 @@
 
                         popover.innerHTML = html;
                         popover.classList.add('active');
+                        input.setAttribute('aria-expanded', 'true');
                         activeIndex = -1;
                     })
                     .catch(() => {});
@@ -421,6 +483,7 @@
                     }
                 } else if (e.key === 'Escape') {
                     popover.classList.remove('active');
+                    input.setAttribute('aria-expanded', 'false');
                 }
             });
 
@@ -428,6 +491,7 @@
             document.addEventListener('click', (e) => {
                 if (!input.contains(e.target) && !popover.contains(e.target)) {
                     popover.classList.remove('active');
+                    input.setAttribute('aria-expanded', 'false');
                 }
             });
         }
@@ -2531,6 +2595,12 @@
         if (e.key === 'Escape') {
             Modal.closeAll();
             MobileNav.close();
+            document.querySelectorAll('.search-suggest-popover.active').forEach(pop => {
+                pop.classList.remove('active');
+            });
+            document.querySelectorAll('#header-search-input, #mobile-search-input').forEach(inp => {
+                inp.setAttribute('aria-expanded', 'false');
+            });
         }
     });
 

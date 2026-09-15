@@ -71,19 +71,36 @@
                 <!-- Micro Trust Bar -->
                 <div class="hero-trust-bar">
                     <div class="hero-trust-item">
-                        <span class="icon">🛡️</span>
+                        <span class="icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-hover);">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </span>
                         <span>Official Brand Warranty</span>
                     </div>
                     <div class="hero-trust-item">
-                        <span class="icon">⚡</span>
+                        <span class="icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color: var(--accent-hover);">
+                                <path d="M13 2L4.09 12.5H11L10 22l9-10.5h-7L13 2z"/>
+                            </svg>
+                        </span>
                         <span>Same-Day Dhaka Delivery</span>
                     </div>
                     <div class="hero-trust-item">
-                        <span class="icon">🔒</span>
+                        <span class="icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-hover);">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
                         <span>ZiniPay Escrow Checkout</span>
                     </div>
                     <div class="hero-trust-item">
-                        <span class="icon">🔄</span>
+                        <span class="icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-hover);">
+                                <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
+                                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                            </svg>
+                        </span>
                         <span>30-Day Replacement</span>
                     </div>
                 </div>
@@ -101,11 +118,11 @@
 
                     <div class="hero-card-img-wrap">
                         <?php if (!empty($heroSec['content_data']['hero_image'])): ?>
-                            <img src="<?= \App\Core\View::e($heroSec['content_data']['hero_image']) ?>" alt="<?= \App\Core\View::e($heroProduct->name ?? 'Featured Flagship') ?>">
+                            <img src="<?= \App\Core\View::e($heroSec['content_data']['hero_image']) ?>" alt="<?= \App\Core\View::e($heroProduct->name ?? 'Featured Flagship') ?>" fetchpriority="high" decoding="async">
                         <?php elseif (!empty($heroProduct->thumbnail)): ?>
-                            <img src="<?= \App\Core\View::e($heroProduct->thumbnail) ?>" alt="<?= \App\Core\View::e($heroProduct->name) ?>">
+                            <img src="<?= \App\Core\View::e($heroProduct->thumbnail) ?>" alt="<?= \App\Core\View::e($heroProduct->name) ?>" fetchpriority="high" decoding="async">
                         <?php else: ?>
-                            <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80" alt="Apple MacBook Pro M3 Max">
+                            <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80" alt="Apple MacBook Pro M3 Max" fetchpriority="high" decoding="async">
                         <?php endif; ?>
                     </div>
 
@@ -186,6 +203,7 @@
                             <img src="<?= htmlspecialchars($ban['desktop_image']) ?>" 
                                  alt="<?= htmlspecialchars($ban['title']) ?>" 
                                  class="banner-img"
+                                 <?= $idx === 0 ? 'decoding="async"' : 'loading="lazy" decoding="async"' ?>
                                  style="width: 100%; height: auto; min-height: 280px; max-height: 480px; object-fit: cover; display: block;">
                         </picture>
                         <div class="banner-content-overlay" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 11, 16, 0.92) 0%, rgba(8, 11, 16, 0.6) 50%, rgba(8, 11, 16, 0.1) 100%); display: flex; align-items: center;">
@@ -294,7 +312,7 @@
 <!-- 2. TECHNOLOGY CATEGORIES GRID -->
 <section style="padding: 72px 0; background: var(--color-bg);" id="categories">
     <div class="container">
-        <div class="section-head">
+        <div class="section-head animate-reveal">
             <div class="section-badge"><?= htmlspecialchars($categoriesSec['content_data']['badge_text'] ?? 'Hardware Categories') ?></div>
             <h2 class="section-title"><?= htmlspecialchars($categoriesSec['title'] ?? 'Engineered Across Every Workflow') ?></h2>
             <p class="section-subtitle">

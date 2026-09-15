@@ -600,7 +600,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     <!-- Review Submission Form (Expandable) -->
                     <div class="review-form-container hidden" id="review-form-container">
                         <form action="/product/<?= View::e($product->slug) ?>/reviews" method="POST" class="review-form" id="product-review-form">
-                            <input type="hidden" name="csrf_token" value="<?= View::e($_SESSION['csrf_token'] ?? '') ?>">
+                            <?= csrf_field() ?>
                             
                             <h4>Submit Hardware Review</h4>
 

@@ -6,19 +6,19 @@
         </div>
 
         <?php if ($error = \App\Core\Session::getFlash('error')): ?>
-            <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
+            <div role="alert" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
                 <?= \App\Core\View::e($error) ?>
             </div>
         <?php endif; ?>
 
         <?php if ($success = \App\Core\Session::getFlash('success')): ?>
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
+            <div role="status" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
                 <?= \App\Core\View::e($success) ?>
             </div>
         <?php endif; ?>
 
         <?php if ($info = \App\Core\Session::getFlash('info')): ?>
-            <div style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #60A5FA; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
+            <div role="status" style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #60A5FA; padding: 12px 16px; border-radius: 12px; font-size: 14px; margin-bottom: 20px;">
                 <?= \App\Core\View::e($info) ?>
             </div>
         <?php endif; ?>

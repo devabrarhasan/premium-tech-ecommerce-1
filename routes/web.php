@@ -39,6 +39,7 @@ use App\Controllers\CheckoutController;
 use App\Controllers\CompareController;
 use App\Controllers\PaymentController;
 use App\Controllers\RecentlyViewedController;
+use App\Controllers\StaticPageController;
 use App\Controllers\WishlistController;
 use App\Middleware\AdminAuthMiddleware;
 use App\Middleware\AuthMiddleware;
@@ -50,10 +51,29 @@ use App\Middleware\RateLimitMiddleware;
 $router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [SeoController::class, 'robots']);
 
+// Static PRD Pages (Step 46 — PRD Route Map §150)
+$router->get('/about', [StaticPageController::class, 'about']);
+$router->get('/contact', [StaticPageController::class, 'contact']);
+$router->post('/contact', [StaticPageController::class, 'submitContact'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/privacy', [StaticPageController::class, 'privacy']);
+$router->get('/terms', [StaticPageController::class, 'terms']);
+$router->get('/shipping', [StaticPageController::class, 'shipping']);
+$router->get('/returns', [StaticPageController::class, 'returns']);
+$router->get('/warranty', [StaticPageController::class, 'warranty']);
+
 // Storefront Home (Phase 05 - Step 15)
 $router->get('/', [HomeController::class, 'index']);
-$router->post('/newsletter', [HomeController::class, 'subscribeNewsletter']);
-$router->post('/newsletter/subscribe', [HomeController::class, 'subscribeNewsletter']);
+$router->post('/newsletter', [HomeController::class, 'subscribeNewsletter'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/newsletter/subscribe', [HomeController::class, 'subscribeNewsletter'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
 
 // Storefront Shop & Category Routes (Phase 05 - Step 16)
 $router->get('/products', [ShopController::class, 'index']);
@@ -70,7 +90,10 @@ $router->get('/api/search', [SearchController::class, 'suggest']);
 // Storefront Product Details (Phase 05 - Step 18)
 $router->get('/product/{slug}', [ProductController::class, 'show']);
 $router->get('/products/{slug}', [ProductController::class, 'show']);
-$router->post('/product/{slug}/reviews', [ProductController::class, 'submitReview']);
+$router->post('/product/{slug}/reviews', [ProductController::class, 'submitReview'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
 
 // Customer Wishlist System (Phase 06 - Step 19)
 $router->get('/wishlist', [WishlistController::class, 'index']);
@@ -121,7 +144,10 @@ $router->post('/api/cart/coupon/remove', [CartController::class, 'removeCoupon']
 
 // Checkout & Order Placement (Phase 07 - Step 24)
 $router->get('/checkout', [CheckoutController::class, 'index']);
-$router->post('/checkout', [CheckoutController::class, 'process']);
+$router->post('/checkout', [CheckoutController::class, 'process'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
 $router->post('/api/checkout', [CheckoutController::class, 'process']);
 $router->post('/api/checkout/calculate', [CheckoutController::class, 'calculateSummary']);
 $router->get('/order-success/{orderNumber}', [CheckoutController::class, 'success']);
@@ -274,6 +300,13 @@ $router->post('/account/notifications/mark-all-read', [AccountController::class,
     CsrfMiddleware::class,
 ]);
 $router->post('/account/notifications/{id}/delete', [AccountController::class, 'deleteNotification'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Account Recently Viewed (Step 46 — PRD Route Map §150 & Section 64)
+$router->get('/account/recently-viewed', [AccountController::class, 'recentlyViewed'], [AuthMiddleware::class]);
+$router->post('/account/recently-viewed/clear', [AccountController::class, 'clearRecentlyViewed'], [
     AuthMiddleware::class,
     CsrfMiddleware::class,
 ]);
@@ -435,6 +468,9 @@ $router->post('/admin/banners/{id}/toggle-status', [AdminBannerController::class
 // ----------------------------------------------------
 $router->get('/admin/email-logs', [AdminEmailLogController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/email-logs/test', [AdminEmailLogController::class, 'sendTest'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/notifications', function() {
+    return (new \App\Core\Response())->redirect('/admin/email-logs');
+}, [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Analytics & Reports (Phase 14 — Step 43 & PRD Section 76, 100, 151)
