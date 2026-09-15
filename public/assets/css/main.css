@@ -8961,4 +8961,69 @@ textarea {
     touch-action: manipulation;
 }
 
+/* ==========================================================================
+   Global Responsive Utilities & Viewport Helpers (Step 52)
+   Breakpoints:
+   - Mobile: <= 640px / <= 768px
+   - Tablet: 768px - 1024px
+   - Desktop: 1024px - 1440px
+   - Large Desktop: 1440px+
+   ========================================================================== */
+
+/* Responsive Table Wrapper */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Visibility Utilities */
+@media (max-width: 1024px) {
+    .hide-tablet {
+        display: none !important;
+    }
+    .show-tablet {
+        display: block !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hide-mobile {
+        display: none !important;
+    }
+    .show-mobile {
+        display: inline-flex !important;
+    }
+    .mobile-full-width {
+        width: 100% !important;
+    }
+}
+
+@media (min-width: 769px) {
+    .show-mobile-only {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1025px) {
+    .hide-desktop {
+        display: none !important;
+    }
+    .show-desktop {
+        display: block !important;
+    }
+}
+
+/* Touch-Friendly Tap Targets on Touch Devices */
+@media (pointer: coarse) {
+    .btn,
+    .nav-link,
+    .btn-icon,
+    .nav-item {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+
 

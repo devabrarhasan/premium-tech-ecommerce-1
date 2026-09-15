@@ -127,6 +127,79 @@
             flex: 1;
             overflow-y: auto;
         }
+        /* Responsive table utility */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Sidebar toggle button (hidden on desktop) */
+        .admin-sidebar-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--admin-border);
+            color: var(--admin-text);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            margin-right: 12px;
+            transition: background 0.15s;
+        }
+        .admin-sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Mobile Backdrop Overlay */
+        .admin-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 999;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 991px) {
+            .admin-sidebar-toggle {
+                display: inline-flex;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: -270px;
+                z-index: 1000;
+                box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+                transition: left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .sidebar.open {
+                left: 0;
+            }
+            .admin-backdrop.active {
+                display: block;
+            }
+            .topbar {
+                padding: 0 16px;
+            }
+            .content {
+                padding: 18px 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar-date {
+                display: none;
+            }
+            .admin-user strong {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -174,8 +247,13 @@
 
     <div class="main-wrapper">
         <header class="topbar">
-            <div style="font-size: 13px; color: var(--admin-muted);">
-                <?= date('l, d F Y') ?>
+            <div style="display: flex; align-items: center;">
+                <button type="button" class="admin-sidebar-toggle" id="admin-sidebar-toggle" aria-label="Toggle Navigation Menu">
+                    <span>☰</span>
+                </button>
+                <div class="topbar-date" style="font-size: 13px; color: var(--admin-muted);">
+                    <?= date('l, d F Y') ?>
+                </div>
             </div>
             <div class="admin-user">
                 <span class="admin-role"><?= \App\Core\View::e(\App\Core\Session::get('admin_role', 'admin')) ?></span>
@@ -193,5 +271,47 @@
             <?= $content ?? $slot ?? '' ?>
         </main>
     </div>
+
+    <!-- Admin Mobile Drawer Backdrop -->
+    <div class="admin-backdrop" id="admin-backdrop"></div>
+
+    <script>
+        (function() {
+            const toggle = document.getElementById('admin-sidebar-toggle');
+            const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.getElementById('admin-backdrop');
+
+            function openSidebar() {
+                if (sidebar) sidebar.classList.add('open');
+                if (backdrop) backdrop.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if (toggle) {
+                toggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (sidebar && sidebar.classList.contains('open')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener('click', closeSidebar);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeSidebar();
+            });
+        })();
+    </script>
 </body>
 </html>
