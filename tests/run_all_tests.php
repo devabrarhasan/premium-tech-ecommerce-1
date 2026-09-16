@@ -46,10 +46,17 @@ $tests = [
     'test_admin_dashboard.php',
     'test_admin_reports.php',
     'test_admin_settings.php',
+    'test_customer_journey_flow.php',
+    'test_admin_flow.php',
+    'test_responsive_system.php',
+    'test_edge_cases_system.php',
+    'test_production_config.php',
+    'test_backup_recovery.php',
+    'test_code_cleanup.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (43 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (51 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;

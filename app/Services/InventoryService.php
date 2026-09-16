@@ -166,12 +166,15 @@ class InventoryService extends BaseService
             return 0;
         }
 
-        $payload = array_map(fn($item) => [
-            'name' => $item['product_name'] ?? 'Product',
-            'sku' => $item['sku'] ?? 'N/A',
-            'quantity' => (int) ($item['quantity'] ?? 0),
-            'low_stock_threshold' => (int) ($item['low_stock_threshold'] ?? 5),
-        ], $lowItems);
+        $payload = array_map(function ($item) {
+            $isArr = is_array($item);
+            return [
+                'name' => $isArr ? ($item['product_name'] ?? 'Product') : ($item->product_name ?? 'Product'),
+                'sku' => $isArr ? ($item['sku'] ?? 'N/A') : ($item->sku ?? 'N/A'),
+                'quantity' => (int) ($isArr ? ($item['quantity'] ?? 0) : ($item->quantity ?? 0)),
+                'low_stock_threshold' => (int) ($isArr ? ($item['low_stock_threshold'] ?? 5) : ($item->low_stock_threshold ?? 5)),
+            ];
+        }, $lowItems);
 
         $this->mailService->sendAdminLowStock($payload);
         return count($payload);
