@@ -91,7 +91,7 @@ class WishlistRepository extends BaseRepository
     /**
      * Get total count of active published items in the wishlist.
      */
-    public function getWishlistCount(?int $userId, ?string $sessionId): int
+    public function getWishlistCount(?int $userId, ?string $sessionId = null): int
     {
         $wishlistId = $this->getWishlistId($userId, $sessionId);
         if (!$wishlistId) {

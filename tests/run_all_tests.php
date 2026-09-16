@@ -53,10 +53,11 @@ $tests = [
     'test_production_config.php',
     'test_backup_recovery.php',
     'test_code_cleanup.php',
+    'test_final_production_qa.php',
 ];
 
 echo "======================================================\n";
-echo " RUNNING COMPREHENSIVE REGRESSION SUITE (51 SUITES)   \n";
+echo " RUNNING COMPREHENSIVE REGRESSION SUITE (52 SUITES)   \n";
 echo "======================================================\n\n";
 
 $allPassed = true;
