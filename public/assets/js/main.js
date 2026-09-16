@@ -6,10 +6,18 @@
 (function () {
     'use strict';
 
-    // Global Automatic CSRF Token Injection for fetch API
+    // Global Automatic CSRF Token Injection & Subdirectory Base URL Resolution
     const _originalFetch = window.fetch;
     if (_originalFetch) {
         window.fetch = function(url, options = {}) {
+            // Auto-prefix base URL for relative API/page requests if running in subdirectory
+            if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
+                const base = window.TechStoreBaseUrl || (document.querySelector('meta[name="base-url"]')?.getAttribute('content') || '');
+                if (base && !url.startsWith(base)) {
+                    url = base + url;
+                }
+            }
+
             if (options && options.method && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(options.method.toUpperCase())) {
                 const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                 if (metaToken) {
@@ -26,6 +34,32 @@
             return _originalFetch.call(this, url, options);
         };
     }
+
+    // Automatic base URL routing for internal links and forms when in subdirectory
+    document.addEventListener('DOMContentLoaded', function() {
+        const base = window.TechStoreBaseUrl || (document.querySelector('meta[name="base-url"]')?.getAttribute('content') || '');
+        if (base) {
+            document.addEventListener('click', function(e) {
+                const link = e.target.closest('a[href^="/"]');
+                if (link) {
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('/') && !href.startsWith('//') && !href.startsWith(base)) {
+                        link.setAttribute('href', base + href);
+                    }
+                }
+            }, true);
+
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (form) {
+                    const action = form.getAttribute('action');
+                    if (action && action.startsWith('/') && !action.startsWith('//') && !action.startsWith(base)) {
+                        form.setAttribute('action', base + action);
+                    }
+                }
+            }, true);
+        }
+    });
 
     // Toast Notification System
     const Toast = {

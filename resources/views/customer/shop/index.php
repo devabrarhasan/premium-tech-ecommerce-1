@@ -74,7 +74,7 @@
                     <div class="subcategory-pills">
                         <span style="font-size: 12px; color: var(--text-muted); align-self: center; font-weight: 600;">Subcategories:</span>
                         <?php foreach ($subcategories as $sub): ?>
-                            <a href="/category/<?= \App\Core\View::e($currentCategory->slug) ?>/<?= \App\Core\View::e($sub->slug) ?>" class="subcategory-pill">
+                            <a href="<?= url('/category/' . \App\Core\View::e($currentCategory->slug) . '/' . \App\Core\View::e($sub->slug)) ?>" class="subcategory-pill">
                                 <span><?= \App\Core\View::e($sub->name) ?></span>
                                 <span style="font-size: 10px; opacity: 0.7;">(<?= (int) ($sub->product_count ?? 0) ?>)</span>
                             </a>
@@ -112,13 +112,13 @@
                     <span>⚙️</span> Filters
                 </span>
                 <?php if (!empty($activeFilters)): ?>
-                    <a href="<?= $currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products' ?>" class="clear-all-link">
+                    <a href="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" class="clear-all-link">
                         Clear All
                     </a>
                 <?php endif; ?>
             </div>
 
-            <form action="<?= $currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products' ?>" method="GET" id="filter-form">
+            <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET" id="filter-form">
                 <?php if ($search !== ''): ?>
                     <input type="hidden" name="q" value="<?= \App\Core\View::e($search) ?>">
                 <?php endif; ?>
@@ -132,7 +132,7 @@
                     </div>
                     <ul class="filter-options-list">
                         <li>
-                            <a href="/products" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
+                            <a href="<?= url('/products') ?>" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
                                 <span>All Products</span>
                                 <span class="filter-item-count"><?= $totalProducts ?></span>
                             </a>
@@ -140,7 +140,7 @@
                         <?php foreach ($categoriesTree as $cat): ?>
                             <?php $isCatActive = ($currentCategory && $currentCategory->id === $cat->id) || ($request->query('category') === $cat->slug); ?>
                             <li>
-                                <a href="/category/<?= \App\Core\View::e($cat->slug) ?>" class="category-tree-link <?= $isCatActive ? 'active' : '' ?>">
+                                <a href="<?= url('/category/' . \App\Core\View::e($cat->slug)) ?>" class="category-tree-link <?= $isCatActive ? 'active' : '' ?>">
                                     <span><?= \App\Core\View::e($cat->name) ?></span>
                                     <span class="filter-item-count"><?= (int) ($cat->product_count ?? 0) ?></span>
                                 </a>
@@ -149,7 +149,7 @@
                                         <?php foreach ($cat->children as $child): ?>
                                             <?php $isSubActive = ($currentCategory && $currentCategory->id === $child->id) || ($request->query('category') === $child->slug); ?>
                                             <li>
-                                                <a href="/category/<?= \App\Core\View::e($child->slug) ?>" class="category-tree-link <?= $isSubActive ? 'active' : '' ?>" style="font-size: 12px;">
+                                                <a href="<?= url('/category/' . \App\Core\View::e($child->slug)) ?>" class="category-tree-link <?= $isSubActive ? 'active' : '' ?>" style="font-size: 12px;">
                                                     <span><?= \App\Core\View::e($child->name) ?></span>
                                                     <span class="filter-item-count"><?= (int) ($child->product_count ?? 0) ?></span>
                                                 </a>

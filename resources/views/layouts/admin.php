@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= \App\Core\View::e($pageTitle ?? 'Admin Console') ?></title>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
+    <meta name="base-url" content="<?= base_path_url() ?>">
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>;</script>
     <style>
         :root {
             --admin-bg: #090B0E;
@@ -212,36 +214,36 @@
             $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/admin/dashboard', PHP_URL_PATH) ?: '/admin/dashboard';
         ?>
         <nav class="sidebar-nav">
-            <a href="/admin/dashboard" class="nav-item <?= $currentUri === '/admin/dashboard' || $currentUri === '/admin' ? 'active' : '' ?>">
+            <a href="<?= url('/admin/dashboard') ?>" class="nav-item <?= $currentUri === '/admin/dashboard' || $currentUri === '/admin' ? 'active' : '' ?>">
                 <span>📊</span> Dashboard
             </a>
 
             <div class="nav-group-title">Catalog</div>
-            <a href="/admin/products" class="nav-item <?= str_starts_with($currentUri, '/admin/products') ? 'active' : '' ?>"><span>📦</span> Products</a>
-            <a href="/admin/categories" class="nav-item <?= str_starts_with($currentUri, '/admin/categories') ? 'active' : '' ?>"><span>📁</span> Categories</a>
-            <a href="/admin/brands" class="nav-item <?= str_starts_with($currentUri, '/admin/brands') ? 'active' : '' ?>"><span>🏷️</span> Brands</a>
-            <a href="/admin/specifications" class="nav-item <?= str_starts_with($currentUri, '/admin/specifications') ? 'active' : '' ?>"><span>⚙️</span> Specifications</a>
+            <a href="<?= url('/admin/products') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/products') ? 'active' : '' ?>"><span>📦</span> Products</a>
+            <a href="<?= url('/admin/categories') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/categories') ? 'active' : '' ?>"><span>📁</span> Categories</a>
+            <a href="<?= url('/admin/brands') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/brands') ? 'active' : '' ?>"><span>🏷️</span> Brands</a>
+            <a href="<?= url('/admin/specifications') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/specifications') ? 'active' : '' ?>"><span>⚙️</span> Specifications</a>
 
             <div class="nav-group-title">Commerce</div>
-            <a href="/admin/orders" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>"><span>🛒</span> Orders</a>
-            <a href="/admin/inventory" class="nav-item <?= str_starts_with($currentUri, '/admin/inventory') ? 'active' : '' ?>"><span>📈</span> Inventory</a>
-            <a href="/admin/coupons" class="nav-item <?= str_starts_with($currentUri, '/admin/coupons') ? 'active' : '' ?>"><span>🎟️</span> Coupons</a>
-            <a href="/admin/promotions" class="nav-item <?= str_starts_with($currentUri, '/admin/promotions') ? 'active' : '' ?>"><span>⚡</span> Promotions</a>
+            <a href="<?= url('/admin/orders') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>"><span>🛒</span> Orders</a>
+            <a href="<?= url('/admin/inventory') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/inventory') ? 'active' : '' ?>"><span>📈</span> Inventory</a>
+            <a href="<?= url('/admin/coupons') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/coupons') ? 'active' : '' ?>"><span>🎟️</span> Coupons</a>
+            <a href="<?= url('/admin/promotions') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/promotions') ? 'active' : '' ?>"><span>⚡</span> Promotions</a>
 
             <div class="nav-group-title">Customers</div>
-            <a href="/admin/customers" class="nav-item <?= str_starts_with($currentUri, '/admin/customers') ? 'active' : '' ?>"><span>👥</span> Customers</a>
-            <a href="/admin/reviews" class="nav-item <?= str_starts_with($currentUri, '/admin/reviews') ? 'active' : '' ?>"><span>⭐</span> Reviews</a>
-            <a href="/admin/notifications" class="nav-item"><span>🔔</span> Notifications</a>
+            <a href="<?= url('/admin/customers') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/customers') ? 'active' : '' ?>"><span>👥</span> Customers</a>
+            <a href="<?= url('/admin/reviews') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reviews') ? 'active' : '' ?>"><span>⭐</span> Reviews</a>
+            <a href="<?= url('/admin/notifications') ?>" class="nav-item"><span>🔔</span> Notifications</a>
 
             <div class="nav-group-title">Content &amp; SEO</div>
-            <a href="/admin/homepage" class="nav-item <?= str_starts_with($currentUri, '/admin/homepage') ? 'active' : '' ?>"><span>🏠</span> Homepage CMS</a>
-            <a href="/admin/banners" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>"><span>🖼️</span> Banners</a>
+            <a href="<?= url('/admin/homepage') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/homepage') ? 'active' : '' ?>"><span>🏠</span> Homepage CMS</a>
+            <a href="<?= url('/admin/banners') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>"><span>🖼️</span> Banners</a>
 
             <div class="nav-group-title">System</div>
-            <a href="/admin/email-logs" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>"><span>✉️</span> Email Logs</a>
-            <a href="/admin/analytics" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>"><span>📈</span> Analytics</a>
-            <a href="/admin/reports" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>"><span>📑</span> Reports</a>
-            <a href="/admin/settings" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>"><span>⚙️</span> Settings</a>
+            <a href="<?= url('/admin/email-logs') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>"><span>✉️</span> Email Logs</a>
+            <a href="<?= url('/admin/analytics') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>"><span>📈</span> Analytics</a>
+            <a href="<?= url('/admin/reports') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>"><span>📑</span> Reports</a>
+            <a href="<?= url('/admin/settings') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>"><span>⚙️</span> Settings</a>
         </nav>
     </aside>
 
@@ -258,7 +260,7 @@
             <div class="admin-user">
                 <span class="admin-role"><?= \App\Core\View::e(\App\Core\Session::get('admin_role', 'admin')) ?></span>
                 <strong style="color: var(--admin-text);"><?= \App\Core\View::e(\App\Core\Session::get('admin_name', 'Admin')) ?></strong>
-                <form action="/admin/logout" method="POST" style="margin: 0;">
+                <form action="<?= url('/admin/logout') ?>" method="POST" style="margin: 0;">
                     <?= csrf_field() ?>
                     <button type="submit" style="background: none; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='var(--admin-muted)'">
                         Sign Out
@@ -311,6 +313,30 @@
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') closeSidebar();
             });
+
+            // Auto rewrite links and form actions if in subdirectory
+            const base = window.TechStoreBaseUrl;
+            if (base) {
+                document.addEventListener('click', function(e) {
+                    const link = e.target.closest('a[href^="/"]');
+                    if (link) {
+                        const href = link.getAttribute('href');
+                        if (href && href.startsWith('/') && !href.startsWith('//') && !href.startsWith(base)) {
+                            link.setAttribute('href', base + href);
+                        }
+                    }
+                }, true);
+
+                document.addEventListener('submit', function(e) {
+                    const form = e.target;
+                    if (form) {
+                        const action = form.getAttribute('action');
+                        if (action && action.startsWith('/') && !action.startsWith('//') && !action.startsWith(base)) {
+                            form.setAttribute('action', base + action);
+                        }
+                    }
+                }, true);
+            }
         })();
     </script>
 </body>

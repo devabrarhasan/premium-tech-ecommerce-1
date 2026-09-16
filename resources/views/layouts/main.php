@@ -35,8 +35,12 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
 
     <!-- Global Design System Stylesheet -->
-    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>">
     
+    <!-- Base URL Configuration for Client Routing & Assets -->
+    <meta name="base-url" content="<?= base_path_url() ?>">
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>;</script>
+
     <!-- Optional Page Specific Styles -->
     <?php if (!empty($extraCss)): ?>
         <style><?= $extraCss ?></style>
@@ -187,10 +191,10 @@
     <?php endif; ?>
 
     <!-- Google Analytics Tracking Engine (Step 40) -->
-    <script src="/assets/js/analytics.js" defer></script>
+    <script src="<?= asset('assets/js/analytics.js') ?>" defer></script>
 
     <!-- Global Storefront JavaScript System -->
-    <script src="/assets/js/main.js" defer></script>
+    <script src="<?= asset('assets/js/main.js') ?>" defer></script>
 
     <!-- Optional Page Specific Scripts -->
     <?php if (!empty($extraJs)): ?>

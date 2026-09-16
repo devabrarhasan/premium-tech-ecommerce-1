@@ -165,7 +165,7 @@
                         </div>
                     </div>
 
-                    <a href="/products/<?= \App\Core\View::e($heroProduct->slug ?? 'macbook-pro-16-m3-max') ?>" class="btn btn-primary" style="width: 100%; justify-content: center; font-weight: 700;">
+                    <a href="<?= url('/products/' . \App\Core\View::e($heroProduct->slug ?? 'macbook-pro-16-m3-max')) ?>" class="btn btn-primary" style="width: 100%; justify-content: center; font-weight: 700;">
                         View Full Specifications →
                     </a>
                 </div>
@@ -334,7 +334,7 @@
             <?php if (!empty($categories)): ?>
                 <?php foreach ($categories as $cat): ?>
                     <?php $icon = $categoryIcons[$cat->slug] ?? '⚡'; ?>
-                    <a href="/products?category=<?= \App\Core\View::e($cat->slug) ?>" class="category-card">
+                    <a href="<?= url('/products?category=' . \App\Core\View::e($cat->slug)) ?>" class="category-card">
                         <div class="category-icon-box"><?= $icon ?></div>
                         <div class="category-card-name"><?= \App\Core\View::e($cat->name) ?></div>
                         <div class="category-card-count">
@@ -344,32 +344,32 @@
                 <?php endforeach; ?>
             <?php else: ?>
                 <!-- Fallback Category Cards -->
-                <a href="/products?category=laptops-macbooks" class="category-card">
+                <a href="<?= url('/products?category=laptops-macbooks') ?>" class="category-card">
                     <div class="category-icon-box">💻</div>
                     <div class="category-card-name">Laptops & MacBooks</div>
                     <div class="category-card-count">Active Stock</div>
                 </a>
-                <a href="/products?category=smartphones-tablets" class="category-card">
+                <a href="<?= url('/products?category=smartphones-tablets') ?>" class="category-card">
                     <div class="category-icon-box">📱</div>
                     <div class="category-card-name">Smartphones & Tablets</div>
                     <div class="category-card-count">Active Stock</div>
                 </a>
-                <a href="/products?category=studio-acoustics" class="category-card">
+                <a href="<?= url('/products?category=studio-acoustics') ?>" class="category-card">
                     <div class="category-icon-box">🎧</div>
                     <div class="category-card-name">Studio Acoustics</div>
                     <div class="category-card-count">Active Stock</div>
                 </a>
-                <a href="/products?category=displays-monitors" class="category-card">
+                <a href="<?= url('/products?category=displays-monitors') ?>" class="category-card">
                     <div class="category-icon-box">🖥️</div>
                     <div class="category-card-name">Displays & Monitors</div>
                     <div class="category-card-count">Active Stock</div>
                 </a>
-                <a href="/products?category=gaming-peripherals" class="category-card">
+                <a href="<?= url('/products?category=gaming-peripherals') ?>" class="category-card">
                     <div class="category-icon-box">⌨️</div>
                     <div class="category-card-name">Gaming & Peripherals</div>
                     <div class="category-card-count">Active Stock</div>
                 </a>
-                <a href="/products?category=power-accessories" class="category-card">
+                <a href="<?= url('/products?category=power-accessories') ?>" class="category-card">
                     <div class="category-icon-box">⚡</div>
                     <div class="category-card-name">Power & Accessories</div>
                     <div class="category-card-count">Active Stock</div>
@@ -392,7 +392,7 @@
                     <?= htmlspecialchars($featuredSec['subtitle'] ?? 'Curated tier-one devices for creators, software engineers, and competitive esports athletes.') ?>
                 </p>
             </div>
-            <a href="/products" class="btn btn-secondary btn-sm" style="flex-shrink: 0;">
+            <a href="<?= url('/products') ?>" class="btn btn-secondary btn-sm" style="flex-shrink: 0;">
                 Browse All Tech (<?= count($featuredProducts) ?>) →
             </a>
         </div>
@@ -724,7 +724,7 @@
                 <?= htmlspecialchars($newsletterSec['subtitle'] ?? 'Subscribe to get priority allocations on limited GPU drops, Apple Silicon arrivals, and an instant ৳5,000 welcome coupon.') ?>
             </p>
 
-            <form action="/newsletter/subscribe" method="POST" class="newsletter-form" id="newsletter-form">
+            <form action="<?= url('/newsletter/subscribe') ?>" method="POST" class="newsletter-form" id="newsletter-form">
                 <input 
                     type="email" 
                     name="email" 

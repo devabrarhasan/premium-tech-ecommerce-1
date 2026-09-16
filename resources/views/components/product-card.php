@@ -14,9 +14,9 @@
 <div class="product-card" data-product-id="<?= $productId ?>">
     <!-- Thumbnail & Floating Elements -->
     <div class="product-thumb-wrap">
-        <a href="/products/<?= $productSlug ?>" style="width: 100%; height: 100%; display: flex;" tabindex="-1" aria-hidden="true">
+        <a href="<?= url('/products/' . $productSlug) ?>" style="width: 100%; height: 100%; display: flex;" tabindex="-1" aria-hidden="true">
             <?php if (!empty($p->thumbnail)): ?>
-                <img src="<?= \App\Core\View::e($p->thumbnail) ?>" alt="<?= \App\Core\View::e($p->name) ?>" loading="lazy" decoding="async">
+                <img src="<?= \App\Core\View::e(asset($p->thumbnail)) ?>" alt="<?= \App\Core\View::e($p->name) ?>" loading="lazy" decoding="async">
             <?php else: ?>
                 <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #181C24; color: var(--text-muted);">
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" aria-hidden="true">
@@ -83,7 +83,7 @@
         </div>
 
         <h3 class="product-title">
-            <a href="/products/<?= $productSlug ?>">
+            <a href="<?= url('/products/' . $productSlug) ?>">
                 <?= \App\Core\View::e($p->name) ?>
             </a>
         </h3>

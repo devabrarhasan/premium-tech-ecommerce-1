@@ -34,8 +34,8 @@
             <span>Same-day dispatch on in-stock flagship devices &bull; 100% Genuine Warranty</span>
         </div>
         <div style="display: flex; gap: 16px;" class="hide-mobile">
-            <a href="/tracking" style="color: var(--text-muted); font-size: 11px;">Track Order</a>
-            <a href="/support" style="color: var(--text-muted); font-size: 11px;">Support</a>
+            <a href="<?= url('/tracking') ?>" style="color: var(--text-muted); font-size: 11px;">Track Order</a>
+            <a href="<?= url('/support') ?>" style="color: var(--text-muted); font-size: 11px;">Support</a>
         </div>
     </div>
 </div>
@@ -54,7 +54,7 @@
         </button>
 
         <!-- Brand Logo -->
-        <a href="/" style="display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0;" aria-label="<?= \App\Core\View::e(config('app.name', 'TechStore')) ?> Home">
+        <a href="<?= url('/') ?>" style="display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0;" aria-label="<?= \App\Core\View::e(config('app.name', 'TechStore')) ?> Home">
             <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; box-shadow: var(--accent-glow);">
                 <span style="color: #FFF; font-weight: 800; font-size: 18px; line-height: 1;">T</span>
             </div>
@@ -65,19 +65,19 @@
 
         <!-- Desktop Navigation Links -->
         <nav class="hide-tablet" style="display: flex; gap: 28px;" aria-label="Main Navigation">
-            <a href="/products" class="nav-link<?= (str_starts_with($currentUri, '/products') && !str_contains($rawUri, 'category=')) ? ' active' : '' ?>">All Tech</a>
-            <a href="/products?category=laptops" class="nav-link<?= str_contains($rawUri, 'category=laptops') ? ' active' : '' ?>">Laptops</a>
-            <a href="/products?category=smartphones" class="nav-link<?= str_contains($rawUri, 'category=smartphones') ? ' active' : '' ?>">Phones</a>
-            <a href="/products?category=audio" class="nav-link<?= str_contains($rawUri, 'category=audio') ? ' active' : '' ?>">Audio</a>
-            <a href="/products?category=accessories" class="nav-link<?= str_contains($rawUri, 'category=accessories') ? ' active' : '' ?>">Accessories</a>
-            <a href="/deals" class="nav-link-accent">
+            <a href="<?= url('/products') ?>" class="nav-link<?= (str_starts_with($currentUri, '/products') && !str_contains($rawUri, 'category=')) ? ' active' : '' ?>">All Tech</a>
+            <a href="<?= url('/products?category=laptops') ?>" class="nav-link<?= str_contains($rawUri, 'category=laptops') ? ' active' : '' ?>">Laptops</a>
+            <a href="<?= url('/products?category=smartphones') ?>" class="nav-link<?= str_contains($rawUri, 'category=smartphones') ? ' active' : '' ?>">Phones</a>
+            <a href="<?= url('/products?category=audio') ?>" class="nav-link<?= str_contains($rawUri, 'category=audio') ? ' active' : '' ?>">Audio</a>
+            <a href="<?= url('/products?category=accessories') ?>" class="nav-link<?= str_contains($rawUri, 'category=accessories') ? ' active' : '' ?>">Accessories</a>
+            <a href="<?= url('/deals') ?>" class="nav-link-accent">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display: inline; vertical-align: middle; margin-right: 3px; margin-top: -2px;" aria-hidden="true"><path d="M13 2L4.09 12.5H11L10 22l9-10.5h-7L13 2z"/></svg>Deals
             </a>
         </nav>
 
         <!-- Search Bar (PRD Section 12) -->
         <div style="flex: 1; max-width: 420px;" class="hide-mobile search-container" id="header-search-container">
-            <form action="/search" method="GET" style="margin: 0;" id="header-search-form" role="search">
+            <form action="<?= url('/search') ?>" method="GET" style="margin: 0;" id="header-search-form" role="search">
                 <div class="input-with-icon search-input-wrap">
                     <span class="input-icon" aria-hidden="true">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -88,7 +88,7 @@
                         type="search" 
                         name="q" 
                         id="header-search-input"
-                        placeholder="Search MacBook, RTX 4090, iPhone..." 
+                        placeholder="Search products, brands, or specifications..." 
                         class="form-input" 
                         style="height: 40px; font-size: 13px; border-radius: var(--radius-pill); background: #12151B; padding-right: 36px;"
                         autocomplete="off"
@@ -141,14 +141,14 @@
 
             <!-- Customer Account / Auth -->
             <?php if ($customerId): ?>
-                <a href="/account" class="btn btn-secondary btn-sm" style="gap: 6px;" aria-label="My Account">
+                <a href="<?= url('/account') ?>" class="btn btn-secondary btn-sm" style="gap: 6px;" aria-label="My Account">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                     </svg>
                     <span class="hide-mobile"><?= \App\Core\View::e($customerName ?? 'Account') ?></span>
                 </a>
             <?php else: ?>
-                <a href="/login" class="btn btn-primary btn-sm">
+                <a href="<?= url('/login') ?>" class="btn btn-primary btn-sm">
                     Sign In
                 </a>
             <?php endif; ?>
@@ -168,7 +168,7 @@
 
     <!-- Mobile Search -->
     <div class="search-container" id="mobile-search-container" style="margin-bottom: 20px;">
-        <form action="/search" method="GET" id="mobile-search-form" style="margin: 0;" role="search">
+        <form action="<?= url('/search') ?>" method="GET" id="mobile-search-form" style="margin: 0;" role="search">
             <div class="input-with-icon search-input-wrap">
                 <span class="input-icon" aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -197,23 +197,23 @@
     </div>
 
     <nav style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
-        <a href="/products" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="7" height="7"/><rect x="15" y="3" width="7" height="7"/><rect x="15" y="14" width="7" height="7"/><rect x="2" y="14" width="7" height="7"/></svg>
             All Products
         </a>
-        <a href="/products?category=laptops" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products?category=laptops') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8m-4-2v2"/></svg>
             Laptops &amp; MacBooks
         </a>
-        <a href="/products?category=smartphones" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products?category=smartphones') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
             Flagship Smartphones
         </a>
-        <a href="/products?category=audio" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products?category=audio') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             Studio Audio &amp; ANC
         </a>
-        <a href="/products?category=accessories" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products?category=accessories') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.41 13.56"/><path d="m3.51 3.51 16.97 16.97"/><path d="M4.93 4.93A10 10 0 0 0 19.07 19.07"/></svg>
             MagSafe &amp; Power
         </a>
@@ -243,14 +243,14 @@
 
     <div style="border-top: 1px solid var(--color-border); padding-top: 16px;">
         <?php if ($customerId): ?>
-            <a href="/account" class="btn btn-secondary" style="width: 100%; margin-bottom: 8px; gap: 8px;">
+            <a href="<?= url('/account') ?>" class="btn btn-secondary" style="width: 100%; margin-bottom: 8px; gap: 8px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 My Account
             </a>
-            <a href="/logout" class="btn btn-ghost btn-sm" style="width: 100%;">Sign Out</a>
+            <a href="<?= url('/logout') ?>" class="btn btn-ghost btn-sm" style="width: 100%;">Sign Out</a>
         <?php else: ?>
-            <a href="/login" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Sign In</a>
-            <a href="/register" class="btn btn-secondary" style="width: 100%;">Create Account</a>
+            <a href="<?= url('/login') ?>" class="btn btn-primary" style="width: 100%; margin-bottom: 8px;">Sign In</a>
+            <a href="<?= url('/register') ?>" class="btn btn-secondary" style="width: 100%;">Create Account</a>
         <?php endif; ?>
     </div>
 </aside>

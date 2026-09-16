@@ -33,12 +33,12 @@
                     Flagship Catalog
                 </h4>
                 <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-                    <li><a href="/products?category=laptops" class="footer-link">Pro Laptops &amp; MacBooks</a></li>
-                    <li><a href="/products?category=smartphones" class="footer-link">Flagship Smartphones</a></li>
-                    <li><a href="/products?category=audio" class="footer-link">Studio Audio &amp; Acoustics</a></li>
-                    <li><a href="/products?category=accessories" class="footer-link">MagSafe &amp; Thunderbolt Docks</a></li>
-                    <li><a href="/deals" class="footer-link" style="color: #F59E0B; font-weight: 600;">Flash Sales &amp; Bundles</a></li>
-                    <li><a href="/compare" class="footer-link">⚖️ Compare Hardware</a></li>
+                    <li><a href="<?= url('/products?category=laptops') ?>" class="footer-link">Pro Laptops &amp; MacBooks</a></li>
+                    <li><a href="<?= url('/products?category=smartphones') ?>" class="footer-link">Flagship Smartphones</a></li>
+                    <li><a href="<?= url('/products?category=audio') ?>" class="footer-link">Studio Audio &amp; Acoustics</a></li>
+                    <li><a href="<?= url('/products?category=accessories') ?>" class="footer-link">MagSafe &amp; Thunderbolt Docks</a></li>
+                    <li><a href="<?= url('/deals') ?>" class="footer-link" style="color: #F59E0B; font-weight: 600;">Flash Sales &amp; Bundles</a></li>
+                    <li><a href="<?= url('/compare') ?>" class="footer-link">⚖️ Compare Hardware</a></li>
                 </ul>
             </div>
 
@@ -48,11 +48,11 @@
                     Customer Care
                 </h4>
                 <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-                    <li><a href="/tracking" class="footer-link">Track Order Status</a></li>
-                    <li><a href="/warranty" class="footer-link">Official Warranty Policy</a></li>
-                    <li><a href="/shipping" class="footer-link">Express Courier Delivery</a></li>
-                    <li><a href="/returns" class="footer-link">7-Day Replacement Policy</a></li>
-                    <li><a href="/support" class="footer-link">24/7 Dedicated Support</a></li>
+                    <li><a href="<?= url('/tracking') ?>" class="footer-link">Track Order Status</a></li>
+                    <li><a href="<?= url('/warranty') ?>" class="footer-link">Official Warranty Policy</a></li>
+                    <li><a href="<?= url('/shipping') ?>" class="footer-link">Express Courier Delivery</a></li>
+                    <li><a href="<?= url('/returns') ?>" class="footer-link">7-Day Replacement Policy</a></li>
+                    <li><a href="<?= url('/support') ?>" class="footer-link">24/7 Dedicated Support</a></li>
                 </ul>
             </div>
 
@@ -64,7 +64,7 @@
                 <p style="font-size: 13px; color: var(--text-secondary);">
                     Receive drop alerts for new hardware launches, restocks, and member-only pricing.
                 </p>
-                <form action="/newsletter" method="POST" style="display: flex; gap: 8px;">
+                <form action="<?= url('/newsletter') ?>" method="POST" style="display: flex; gap: 8px;">
                     <?= csrf_field() ?>
                     <input 
                         type="email" 

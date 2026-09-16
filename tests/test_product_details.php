@@ -280,6 +280,7 @@ assertTest("Verified reviews list contains customer feedback with verified buyer
 
 // Test Review Submission
 $reviewReq = makeTestRequest('POST', '/product/macbook-pro-16-m3-max/reviews', [], [
+    '_csrf_token' => csrf_token(),
     'customer_name' => 'Faisal Karim',
     'rating' => 5,
     'title' => 'Tested 4K ProRes Export',

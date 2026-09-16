@@ -204,4 +204,77 @@ if (!function_exists('abort')) {
     }
 }
 
+if (!function_exists('base_path_url')) {
+    /**
+     * Get the web base path URL for assets and routes.
+     */
+    function base_path_url(): string
+    {
+        // In CLI tests, default to empty
+        if (PHP_SAPI === 'cli' || empty($_SERVER['HTTP_HOST'])) {
+            return '';
+        }
+
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+        $dir = str_replace('\\', '/', dirname($scriptName));
+
+        if ($dir === '/' || $dir === '.' || $dir === '') {
+            return '';
+        }
+
+        // If accessed via root without /public in REQUEST_URI
+        if (str_ends_with($dir, '/public') && !str_contains($requestUri, '/public')) {
+            return rtrim(substr($dir, 0, -7), '/');
+        }
+
+        return rtrim($dir, '/');
+    }
+}
+
+if (!function_exists('asset')) {
+    /**
+     * Generate an absolute or base-aware URL for an asset.
+     */
+    function asset(?string $path): string
+    {
+        if ($path === null || $path === '') {
+            return '';
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//') || str_starts_with($path, 'data:')) {
+            return $path;
+        }
+
+        $base = base_path_url();
+        $cleanPath = '/' . ltrim($path, '/');
+        return $base . $cleanPath;
+    }
+}
+
+if (!function_exists('url')) {
+    /**
+     * Generate a base-aware URL for a route or path.
+     */
+    function url(?string $path = ''): string
+    {
+        if ($path === null || $path === '') {
+            $base = base_path_url();
+            return $base !== '' ? $base . '/' : '/';
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+            return $path;
+        }
+
+        $base = base_path_url();
+        $cleanPath = '/' . ltrim($path, '/');
+        if ($cleanPath === '/') {
+            return $base !== '' ? $base . '/' : '/';
+        }
+
+        return $base . $cleanPath;
+    }
+}
+
 
