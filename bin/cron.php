@@ -88,6 +88,10 @@ class CronScheduler
                 $this->cleanupRateLimits();
             }
 
+            if ($targetTask === 'backup') {
+                $this->runScheduledBackup();
+            }
+
             $this->log("Scheduled maintenance completed successfully.");
             $this->printSummary();
 
@@ -241,6 +245,20 @@ class CronScheduler
             $sizeKb = round(($size ?: 0) / 1024, 2);
             $this->summary['logs'] = "OK ({$sizeKb} KB, under 10 MB limit)";
         }
+    }
+
+    /**
+     * Run automated database backup.
+     */
+    private function runScheduledBackup(): void
+    {
+        $this->log("Running scheduled database backup...");
+        require_once ROOT_PATH . '/bin/backup.php';
+        $dbManager = new DatabaseBackupManager();
+        $res = $dbManager->backup();
+        $dbManager->pruneOldBackups(10, 30);
+        $this->log("Scheduled backup created: " . basename($res['file']));
+        $this->summary['backup'] = "Created " . basename($res['file']) . " ({$res['size_formatted']})";
     }
 
     private function log(string $msg): void

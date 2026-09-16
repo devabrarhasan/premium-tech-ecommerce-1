@@ -10,6 +10,15 @@ storage/cache/*
 !storage/cache/*/
 !storage/cache/**/.gitkeep
 !storage/cache/.gitkeep
+storage/backups/*
+!storage/backups/*/
+!storage/backups/**/.gitkeep
+!storage/backups/.gitkeep
+storage/backups/**/*.sql
+storage/backups/**/*.gz
+storage/backups/**/*.zip
+storage/backups/**/*.tar
+storage/backups/**/*.tar.gz
 !storage/.htaccess
 
 # Uploaded user content
