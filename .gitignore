@@ -4,14 +4,20 @@
 .env.*.local
 
 # Storage
-storage/logs/*.log
-storage/cache/*
+storage/logs/*
 !storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/*/
+!storage/cache/**/.gitkeep
 !storage/cache/.gitkeep
+!storage/.htaccess
 
 # Uploaded user content
 public/uploads/*
+!public/uploads/*/
+!public/uploads/**/.gitkeep
 !public/uploads/.gitkeep
+!public/uploads/.htaccess
 
 # Operating System & Editor Files
 .DS_Store

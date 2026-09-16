@@ -26,12 +26,12 @@ class Session
             );
 
             $cookieParams = [
-                'lifetime' => 86400 * 7, // 7 days
-                'path' => '/',
-                'domain' => '',
-                'secure' => $isHttps,
-                'httponly' => true,
-                'samesite' => 'Lax',
+                'lifetime' => (int) config('session.lifetime', 86400 * 7),
+                'path' => (string) config('session.path', '/'),
+                'domain' => (string) config('session.domain', ''),
+                'secure' => (bool) config('session.secure', $isHttps),
+                'httponly' => (bool) config('session.httponly', true),
+                'samesite' => (string) config('session.samesite', 'Lax'),
             ];
 
             session_set_cookie_params($cookieParams);
