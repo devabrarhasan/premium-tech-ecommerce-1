@@ -1,5 +1,5 @@
 <h1 style="font-size: 20px; font-weight: 700; color: #FFFFFF; margin: 0 0 16px 0;">
-    Welcome to <?= htmlspecialchars($storeName ?? 'TechStore') ?>, <?= htmlspecialchars($name ?? 'Valued Customer') ?>!
+    Welcome to <?= htmlspecialchars($storeName ?? 'Nexora') ?>, <?= htmlspecialchars($name ?? 'Valued Customer') ?>!
 </h1>
 
 <p style="margin: 0 0 16px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">

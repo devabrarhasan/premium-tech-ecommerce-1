@@ -1,49 +1,285 @@
 <?php
-    $isEdit = ($mode ?? 'create') === 'edit' && !empty($product);
-    $actionUrl = $isEdit ? "/admin/products/{$product->id}" : "/admin/products";
-    $pageHeading = $isEdit ? "Edit Product: " . \App\Core\View::e($product->name) : "Add New Tech Product";
+/**
+ * Admin Product Form (Create & Edit)
+ * Modern Professional White/Dark Theme - Restructured with Custom Fields
+ * 
+ * Fields:
+ * - Product Name
+ * - Category (Select from DB categories)
+ * - Brand (Free text input, auto-created or linked)
+ * - Pricing & Discount (Currency: BDT ৳, live calculation)
+ * - Stock & Low Stock Threshold
+ * - Descriptions (Short description & Detailed description)
+ * - Multi-Colors Manager (Color name, Color picker, HEX code, RGB code, unlimited colors)
+ * - Product Images (Direct file upload only, max 5 images, preview, 1st is thumbnail)
+ * - Product Video (Direct file upload, max 60 seconds duration check & preview)
+ * - Dynamic Technical Specifications (Category template + Custom Key-Value pairs)
+ * - Removed: Variants, SEO metadata, Warranty
+ */
 
-    // Map existing specifications for easy lookup: [field_id => value]
-    $specMap = [];
-    if (!empty($specifications)) {
-        foreach ($specifications as $s) {
-            $specMap[(int) $s->field_id] = $s->value;
-        }
+$isEdit = ($mode ?? 'create') === 'edit' && !empty($product);
+$actionUrl = $isEdit ? "/admin/products/{$product->id}" : "/admin/products";
+$pageHeading = $isEdit ? "Edit Product: " . \App\Core\View::e($product->name) : "Add New Tech Product";
+
+// Map existing specifications for easy lookup: [field_id => value]
+$specMap = [];
+if (!empty($specifications)) {
+    foreach ($specifications as $s) {
+        $specMap[(int) $s->field_id] = $s->value;
     }
+}
+
+// Decode existing colors
+$existingColors = $isEdit && method_exists($product, 'colors') ? $product->colors() : [];
+if (!is_array($existingColors)) {
+    $existingColors = [];
+}
 ?>
 
-<div style="max-width: 1200px; margin: 0 auto; padding-bottom: 60px;">
+<style>
+.images-dropzone-box {
+    border: 2px dashed #CBD5E1 !important;
+    border-radius: 12px !important;
+    padding: 36px 20px !important;
+    text-align: center !important;
+    background-color: #F8FAFC !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+.images-dropzone-box:hover {
+    border-color: #2563EB !important;
+    background-color: #EFF6FF !important;
+}
+
+.btn-add-color {
+    background-color: #EFF6FF !important;
+    border: 1px solid #BFDBFE !important;
+    color: #2563EB !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08) !important;
+}
+.btn-add-color:hover {
+    background-color: #DBEAFE !important;
+    border-color: #3B82F6 !important;
+    color: #1D4ED8 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16) !important;
+}
+.btn-add-color:active {
+    transform: translateY(0) !important;
+}
+
+.color-row-box {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 12px 14px !important;
+    flex-wrap: wrap;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.color-row-box:hover {
+    border-color: #CBD5E1 !important;
+    background-color: #F1F5F9 !important;
+}
+.color-row-input {
+    width: 100% !important;
+    padding: 9px 12px !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 7px !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.color-row-input:focus {
+    border-color: #2563EB !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+.btn-remove-color {
+    background-color: #FEE2E2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+    padding: 8px 12px !important;
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    cursor: pointer !important;
+    font-weight: 700 !important;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.btn-remove-color:hover {
+    background-color: #FCA5A5 !important;
+    color: #991B1B !important;
+}
+
+/* Product Images Dual System Modern Styling */
+.image-upload-card {
+    background: #F8FAFC !important;
+    border: 2px dashed #CBD5E1 !important;
+    border-radius: 14px !important;
+    padding: 22px 18px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative !important;
+}
+.image-upload-card:hover {
+    background: #EFF6FF !important;
+    border-color: #3B82F6 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1) !important;
+}
+.image-external-card {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 20px 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+.image-external-card:hover {
+    border-color: #CBD5E1 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+.input-external-url {
+    flex: 1 !important;
+    padding: 10px 14px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    transition: all 0.15s ease !important;
+}
+.input-external-url:focus {
+    border-color: #2563EB !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+.btn-submit-external-url {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    padding: 10px 18px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+    transition: all 0.15s ease !important;
+}
+.btn-submit-external-url:hover:not(:disabled) {
+    background: #1D4ED8 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+}
+.btn-submit-external-url:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+.gallery-image-card {
+    position: relative !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transition: all 0.2s ease !important;
+}
+.gallery-image-card.is-main-thumbnail {
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 2px #2563EB, 0 4px 12px rgba(37, 99, 235, 0.15) !important;
+}
+.gallery-image-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+}
+</style>
+
+<div style="max-width: 1240px; margin: 0 auto; padding-bottom: 60px;">
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px;">
+            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease;" onmouseover="this.style.background='var(--admin-border)';" onmouseout="this.style.background='var(--admin-surface)';">
                 &larr;
             </a>
             <div>
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;"><?= $pageHeading ?></h1>
-                <p style="font-size: 13px; color: var(--admin-muted);">Configure catalog data, specifications, pricing, gallery, and variants</p>
+                <h1 style="font-size: 22px; font-weight: 800; color: #FFF; letter-spacing: -0.02em; margin-bottom: 3px;"><?= $pageHeading ?></h1>
+                <p style="font-size: 13px; color: var(--admin-muted); margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 16px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 500;">
+            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 500; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-border)'" onmouseout="this.style.background='var(--admin-surface)'">
                 Cancel
             </a>
-            <button type="submit" form="product-form" style="background: var(--admin-accent); color: #FFF; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-accent-hover)'" onmouseout="this.style.background='var(--admin-accent)'">
-                <?= $isEdit ? 'Update Product' : 'Create Product' ?>
+            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #475569; color: #94A3B8; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed;"' : 'style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(37, 99, 235, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(37, 99, 235, 0.3)\';"' ?>>
+                <?= $isEdit ? 'Update Product' : 'Save & Publish' ?>
             </button>
         </div>
     </div>
 
-    <!-- Commercial Limit Warning Banner if Reached -->
-    <?php if (!$isEdit && !empty($limitStatus['is_limit_reached'])): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 14px 18px; border-radius: 10px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 18px;">⚠️</span>
-            <div>
-                <strong>Commercial Catalog Cap Reached (50 / 50 Products).</strong>
-                <div>This package is strictly capped at 50 active products. You must archive an existing product before creating a new active product.</div>
+    <!-- Commercial Catalog Capacity (Top Banner) -->
+    <?php
+        $activeCount = $limitStatus['active_count'] ?? 0;
+        $limit = $limitStatus['limit'] ?? 50;
+        $remaining = $limitStatus['remaining_slots'] ?? 50;
+        $percent = $limitStatus['percentage'] ?? 0;
+        $isLimitReached = $limitStatus['is_limit_reached'] ?? false;
+        
+        $barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
+        $badgeBg = $isLimitReached ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+        $badgeColor = $isLimitReached ? '#F87171' : '#34D399';
+        $badgeBorder = $isLimitReached ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)';
+    ?>
+    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 16px;">⚡</span>
+                <span style="font-size: 13px; font-weight: 600; color: #FFF;">Commercial Catalog Capacity</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 13px; font-weight: 700; color: #FFF;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
+                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; border: 1px solid <?= $badgeBorder ?>;">
+                    <?= $isLimitReached ? 'CAPACITY REACHED' : "{$remaining} SLOTS AVAILABLE" ?>
+                </span>
             </div>
         </div>
-    <?php endif; ?>
+        <div style="width: 100%; height: 8px; background: #0E1117; border-radius: 9999px; overflow: hidden; border: 1px solid var(--admin-border);">
+            <div style="width: <?= min(100, $percent) ?>%; height: 100%; background: <?= $barColor ?>; border-radius: 9999px; transition: width 0.3s ease;"></div>
+        </div>
+        <?php if ($isLimitReached): ?>
+            <div style="margin-top: 8px; font-size: 12px; color: #F87171;">
+                ⚠️ Maximum commercial limit of 50 active products reached. Archive inactive products to free up capacity.
+            </div>
+        <?php endif; ?>
+    </div>
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
@@ -52,16 +288,31 @@
         </div>
     <?php endif; ?>
 
-    <form id="product-form" method="POST" action="<?= $actionUrl ?>">
+    <?php if (empty($categories)): ?>
+        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid #EF4444; color: #FCA5A5; padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 24px;">🚫</span>
+                <div>
+                    <strong style="font-size: 14px; color: #FFF; display: block; margin-bottom: 2px;">Category Required Before Adding Products</strong>
+                    <span style="font-size: 13px;">No active category exists in the system. You cannot create a product without at least one category.</span>
+                </div>
+            </div>
+            <a href="/admin/categories/create" style="background: #2563EB; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;">
+                + Create Category First
+            </a>
+        </div>
+    <?php endif; ?>
+
+    <form id="product-form" method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
 
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
-            <!-- Left Column: Main Content -->
+            <!-- Left Column: Primary Content -->
             <div style="display: flex; flex-direction: column; gap: 24px;">
 
-                <!-- 1. Basic Information -->
+                <!-- 1. Basic Information (Name, Category Dropdown, Free-Text Brand) -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span>📋</span> Basic Information
                     </h3>
                     
@@ -82,16 +333,80 @@
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <!-- Category Dropdown (Select from DB) -->
                             <div>
                                 <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                    SKU (Stock Keeping Unit) <span style="color: #EF4444;">*</span>
+                                    Category <span style="color: #EF4444;">*</span>
+                                </label>
+                                <select 
+                                    id="product-category"
+                                    name="category_id" 
+                                    required
+                                    <?= empty($categories) ? 'disabled' : '' ?>
+                                    style="width: 100%; padding: 10px 12px; background: #0E1117; border: 1px solid <?= empty($categories) ? '#EF4444' : 'var(--admin-border)' ?>; border-radius: 8px; color: #FFF; font-size: 13px; cursor: pointer;"
+                                >
+                                    <option value="">-- Select Category --</option>
+                                    <?php if (empty($categories)): ?>
+                                        <option value="" disabled selected>⚠️ No categories available! Please create a category first</option>
+                                    <?php endif; ?>
+                                    <?php foreach ($categories as $cat): 
+                                        $catId = is_object($cat) ? $cat->id : ($cat['id'] ?? '');
+                                        $catName = is_object($cat) ? $cat->name : ($cat['name'] ?? '');
+                                    ?>
+                                        <option value="<?= $catId ?>" <?= (!empty($product->category_id) && (int)$product->category_id === (int)$catId) ? 'selected' : '' ?>>
+                                            <?= \App\Core\View::e($catName) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php if (empty($categories)): ?>
+                                    <span style="font-size: 11px; color: #F87171; margin-top: 4px; display: block;">
+                                        ⚠️ You must <a href="/admin/categories/create" style="color: #60A5FA; text-decoration: underline;">create a category</a> before you can save this product.
+                                    </span>
+                                <?php else: ?>
+                                    <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
+                                        Choose the primary category for this product.
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+
+                            <!-- Brand (Free Text Input, Optional) -->
+                            <div>
+                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                    Brand <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="brand_name" 
+                                    list="brand-suggestions"
+                                    value="<?= \App\Core\View::e($product->brand_name ?? '') ?>" 
+                                    placeholder="e.g. Apple, Sony, ASUS ROG, Samsung..." 
+                                    autocomplete="off"
+                                    style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                >
+                                <datalist id="brand-suggestions">
+                                    <?php if (!empty($brands)): ?>
+                                        <?php foreach ($brands as $b): ?>
+                                            <option value="<?= \App\Core\View::e($b->name) ?>"></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </datalist>
+                                <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
+                                    Optional: You can type any brand name freely or pick from existing brands.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div>
+                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                    <span>SKU (Stock Keeping Unit) <span style="color: #EF4444;">*</span></span>
+                                    <span style="font-size: 11px; color: #60A5FA; font-weight: normal;">(Type, Auto, or System fills)</span>
                                 </label>
                                 <div style="display: flex; gap: 8px;">
                                     <input 
                                         type="text" 
                                         id="product-sku"
                                         name="sku" 
-                                        required 
                                         value="<?= \App\Core\View::e($product->sku ?? ($suggestedSku ?? '')) ?>" 
                                         placeholder="TECH-XXXXXX" 
                                         style="flex: 1; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; font-family: monospace;"
@@ -100,6 +415,7 @@
                                         type="button" 
                                         onclick="generateRandomSku()"
                                         style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #60A5FA; padding: 0 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;"
+                                        data-tooltip="Click to generate random SKU"
                                     >
                                         Auto
                                     </button>
@@ -107,70 +423,35 @@
                             </div>
 
                             <div>
-                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                    URL Slug
+                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                    <span>URL Slug</span>
+                                    <span style="font-size: 11px; color: #64748B; font-weight: 500;">(Auto-generated &amp; Read-only)</span>
                                 </label>
                                 <input 
                                     type="text" 
                                     id="product-slug"
                                     name="slug" 
+                                    readonly
                                     value="<?= \App\Core\View::e($product->slug ?? '') ?>" 
-                                    placeholder="macbook-pro-16-m3-max" 
-                                    style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                    placeholder="auto-generated-from-name" 
+                                    style="width: 100%; padding: 9px 12px; background: rgba(14, 17, 23, 0.7); border: 1px solid var(--admin-border); border-radius: 8px; color: #94A3B8; font-size: 13px; font-family: monospace; cursor: not-allowed;"
+                                    data-tooltip="Auto-generated in real-time from Product Name"
                                 >
-                            </div>
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                            <div>
-                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                    Category
-                                </label>
-                                <select 
-                                    id="product-category"
-                                    name="category_id" 
-                                    onchange="loadCategorySpecifications(this.value)"
-                                    style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                                >
-                                    <option value="">-- Select Category --</option>
-                                    <?php foreach ($categories as $cat): ?>
-                                        <option value="<?= $cat->id ?>" <?= (!empty($product->category_id) && $product->category_id == $cat->id) ? 'selected' : '' ?>>
-                                            <?= \App\Core\View::e($cat->name) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                    Brand
-                                </label>
-                                <select 
-                                    name="brand_id" 
-                                    style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                                >
-                                    <option value="">-- Select Brand --</option>
-                                    <?php foreach ($brands as $brand): ?>
-                                        <option value="<?= $brand->id ?>" <?= (!empty($product->brand_id) && $product->brand_id == $brand->id) ? 'selected' : '' ?>>
-                                            <?= \App\Core\View::e($brand->name) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 2. Pricing & Commercial Calculation -->
+                <!-- 2. Pricing & Discounts (BDT ৳) -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>💰</span> Pricing &amp; Discounts
+                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span>💰</span> Pricing &amp; Discounts (BDT ৳)
                     </h3>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: center;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Regular Price ($) <span style="color: #EF4444;">*</span>
+                                Regular Price (৳ BDT) <span style="color: #EF4444;">*</span>
                             </label>
                             <input 
                                 type="number" 
@@ -180,15 +461,15 @@
                                 name="price" 
                                 required 
                                 value="<?= \App\Core\View::e($product->price ?? '') ?>" 
-                                placeholder="999.00" 
+                                placeholder="150000.00" 
                                 oninput="calculateDiscount()"
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 600;"
+                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
                             >
                         </div>
 
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Sale Price ($) <span style="font-size: 11px; color: var(--admin-muted);">(Optional)</span>
+                                Sale Price (৳ BDT) <span style="font-size: 11px; color: var(--admin-muted);">(Optional)</span>
                             </label>
                             <input 
                                 type="number" 
@@ -197,368 +478,311 @@
                                 id="product-sale-price"
                                 name="sale_price" 
                                 value="<?= \App\Core\View::e($product->sale_price ?? '') ?>" 
-                                placeholder="899.00" 
+                                placeholder="135000.00" 
                                 oninput="calculateDiscount()"
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px;"
                             >
                         </div>
 
                         <div style="padding: 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; text-align: center;">
-                            <div style="font-size: 11px; color: var(--admin-muted); text-transform: uppercase;">Discount Badge</div>
-                            <div id="discount-badge" style="font-size: 15px; font-weight: 700; color: #10B981; margin-top: 2px;">
-                                <?= $isEdit && $product->hasDiscount() ? '-' . $product->discountPercent() . '%' : 'No Discount' ?>
+                            <div style="font-size: 11px; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Discount Badge</div>
+                            <div id="discount-badge" style="font-size: 14px; font-weight: 700; color: #10B981; margin-top: 3px;">
+                                <?= $isEdit && $product->hasDiscount() ? '-' . $product->discountPercent() . '% (৳ ' . number_format((float)$product->price - (float)$product->sale_price, 0) . ' OFF)' : 'No Discount' ?>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Descriptions & Warranty -->
+                <!-- 3. Descriptions (Short Summary & Big Detailed Description) -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>📝</span> Descriptions &amp; Warranty
+                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span>📝</span> Descriptions
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Short Summary Description (Max 500 chars)
+                                Short Description <span style="color: #EF4444;">*</span> <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Standout highlights, max 500 chars)</span>
                             </label>
                             <textarea 
                                 name="short_description" 
-                                rows="2" 
-                                placeholder="Key highlights, target audience, standout flagship features..." 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical;"
+                                required
+                                maxlength="500"
+                                rows="3" 
+                                placeholder="Key standout features, flagship specs, and highlights..." 
+                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.5;"
                             ><?= \App\Core\View::e($product->short_description ?? '') ?></textarea>
                         </div>
 
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Detailed Description &amp; Marketing Story
+                                Big / Detailed Description <span style="color: #EF4444;">*</span>
                             </label>
                             <textarea 
                                 name="description" 
-                                rows="6" 
-                                placeholder="Full editorial review, engineering breakdown, specs deep-dive..." 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.5;"
+                                required
+                                rows="8" 
+                                placeholder="Complete detailed breakdown, technical overview, build quality, and comprehensive product information..." 
+                                style="width: 100%; padding: 12px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.6;"
                             ><?= \App\Core\View::e($product->description ?? '') ?></textarea>
                         </div>
+                    </div>
+                </div>
 
+                <!-- 4. Product Colors Manager (Optional: Unlimited Colors, Name, HEX, RGB 2-way Sync) -->
+                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Warranty Period
-                            </label>
-                            <input 
-                                type="text" 
-                                name="warranty" 
-                                value="<?= \App\Core\View::e($product->warranty ?? '1 Year Official Manufacturer Warranty') ?>" 
-                                placeholder="e.g. 2 Years International AppleCare" 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                            >
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Media & Gallery Images -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 style="font-size: 15px; font-weight: 600; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0;">
-                            <span>🖼️</span> Product Gallery &amp; Images
-                        </h3>
-                        <button 
-                            type="button" 
-                            onclick="addImageRow()" 
-                            style="background: #0E1117; border: 1px solid var(--admin-border); color: #60A5FA; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;"
-                        >
-                            + Add Gallery Image
-                        </button>
-                    </div>
-
-                    <div style="margin-bottom: 16px;">
-                        <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                            Main Thumbnail Image URL
-                        </label>
-                        <input 
-                            type="text" 
-                            name="thumbnail" 
-                            value="<?= \App\Core\View::e($product->thumbnail ?? '') ?>" 
-                            placeholder="https://images.unsplash.com/... or /uploads/products/macbook.jpg" 
-                            style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                        >
-                    </div>
-
-                    <div id="gallery-container" style="display: flex; flex-direction: column; gap: 10px;">
-                        <?php if (!empty($images)): ?>
-                            <?php foreach ($images as $idx => $img): ?>
-                                <div class="gallery-row" style="display: flex; gap: 8px; align-items: center;">
-                                    <input 
-                                        type="text" 
-                                        name="images[]" 
-                                        value="<?= \App\Core\View::e($img->image_path) ?>" 
-                                        placeholder="Gallery Image URL..." 
-                                        style="flex: 1; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
-                                    >
-                                    <button 
-                                        type="button" 
-                                        onclick="this.parentElement.remove()" 
-                                        style="background: #0E1117; border: 1px solid var(--admin-border); color: #EF4444; padding: 8px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;"
-                                    >
-                                        Remove
-                                    </button>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- 5. Dynamic Specifications (Auto-loaded via category) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <h3 style="font-size: 15px; font-weight: 600; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0;">
-                            <span>⚙️</span> Dynamic Technical Specifications
-                        </h3>
-                        <span id="spec-status" style="font-size: 11px; color: var(--admin-muted);">
-                            Template mapped to selected category
-                        </span>
-                    </div>
-
-                    <div id="specifications-wrapper">
-                        <?php if (!empty($categoryTemplate)): ?>
-                            <?php foreach ($categoryTemplate as $grp): ?>
-                                <div style="margin-bottom: 20px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; padding: 16px;">
-                                    <div style="font-size: 13px; font-weight: 700; color: #60A5FA; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
-                                        <?= \App\Core\View::e($grp['name']) ?>
-                                    </div>
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                                        <?php foreach ($grp['fields'] as $fld): ?>
-                                            <div>
-                                                <label style="display: block; font-size: 12px; color: #C9D1D9; margin-bottom: 4px;">
-                                                    <?= \App\Core\View::e($fld['name']) ?>
-                                                    <?php if (!empty($fld['unit'])): ?>
-                                                        <span style="color: var(--admin-muted);">(<?= \App\Core\View::e($fld['unit']) ?>)</span>
-                                                    <?php endif; ?>
-                                                </label>
-                                                <?php $val = $specMap[$fld['id']] ?? ''; ?>
-                                                <?php if ($fld['field_type'] === 'select' && !empty($fld['options'])): ?>
-                                                    <?php $opts = array_filter(array_map('trim', explode(',', $fld['options']))); ?>
-                                                    <select name="specifications[<?= $fld['id'] ?>]" style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                                                        <option value="">-- Choose Option --</option>
-                                                        <?php foreach ($opts as $opt): ?>
-                                                            <option value="<?= \App\Core\View::e($opt) ?>" <?= $val === $opt ? 'selected' : '' ?>>
-                                                                <?= \App\Core\View::e($opt) ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                <?php elseif ($fld['field_type'] === 'number'): ?>
-                                                    <input 
-                                                        type="number" 
-                                                        step="any" 
-                                                        name="specifications[<?= $fld['id'] ?>]" 
-                                                        value="<?= \App\Core\View::e($val) ?>" 
-                                                        style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
-                                                    >
-                                                <?php else: ?>
-                                                    <input 
-                                                        type="text" 
-                                                        name="specifications[<?= $fld['id'] ?>]" 
-                                                        value="<?= \App\Core\View::e($val) ?>" 
-                                                        placeholder="Enter <?= \App\Core\View::e($fld['name']) ?>..." 
-                                                        style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
-                                                    >
-                                                <?php endif; ?>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <div style="padding: 24px; text-align: center; color: var(--admin-muted); font-size: 13px;">
-                                Select a category above to load its structured specification groups and fields.
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- 6. Product Variants Table -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <div>
-                            <h3 style="font-size: 15px; font-weight: 600; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0;">
-                                <span>🔀</span> Product Variants
+                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                <span>🎨</span> Product Colors &amp; Swatches <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
                             </h3>
-                            <p style="font-size: 12px; color: var(--admin-muted); margin-top: 2px;">
-                                Configurations such as RAM, Storage, Colorway, or Screen Size
+                            <p style="font-size: 12px; color: var(--admin-muted); margin: 3px 0 0 0;">
+                                Optional: Add colors if this product has color variants. Type color name, select from picker, or enter HEX and RGB codes.
                             </p>
                         </div>
                         <button 
                             type="button" 
-                            onclick="addVariantRow()" 
-                            style="background: #0E1117; border: 1px solid var(--admin-border); color: #60A5FA; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;"
+                            onclick="addColorRow()" 
+                            class="btn-add-color"
                         >
-                            + Add Variant
+                            <span style="font-size: 14px; font-weight: 800;">+</span> Add Color
                         </button>
                     </div>
 
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
-                            <thead>
-                                <tr style="background: #0E1117; border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase;">
-                                    <th style="padding: 8px 10px;">Variant Name</th>
-                                    <th style="padding: 8px 10px;">SKU</th>
-                                    <th style="padding: 8px 10px;">Price ($)</th>
-                                    <th style="padding: 8px 10px;">Sale ($)</th>
-                                    <th style="padding: 8px 10px;">Stock</th>
-                                    <th style="padding: 8px 10px; text-align: center;">Status</th>
-                                    <th style="padding: 8px 10px; text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="variants-tbody">
-                                <?php if (!empty($variants)): ?>
-                                    <?php foreach ($variants as $vIdx => $variant): ?>
-                                        <tr class="variant-row" style="border-bottom: 1px solid rgba(255,255,255,0.03);">
-                                            <input type="hidden" name="variants[<?= $vIdx ?>][id]" value="<?= $variant->id ?>">
-                                            <td style="padding: 8px 10px;">
-                                                <input type="text" name="variants[<?= $vIdx ?>][name]" value="<?= \App\Core\View::e($variant->name) ?>" placeholder="e.g. 32GB / 1TB" required style="width: 100%; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-                                            </td>
-                                            <td style="padding: 8px 10px;">
-                                                <input type="text" name="variants[<?= $vIdx ?>][sku]" value="<?= \App\Core\View::e($variant->sku) ?>" placeholder="VAR-SKU" style="width: 100%; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px; font-family: monospace;">
-                                            </td>
-                                            <td style="padding: 8px 10px;">
-                                                <input type="number" step="0.01" min="0" name="variants[<?= $vIdx ?>][price]" value="<?= \App\Core\View::e($variant->price) ?>" required style="width: 80px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-                                            </td>
-                                            <td style="padding: 8px 10px;">
-                                                <input type="number" step="0.01" min="0" name="variants[<?= $vIdx ?>][sale_price]" value="<?= \App\Core\View::e($variant->sale_price ?? '') ?>" style="width: 80px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-                                            </td>
-                                            <td style="padding: 8px 10px;">
-                                                <input type="number" min="0" name="variants[<?= $vIdx ?>][stock]" value="<?= (int)$variant->stock ?>" style="width: 60px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-                                            </td>
-                                            <td style="padding: 8px 10px; text-align: center;">
-                                                <select name="variants[<?= $vIdx ?>][status]" style="padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 11px;">
-                                                    <option value="active" <?= $variant->status === 'active' ? 'selected' : '' ?>>Active</option>
-                                                    <option value="inactive" <?= $variant->status === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                                                </select>
-                                            </td>
-                                            <td style="padding: 8px 10px; text-align: right;">
-                                                <button type="button" onclick="this.closest('tr').remove()" style="background: none; border: none; color: #EF4444; font-size: 14px; cursor: pointer;">✕</button>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                    <div id="colors-container" style="display: flex; flex-direction: column; gap: 12px;">
+                        <!-- Dynamic color rows rendered here -->
+                    </div>
+
+                    <div id="no-colors-msg" style="padding: 24px; text-align: center; color: #64748B; font-size: 13px; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px; margin-top: 8px; display: <?= empty($existingColors) ? 'block' : 'none' ?>;">
+                        No colors added yet. Click <strong>"+ Add Color"</strong> above to add available color variants for this product.
                     </div>
                 </div>
 
-                <!-- 7. SEO Metadata -->
+                <!-- 5. Product Media (Direct File Upload & External URLs, Max 5 Images & Max 60s Video) -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>🔍</span> Search Engine Optimization (SEO)
-                    </h3>
-
-                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Meta Title (Browser &amp; Search Engine)
-                            </label>
+                            <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 18px;">📷</span> Product Images
+                                <span style="color: #EF4444;">*</span>
+                            </h3>
+                            <p style="font-size: 12.5px; color: var(--admin-muted); margin: 0;">
+                                Select up to 5 images using direct file upload, external URLs, or both. The 1st image is the Main Thumbnail.
+                            </p>
+                        </div>
+                        <div id="image-counter-badge" style="font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
+                            0 / 5 Selected
+                        </div>
+                    </div>
+
+                    <!-- Dual Input Row (Local File Upload + External URL) -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px;" id="dual-image-inputs-container">
+                        <!-- Method 1: Local File Upload -->
+                        <div 
+                            id="images-dropzone" 
+                            class="image-upload-card"
+                            onclick="triggerImageFilePicker()"
+                        >
+                            <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center;">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <div style="font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
+                                Upload from Device
+                            </div>
+                            <div style="font-size: 12px; color: #64748B; line-height: 1.4;">
+                                Drag &amp; drop or click to browse JPG, PNG, WEBP, GIF <br>
+                                <span style="font-size: 11px; color: #94A3B8;">(Max 10MB per image)</span>
+                            </div>
                             <input 
-                                type="text" 
-                                name="meta_title" 
-                                value="<?= \App\Core\View::e($product->meta_title ?? '') ?>" 
-                                placeholder="Flagship High Performance Laptop | TechStore" 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                type="file" 
+                                id="product-images-input" 
+                                name="product_images[]" 
+                                multiple 
+                                accept="image/jpeg,image/png,image/webp,image/gif" 
+                                style="display: none;"
+                                onchange="handleImageFileSelection(this)"
                             >
                         </div>
 
-                        <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Meta Description
+                        <!-- Method 2: External Image URL -->
+                        <div id="external-url-box" class="image-external-card">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div style="font-size: 14px; font-weight: 700; color: #0F172A;">
+                                        Add External Image URL
+                                    </div>
+                                    <div style="font-size: 12px; color: #64748B;">
+                                        Paste direct link from Unsplash, CDN, or Cloud Storage
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-top: 4px;">
+                                <input 
+                                    type="url" 
+                                    id="external-image-url-input" 
+                                    placeholder="https://images.unsplash.com/... or direct image link" 
+                                    class="input-external-url"
+                                    onkeydown="if(event.key === 'Enter') { event.preventDefault(); addExternalImageUrl(); }"
+                                >
+                                <button 
+                                    type="button" 
+                                    id="btn-add-external-url"
+                                    onclick="addExternalImageUrl()" 
+                                    class="btn-submit-external-url"
+                                >
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    <span>Add URL</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Maximum 5 Notice -->
+                    <div id="max-images-notice" style="display: none; padding: 12px 16px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; color: #92400E; font-size: 12.5px; margin-bottom: 16px; align-items: center; gap: 10px;">
+                        <span style="font-size: 16px;">⚠️</span>
+                        <span><strong>Maximum 5 images reached.</strong> To add another image or URL, please remove an existing card below first.</span>
+                    </div>
+
+                    <!-- Image Previews Grid (5 Slots) -->
+                    <div id="image-previews-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-top: 14px;">
+                        <?php if (!empty($images)): ?>
+                            <?php foreach ($images as $idx => $img): ?>
+                                <div class="gallery-image-card <?= $idx === 0 ? 'is-main-thumbnail' : '' ?>" data-source="existing" data-path="<?= \App\Core\View::e($img->image_path) ?>">
+                                    <input type="hidden" name="existing_images[]" value="<?= \App\Core\View::e($img->image_path) ?>">
+                                    <input type="hidden" name="image_order[]" value="existing:<?= \App\Core\View::e($img->image_path) ?>">
+                                    
+                                    <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
+                                        <img src="<?= \App\Core\View::e(asset($img->image_path)) ?>" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: <?= str_starts_with($img->image_path, 'http') ? '#93C5FD' : '#86EFAC' ?>; backdrop-filter: blur(4px);">
+                                            <?= str_starts_with($img->image_path, 'http') ? '🔗 External' : '📁 Upload' ?>
+                                        </span>
+                                    </div>
+
+                                    <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: <?= $idx === 0 ? '#EFF6FF' : '#F8FAFC' ?>; color: <?= $idx === 0 ? '#1D4ED8' : '#64748B' ?>;">
+                                        <?= $idx === 0 ? '★ Main Thumbnail' : 'Gallery #' . ($idx + 1) ?>
+                                    </div>
+
+                                    <!-- Controls: Move left, Move right, Remove -->
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
+                                        <div style="display: flex; gap: 4px;">
+                                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
+                                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                                        </div>
+                                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- B. Product Video Upload (Max 60 Seconds) -->
+                    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--admin-border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            <label style="font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 16px;">🎬</span> Product Video
+                                <span style="font-size: 11.5px; color: var(--admin-muted); font-weight: 500;">(Optional • Max 60 Seconds duration)</span>
                             </label>
-                            <textarea 
-                                name="meta_description" 
-                                rows="2" 
-                                placeholder="Buy with official warranty, same-day delivery, and lowest price guarantee..." 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical;"
-                            ><?= \App\Core\View::e($product->meta_description ?? '') ?></textarea>
+                            <span id="video-status-badge" style="font-size: 11.5px; color: var(--admin-muted); font-weight: 600;">
+                                <?= !empty($product->video) ? '✓ Current video saved' : 'No video selected' ?>
+                            </span>
+                        </div>
+
+                        <div style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 260px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px;">
+                                <input 
+                                    type="file" 
+                                    id="product-video-input" 
+                                    name="product_video" 
+                                    accept="video/mp4,video/webm,video/quicktime,video/ogg"
+                                    onchange="handleVideoFileSelection(this)"
+                                    style="width: 100%; padding: 10px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 12.5px; cursor: pointer;"
+                                >
+                                <span style="font-size: 11.5px; color: #64748B; margin-top: 8px; display: block;">
+                                    Supported formats: MP4, WebM, MOV. Maximum duration: <strong>60 seconds</strong>.
+                                </span>
+                            </div>
+
+                            <!-- Video Preview Player Container -->
+                            <div id="video-preview-container" style="width: 260px; max-width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; display: <?= !empty($product->video) ? 'block' : 'none' ?>;">
+                                <video id="video-player" controls style="width: 100%; max-height: 140px; border-radius: 8px; background: #000;">
+                                    <source id="video-source" src="<?= \App\Core\View::e($product->video ?? '') ?>" type="video/mp4">
+                                </video>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                    <span id="video-duration-info" style="font-size: 11.5px; color: #10B981; font-weight: 700;">
+                                        <?= !empty($product->video) ? 'Saved Product Video' : '' ?>
+                                    </span>
+                                    <?php if ($isEdit && !empty($product->video)): ?>
+                                        <label style="font-size: 11.5px; color: #EF4444; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                            <input type="checkbox" name="remove_video" value="1"> Remove
+                                        </label>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-
             </div>
 
             <!-- Right Column: Sidebar Settings -->
             <div style="display: flex; flex-direction: column; gap: 24px;">
 
-                <!-- Publishing & Visibility -->
+                <!-- Publishing & Status -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 600; color: #FFF; margin-bottom: 16px;">
+                    <h3 style="font-size: 14px; font-weight: 700; color: #FFF; margin-bottom: 16px;">
                         Publishing &amp; Status
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Catalog Status
+                                Catalog Status <span style="color: #EF4444;">*</span>
                             </label>
                             <select 
                                 name="status" 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                required
+                                style="width: 100%; padding: 10px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; cursor: pointer;"
                             >
-                                <option value="published" <?= (!empty($product->status) && $product->status === 'published') ? 'selected' : '' ?>>Published (Live)</option>
-                                <option value="draft" <?= (empty($product->status) || $product->status === 'draft') ? 'selected' : '' ?>>Draft (Unpublished)</option>
-                                <option value="hidden" <?= (!empty($product->status) && $product->status === 'hidden') ? 'selected' : '' ?>>Hidden (Direct Link Only)</option>
-                                <option value="out_of_stock" <?= (!empty($product->status) && $product->status === 'out_of_stock') ? 'selected' : '' ?>>Out of Stock</option>
-                                <option value="archived" <?= (!empty($product->status) && $product->status === 'archived') ? 'selected' : '' ?>>Archived (Frees Cap)</option>
+                                <option value="published" <?= (!empty($product->status) && $product->status === 'published') ? 'selected' : '' ?>>Live in Store</option>
+                                <option value="draft" <?= (empty($product->status) || $product->status === 'draft') ? 'selected' : '' ?>>Draft</option>
                             </select>
-                        </div>
-
-                        <div style="border-top: 1px solid var(--admin-border); padding-top: 14px; display: flex; flex-direction: column; gap: 12px;">
-                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #FFF;">
-                                <input 
-                                    type="checkbox" 
-                                    name="is_featured" 
-                                    value="1" 
-                                    <?= !empty($product->is_featured) ? 'checked' : '' ?>
-                                    style="accent-color: var(--admin-accent); width: 16px; height: 16px;"
-                                >
-                                Featured on Homepage
-                            </label>
-
-                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: #FFF;">
-                                <input 
-                                    type="checkbox" 
-                                    name="is_bestseller" 
-                                    value="1" 
-                                    <?= !empty($product->is_bestseller) ? 'checked' : '' ?>
-                                    style="accent-color: var(--admin-accent); width: 16px; height: 16px;"
-                                >
-                                Bestseller Highlight
-                            </label>
                         </div>
                     </div>
                 </div>
 
-                <!-- Inventory Control -->
+                <!-- Inventory Management -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 600; color: #FFF; margin-bottom: 16px;">
+                    <h3 style="font-size: 14px; font-weight: 700; color: #FFF; margin-bottom: 16px;">
                         Inventory Management
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Total Stock In Hand
+                                Total Stock In Hand <span style="color: #EF4444;">*</span>
                             </label>
                             <input 
                                 type="number" 
                                 min="0" 
                                 name="stock" 
+                                required
                                 value="<?= isset($product->stock) ? (int)$product->stock : 10 ?>" 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 600;"
+                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
                             >
                         </div>
 
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Low Stock Alert Threshold
+                                Low Stock Alert Threshold <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
                             </label>
                             <input 
                                 type="number" 
@@ -568,23 +792,9 @@
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
                             >
                             <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
-                                Alerts trigger when stock drops below this number
+                                Alerts trigger on dashboard when stock drops below this number
                             </span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Commercial Tier Meter -->
-                <div style="background: #0E1117; border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px;">
-                    <div style="font-size: 12px; font-weight: 700; color: #FFF; margin-bottom: 4px;">Commercial Package</div>
-                    <div style="font-size: 11px; color: var(--admin-muted); margin-bottom: 12px;">
-                        Active catalog: <?= $limitStatus['active_count'] ?? 0 ?> / <?= $limitStatus['limit'] ?? 50 ?> products
-                    </div>
-                    <div style="width: 100%; height: 6px; background: var(--admin-surface); border-radius: 9999px; overflow: hidden; margin-bottom: 8px;">
-                        <div style="width: <?= min(100, $limitStatus['percentage'] ?? 0) ?>%; height: 100%; background: var(--admin-accent); border-radius: 9999px;"></div>
-                    </div>
-                    <div style="font-size: 11px; color: #60A5FA;">
-                        <?= $limitStatus['remaining_slots'] ?? 50 ?> commercial slots remaining
                     </div>
                 </div>
 
@@ -593,8 +803,13 @@
     </form>
 </div>
 
+<!-- Hidden video test element for duration measurement -->
+<video id="video-duration-tester" style="display: none;"></video>
+
 <script>
-    // Live discount calculator
+    // ----------------------------------------------------
+    // 1. Live Discount Calculator in BDT (৳)
+    // ----------------------------------------------------
     function calculateDiscount() {
         const priceInput = document.getElementById('product-price');
         const salePriceInput = document.getElementById('product-sale-price');
@@ -605,7 +820,8 @@
 
         if (salePrice > 0 && salePrice < price) {
             const pct = Math.round(((price - salePrice) / price) * 100);
-            badge.innerText = '-' + pct + '% (' + (price - salePrice).toFixed(2) + ' OFF)';
+            const savings = Math.round(price - salePrice);
+            badge.innerText = '-' + pct + '% (৳ ' + savings.toLocaleString() + ' OFF)';
             badge.style.color = '#10B981';
         } else {
             badge.innerText = 'No Discount';
@@ -613,7 +829,9 @@
         }
     }
 
-    // Auto-generate SKU
+    // ----------------------------------------------------
+    // 2. Auto-generate SKU & Slug
+    // ----------------------------------------------------
     function generateRandomSku() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let code = '';
@@ -623,146 +841,554 @@
         document.getElementById('product-sku').value = 'TECH-' + code;
     }
 
-    // Slug auto-generation on product name input (only if slug is empty)
     const nameInput = document.getElementById('product-name');
     const slugInput = document.getElementById('product-slug');
+
+    function textToSlug(text) {
+        return text
+            .toString()
+            .toLowerCase()
+            .trim()
+            .replace(/[^\w\s-]/g, '')     // remove non-word characters except spaces & dashes
+            .replace(/[\s_-]+/g, '-')     // replace spaces and underscores with a hyphen
+            .replace(/^-+|-+$/g, '');     // trim leading & trailing hyphens
+    }
+
     if (nameInput && slugInput) {
-        nameInput.addEventListener('blur', function() {
-            if (!slugInput.value.trim() && nameInput.value.trim()) {
-                slugInput.value = nameInput.value.toLowerCase()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-+|-+$/g, '');
+        nameInput.addEventListener('input', function() {
+            slugInput.value = textToSlug(this.value);
+        });
+    }
+
+    // ----------------------------------------------------
+    // 3. Multi-Color Manager (Real-time 2-Way Sync for HEX, RGB & Picker)
+    // ----------------------------------------------------
+    let colorCounter = 0;
+
+    function parseHex(raw) {
+        if (!raw) return null;
+        let s = raw.toString().trim();
+        if (s.startsWith('#')) s = s.slice(1);
+        if (/^[0-9a-fA-F]{3}$/.test(s)) {
+            const r = s[0] + s[0];
+            const g = s[1] + s[1];
+            const b = s[2] + s[2];
+            return ('#' + r + g + b).toLowerCase();
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(s)) {
+            return ('#' + s).toLowerCase();
+        }
+        return null;
+    }
+
+    function parseRgb(raw) {
+        if (!raw) return null;
+        let s = raw.toString().trim();
+        s = s.replace(/^rgba?\s*\(/i, '').replace(/\)$/, '');
+        const parts = s.split(/[\s,]+/).filter(Boolean);
+        if (parts.length >= 3) {
+            const r = parseInt(parts[0], 10);
+            const g = parseInt(parts[1], 10);
+            const b = parseInt(parts[2], 10);
+            if (!isNaN(r) && !isNaN(g) && !isNaN(b)) {
+                const cr = Math.max(0, Math.min(255, r));
+                const cg = Math.max(0, Math.min(255, g));
+                const cb = Math.max(0, Math.min(255, b));
+                const hex = '#' + [cr, cg, cb].map(x => x.toString(16).padStart(2, '0')).join('');
+                return {
+                    hex: hex.toLowerCase(),
+                    rgb: `rgb(${cr}, ${cg}, ${cb})`
+                };
+            }
+        }
+        return null;
+    }
+
+    function detectColor(raw) {
+        if (!raw) return null;
+        const s = raw.toString().trim();
+        // 1. Try Hex (3-digit or 6-digit)
+        const hex = parseHex(s);
+        if (hex) {
+            const num = parseInt(hex.slice(1), 16);
+            return {
+                hex: hex,
+                rgb: `rgb(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255})`
+            };
+        }
+        // 2. Try RGB (rgb(r,g,b) or r,g,b or r g b)
+        const rgb = parseRgb(s);
+        if (rgb) return rgb;
+
+        // 3. Try Named CSS Color (e.g. red, blue, silver, black, gold)
+        if (/^[a-zA-Z]{3,}$/.test(s)) {
+            const dummy = document.createElement('div');
+            dummy.style.color = s.toLowerCase();
+            if (dummy.style.color) {
+                document.body.appendChild(dummy);
+                const cs = window.getComputedStyle(dummy).color;
+                document.body.removeChild(dummy);
+                if (cs) {
+                    const fromComputed = parseRgb(cs);
+                    if (fromComputed) return fromComputed;
+                }
+            }
+        }
+        return null;
+    }
+
+    function addColorRow(name = '', hex = '#2563eb', rgb = '') {
+        const container = document.getElementById('colors-container');
+        const noMsg = document.getElementById('no-colors-msg');
+        if (noMsg) noMsg.style.display = 'none';
+
+        const idx = colorCounter++;
+        const detected = detectColor(hex) || { hex: '#2563eb', rgb: 'rgb(37, 99, 235)' };
+        const initHex = detected.hex;
+        const initRgb = rgb || detected.rgb;
+
+        const row = document.createElement('div');
+        row.className = 'color-row-item color-row-box';
+        row.id = 'color-row-' + idx;
+
+        row.innerHTML = `
+            <!-- Color Swatch & Native Picker -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div id="swatch-circle-${idx}" style="width: 34px; height: 34px; border-radius: 50%; background: ${initHex}; border: 2px solid #CBD5E1; box-shadow: 0 1px 4px rgba(0,0,0,0.12); flex-shrink: 0; transition: background 0.15s ease;"></div>
+                <input 
+                    type="color" 
+                    id="picker-input-${idx}" 
+                    value="${initHex}" 
+                    oninput="syncFromColorPicker(${idx}, this.value)"
+                    onchange="syncFromColorPicker(${idx}, this.value)"
+                    style="width: 32px; height: 32px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; cursor: pointer; padding: 2px;"
+                    data-tooltip="Click to pick color visually"
+                >
+            </div>
+
+            <!-- Color Name -->
+            <div style="flex: 2; min-width: 140px;">
+                <input 
+                    type="text" 
+                    name="colors[${idx}][name]" 
+                    value="${escapeHtml(name)}" 
+                    placeholder="Color Name (e.g. Space Black)" 
+                    class="color-row-input"
+                >
+            </div>
+
+            <!-- HEX Code Input -->
+            <div style="flex: 1.2; min-width: 110px;">
+                <input 
+                    type="text" 
+                    id="hex-input-${idx}"
+                    name="colors[${idx}][hex]" 
+                    value="${initHex.toUpperCase()}" 
+                    placeholder="#FFFFFF" 
+                    class="color-row-input"
+                    style="font-family: monospace;"
+                    oninput="syncFromHexInput(${idx}, this.value)"
+                    onchange="syncFromHexInput(${idx}, this.value)"
+                    onkeyup="syncFromHexInput(${idx}, this.value)"
+                >
+            </div>
+
+            <!-- RGB Code Input -->
+            <div style="flex: 1.5; min-width: 140px;">
+                <input 
+                    type="text" 
+                    id="rgb-input-${idx}"
+                    name="colors[${idx}][rgb]" 
+                    value="${escapeHtml(initRgb)}" 
+                    placeholder="rgb(37, 99, 235) or 37, 99, 235" 
+                    class="color-row-input"
+                    style="font-family: monospace;"
+                    oninput="syncFromRgbInput(${idx}, this.value)"
+                    onchange="syncFromRgbInput(${idx}, this.value)"
+                    onkeyup="syncFromRgbInput(${idx}, this.value)"
+                >
+            </div>
+
+            <!-- Delete Button -->
+            <button 
+                type="button" 
+                onclick="removeColorRow(${idx})" 
+                class="btn-remove-color"
+                data-tooltip="Remove Color"
+            >
+                ✕
+            </button>
+        `;
+
+        container.appendChild(row);
+    }
+
+    function syncFromColorPicker(idx, hex) {
+        const color = detectColor(hex);
+        const swatch = document.getElementById('swatch-circle-' + idx);
+        const hexInput = document.getElementById('hex-input-' + idx);
+        const rgbInput = document.getElementById('rgb-input-' + idx);
+
+        if (color) {
+            if (swatch) swatch.style.background = color.hex;
+            if (hexInput) hexInput.value = color.hex.toUpperCase();
+            if (rgbInput) rgbInput.value = color.rgb;
+        }
+    }
+
+    function syncFromHexInput(idx, rawHex) {
+        const color = detectColor(rawHex);
+        const swatch = document.getElementById('swatch-circle-' + idx);
+        const picker = document.getElementById('picker-input-' + idx);
+        const rgbInput = document.getElementById('rgb-input-' + idx);
+
+        if (color) {
+            if (swatch) swatch.style.background = color.hex;
+            if (picker) picker.value = color.hex;
+            if (rgbInput) rgbInput.value = color.rgb;
+        }
+    }
+
+    function syncFromRgbInput(idx, rawRgb) {
+        const color = detectColor(rawRgb);
+        const swatch = document.getElementById('swatch-circle-' + idx);
+        const picker = document.getElementById('picker-input-' + idx);
+        const hexInput = document.getElementById('hex-input-' + idx);
+
+        if (color) {
+            if (swatch) swatch.style.background = color.hex;
+            if (picker) picker.value = color.hex;
+            if (hexInput) hexInput.value = color.hex.toUpperCase();
+        }
+    }
+
+    function removeColorRow(idx) {
+        const row = document.getElementById('color-row-' + idx);
+        if (row) row.remove();
+        const container = document.getElementById('colors-container');
+        const noMsg = document.getElementById('no-colors-msg');
+        if (container.children.length === 0 && noMsg) {
+            noMsg.style.display = 'block';
+        }
+    }
+
+    // Populate existing colors on page load
+    const preloadedColors = <?= json_encode($existingColors, JSON_UNESCAPED_UNICODE) ?>;
+    if (Array.isArray(preloadedColors) && preloadedColors.length > 0) {
+        preloadedColors.forEach(c => {
+            addColorRow(c.name || '', c.hex || '#2563eb', c.rgb || '');
+        });
+    }
+
+    // ----------------------------------------------------
+    // 4. Dual Image Upload & External URL Handler (Max 5)
+    // ----------------------------------------------------
+    let uploadedFilesDT = new DataTransfer();
+
+    function triggerImageFilePicker() {
+        const previewGrid = document.getElementById('image-previews-grid');
+        const currentCount = previewGrid ? previewGrid.querySelectorAll('.gallery-image-card').length : 0;
+        if (currentCount >= 5) {
+            alert('Maximum 5 images reached. Please remove an existing image first.');
+            return;
+        }
+        document.getElementById('product-images-input').click();
+    }
+
+    function updateImageBadge() {
+        const previewGrid = document.getElementById('image-previews-grid');
+        const cards = previewGrid ? Array.from(previewGrid.querySelectorAll('.gallery-image-card')) : [];
+        const totalSelectedImages = cards.length;
+        
+        const badge = document.getElementById('image-counter-badge');
+        if (badge) {
+            if (totalSelectedImages === 0) {
+                badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #EF4444; display: inline-block;"></span> 0 / 5 Selected (Min 1 required)`;
+                badge.style.background = '#FEF2F2';
+                badge.style.color = '#DC2626';
+                badge.style.border = '1px solid #FECACA';
+            } else if (totalSelectedImages >= 5) {
+                badge.innerHTML = `✓ 5 / 5 Max Reached`;
+                badge.style.background = '#ECFDF5';
+                badge.style.color = '#059669';
+                badge.style.border = '1px solid #A7F3D0';
+            } else {
+                badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #2563EB; display: inline-block;"></span> ${totalSelectedImages} / 5 Selected`;
+                badge.style.background = '#EFF6FF';
+                badge.style.color = '#2563EB';
+                badge.style.border = '1px solid #BFDBFE';
+            }
+        }
+
+        // Toggle Max Notice & Input controls
+        const maxNotice = document.getElementById('max-images-notice');
+        const dropzone = document.getElementById('images-dropzone');
+        const urlInput = document.getElementById('external-image-url-input');
+        const btnAddUrl = document.getElementById('btn-add-external-url');
+
+        if (totalSelectedImages >= 5) {
+            if (maxNotice) maxNotice.style.display = 'flex';
+            if (dropzone) {
+                dropzone.style.opacity = '0.45';
+                dropzone.style.pointerEvents = 'none';
+            }
+            if (urlInput) urlInput.disabled = true;
+            if (btnAddUrl) btnAddUrl.disabled = true;
+        } else {
+            if (maxNotice) maxNotice.style.display = 'none';
+            if (dropzone) {
+                dropzone.style.opacity = '1';
+                dropzone.style.pointerEvents = 'auto';
+            }
+            if (urlInput) urlInput.disabled = false;
+            if (btnAddUrl) btnAddUrl.disabled = false;
+        }
+
+        // Update Slot Badges & Move button states
+        cards.forEach((card, i) => {
+            const isMain = (i === 0);
+            if (isMain) {
+                card.classList.add('is-main-thumbnail');
+            } else {
+                card.classList.remove('is-main-thumbnail');
+            }
+
+            const slotBadge = card.querySelector('.img-slot-badge');
+            if (slotBadge) {
+                if (isMain) {
+                    slotBadge.innerHTML = '★ Main Thumbnail';
+                    slotBadge.style.background = '#EFF6FF';
+                    slotBadge.style.color = '#1D4ED8';
+                    slotBadge.style.fontWeight = '800';
+                } else {
+                    slotBadge.innerHTML = `Gallery #${i + 1}`;
+                    slotBadge.style.background = '#F8FAFC';
+                    slotBadge.style.color = '#64748B';
+                    slotBadge.style.fontWeight = '600';
+                }
+            }
+
+            const btnLeft = card.querySelector('.btn-move-left');
+            const btnRight = card.querySelector('.btn-move-right');
+            if (btnLeft) {
+                btnLeft.disabled = (i === 0);
+                btnLeft.style.opacity = (i === 0) ? '0.35' : '1';
+                btnLeft.style.cursor = (i === 0) ? 'not-allowed' : 'pointer';
+            }
+            if (btnRight) {
+                btnRight.disabled = (i === cards.length - 1);
+                btnRight.style.opacity = (i === cards.length - 1) ? '0.35' : '1';
+                btnRight.style.cursor = (i === cards.length - 1) ? 'not-allowed' : 'pointer';
             }
         });
     }
 
-    // Dynamic gallery row adder
-    function addImageRow() {
-        const container = document.getElementById('gallery-container');
-        const row = document.createElement('div');
-        row.className = 'gallery-row';
-        row.style.cssText = 'display: flex; gap: 8px; align-items: center;';
-        row.innerHTML = `
-            <input 
-                type="text" 
-                name="images[]" 
-                placeholder="Gallery Image URL..." 
-                style="flex: 1; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
-            >
-            <button 
-                type="button" 
-                onclick="this.parentElement.remove()" 
-                style="background: #0E1117; border: 1px solid var(--admin-border); color: #EF4444; padding: 8px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;"
-            >
-                Remove
-            </button>
-        `;
-        container.appendChild(row);
-    }
-
-    // Dynamic variant row adder
-    let variantCounter = <?= !empty($variants) ? count($variants) : 0 ?>;
-    function addVariantRow() {
-        const tbody = document.getElementById('variants-tbody');
-        const tr = document.createElement('tr');
-        tr.className = 'variant-row';
-        tr.style.cssText = 'border-bottom: 1px solid rgba(255,255,255,0.03);';
-        
-        const idx = variantCounter++;
-        const defaultPrice = document.getElementById('product-price').value || '0.00';
-        
-        tr.innerHTML = `
-            <td style="padding: 8px 10px;">
-                <input type="text" name="variants[${idx}][name]" placeholder="e.g. 16GB / 512GB" required style="width: 100%; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-            </td>
-            <td style="padding: 8px 10px;">
-                <input type="text" name="variants[${idx}][sku]" placeholder="VAR-SKU" style="width: 100%; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px; font-family: monospace;">
-            </td>
-            <td style="padding: 8px 10px;">
-                <input type="number" step="0.01" min="0" name="variants[${idx}][price]" value="${defaultPrice}" required style="width: 80px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-            </td>
-            <td style="padding: 8px 10px;">
-                <input type="number" step="0.01" min="0" name="variants[${idx}][sale_price]" style="width: 80px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-            </td>
-            <td style="padding: 8px 10px;">
-                <input type="number" min="0" name="variants[${idx}][stock]" value="5" style="width: 60px; padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 12px;">
-            </td>
-            <td style="padding: 8px 10px; text-align: center;">
-                <select name="variants[${idx}][status]" style="padding: 6px 8px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 4px; color: #FFF; font-size: 11px;">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                </select>
-            </td>
-            <td style="padding: 8px 10px; text-align: right;">
-                <button type="button" onclick="this.closest('tr').remove()" style="background: none; border: none; color: #EF4444; font-size: 14px; cursor: pointer;">✕</button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    }
-
-    // Dynamic specification template loader when Category changes
-    function loadCategorySpecifications(categoryId) {
-        const wrapper = document.getElementById('specifications-wrapper');
-        const statusEl = document.getElementById('spec-status');
-        
-        if (!categoryId) {
-            wrapper.innerHTML = '<div style="padding: 24px; text-align: center; color: var(--admin-muted); font-size: 13px;">Select a category above to load its structured specification groups and fields.</div>';
+    function addExternalImageUrl() {
+        const input = document.getElementById('external-image-url-input');
+        if (!input) return;
+        const rawUrl = input.value.trim();
+        if (!rawUrl) {
+            alert('Please enter or paste an image URL.');
+            input.focus();
             return;
         }
 
-        statusEl.innerText = 'Loading specifications...';
-        fetch('/admin/products/category-specs/' + categoryId)
-            .then(res => res.json())
-            .then(data => {
-                statusEl.innerText = 'Template updated';
-                if (!data.template || data.template.length === 0) {
-                    wrapper.innerHTML = '<div style="padding: 24px; text-align: center; color: var(--admin-muted); font-size: 13px;">No specifications configured for this category yet. You can add them in Admin -> Specifications.</div>';
-                    return;
+        if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://') && !rawUrl.startsWith('//')) {
+            alert('Please enter a valid web image URL starting with http:// or https://');
+            input.focus();
+            return;
+        }
+
+        const previewGrid = document.getElementById('image-previews-grid');
+        const currentCount = previewGrid ? previewGrid.querySelectorAll('.gallery-image-card').length : 0;
+        if (currentCount >= 5) {
+            alert('Maximum 5 images reached. Please remove an existing image first.');
+            return;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'gallery-image-card';
+        card.dataset.source = 'external';
+        card.dataset.url = rawUrl;
+
+        const safeUrl = rawUrl.replace(/"/g, '&quot;');
+        card.innerHTML = `
+            <input type="hidden" name="external_image_urls[]" value="${safeUrl}">
+            <input type="hidden" name="image_order[]" value="ext:${safeUrl}">
+            <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
+                <img src="${safeUrl}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='/assets/images/placeholder.svg'; this.title='Image could not be loaded';">
+                <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #93C5FD; backdrop-filter: blur(4px);">
+                    🔗 External
+                </span>
+            </div>
+            <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B;">
+                Gallery
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
+                <div style="display: flex; gap: 4px;">
+                    <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
+                    <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                </div>
+                <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+            </div>
+        `;
+
+        previewGrid.appendChild(card);
+        input.value = '';
+        updateImageBadge();
+    }
+
+    function handleImageFileSelection(input) {
+        const files = Array.from(input.files);
+        if (!files || files.length === 0) return;
+
+        const previewGrid = document.getElementById('image-previews-grid');
+        const currentCount = previewGrid ? previewGrid.querySelectorAll('.gallery-image-card').length : 0;
+        const availableSlots = 5 - currentCount;
+
+        if (availableSlots <= 0) {
+            alert('You can upload a maximum of 5 images per product. Please remove an existing image first.');
+            input.value = '';
+            return;
+        }
+
+        if (files.length > availableSlots) {
+            alert(`You can only add ${availableSlots} more image(s). Only the first ${availableSlots} file(s) will be added.`);
+        }
+
+        const filesToProcess = files.slice(0, availableSlots);
+
+        filesToProcess.forEach(file => {
+            uploadedFilesDT.items.add(file);
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const card = document.createElement('div');
+                card.className = 'gallery-image-card';
+                card.dataset.source = 'file';
+                card.dataset.fileName = file.name;
+                card.dataset.fileSize = file.size;
+
+                card.innerHTML = `
+                    <input type="hidden" name="image_order[]" value="file:new">
+                    <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
+                        <img src="${e.target.result}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #86EFAC; backdrop-filter: blur(4px);">
+                            📁 Upload
+                        </span>
+                    </div>
+                    <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B;">
+                        Gallery
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
+                        <div style="display: flex; gap: 4px;">
+                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
+                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                        </div>
+                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+                    </div>
+                `;
+
+                previewGrid.appendChild(card);
+                updateImageBadge();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        input.files = uploadedFilesDT.files;
+        updateImageBadge();
+    }
+
+    function removeImageCard(btn) {
+        const card = btn.closest('.gallery-image-card');
+        if (!card) return;
+
+        if (card.dataset.source === 'file') {
+            const fileName = card.dataset.fileName;
+            const fileSize = card.dataset.fileSize;
+            const newDT = new DataTransfer();
+            for (let i = 0; i < uploadedFilesDT.files.length; i++) {
+                const f = uploadedFilesDT.files[i];
+                if (f.name === fileName && String(f.size) === String(fileSize)) {
+                    // Skip removed file
+                    continue;
                 }
+                newDT.items.add(f);
+            }
+            uploadedFilesDT = newDT;
+            const fileInput = document.getElementById('product-images-input');
+            if (fileInput) fileInput.files = uploadedFilesDT.files;
+        }
 
-                let html = '';
-                data.template.forEach(grp => {
-                    html += `
-                        <div style="margin-bottom: 20px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; padding: 16px;">
-                            <div style="font-size: 13px; font-weight: 700; color: #60A5FA; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
-                                ${escapeHtml(grp.name)}
-                            </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                    `;
+        card.remove();
+        updateImageBadge();
+    }
 
-                    (grp.fields || []).forEach(fld => {
-                        const unitLabel = fld.unit ? ` <span style="color: var(--admin-muted);">(${escapeHtml(fld.unit)})</span>` : '';
-                        html += `
-                            <div>
-                                <label style="display: block; font-size: 12px; color: #C9D1D9; margin-bottom: 4px;">
-                                    ${escapeHtml(fld.name)}${unitLabel}
-                                </label>
-                        `;
+    function moveImageCard(btn, direction) {
+        const card = btn.closest('.gallery-image-card');
+        if (!card) return;
+        const parent = card.parentElement;
 
-                        if (fld.field_type === 'select' && fld.options) {
-                            const opts = fld.options.split(',').map(s => s.trim()).filter(Boolean);
-                            html += `<select name="specifications[${fld.id}]" style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"><option value="">-- Choose Option --</option>`;
-                            opts.forEach(opt => {
-                                html += `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`;
-                            });
-                            html += `</select>`;
-                        } else if (fld.field_type === 'number') {
-                            html += `<input type="number" step="any" name="specifications[${fld.id}]" placeholder="Numeric value..." style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">`;
-                        } else {
-                            html += `<input type="text" name="specifications[${fld.id}]" placeholder="Enter ${escapeHtml(fld.name)}..." style="width: 100%; padding: 8px 12px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">`;
-                        }
+        if (direction === -1 && card.previousElementSibling) {
+            parent.insertBefore(card, card.previousElementSibling);
+        } else if (direction === 1 && card.nextElementSibling) {
+            parent.insertBefore(card.nextElementSibling, card);
+        }
+        updateImageBadge();
+    }
 
-                        html += `</div>`;
-                    });
+    // Initialize badge on page load
+    updateImageBadge();
 
-                    html += `</div></div>`;
-                });
+    // ----------------------------------------------------
+    // 5. Video File Upload Handler (Strict Max 60 Seconds)
+    // ----------------------------------------------------
+    function handleVideoFileSelection(input) {
+        const file = input.files[0];
+        if (!file) return;
 
-                wrapper.innerHTML = html;
-            })
-            .catch(err => {
-                statusEl.innerText = 'Failed to load template';
-            });
+        const durationInfo = document.getElementById('video-duration-info');
+        const videoStatus = document.getElementById('video-status-badge');
+        const playerContainer = document.getElementById('video-preview-container');
+        const videoPlayer = document.getElementById('video-player');
+        const videoSource = document.getElementById('video-source');
+        const tester = document.getElementById('video-duration-tester');
+
+        const objectUrl = URL.createObjectURL(file);
+        tester.src = objectUrl;
+
+        tester.onloadedmetadata = function() {
+            const duration = Math.round(tester.duration);
+            if (duration > 60) {
+                alert(`⚠️ Video duration exceeds limit!\n\nThe selected video is ${duration} seconds long. A product video can have a maximum length of 60 seconds.`);
+                input.value = '';
+                URL.revokeObjectURL(objectUrl);
+                return;
+            }
+
+            // Duration is within 60s limit
+            if (videoSource) videoSource.src = objectUrl;
+            if (videoPlayer) {
+                videoPlayer.load();
+                if (playerContainer) playerContainer.style.display = 'block';
+            }
+            if (durationInfo) {
+                durationInfo.innerText = `Duration: ${duration}s / 60s max`;
+                durationInfo.style.color = '#10B981';
+            }
+            if (videoStatus) {
+                videoStatus.innerText = `Valid video ready (${duration}s)`;
+                videoStatus.style.color = '#10B981';
+            }
+        };
+
+        tester.onerror = function() {
+            // In case browser could not decode preview metadata, allow upload if size reasonable
+            if (videoSource) videoSource.src = objectUrl;
+            if (videoPlayer) {
+                videoPlayer.load();
+                if (playerContainer) playerContainer.style.display = 'block';
+            }
+        };
     }
 
     function escapeHtml(str) {
@@ -772,5 +1398,53 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    // ----------------------------------------------------
+    // 6. Form Submission Validation (Auto-fill SKU & Min 1 Image)
+    // ----------------------------------------------------
+    const productForm = document.getElementById('product-form');
+    if (productForm) {
+        productForm.addEventListener('submit', function(e) {
+            // A. Auto-generate SKU if empty
+            const skuInput = document.getElementById('product-sku');
+            if (skuInput && !skuInput.value.trim()) {
+                generateRandomSku();
+            }
+
+            // Auto-add any pending URL that was typed/pasted but "+ Add URL" was not clicked
+            const pendingUrlInput = document.getElementById('external-image-url-input');
+            if (pendingUrlInput && pendingUrlInput.value.trim() !== '') {
+                const pendingUrl = pendingUrlInput.value.trim();
+                if (pendingUrl.startsWith('http://') || pendingUrl.startsWith('https://') || pendingUrl.startsWith('//')) {
+                    const previewGrid = document.getElementById('image-previews-grid');
+                    const currentCount = previewGrid ? previewGrid.querySelectorAll('.gallery-image-card').length : 0;
+                    if (currentCount < 5) {
+                        addExternalImageUrl();
+                    }
+                }
+            }
+
+            // B. Enforce minimum 1 product image (supports uploaded files, external URLs, or existing images)
+            const cards = document.querySelectorAll('#image-previews-grid .gallery-image-card');
+            const externalUrls = document.querySelectorAll('input[name="external_image_urls[]"]');
+            const existingImages = document.querySelectorAll('input[name="existing_images[]"]');
+            const fileInput = document.getElementById('product-images-input');
+            
+            const hasCards = cards && cards.length > 0;
+            const hasNewFiles = (fileInput && fileInput.files && fileInput.files.length > 0) || (typeof uploadedFilesDT !== 'undefined' && uploadedFilesDT && uploadedFilesDT.files.length > 0);
+            const hasExternal = externalUrls && externalUrls.length > 0;
+            const hasExisting = existingImages && existingImages.length > 0;
+
+            if (!hasCards && !hasNewFiles && !hasExternal && !hasExisting) {
+                e.preventDefault();
+                alert('⚠️ Product Image Required: Please add at least 1 product image (upload from device or add an external URL) before submitting.');
+                const container = document.getElementById('dual-image-inputs-container');
+                if (container) {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return false;
+            }
+        });
     }
 </script>

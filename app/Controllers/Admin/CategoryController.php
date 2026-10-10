@@ -23,29 +23,24 @@ class CategoryController extends Controller
     {
         $filters = [
             'search' => $request->query('search', ''),
-            'parent_id' => $request->query('parent_id', null),
             'status' => $request->query('status', null),
+            'is_featured' => $request->query('is_featured', null),
         ];
 
         $categories = $this->categoryService->list($filters);
-        $parents = $this->categoryService->getParents();
 
         return $this->view('admin/categories/index', [
-            'pageTitle' => 'Categories & Subcategories - ' . config('app.name') . ' Admin',
+            'pageTitle' => 'Categories - ' . config('app.name') . ' Admin',
             'categories' => $categories,
-            'parents' => $parents,
             'filters' => $filters,
         ], 'layouts/admin');
     }
 
     public function create(Request $request): Response
     {
-        $parents = $this->categoryService->getParents();
-
         return $this->view('admin/categories/form', [
             'pageTitle' => 'Add New Category - ' . config('app.name') . ' Admin',
             'category' => null,
-            'parents' => $parents,
             'mode' => 'create',
         ], 'layouts/admin');
     }
@@ -79,12 +74,9 @@ class CategoryController extends Controller
             return $this->redirect('/admin/categories');
         }
 
-        $parents = $this->categoryService->getParents((int) $id);
-
         return $this->view('admin/categories/form', [
             'pageTitle' => 'Edit Category - ' . config('app.name') . ' Admin',
             'category' => $category,
-            'parents' => $parents,
             'mode' => 'edit',
         ], 'layouts/admin');
     }

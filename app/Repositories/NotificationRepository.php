@@ -161,4 +161,194 @@ class NotificationRepository extends BaseRepository
 
         return (int) $db->lastInsertId();
     }
+
+    /**
+     * Get paginated notifications list for admin with customer details and filters.
+     *
+     * @param array $filters
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function getNotificationsForAdmin(array $filters = [], int $page = 1, int $perPage = 15): array
+    {
+        $db = $this->getConnection();
+        $offset = max(0, ($page - 1) * $perPage);
+
+        $whereClauses = ["1=1"];
+        $params = [];
+
+        // Type filter
+        if (!empty($filters['type']) && $filters['type'] !== 'all') {
+            $type = strtolower(trim((string) $filters['type']));
+            if (in_array($type, ['order', 'payment', 'delivery', 'promotion', 'stock', 'system'], true)) {
+                $whereClauses[] = "n.type = :type";
+                $params['type'] = $type;
+            }
+        }
+
+        // Status filter (all, unread, read)
+        if (!empty($filters['status']) && $filters['status'] !== 'all') {
+            if ($filters['status'] === 'unread') {
+                $whereClauses[] = "n.is_read = 0";
+            } elseif ($filters['status'] === 'read') {
+                $whereClauses[] = "n.is_read = 1";
+            }
+        }
+
+        // Search query
+        if (!empty($filters['search'])) {
+            $q = trim((string) $filters['search']);
+            $whereClauses[] = "(n.title LIKE :q_title OR n.message LIKE :q_msg OR u.name LIKE :q_name OR u.email LIKE :q_email)";
+            $params['q_title'] = '%' . $q . '%';
+            $params['q_msg'] = '%' . $q . '%';
+            $params['q_name'] = '%' . $q . '%';
+            $params['q_email'] = '%' . $q . '%';
+        }
+
+        $whereSql = implode(' AND ', $whereClauses);
+
+        // Count total
+        $countSql = "SELECT COUNT(*) FROM `{$this->table}` n LEFT JOIN `users` u ON n.user_id = u.id WHERE {$whereSql}";
+        $countStmt = $db->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        // Fetch data
+        $dataSql = "
+            SELECT n.*,
+                   u.name AS user_name,
+                   u.email AS user_email
+            FROM `{$this->table}` n
+            LEFT JOIN `users` u ON n.user_id = u.id
+            WHERE {$whereSql}
+            ORDER BY n.id DESC
+            LIMIT {$perPage} OFFSET {$offset}
+        ";
+        $dataStmt = $db->prepare($dataSql);
+        $dataStmt->execute($params);
+        $notifications = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'notifications' => $notifications,
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+        ];
+    }
+
+    /**
+     * Get aggregate statistics for Admin Notifications Dashboard.
+     *
+     * @return array
+     */
+    public function getStatsForAdmin(): array
+    {
+        $db = $this->getConnection();
+        $sql = "
+            SELECT 
+                COUNT(*) AS total_count,
+                COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) AS unread_count,
+                COALESCE(SUM(CASE WHEN type IN ('order', 'payment', 'delivery') THEN 1 ELSE 0 END), 0) AS order_alerts,
+                COALESCE(SUM(CASE WHEN type IN ('system', 'stock', 'promotion') THEN 1 ELSE 0 END), 0) AS system_alerts,
+                COALESCE(SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END), 0) AS today_count
+            FROM `{$this->table}`
+        ";
+        $stmt = $db->query($sql);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        return [
+            'total' => (int) ($row['total_count'] ?? 0),
+            'unread' => (int) ($row['unread_count'] ?? 0),
+            'order_alerts' => (int) ($row['order_alerts'] ?? 0),
+            'system_alerts' => (int) ($row['system_alerts'] ?? 0),
+            'today' => (int) ($row['today_count'] ?? 0),
+        ];
+    }
+
+    /**
+     * Mark a notification as read by admin.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function markAsReadAdmin(int $id): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("UPDATE `{$this->table}` SET `is_read` = 1, `read_at` = NOW() WHERE `id` = :id");
+        return $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Mark all notifications as read by admin.
+     *
+     * @return bool
+     */
+    public function markAllAsReadAdmin(): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("UPDATE `{$this->table}` SET `is_read` = 1, `read_at` = NOW() WHERE `is_read` = 0");
+        return $stmt->execute();
+    }
+
+    /**
+     * Delete a notification by admin.
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function deleteAdmin(int $id): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id");
+        return $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Broadcast a notification to all customers or a specific customer.
+     *
+     * @param string $type
+     * @param string $title
+     * @param string $message
+     * @param string|null $link
+     * @param int|null $userId
+     * @return int Count of dispatched notifications
+     */
+    public function broadcastNotification(
+        string $type,
+        string $title,
+        string $message,
+        ?string $link = null,
+        ?int $userId = null
+    ): int {
+        $db = $this->getConnection();
+        $allowed = ['order', 'payment', 'delivery', 'promotion', 'stock', 'system'];
+        $validType = in_array($type, $allowed, true) ? $type : 'system';
+
+        if ($userId !== null && $userId > 0) {
+            $this->createNotification($userId, $validType, $title, $message, $link);
+            return 1;
+        }
+
+        // Broadcast to all users
+        $userStmt = $db->query("SELECT id FROM `users`");
+        $userIds = $userStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        if (empty($userIds)) {
+            // Store as system broadcast with user_id = null
+            $stmt = $db->prepare("INSERT INTO `{$this->table}` (`user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES (NULL, :t, :tit, :m, :l, 0, NOW())");
+            $stmt->execute(['t' => $validType, 'tit' => trim($title), 'm' => trim($message), 'l' => $link]);
+            return 1;
+        }
+
+        $count = 0;
+        foreach ($userIds as $uid) {
+            $this->createNotification((int) $uid, $validType, $title, $message, $link);
+            $count++;
+        }
+        return $count;
+    }
 }

@@ -6,12 +6,12 @@
     <title>404 Not Found - <?= htmlspecialchars((string) config('app.name'), ENT_QUOTES, 'UTF-8') ?></title>
     <style>
         :root {
-            --bg-color: #0B0D10;
-            --surface-color: #111318;
-            --border-color: #1F242D;
-            --text-primary: #F6F7F9;
-            --text-secondary: #8B919C;
-            --accent: #2563EB;
+            --bg-color: #FFFFFF;
+            --surface-color: #F8F9FA;
+            --border-color: #E5E7EB;
+            --text-primary: #111827;
+            --text-secondary: #4B5563;
+            --accent: #1A1A2E;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {

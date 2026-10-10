@@ -1,256 +1,203 @@
-<div style="max-width: 1100px; margin: 0 auto;">
-    <!-- Breadcrumbs & Header -->
-    <div style="margin-bottom: 24px;">
-        <div style="font-size: 12px; color: var(--admin-muted); margin-bottom: 6px;">
-            <a href="/admin/dashboard" style="color: var(--admin-muted); text-decoration: none;">Dashboard</a>
-            <span style="margin: 0 4px;">/</span>
-            <a href="/admin/categories" style="color: var(--admin-muted); text-decoration: none;">Categories</a>
-            <span style="margin: 0 4px;">/</span>
-            <span style="color: #FFF;"><?= $mode === 'create' ? 'Add Category' : 'Edit Category' ?></span>
+<div style="max-width: 1100px; margin: 0 auto; padding-bottom: 60px; width: 100%;">
+    <!-- Page Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                &larr;
+            </a>
+            <div>
+                <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 3px;">
+                    <?= $mode === 'create' ? 'Add New Category' : 'Edit Category: ' . \App\Core\View::e($category->name) ?>
+                </h1>
+                <p style="font-size: 13px; color: #64748B; margin: 0;">Configure category name, online icon, and homepage featured status</p>
+            </div>
         </div>
-        <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">
-            <?= $mode === 'create' ? 'Create New Category' : 'Edit Category: ' . \App\Core\View::e($category->name) ?>
-        </h1>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                Cancel
+            </a>
+            <button type="submit" form="category-form" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+                <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
+            </button>
+        </div>
     </div>
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; font-weight: 600;">
             <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
         </div>
     <?php endif; ?>
 
-    <form action="<?= $mode === 'create' ? '/admin/categories' : '/admin/categories/' . $category->id ?>" method="POST">
+    <form id="category-form" action="<?= $mode === 'create' ? '/admin/categories' : '/admin/categories/' . $category->id ?>" method="POST">
         <?= csrf_field() ?>
+        <input type="hidden" name="status" value="<?= \App\Core\View::e($category->status ?? 'active') ?>">
+        <input type="hidden" name="sort_order" value="<?= (int) ($category->sort_order ?? 0) ?>">
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
-            <!-- Left Column: Primary Details -->
-            <div style="display: flex; flex-direction: column; gap: 20px;">
-                <!-- Basic Card -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 10px;">
-                        Basic Information
-                    </h2>
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 36px 36px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+            
+            <!-- 1. Category Name -->
+            <div style="margin-bottom: 26px;">
+                <label for="name" style="display: block; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
+                    Category Name <span style="color: #EF4444;">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    value="<?= \App\Core\View::e($category->name ?? '') ?>" 
+                    placeholder="e.g. Laptops, Smartphones, Smart Watches" 
+                    required 
+                    autofocus
+                    style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 14.5px; outline: none; transition: all 0.2s;"
+                    onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37, 99, 235, 0.1)';"
+                    onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                >
+            </div>
 
-                    <div style="margin-bottom: 18px;">
-                        <label for="name" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Category Name <span style="color: #EF4444;">*</span>
-                        </label>
-                        <input 
-                            type="text" 
-                            id="name" 
-                            name="name" 
-                            value="<?= \App\Core\View::e($category->name ?? '') ?>" 
-                            placeholder="e.g. Laptops &amp; Notebooks" 
-                            required 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; outline: none;"
-                        >
+            <!-- 2. Category Icon (Online URL) with Live Preview -->
+            <div style="margin-bottom: 28px;">
+                <label for="image" style="display: block; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
+                    Category Icon (Online Image URL)
+                </label>
+                <div style="display: flex; gap: 14px; align-items: center;">
+                    <!-- Live Icon Preview Box -->
+                    <div id="icon-preview-box" style="width: 54px; height: 54px; border-radius: 12px; background: #F8FAFC; border: 1.5px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
+                        <img id="icon-preview-img" src="<?= \App\Core\View::e($category->image ?? '') ?>" alt="" style="width: 100%; height: 100%; object-fit: contain; padding: 6px; <?= empty($category->image) ? 'display: none;' : '' ?>">
+                        <span id="icon-preview-empty" style="font-size: 22px; color: #94A3B8; <?= !empty($category->image) ? 'display: none;' : '' ?>">📁</span>
                     </div>
 
-                    <div style="margin-bottom: 18px;">
-                        <label for="slug" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            URL Slug
-                        </label>
-                        <div style="display: flex; align-items: center;">
-                            <span style="background: #0E1117; border: 1px solid var(--admin-border); border-right: none; padding: 10px 12px; color: var(--admin-muted); font-size: 13px; border-radius: 8px 0 0 8px;">/</span>
-                            <input 
-                                type="text" 
-                                id="slug" 
-                                name="slug" 
-                                value="<?= \App\Core\View::e($category->slug ?? '') ?>" 
-                                placeholder="laptops-notebooks" 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 0 8px 8px 0; color: #FFF; font-size: 14px; outline: none; font-family: monospace;"
-                            >
-                        </div>
-                        <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">Leave blank to auto-generate from title. Must be unique.</span>
-                    </div>
-
-                    <div style="margin-bottom: 18px;">
-                        <label for="parent_id" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Parent Category (Hierarchy)
-                        </label>
-                        <select 
-                            id="parent_id" 
-                            name="parent_id" 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; outline: none;"
-                        >
-                            <option value="">None (Top-Level Root Category)</option>
-                            <?php foreach ($parents as $parent): ?>
-                                <option value="<?= $parent->id ?>" <?= ($category && (int)$category->parent_id === (int)$parent->id) ? 'selected' : '' ?>>
-                                    <?= \App\Core\View::e($parent->name) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">Select a parent category to create a subcategory (e.g. Laptops &gt; Ultrabooks).</span>
-                    </div>
-
-                    <div>
-                        <label for="description" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Description
-                        </label>
-                        <textarea 
-                            id="description" 
-                            name="description" 
-                            rows="4" 
-                            placeholder="Brief description of this product category..."
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none; resize: vertical;"
-                        ><?= \App\Core\View::e($category->description ?? '') ?></textarea>
-                    </div>
-                </div>
-
-                <!-- Media Assets Card -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 10px;">
-                        Media &amp; Imagery
-                    </h2>
-
-                    <div style="margin-bottom: 18px;">
-                        <label for="image" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Category Icon / Thumbnail URL
-                        </label>
+                    <div style="flex: 1;">
                         <input 
                             type="text" 
                             id="image" 
                             name="image" 
                             value="<?= \App\Core\View::e($category->image ?? '') ?>" 
-                            placeholder="/assets/images/categories/laptop.png or https://..." 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none;"
+                            placeholder="Paste icon image address (e.g. https://cdn-icons-png.flaticon.com/... or /assets/...)" 
+                            style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.2s;"
+                            onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37, 99, 235, 0.1)';"
+                            onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                         >
-                    </div>
-
-                    <div>
-                        <label for="banner" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Category Banner URL (Catalog Header)
-                        </label>
-                        <input 
-                            type="text" 
-                            id="banner" 
-                            name="banner" 
-                            value="<?= \App\Core\View::e($category->banner ?? '') ?>" 
-                            placeholder="/assets/images/banners/laptops-header.jpg or https://..." 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none;"
-                        >
-                    </div>
-                </div>
-
-                <!-- SEO Card -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 10px;">
-                        Search Engine Optimization (SEO)
-                    </h2>
-
-                    <div style="margin-bottom: 18px;">
-                        <label for="meta_title" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            SEO Meta Title
-                        </label>
-                        <input 
-                            type="text" 
-                            id="meta_title" 
-                            name="meta_title" 
-                            value="<?= \App\Core\View::e($category->meta_title ?? '') ?>" 
-                            placeholder="Buy High-Performance Laptops in Bangladesh | TechStore" 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none;"
-                        >
-                    </div>
-
-                    <div>
-                        <label for="meta_description" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            SEO Meta Description
-                        </label>
-                        <textarea 
-                            id="meta_description" 
-                            name="meta_description" 
-                            rows="3" 
-                            placeholder="Shop genuine laptops with official warranty and fast home delivery..."
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none; resize: vertical;"
-                        ><?= \App\Core\View::e($category->meta_description ?? '') ?></textarea>
+                        <div id="url-convert-notice" style="display: none; margin-top: 6px; font-size: 12px; color: #16A34A; font-weight: 600;">
+                            ✓ Flaticon URL automatically converted to direct image link!
+                        </div>
+                        <span style="font-size: 12px; color: #64748B; margin-top: 6px; display: block; line-height: 1.5;">
+                            💡 <strong>পদ্ধতি:</strong> যেকোনো অনলাইন আইকনের (যেমন Flaticon) ওপর <strong>Right Click &rarr; "Copy image address"</strong> দিয়ে পেস্ট করুন। এছাড়াও Flaticon এর পেজ লিংক পেস্ট করলেও সিস্টেম স্বয়ংক্রিয়ভাবে ডিরেক্ট ইমেজ লিংকে কনভার্ট করে নিবে।
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: Settings & Publishing -->
-            <div style="display: flex; flex-direction: column; gap: 20px;">
-                <!-- Status & Visibility Card -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 10px;">
-                        Publishing Status
-                    </h2>
-
-                    <div style="margin-bottom: 18px;">
-                        <label for="status" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Visibility Status
-                        </label>
-                        <select 
-                            id="status" 
-                            name="status" 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none;"
-                        >
-                            <option value="active" <?= ($category && $category->status === 'inactive') ? '' : 'selected' ?>>Active (Visible on Storefront)</option>
-                            <option value="inactive" <?= ($category && $category->status === 'inactive') ? 'selected' : '' ?>>Inactive (Hidden)</option>
-                        </select>
+            <!-- 3. Show on Homepage Featured Categories Section (Toggle Card) -->
+            <div style="background: #F8FAFC !important; border: 1.5px solid #CBD5E1 !important; border-radius: 14px; padding: 18px 22px; margin-bottom: 28px; transition: all 0.2s;" onmouseover="this.style.borderColor='#93C5FD'; this.style.background='#F0F9FF';" onmouseout="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 16px; user-select: none;">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <span style="width: 32px; height: 32px; border-radius: 8px; background: #FEF3C7; color: #D97706; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;">⭐</span>
+                        <div>
+                            <div style="font-size: 14.5px; font-weight: 700; color: #0F172A !important; margin-bottom: 3px;">
+                                Show on Homepage "Featured Categories" Section
+                            </div>
+                            <p style="font-size: 12.5px; color: #475569 !important; margin: 0; line-height: 1.45;">
+                                When enabled, this category and its icon will appear directly in the Featured Categories showcase on the website's homepage.
+                            </p>
+                        </div>
                     </div>
-
-                    <div style="margin-bottom: 18px;">
-                        <label for="sort_order" style="display: block; font-size: 13px; font-weight: 500; color: #C9D1D9; margin-bottom: 6px;">
-                            Display Order (Sort)
-                        </label>
+                    <div style="position: relative; flex-shrink: 0;">
                         <input 
-                            type="number" 
-                            id="sort_order" 
-                            name="sort_order" 
-                            value="<?= (int) ($category->sort_order ?? 0) ?>" 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; outline: none;"
+                            type="checkbox" 
+                            id="is_featured"
+                            name="is_featured" 
+                            value="1" 
+                            <?= (!empty($category->is_featured)) ? 'checked' : '' ?>
+                            style="width: 22px; height: 22px; cursor: pointer; accent-color: #2563EB; border-radius: 6px;"
                         >
-                        <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">Lower number appears first (0, 1, 2...).</span>
                     </div>
-
-                    <div style="margin-bottom: 24px; padding-top: 6px;">
-                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                            <input 
-                                type="checkbox" 
-                                name="is_featured" 
-                                value="1" 
-                                <?= (!empty($category->is_featured)) ? 'checked' : '' ?>
-                                style="width: 16px; height: 16px; accent-color: var(--admin-accent);"
-                            >
-                            <span style="font-size: 13px; color: #FFF; font-weight: 500;">Feature on Homepage</span>
-                        </label>
-                        <span style="font-size: 11px; color: var(--admin-muted); margin-left: 26px; display: block;">Displays in the top category grid on the storefront homepage.</span>
-                    </div>
-
-                    <!-- Actions -->
-                    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--admin-border); padding-top: 18px;">
-                        <button type="submit" style="width: 100%; background: var(--admin-accent); color: #FFF; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; transition: background 0.15s;">
-                            <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
-                        </button>
-                        <a href="/admin/categories" style="width: 100%; text-align: center; background: transparent; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 9px; border-radius: 8px; font-size: 13px; text-decoration: none; display: block;">
-                            Cancel
-                        </a>
-                    </div>
-                </div>
+                </label>
             </div>
+
+            <!-- Bottom Action Buttons -->
+            <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #F1F5F9; padding-top: 20px;">
+                <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                    Cancel
+                </a>
+                <button type="submit" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+                    <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
+                </button>
+            </div>
+
         </div>
     </form>
 </div>
 
 <script>
-    // Auto-generate slug from name if slug hasn't been manually changed
-    const nameInput = document.getElementById('name');
-    const slugInput = document.getElementById('slug');
-    let isSlugManual = <?= $mode === 'edit' ? 'true' : 'false' ?>;
+    // Live Icon Preview & Smart URL Normalizer
+    const imageInput = document.getElementById('image');
+    const previewImg = document.getElementById('icon-preview-img');
+    const previewEmpty = document.getElementById('icon-preview-empty');
+    const convertNotice = document.getElementById('url-convert-notice');
 
-    slugInput.addEventListener('input', () => {
-        isSlugManual = slugInput.value.trim() !== '';
-    });
-
-    nameInput.addEventListener('input', () => {
-        if (!isSlugManual) {
-            slugInput.value = nameInput.value
-                .toLowerCase()
-                .trim()
-                .replace(/[^\w\s-]/g, '')
-                .replace(/[\s_-]+/g, '-')
-                .replace(/^-+|-+$/g, '');
+    function normalizeFlaticonUrl(raw) {
+        let url = (raw || '').trim();
+        if (!url) return '';
+        // Match: https://www.flaticon.com/free-icon/air-conditioner_1530297?term=ac...
+        // or https://www.flaticon.com/premium-icon/..._12345
+        const match = url.match(/flaticon\.com\/(?:[a-z-]+\/)?(?:free-icon|premium-icon)\/[a-zA-Z0-9_-]+_(\d+)/i);
+        if (match && match[1]) {
+            const iconId = match[1];
+            const folder = Math.floor(parseInt(iconId, 10) / 1000);
+            return `https://cdn-icons-png.flaticon.com/512/${folder}/${iconId}.png`;
         }
-    });
+        return url;
+    }
+
+    function updateIconPreview() {
+        if (!imageInput) return;
+        const rawUrl = imageInput.value.trim();
+        const convertedUrl = normalizeFlaticonUrl(rawUrl);
+
+        if (convertedUrl !== rawUrl && rawUrl !== '') {
+            imageInput.value = convertedUrl;
+            if (convertNotice) convertNotice.style.display = 'block';
+        } else if (convertNotice) {
+            convertNotice.style.display = 'none';
+        }
+
+        let displayUrl = convertedUrl;
+        if (displayUrl.startsWith('/') && window.TechStoreBaseUrl) {
+            displayUrl = window.TechStoreBaseUrl.replace(/\/$/, '') + displayUrl;
+        }
+
+        if (displayUrl) {
+            previewImg.src = displayUrl;
+            previewImg.style.display = 'block';
+            previewEmpty.style.display = 'none';
+            previewImg.onerror = function() {
+                previewImg.style.display = 'none';
+                previewEmpty.textContent = '⚠️';
+                previewEmpty.title = 'Unable to load image from this URL. Please verify the URL points directly to an image.';
+                previewEmpty.style.display = 'block';
+            };
+            previewImg.onload = function() {
+                previewEmpty.style.display = 'none';
+                previewImg.style.display = 'block';
+            };
+        } else {
+            previewImg.src = '';
+            previewImg.style.display = 'none';
+            previewEmpty.textContent = '📁';
+            previewEmpty.title = 'No icon specified';
+            previewEmpty.style.display = 'block';
+        }
+    }
+
+    if (imageInput) {
+        imageInput.addEventListener('input', updateIconPreview);
+        imageInput.addEventListener('change', updateIconPreview);
+        imageInput.addEventListener('paste', () => {
+            setTimeout(updateIconPreview, 50);
+        });
+        if (imageInput.value.trim()) {
+            updateIconPreview();
+        }
+    }
 </script>

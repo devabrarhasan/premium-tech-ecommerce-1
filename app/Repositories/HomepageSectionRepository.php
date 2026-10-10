@@ -217,9 +217,9 @@ class HomepageSectionRepository extends BaseRepository
                 'title' => 'Engineered Across Every Workflow',
                 'subtitle' => 'Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.',
                 'content' => json_encode([
-                    'badge_text' => 'Hardware Categories',
+                    'badge_text' => 'Featured Categories',
                     'selected_category_ids' => [],
-                    'max_display' => 6,
+                    'max_display' => 12,
                 ]),
                 'is_active' => 1,
                 'sort_order' => 2,
@@ -229,7 +229,7 @@ class HomepageSectionRepository extends BaseRepository
                 'title' => 'Hand-Picked High-Performance Tech',
                 'subtitle' => 'Curated tier-one devices for creators, software engineers, and competitive esports athletes.',
                 'content' => json_encode([
-                    'badge_text' => 'Flagship Highlights',
+                    'badge_text' => 'Featured Products',
                     'selected_product_ids' => [],
                     'max_display' => 8,
                 ]),

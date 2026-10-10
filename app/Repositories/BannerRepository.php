@@ -30,8 +30,12 @@ class BannerRepository extends BaseRepository
         $params = [];
 
         if (!empty($search)) {
-            $sql .= " AND (`title` LIKE :search OR `subtitle` LIKE :search OR `cta_text` LIKE :search OR `cta_link` LIKE :search)";
-            $params['search'] = '%' . $search . '%';
+            $sql .= " AND (`title` LIKE :search_title OR `subtitle` LIKE :search_sub OR `cta_text` LIKE :search_cta OR `cta_link` LIKE :search_link)";
+            $term = '%' . $search . '%';
+            $params['search_title'] = $term;
+            $params['search_sub'] = $term;
+            $params['search_cta'] = $term;
+            $params['search_link'] = $term;
         }
 
         if (!empty($position)) {
@@ -122,8 +126,12 @@ class BannerRepository extends BaseRepository
         $params = [];
 
         if (!empty($position)) {
-            $sql .= " AND `position` = :pos";
-            $params['pos'] = $position;
+            if ($position === 'homepage') {
+                $sql .= " AND (`position` = 'homepage' OR `position` LIKE 'homepage_%')";
+            } else {
+                $sql .= " AND `position` = :pos";
+                $params['pos'] = $position;
+            }
         }
 
         $sql .= " ORDER BY `sort_order` ASC, `id` DESC LIMIT " . (int) $limit;
@@ -141,6 +149,50 @@ class BannerRepository extends BaseRepository
         }
 
         return $results;
+    }
+
+    /**
+     * Retrieve all banners for a specific position, ordered by sort_order.
+     *
+     * @return array<int, array>
+     */
+    public function getBannersByPosition(string $position, int $limit = 10): array
+    {
+        $this->seedDefaultBannersIfEmpty();
+
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT * FROM `banners` 
+            WHERE `position` = ? 
+            ORDER BY `sort_order` ASC, `id` ASC 
+            LIMIT " . (int) $limit
+        );
+        $stmt->execute([$position]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $results = [];
+        foreach ($rows as $row) {
+            $model = new Banner($row);
+            $results[] = array_merge($row, [
+                'id' => (int) $row['id'],
+                'sort_order' => (int) $row['sort_order'],
+                'lifecycle_status' => $model->getLifecycleStatus(),
+                'is_currently_active' => $model->isCurrentlyActive(),
+            ]);
+        }
+
+        return $results;
+    }
+
+    /**
+     * Count total banners configured for a specific position.
+     */
+    public function countByPosition(string $position): int
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT COUNT(*) FROM `banners` WHERE `position` = ?");
+        $stmt->execute([$position]);
+        return (int) $stmt->fetchColumn();
     }
 
     /**
@@ -337,7 +389,7 @@ class BannerRepository extends BaseRepository
                 'desktop_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1600&q=80',
                 'mobile_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
                 'cta_text' => 'Claim Escrow Deal',
-                'cta_link' => '/deals',
+                'cta_link' => '/products',
                 'start_date' => null,
                 'end_date' => null,
                 'status' => 'active',

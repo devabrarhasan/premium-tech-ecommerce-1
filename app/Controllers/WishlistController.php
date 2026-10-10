@@ -61,15 +61,31 @@ class WishlistController extends Controller
         // Sync session count
         Session::set('wishlist_count', $count);
 
-        // Exclude wishlisted items from recommendations
-        $excludeIds = array_map(fn($item) => (int) $item->product_id, $items);
-        $recommended = $this->productRepository->getRecommended(4, $excludeIds);
+        // Category-based dynamic recommendations (Requirement 3)
+        // Show other products from the same categories that user has wishlisted
+        $suggestedProducts = [];
+        if ($count > 0) {
+            $categoryIds = [];
+            $excludeIds = [];
+            foreach ($items as $item) {
+                $excludeIds[] = (int) $item->product_id;
+                if (!empty($item->category_id)) {
+                    $categoryIds[] = (int) $item->category_id;
+                }
+            }
+            $categoryIds = array_unique(array_filter($categoryIds));
+            $excludeIds = array_unique(array_filter($excludeIds));
+
+            if (!empty($categoryIds)) {
+                $suggestedProducts = $this->productRepository->getProductsByCategories($categoryIds, 4, $excludeIds);
+            }
+        }
 
         return $this->view('customer/wishlist/index', [
             'pageTitle' => 'Your Wishlist - ' . config('app.name', 'TechStore'),
             'items' => $items,
             'count' => $count,
-            'recommended' => $recommended,
+            'suggestedProducts' => $suggestedProducts,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'Wishlist', 'url' => null],
@@ -83,9 +99,26 @@ class WishlistController extends Controller
     public function toggle(Request $request): Response
     {
         $productId = (int) ($request->input('product_id') ?? $request->input('id') ?? 0);
+        $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        // Requirement 4: User must be logged in to modify wishlist
+        $userId = $this->getUserId();
+        if (!$userId) {
+            if ($isJson) {
+                return $this->json([
+                    'success' => false,
+                    'require_login' => true,
+                    'redirect' => url('/login'),
+                    'message' => 'Please sign in to add products to your wishlist.',
+                ], 401);
+            }
+            Session::flash('info', 'Please sign in to add products to your wishlist.');
+            Session::set('intended_url', $request->header('Referer') ?: url('/wishlist'));
+            return $this->redirect('/login');
+        }
 
         if ($productId <= 0) {
-            if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            if ($isJson) {
                 return $this->json([
                     'success' => false,
                     'message' => 'Invalid product identifier.',
@@ -95,13 +128,12 @@ class WishlistController extends Controller
             return $this->redirect('/wishlist');
         }
 
-        $userId = $this->getUserId();
         $sessionId = $this->getSessionId();
 
         $result = $this->wishlistRepository->toggle($productId, $userId, $sessionId);
         Session::set('wishlist_count', $result['count']);
 
-        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+        if ($isJson) {
             return $this->json($result);
         }
 
@@ -116,9 +148,26 @@ class WishlistController extends Controller
     public function add(Request $request): Response
     {
         $productId = (int) ($request->input('product_id') ?? $request->input('id') ?? 0);
+        $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        // Requirement 4: User must be logged in to add to wishlist
+        $userId = $this->getUserId();
+        if (!$userId) {
+            if ($isJson) {
+                return $this->json([
+                    'success' => false,
+                    'require_login' => true,
+                    'redirect' => url('/login'),
+                    'message' => 'Please sign in to add products to your wishlist.',
+                ], 401);
+            }
+            Session::flash('info', 'Please sign in to add products to your wishlist.');
+            Session::set('intended_url', $request->header('Referer') ?: url('/wishlist'));
+            return $this->redirect('/login');
+        }
 
         if ($productId <= 0) {
-            if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            if ($isJson) {
                 return $this->json([
                     'success' => false,
                     'message' => 'Invalid product identifier.',
@@ -128,14 +177,13 @@ class WishlistController extends Controller
             return $this->redirect('/wishlist');
         }
 
-        $userId = $this->getUserId();
         $sessionId = $this->getSessionId();
 
         $this->wishlistRepository->add($productId, $userId, $sessionId);
         $count = $this->wishlistRepository->getWishlistCount($userId, $sessionId);
         Session::set('wishlist_count', $count);
 
-        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+        if ($isJson) {
             return $this->json([
                 'success' => true,
                 'in_wishlist' => true,

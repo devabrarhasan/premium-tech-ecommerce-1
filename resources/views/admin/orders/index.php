@@ -1,7 +1,9 @@
 <?php
 /**
- * Admin Orders Listing View (PRD Section 90)
- * 
+ * Admin Orders Management View
+ * Completely Revamped: 9 Status Cards, 9 Filter Tabs, Tab-Specific Columns,
+ * Status Dropdowns, Live Modals (Invoice, Tracking, Delete), and AJAX Lifecycles.
+ *
  * @var array $orders
  * @var int $total
  * @var int $currentPage
@@ -15,351 +17,533 @@
 use App\Core\View;
 use App\Core\Session;
 
-$currentStatus = $filters['status'] ?? 'all';
+$currentStatus = strtolower(trim((string) ($filters['status'] ?? 'all')));
+if (!in_array($currentStatus, ['all', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'refunded', 'failed'], true)) {
+    $currentStatus = 'all';
+}
+
+// 9 Top Cards definition
+$cards = [
+    'total' => [
+        'key' => 'all',
+        'label' => 'Total Orders',
+        'count' => (int) ($kpis['total_orders'] ?? 0),
+        'sub' => 'All lifetime orders',
+        'theme' => 'card-total',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    ],
+    'confirmed' => [
+        'key' => 'confirmed',
+        'label' => 'Confirmed Orders',
+        'count' => (int) ($kpis['confirmed'] ?? 0),
+        'sub' => 'Awaiting processing',
+        'theme' => 'card-confirmed',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    ],
+    'processing' => [
+        'key' => 'processing',
+        'label' => 'Processing Orders',
+        'count' => (int) ($kpis['processing'] ?? 0),
+        'sub' => 'Packaging & dispatch',
+        'theme' => 'card-processing',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    ],
+    'shipped' => [
+        'key' => 'shipped',
+        'label' => 'Shipped Orders',
+        'count' => (int) ($kpis['shipped'] ?? 0),
+        'sub' => 'In courier transit',
+        'theme' => 'card-shipped',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+    ],
+    'delivered' => [
+        'key' => 'delivered',
+        'label' => 'Delivered Orders',
+        'count' => (int) ($kpis['delivered'] ?? 0),
+        'sub' => 'Successfully fulfilled',
+        'theme' => 'card-delivered',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+    ],
+    'cancelled' => [
+        'key' => 'cancelled',
+        'label' => 'Cancelled Orders',
+        'count' => (int) ($kpis['cancelled'] ?? 0),
+        'sub' => 'Voided & restocked',
+        'theme' => 'card-cancelled',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    ],
+    'returned' => [
+        'key' => 'returned',
+        'label' => 'Returned Orders',
+        'count' => (int) ($kpis['returned'] ?? 0),
+        'sub' => 'Sent back by courier',
+        'theme' => 'card-returned',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+    ],
+    'refunded' => [
+        'key' => 'refunded',
+        'label' => 'Refunded Orders',
+        'count' => (int) ($kpis['refunded'] ?? 0),
+        'sub' => 'Settled payment refunds',
+        'theme' => 'card-refunded',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+    ],
+    'failed' => [
+        'key' => 'failed',
+        'label' => 'Failed Orders',
+        'count' => (int) ($kpis['failed'] ?? 0),
+        'sub' => 'Payment/system failures',
+        'theme' => 'card-failed',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    ],
+];
+
+// 9 Tabs definition
+$tabs = [
+    'all'        => ['label' => 'All Orders', 'count' => (int) ($statusCounts['all'] ?? 0)],
+    'confirmed'  => ['label' => 'Confirmed',  'count' => (int) ($statusCounts['confirmed'] ?? 0)],
+    'processing' => ['label' => 'Processing', 'count' => (int) ($statusCounts['processing'] ?? 0)],
+    'shipped'    => ['label' => 'Shipped',    'count' => (int) ($statusCounts['shipped'] ?? 0)],
+    'delivered'  => ['label' => 'Delivered',  'count' => (int) ($statusCounts['delivered'] ?? 0)],
+    'cancelled'  => ['label' => 'Cancelled',  'count' => (int) ($statusCounts['cancelled'] ?? 0)],
+    'returned'   => ['label' => 'Returned',   'count' => (int) ($statusCounts['returned'] ?? 0)],
+    'refunded'   => ['label' => 'Refunded',   'count' => (int) ($statusCounts['refunded'] ?? 0)],
+    'failed'     => ['label' => 'Failed',     'count' => (int) ($statusCounts['failed'] ?? 0)],
+];
 ?>
 
-<style>
-.admin-orders-page { max-width: 1400px; margin: 0 auto; padding-bottom: 40px; }
-.admin-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-.admin-page-title { font-size: 22px; font-weight: 700; color: #FFF; margin-bottom: 4px; }
-.admin-page-subtitle { font-size: 13px; color: var(--admin-muted); }
-.admin-alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-.admin-alert-success { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; }
-.admin-alert-danger { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; }
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.admin-kpi-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; }
-.kpi-icon-wrap { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.kpi-info { display: flex; flex-direction: column; gap: 4px; }
-.kpi-label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-value { font-size: 22px; font-weight: 700; color: #FFF; line-height: 1.1; }
-.admin-tabs-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; -webkit-overflow-scrolling: touch; }
-.admin-tab-pill { padding: 7px 13px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 20px; color: var(--admin-muted); text-decoration: none; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.15s; }
-.admin-tab-pill:hover { background: rgba(255,255,255,0.05); color: #FFF; }
-.admin-tab-pill.active { background: var(--admin-accent); border-color: var(--admin-accent); color: #FFF; }
-.tab-count { background: rgba(255,255,255,0.15); padding: 1px 6px; border-radius: 9999px; font-size: 10px; font-weight: 600; }
-.admin-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
-.filter-card { padding: 16px; }
-.orders-filter-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-.filter-field { display: flex; flex-direction: column; gap: 6px; }
-.search-field { flex: 1; min-width: 220px; }
-.filter-field label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; }
-.input-with-icon { position: relative; }
-.input-with-icon svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--admin-muted); }
-.input-with-icon input { width: 100%; padding: 8px 12px 8px 32px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-field select, .filter-field input[type="date"] { padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-actions { display: flex; gap: 8px; align-items: center; }
-.admin-btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; border: none; }
-.admin-btn-primary { background: var(--admin-accent); color: #FFF; }
-.admin-btn-primary:hover { background: var(--admin-accent-hover); }
-.admin-btn-secondary { background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; }
-.admin-btn-secondary:hover { background: rgba(255,255,255,0.05); }
-.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 5px; }
-.table-responsive { overflow-x: auto; }
-.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.admin-table th { background: #0E1117; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--admin-muted); border-bottom: 1px solid var(--admin-border); }
-.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--admin-border); vertical-align: middle; }
-.admin-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
-.order-id-link { color: #60A5FA; font-weight: 600; text-decoration: none; font-family: monospace; font-size: 13px; }
-.order-id-link:hover { text-decoration: underline; }
-.customer-cell { display: flex; flex-direction: column; gap: 2px; }
-.customer-name { color: #FFF; font-size: 13px; }
-.customer-subtext { color: var(--admin-muted); font-size: 11px; }
-.items-preview-cell { display: flex; align-items: center; gap: 8px; }
-.item-preview-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-border); }
-.item-preview-thumb-placeholder { width: 32px; height: 32px; border-radius: 6px; background: #0E1117; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; font-size: 14px; }
-.item-count-badge { font-size: 11px; color: var(--admin-muted); }
-.order-total-amount { color: #FFF; font-size: 14px; }
-.payment-cell { display: flex; flex-direction: column; gap: 4px; }
-.method-pill { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; display: inline-block; width: fit-content; }
-.method-zinipay { background: rgba(37, 99, 235, 0.15); color: #60A5FA; }
-.method-cod { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
-.payment-status-pill { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; text-transform: capitalize; width: fit-content; }
-.status-completed { background: rgba(16, 185, 129, 0.15); color: #34D399; }
-.status-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
-.status-failed, .status-cancelled { background: rgba(239, 68, 68, 0.15); color: #F87171; }
-.status-refunded { background: rgba(244, 63, 94, 0.15); color: #FB7185; }
-.order-status-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: capitalize; display: inline-block; }
-.order-status-badge.status-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.order-status-badge.status-confirmed { background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); }
-.order-status-badge.status-processing { background: rgba(139, 92, 246, 0.15); color: #A78BFA; border: 1px solid rgba(139, 92, 246, 0.3); }
-.order-status-badge.status-packed { background: rgba(14, 165, 233, 0.15); color: #38BDF8; border: 1px solid rgba(14, 165, 233, 0.3); }
-.order-status-badge.status-shipped { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
-.order-status-badge.status-delivered { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.order-status-badge.status-cancelled, .order-status-badge.status-failed { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-.order-status-badge.status-returned, .order-status-badge.status-refunded { background: rgba(244, 63, 94, 0.15); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.3); }
-.order-date { color: var(--admin-muted); font-size: 12px; }
-.text-right { text-align: right; }
-.text-center { text-align: center; }
-.font-semibold { font-weight: 600; }
-.table-empty-cell { padding: 48px 20px; text-align: center; color: var(--admin-muted); }
-.empty-state-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.admin-pagination-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--admin-border); flex-wrap: wrap; gap: 12px; font-size: 13px; }
-.pagination-info { color: var(--admin-muted); }
-.pagination-links { display: flex; gap: 4px; align-items: center; }
-.page-link { padding: 5px 10px; border-radius: 5px; background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; text-decoration: none; font-size: 12px; }
-.page-link.active { background: var(--admin-accent); border-color: var(--admin-accent); }
-.page-link:hover:not(.active) { background: rgba(255,255,255,0.05); }
-.page-ellipsis { color: var(--admin-muted); padding: 0 4px; }
-</style>
+<div class="orders-revamp-page">
 
-<div class="admin-orders-page">
-
-    <!-- Header & KPIs -->
-    <div class="admin-page-header">
+    <!-- 1. Header Section -->
+    <div class="page-header-row">
         <div>
-            <h1 class="admin-page-title">Orders Management</h1>
-            <p class="admin-page-subtitle">Track, inspect, and fulfill hardware customer orders across all payment gateways.</p>
+            <div class="title-with-pill">
+                <h1 class="main-page-title">Orders Management</h1>
+                <span class="count-bubble" id="header-total-bubble"><?= number_format((int)($kpis['total_orders'] ?? 0)) ?> Total</span>
+            </div>
+            <p class="main-page-desc">Track real-time orders, manage courier tracking, update status lifecycles, and issue tax invoices.</p>
         </div>
     </div>
 
-    <!-- Flash Alerts -->
+    <!-- 2. Flash Alerts -->
     <?php if ($flashSuccess = Session::getFlash('success')): ?>
-        <div class="admin-alert admin-alert-success" role="alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div class="alert-box alert-box-success" id="flash-alert-success">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <span><?= View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
 
     <?php if ($flashError = Session::getFlash('error')): ?>
-        <div class="admin-alert admin-alert-danger" role="alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div class="alert-box alert-box-danger" id="flash-alert-danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- KPI Summary Cards -->
-    <div class="admin-kpi-grid">
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(37, 99, 235, 0.15); color: #60A5FA;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <!-- 3. TOP 9 STATUS CARDS -->
+    <div class="top-cards-grid">
+        <?php foreach ($cards as $c): ?>
+            <div class="top-stat-card <?= $c['theme'] ?>">
+                <div class="card-icon-bubble">
+                    <?= $c['icon'] ?>
+                </div>
+                <div class="card-content-wrap">
+                    <span class="card-heading-label"><?= View::e($c['label']) ?></span>
+                    <div class="card-metric-num" data-kpi-key="<?= $c['key'] ?>"><?= number_format($c['count']) ?></div>
+                    <span class="card-caption-sub"><?= View::e($c['sub']) ?></span>
+                </div>
             </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Total Orders</span>
-                <span class="kpi-value"><?= number_format($kpis['total_orders'] ?? 0) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Pending / Processing</span>
-                <span class="kpi-value"><?= number_format($kpis['pending_processing'] ?? 0) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Delivered Orders</span>
-                <span class="kpi-value"><?= number_format($kpis['delivered'] ?? 0) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(139, 92, 246, 0.15); color: #A78BFA;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Gross Revenue</span>
-                <span class="kpi-value">৳<?= number_format((float) ($kpis['total_revenue'] ?? 0), 2) ?></span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status Tabs (PRD Section 90) -->
-    <div class="admin-tabs-nav">
-        <?php
-        $tabs = [
-            'all' => ['label' => 'All Orders', 'count' => $statusCounts['all'] ?? 0],
-            'pending' => ['label' => 'Pending', 'count' => $statusCounts['pending'] ?? 0],
-            'confirmed' => ['label' => 'Confirmed', 'count' => $statusCounts['confirmed'] ?? 0],
-            'processing' => ['label' => 'Processing', 'count' => $statusCounts['processing'] ?? 0],
-            'packed' => ['label' => 'Packed', 'count' => $statusCounts['packed'] ?? 0],
-            'shipped' => ['label' => 'Shipped', 'count' => $statusCounts['shipped'] ?? 0],
-            'delivered' => ['label' => 'Delivered', 'count' => $statusCounts['delivered'] ?? 0],
-            'cancelled' => ['label' => 'Cancelled', 'count' => $statusCounts['cancelled'] ?? 0],
-            'returned' => ['label' => 'Returned', 'count' => $statusCounts['returned'] ?? 0],
-            'refunded' => ['label' => 'Refunded', 'count' => $statusCounts['refunded'] ?? 0],
-        ];
-
-        // Build query string helper excluding status
-        $baseParams = $filters;
-        unset($baseParams['status']);
-        ?>
-        <?php foreach ($tabs as $key => $tab): ?>
-            <?php
-            $tabParams = array_merge($baseParams, ['status' => $key]);
-            $tabUrl = '/admin/orders?' . http_build_query(array_filter($tabParams));
-            $isActive = $currentStatus === $key;
-            ?>
-            <a href="<?= View::e($tabUrl) ?>" class="admin-tab-pill <?= $isActive ? 'active' : '' ?>">
-                <span><?= View::e($tab['label']) ?></span>
-                <span class="tab-count"><?= (int) $tab['count'] ?></span>
-            </a>
         <?php endforeach; ?>
     </div>
 
-    <!-- Filter & Search Toolbar (PRD Section 90) -->
-    <div class="admin-card filter-card">
-        <form action="/admin/orders" method="GET" class="orders-filter-form">
+    <!-- 4. 9 STATUS TABS -->
+    <div class="tabs-scroll-wrapper">
+        <div class="nav-tabs-bar">
+            <?php
+            $baseParams = $filters;
+            unset($baseParams['status'], $baseParams['page']);
+            foreach ($tabs as $tKey => $t):
+                $tParams = array_merge($baseParams, ($tKey === 'all' ? [] : ['status' => $tKey]));
+                $tabQuery = !empty($tParams) ? '?' . http_build_query(array_filter($tParams)) : '';
+                $tabUrl = url('/admin/orders') . $tabQuery;
+                $isTabActive = ($currentStatus === $tKey);
+            ?>
+                <a href="<?= View::e($tabUrl) ?>" class="status-tab-btn <?= $isTabActive ? 'tab-btn-active' : '' ?>" data-tab="<?= $tKey ?>">
+                    <span class="tab-btn-label"><?= View::e($t['label']) ?></span>
+                    <span class="tab-btn-badge" id="tab-badge-<?= $tKey ?>"><?= (int) $t['count'] ?></span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <!-- 5. Filters Toolbar -->
+    <div class="filter-card">
+        <form action="<?= url('/admin/orders') ?>" method="GET" class="filter-form" id="admin-orders-filter-form" data-no-auto-submit="true">
             <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
 
-            <div class="filter-field search-field">
-                <label for="orderSearch">Search Orders</label>
-                <div class="input-with-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="orderSearch" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Order #, customer, email, phone...">
-                </div>
-            </div>
-
-            <div class="filter-field">
-                <label for="paymentMethod">Payment Method</label>
-                <select id="paymentMethod" name="payment_method">
-                    <option value="all" <?= ($filters['payment_method'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Methods</option>
-                    <option value="zinipay" <?= ($filters['payment_method'] ?? '') === 'zinipay' ? 'selected' : '' ?>>ZiniPay Escrow</option>
-                    <option value="cod" <?= ($filters['payment_method'] ?? '') === 'cod' ? 'selected' : '' ?>>Cash on Delivery</option>
-                </select>
-            </div>
-
-            <div class="filter-field">
-                <label for="paymentStatus">Payment Status</label>
-                <select id="paymentStatus" name="payment_status">
-                    <option value="all" <?= ($filters['payment_status'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Statuses</option>
-                    <option value="pending" <?= ($filters['payment_status'] ?? '') === 'pending' ? 'selected' : '' ?>>Pending</option>
-                    <option value="completed" <?= ($filters['payment_status'] ?? '') === 'completed' ? 'selected' : '' ?>>Completed</option>
-                    <option value="failed" <?= ($filters['payment_status'] ?? '') === 'failed' ? 'selected' : '' ?>>Failed</option>
-                    <option value="refunded" <?= ($filters['payment_status'] ?? '') === 'refunded' ? 'selected' : '' ?>>Refunded</option>
-                </select>
-            </div>
-
-            <div class="filter-field date-field">
-                <label for="dateFrom">From Date</label>
-                <input type="date" id="dateFrom" name="date_from" value="<?= View::e($filters['date_from'] ?? '') ?>">
-            </div>
-
-            <div class="filter-field date-field">
-                <label for="dateTo">To Date</label>
-                <input type="date" id="dateTo" name="date_to" value="<?= View::e($filters['date_to'] ?? '') ?>">
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="admin-btn admin-btn-primary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                    <span>Filter</span>
+            <!-- Search -->
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="text"
+                    name="search"
+                    id="order-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>"
+                    placeholder="Search by order #, customer, phone, address..."
+                    autocomplete="off"
+                    data-no-auto-submit="true"
+                >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
                 </button>
-                <a href="/admin/orders" class="admin-btn admin-btn-secondary" title="Reset all filters">Reset</a>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
+
+            <!-- Payment Method -->
+            <select name="payment_method" class="filter-select" data-no-auto-submit="true">
+                <option value="all" <?= ($filters['payment_method'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Methods</option>
+                <option value="zinipay" <?= ($filters['payment_method'] ?? '') === 'zinipay' ? 'selected' : '' ?>>Online Payment</option>
+                <option value="cod" <?= ($filters['payment_method'] ?? '') === 'cod' ? 'selected' : '' ?>>Cash on Delivery</option>
+            </select>
+
+            <!-- Payment Status -->
+            <select name="payment_status" class="filter-select select-narrow" data-no-auto-submit="true">
+                <option value="all" <?= ($filters['payment_status'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Pay Status</option>
+                <option value="completed" <?= ($filters['payment_status'] ?? '') === 'completed' ? 'selected' : '' ?>>Paid / Completed</option>
+                <option value="pending" <?= ($filters['payment_status'] ?? '') === 'pending' ? 'selected' : '' ?>>Unpaid / Pending</option>
+                <option value="failed" <?= ($filters['payment_status'] ?? '') === 'failed' ? 'selected' : '' ?>>Failed</option>
+                <option value="refunded" <?= ($filters['payment_status'] ?? '') === 'refunded' ? 'selected' : '' ?>>Refunded</option>
+            </select>
+
+            <!-- Date range -->
+            <div class="filter-date-group">
+                <input type="date" name="date_from" value="<?= View::e($filters['date_from'] ?? '') ?>" class="filter-date" title="Start Date" data-no-auto-submit="true">
+                <span class="date-sep">&ndash;</span>
+                <input type="date" name="date_to" value="<?= View::e($filters['date_to'] ?? '') ?>" class="filter-date" title="End Date" data-no-auto-submit="true">
+            </div>
+
+            <button type="submit" class="btn-filter">Filter</button>
+
+            <?php
+            $hasFilterApplied = !empty($filters['search'])
+                || (!empty($filters['payment_method']) && $filters['payment_method'] !== 'all')
+                || (!empty($filters['payment_status']) && $filters['payment_status'] !== 'all')
+                || !empty($filters['date_from'])
+                || !empty($filters['date_to']);
+            ?>
+            <?php if ($hasFilterApplied): ?>
+                <a href="<?= url('/admin/orders') . ($currentStatus !== 'all' ? '?status=' . urlencode($currentStatus) : '') ?>" class="btn-reset">
+                    Reset
+                </a>
+            <?php endif; ?>
         </form>
     </div>
 
-    <!-- Orders Table (PRD Section 90) -->
-    <div class="admin-card table-card">
-        <div class="table-responsive">
-            <table class="admin-table">
+    <!-- 6. Orders Table (Tab-Specific Headers & Columns) -->
+    <div class="table-container-card" id="orders-table-container">
+        <div class="table-responsive-box">
+            <table class="orders-master-table" id="orders-data-table">
                 <thead>
                     <tr>
-                        <th>Order ID</th>
-                        <th>Customer</th>
-                        <th>Items</th>
-                        <th>Total</th>
-                        <th>Payment</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th class="text-right">Actions</th>
+                        <!-- 1. Order -->
+                        <th style="min-width: 170px;">Order</th>
+
+                        <!-- 2. Tracking ID (shown in all, shipped, delivered, returned, refunded) -->
+                        <?php if (in_array($currentStatus, ['all', 'shipped', 'delivered', 'returned', 'refunded'], true)): ?>
+                            <th style="min-width: 150px;">Tracking ID</th>
+                        <?php endif; ?>
+
+                        <!-- 3. Customer -->
+                        <th style="min-width: 160px;">Customer</th>
+
+                        <!-- 4. Address -->
+                        <th style="min-width: 180px;">Address</th>
+
+                        <!-- 5. Products -->
+                        <th style="min-width: 200px;">Products</th>
+
+                        <!-- 6. Total (Count & Qty) -->
+                        <th style="min-width: 100px; text-align: center;">Total</th>
+
+                        <!-- 7. Price -->
+                        <th style="min-width: 110px; text-align: right;">Price</th>
+
+                        <!-- 8. Payment -->
+                        <th style="min-width: 140px;">Payment</th>
+
+                        <!-- Failure Reason (Only in failed tab) -->
+                        <?php if ($currentStatus === 'failed'): ?>
+                            <th style="min-width: 160px;">Failure Reason</th>
+                        <?php endif; ?>
+
+                        <!-- 9. Date -->
+                        <th style="min-width: 130px;">Date</th>
+
+                        <!-- 10. Status -->
+                        <th style="min-width: 140px; text-align: center;">Status</th>
+
+                        <!-- 11. Actions -->
+                        <th style="min-width: 130px; text-align: right; padding-right: 20px;">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="orders-table-tbody">
                     <?php if (empty($orders)): ?>
-                        <tr>
-                            <td colspan="8" class="table-empty-cell">
-                                <div class="empty-state-wrap">
-                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                                    <p>No orders found matching the selected filter criteria.</p>
-                                    <a href="/admin/orders" class="admin-btn admin-btn-secondary btn-sm" style="margin-top: 10px;">Clear Filters</a>
+                        <tr id="empty-table-row">
+                            <td colspan="12" class="empty-state-cell">
+                                <div class="empty-layout">
+                                    <div class="empty-icon-circle">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    </div>
+                                    <h4 class="empty-heading">No Orders in <?= ucfirst($currentStatus) ?></h4>
+                                    <p class="empty-subtext">There are currently no orders registered under the selected status tab or filters.</p>
+                                    <?php if ($hasFilterApplied): ?>
+                                        <a href="<?= url('/admin/orders') . ($currentStatus !== 'all' ? '?status=' . urlencode($currentStatus) : '') ?>" class="btn-clear-table-filters">Clear Applied Filters</a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($orders as $o): ?>
-                            <?php
-                            $oid = (int) $o['id'];
-                            $orderStatus = strtolower((string) ($o['order_status'] ?? 'pending'));
-                            $paymentStatus = strtolower((string) ($o['payment_status'] ?? 'pending'));
-                            $paymentMethod = strtolower((string) ($o['payment_method'] ?? 'zinipay'));
-                            $itemCount = (int) ($o['item_count'] ?? 1);
-                            $placedAt = !empty($o['placed_at']) ? date('d M Y, h:i A', strtotime($o['placed_at'])) : date('d M Y, h:i A', strtotime($o['created_at']));
-                            ?>
-                            <tr>
-                                <!-- Order ID -->
+                        <?php foreach ($orders as $o): 
+                            $oid          = (int) $o['id'];
+                            $orderNum     = (string) ($o['order_number'] ?? ('ORD-' . $oid));
+                            $orderSt      = strtolower((string) ($o['order_status'] ?? 'confirmed'));
+                            $paySt        = strtolower((string) ($o['payment_status'] ?? 'pending'));
+                            $payMeth      = strtolower((string) ($o['payment_method'] ?? 'zinipay'));
+                            $payGateway   = !empty($o['payment_gateway']) ? ucfirst($o['payment_gateway']) : ($payMeth === 'zinipay' ? 'Online' : 'COD');
+                            $items        = $o['items'] ?? [];
+                            $itemCount    = (int) ($o['item_count'] ?? count($items));
+                            $totalQty     = (int) ($o['total_quantity'] ?? $itemCount);
+                            $courierName  = $o['courier_name'] ?? '';
+                            $trackingCode = $o['tracking_code'] ?? '';
+                            $failureReason= $o['failure_reason'] ?? 'Payment Gateway Timeout';
+                            $placedAtDate = !empty($o['placed_at']) ? date('d M Y, h:i A', strtotime($o['placed_at'])) : date('d M Y, h:i A', strtotime($o['created_at']));
+                            
+                            // Address string formatting
+                            $addrParts = array_filter([
+                                $o['shipping_address'] ?? '',
+                                $o['shipping_area'] ?? '',
+                                $o['shipping_district'] ?? 'Dhaka',
+                            ]);
+                            $fullAddress = implode(', ', $addrParts);
+                        ?>
+                            <tr class="order-table-row" id="order-row-<?= $oid ?>" data-order-id="<?= $oid ?>" data-status="<?= $orderSt ?>">
+                                
+                                <!-- 1. Order ID -->
                                 <td>
-                                    <a href="/admin/orders/<?= $oid ?>" class="order-id-link">
-                                        #<?= View::e($o['order_number'] ?? (string) $oid) ?>
-                                    </a>
-                                </td>
-
-                                <!-- Customer Info -->
-                                <td>
-                                    <div class="customer-cell">
-                                        <strong class="customer-name"><?= View::e($o['customer_name']) ?></strong>
-                                        <span class="customer-subtext"><?= View::e($o['customer_phone']) ?></span>
-                                        <span class="customer-subtext customer-email"><?= View::e($o['customer_email']) ?></span>
-                                    </div>
-                                </td>
-
-                                <!-- Items -->
-                                <td>
-                                    <div class="items-preview-cell">
-                                        <?php if (!empty($o['first_item_thumb'])): ?>
-                                            <img src="<?= View::e($o['first_item_thumb']) ?>" alt="Product" class="item-preview-thumb">
-                                        <?php else: ?>
-                                            <span class="item-preview-thumb-placeholder">📦</span>
-                                        <?php endif; ?>
-                                        <span class="item-count-badge"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
-                                    </div>
-                                </td>
-
-                                <!-- Total -->
-                                <td>
-                                    <strong class="order-total-amount">৳<?= number_format((float) $o['total_amount'], 2) ?></strong>
-                                </td>
-
-                                <!-- Payment -->
-                                <td>
-                                    <div class="payment-cell">
-                                        <span class="method-pill method-<?= $paymentMethod ?>">
-                                            <?= $paymentMethod === 'zinipay' ? 'ZiniPay' : 'COD' ?>
-                                        </span>
-                                        <span class="payment-status-pill status-<?= $paymentStatus ?>">
-                                            <?= ucfirst($paymentStatus) ?>
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <!-- Status Badge -->
-                                <td>
-                                    <span class="order-status-badge status-<?= $orderStatus ?>">
-                                        <?= ucfirst($orderStatus) ?>
-                                    </span>
-                                </td>
-
-                                <!-- Date -->
-                                <td>
-                                    <span class="order-date"><?= $placedAt ?></span>
-                                </td>
-
-                                <!-- Actions -->
-                                <td class="text-right">
-                                    <div class="table-actions-group">
-                                        <a href="/admin/orders/<?= $oid ?>" class="admin-btn admin-btn-secondary btn-sm" title="View & Manage Order">
-                                            <span>Details</span>
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                    <div class="order-id-cell">
+                                        <a href="<?= url('/admin/orders/' . $oid) ?>" class="order-number-link" title="View Full Details">
+                                            #<?= View::e($orderNum) ?>
                                         </a>
+                                        <span class="order-num-hint">System Verified</span>
                                     </div>
                                 </td>
+
+                                <!-- 2. Tracking ID (if column active) -->
+                                <?php if (in_array($currentStatus, ['all', 'shipped', 'delivered', 'returned', 'refunded'], true)): ?>
+                                    <td class="tracking-cell" id="tracking-cell-<?= $oid ?>">
+                                        <?php if (!empty($courierName) || !empty($trackingCode)): ?>
+                                            <div class="tracking-badge-pill" title="Courier Tracking">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                                <span>
+                                                    <?= !empty($courierName) ? ('<strong>' . View::e($courierName) . ':</strong> ') : '' ?>
+                                                    <?= View::e($trackingCode ?: '') ?>
+                                                </span>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="hyphen-empty">-</span>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endif; ?>
+
+                                <!-- 3. Customer -->
+                                <td>
+                                    <div class="customer-info-box">
+                                        <span class="customer-full-name"><?= View::e($o['customer_name'] ?: 'Guest Customer') ?></span>
+                                        <?php if (!empty($o['customer_phone'])): ?>
+                                            <span class="customer-sub-meta">📞 <?= View::e($o['customer_phone']) ?></span>
+                                        <?php endif; ?>
+                                        <?php if (!empty($o['customer_email'])): ?>
+                                            <span class="customer-sub-meta">✉️ <?= View::e($o['customer_email']) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+
+                                <!-- 4. Address -->
+                                <td>
+                                    <div class="address-info-box" title="<?= View::e($fullAddress) ?>">
+                                        <span class="address-line-text"><?= View::e($fullAddress ?: 'No shipping address provided') ?></span>
+                                    </div>
+                                </td>
+
+                                <!-- 5. Products -->
+                                <td>
+                                    <div class="products-names-box">
+                                        <?php if (!empty($items)): ?>
+                                            <?php foreach (array_slice($items, 0, 3) as $it): ?>
+                                                <div class="product-item-line">
+                                                    <span class="item-bullet">&bull;</span>
+                                                    <span class="item-name-text"><?= View::e($it['product_name']) ?></span>
+                                                    <span class="item-qty-tag">x<?= (int) $it['quantity'] ?></span>
+                                                </div>
+                                            <?php endforeach; ?>
+                                            <?php if (count($items) > 3): ?>
+                                                <span class="more-items-tag">+<?= count($items) - 3 ?> more product(s)</span>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <div class="product-item-line">
+                                                <span class="item-bullet">&bull;</span>
+                                                <span class="item-name-text"><?= View::e($o['first_item_name'] ?? 'Hardware Item') ?></span>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+
+                                <!-- 6. Total (Count & Qty) -->
+                                <td style="text-align: center;">
+                                    <div class="total-count-pill" title="Product count and quantities">
+                                        <strong><?= $itemCount ?></strong> <?= $itemCount === 1 ? 'item' : 'items' ?>
+                                        <span class="qty-subtext">(Qty: <?= $totalQty ?>)</span>
+                                    </div>
+                                </td>
+
+                                <!-- 7. Price -->
+                                <td style="text-align: right;">
+                                    <div class="order-price-val">৳<?= number_format((float) $o['total_amount'], 2) ?></div>
+                                </td>
+
+                                <!-- 8. Payment -->
+                                <td>
+                                    <div class="payment-badges-wrap">
+                                        <?php if ($paySt === 'refunded'): ?>
+                                            <span class="pay-chip pay-chip-refunded">
+                                                <span class="chip-dot"></span> Refunded
+                                            </span>
+                                        <?php elseif ($paySt === 'failed'): ?>
+                                            <span class="pay-chip pay-chip-failed">
+                                                <span class="chip-dot"></span> Failed &bull; Unpaid
+                                            </span>
+                                        <?php elseif ($payMeth === 'cod'): ?>
+                                            <span class="pay-chip <?= $paySt === 'completed' ? 'pay-chip-paid' : 'pay-chip-cod-unpaid' ?>">
+                                                <span class="chip-dot"></span> COD &bull; <?= $paySt === 'completed' ? 'Paid' : 'Unpaid' ?>
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="pay-chip <?= $paySt === 'completed' ? 'pay-chip-paid' : 'pay-chip-unpaid' ?>">
+                                                <span class="chip-dot"></span> <?= View::e($payGateway) ?> &bull; <?= $paySt === 'completed' ? 'Paid' : 'Unpaid' ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+
+                                <!-- Failure Reason (Only in failed tab) -->
+                                <?php if ($currentStatus === 'failed'): ?>
+                                    <td>
+                                        <div class="failure-reason-pill">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                            <span><?= View::e($failureReason) ?></span>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
+
+                                <!-- 9. Date -->
+                                <td>
+                                    <span class="order-date-text"><?= $placedAtDate ?></span>
+                                </td>
+
+                                <!-- 10. Status (Dropdown in transition tabs, Badge in terminal tabs) -->
+                                <td style="text-align: center;">
+                                    <?php if ($currentStatus === 'confirmed'): ?>
+                                        <select class="status-lifecycle-dropdown status-confirmed-select" data-order-id="<?= $oid ?>" data-current="confirmed">
+                                            <option value="confirmed" selected>Confirmed</option>
+                                            <option value="processing">&rarr; Processing</option>
+                                        </select>
+                                    <?php elseif ($currentStatus === 'processing'): ?>
+                                        <select class="status-lifecycle-dropdown status-processing-select" data-order-id="<?= $oid ?>" data-current="processing">
+                                            <option value="processing" selected>Processing</option>
+                                            <option value="shipped">&rarr; Shipped</option>
+                                        </select>
+                                    <?php elseif ($currentStatus === 'shipped'): ?>
+                                        <select class="status-lifecycle-dropdown status-shipped-select" data-order-id="<?= $oid ?>" data-current="shipped">
+                                            <option value="shipped" selected>Shipped</option>
+                                            <option value="delivered">&rarr; Delivered</option>
+                                        </select>
+                                    <?php elseif ($currentStatus === 'delivered'): ?>
+                                        <select class="status-lifecycle-dropdown status-delivered-select" data-order-id="<?= $oid ?>" data-current="delivered">
+                                            <option value="delivered" selected>Delivered</option>
+                                            <option value="returned">&rarr; Returned</option>
+                                        </select>
+                                    <?php elseif ($currentStatus === 'returned'): ?>
+                                        <select class="status-lifecycle-dropdown status-returned-select" data-order-id="<?= $oid ?>" data-current="returned">
+                                            <option value="returned" selected>Returned</option>
+                                            <option value="refunded">&rarr; Refunded</option>
+                                        </select>
+                                    <?php elseif ($currentStatus === 'refunded'): ?>
+                                        <span class="status-static-badge badge-refunded">Refunded</span>
+                                    <?php elseif ($currentStatus === 'cancelled'): ?>
+                                        <span class="status-static-badge badge-cancelled">Cancelled</span>
+                                    <?php elseif ($currentStatus === 'failed'): ?>
+                                        <span class="status-static-badge badge-failed">Failed</span>
+                                    <?php else: ?>
+                                        <!-- All Tab: Show Status Badge with quick updater -->
+                                        <span class="status-static-badge badge-<?= $orderSt ?>">
+                                            <?= ucfirst($orderSt) ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <!-- 11. Actions -->
+                                <td style="text-align: right; padding-right: 20px;">
+                                    <div class="actions-icon-group">
+                                        <!-- Action 1: Eye Icon (Invoice Quick View Modal) -->
+                                        <button
+                                            type="button"
+                                            class="action-icon-btn btn-open-invoice"
+                                            data-order-id="<?= $oid ?>"
+                                            title="View Official Invoice"
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        </button>
+
+                                        <!-- Action 2: Print Icon (Print / Download Invoice) -->
+                                        <a
+                                            href="<?= url('/admin/orders/' . $oid . '/invoice?print=1') ?>"
+                                            target="_blank"
+                                            class="action-icon-btn btn-print-invoice"
+                                            title="Print / Download Invoice"
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                        </a>
+
+                                        <!-- Action 3 (Shipped tab only): Tracking Courier Icon -->
+                                        <?php if ($currentStatus === 'shipped' || $currentStatus === 'all'): ?>
+                                            <button
+                                                type="button"
+                                                class="action-icon-btn btn-edit-tracking"
+                                                data-order-id="<?= $oid ?>"
+                                                data-order-number="<?= View::e($orderNum) ?>"
+                                                data-courier="<?= View::e($courierName) ?>"
+                                                data-tracking="<?= View::e($trackingCode) ?>"
+                                                title="Assign Courier & Tracking ID"
+                                            >
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <!-- Action 4: Delete Icon (Soft-delete frontend only) -->
+                                        <button
+                                            type="button"
+                                            class="action-icon-btn btn-delete-row"
+                                            data-order-id="<?= $oid ?>"
+                                            data-order-number="<?= View::e($orderNum) ?>"
+                                            title="Delete Order (Hide from List)"
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        </button>
+                                    </div>
+                                </td>
+
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -369,38 +553,30 @@ $currentStatus = $filters['status'] ?? 'all';
 
         <!-- Pagination -->
         <?php if ($totalPages > 1): ?>
-            <div class="admin-pagination-bar">
-                <span class="pagination-info">
-                    Showing <strong><?= count($orders) ?></strong> of <strong><?= $total ?></strong> orders (Page <?= $currentPage ?> of <?= $totalPages ?>)
-                </span>
-                <div class="pagination-links">
+            <div class="orders-pagination-bar">
+                <div class="pg-info-text">
+                    Showing <strong><?= count($orders) ?></strong> of <strong><?= $total ?></strong> orders
+                    &middot; Page <?= $currentPage ?> of <?= $totalPages ?>
+                </div>
+                <div class="pg-controls-box">
                     <?php
                     $navParams = $filters;
-                    if ($currentPage > 1):
-                        $navParams['page'] = $currentPage - 1;
+                    unset($navParams['page']);
+                    $qBase = http_build_query(array_filter($navParams));
+                    $baseUrl = url('/admin/orders') . '?' . ($qBase ? $qBase . '&' : '');
                     ?>
-                        <a href="/admin/orders?<?= http_build_query(array_filter($navParams)) ?>" class="page-link prev-link">Previous</a>
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $baseUrl ?>page=<?= $currentPage - 1 ?>" class="pg-btn">&laquo; Prev</a>
                     <?php endif; ?>
-
                     <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                         <?php if ($p === 1 || $p === $totalPages || abs($p - $currentPage) <= 2): ?>
-                            <?php
-                            $navParams['page'] = $p;
-                            $isCurrent = $p === $currentPage;
-                            ?>
-                            <a href="/admin/orders?<?= http_build_query(array_filter($navParams)) ?>" class="page-link <?= $isCurrent ? 'active' : '' ?>">
-                                <?= $p ?>
-                            </a>
+                            <a href="<?= $baseUrl ?>page=<?= $p ?>" class="pg-btn <?= $p === $currentPage ? 'pg-btn-active' : '' ?>"><?= $p ?></a>
                         <?php elseif (abs($p - $currentPage) === 3): ?>
-                            <span class="page-ellipsis">...</span>
+                            <span class="pg-dots">&hellip;</span>
                         <?php endif; ?>
                     <?php endfor; ?>
-
                     <?php if ($currentPage < $totalPages): ?>
-                        <?php
-                        $navParams['page'] = $currentPage + 1;
-                        ?>
-                        <a href="/admin/orders?<?= http_build_query(array_filter($navParams)) ?>" class="page-link next-link">Next</a>
+                        <a href="<?= $baseUrl ?>page=<?= $currentPage + 1 ?>" class="pg-btn">Next &raquo;</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -408,3 +584,1732 @@ $currentStatus = $filters['status'] ?? 'all';
     </div>
 
 </div>
+
+<!-- ========================================== -->
+<!-- MODAL 1: INVOICE QUICK PREVIEW MODAL      -->
+<!-- ========================================== -->
+<div id="invoice-modal-overlay" class="modal-backdrop-layer" style="display: none;">
+    <div class="modal-dialog-box invoice-modal-dialog">
+        <div class="modal-dialog-head">
+            <div class="modal-head-title-wrap">
+                <div class="modal-icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <div>
+                    <h3 class="modal-title" id="inv-modal-order-number">Order Invoice</h3>
+                    <p class="modal-subtitle">Official verified tax invoice preview</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="btn-close-inv-modal">&times;</button>
+        </div>
+
+        <div class="modal-dialog-body" id="invoice-modal-content-area">
+            <div class="modal-loading-state">
+                <div class="spinner-circle"></div>
+                <p>Loading invoice data...</p>
+            </div>
+        </div>
+
+        <div class="modal-dialog-footer">
+            <button type="button" class="btn-modal-secondary" id="btn-dismiss-inv-modal">Close</button>
+            <a href="#" target="_blank" class="btn-modal-primary" id="btn-print-from-modal">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print / Download Invoice
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL 2: COURIER & TRACKING ENTRY MODAL    -->
+<!-- ========================================== -->
+<div id="tracking-modal-overlay" class="modal-backdrop-layer" style="display: none;">
+    <div class="modal-dialog-box tracking-modal-dialog">
+        <div class="modal-dialog-head">
+            <div class="modal-head-title-wrap">
+                <div class="modal-icon-badge icon-badge-info">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <div>
+                    <h3 class="modal-title">Courier Tracking Information</h3>
+                    <p class="modal-subtitle" id="tracking-modal-order-tag">Update tracking for Order</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="btn-close-tracking-modal">&times;</button>
+        </div>
+
+        <form id="tracking-form-element">
+            <input type="hidden" id="track-order-id-input" value="">
+            <div class="modal-dialog-body">
+                <div class="form-group-field">
+                    <label class="form-label" for="track-courier-input">Courier Company Name</label>
+                    <input
+                        type="text"
+                        id="track-courier-input"
+                        class="form-text-input"
+                        placeholder="e.g. Steadfast Courier, Pathao, RedX, Sundarban"
+                        required
+                    >
+                    <div class="quick-courier-chips">
+                        <span class="chip-preset" data-preset="Steadfast Courier">Steadfast</span>
+                        <span class="chip-preset" data-preset="Pathao Courier">Pathao</span>
+                        <span class="chip-preset" data-preset="RedX Logistics">RedX</span>
+                        <span class="chip-preset" data-preset="Sundarban Courier">Sundarban</span>
+                        <span class="chip-preset" data-preset="Paperfly">Paperfly</span>
+                        <span class="chip-preset" data-preset="DHL Express">DHL</span>
+                    </div>
+                </div>
+
+                <div class="form-group-field">
+                    <label class="form-label" for="track-code-input">Tracking Code / Parcel ID</label>
+                    <input
+                        type="text"
+                        id="track-code-input"
+                        class="form-text-input"
+                        placeholder="e.g. ST-892415, TRK-0924019"
+                        required
+                    >
+                    <span class="form-help-hint">If left completely blank, the field will display as hyphen (-)</span>
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn-modal-secondary" id="btn-dismiss-tracking-modal">Cancel</button>
+                <button type="submit" class="btn-modal-primary" id="btn-save-tracking">Save Tracking Details</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL 3: DELETE ORDER CONFIRMATION MODAL   -->
+<!-- ========================================== -->
+<div id="delete-modal-overlay" class="modal-backdrop-layer" style="display: none;">
+    <div class="modal-dialog-box delete-modal-dialog">
+        <div class="modal-dialog-head">
+            <div class="modal-head-title-wrap">
+                <div class="modal-icon-badge icon-badge-danger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                    <h3 class="modal-title">Delete Order from View</h3>
+                    <p class="modal-subtitle">Confirm order removal</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="btn-close-delete-modal">&times;</button>
+        </div>
+
+        <div class="modal-dialog-body">
+            <p style="font-size: 13.5px; color: #334155; line-height: 1.6;">
+                Are you sure you want to remove <strong id="delete-modal-order-number">this order</strong> from the active orders list?
+            </p>
+            <div class="delete-disclaimer-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span><strong>Real-World Safe Delete:</strong> The order will be immediately hidden from your admin dashboard views, while preserving financial records in the database for auditing and tax compliance.</span>
+            </div>
+        </div>
+
+        <div class="modal-dialog-footer">
+            <button type="button" class="btn-modal-secondary" id="btn-dismiss-delete-modal">Cancel</button>
+            <button type="button" class="btn-modal-danger" id="btn-confirm-delete-action">Yes, Remove Order</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- FLOATING TOAST NOTIFICATION               -->
+<!-- ========================================== -->
+<div id="admin-toast-container" class="toast-stack-container"></div>
+
+<!-- ========================================== -->
+<!-- STYLING SYSTEM (Ultra-Modern, Clean & Fast) -->
+<!-- ========================================== -->
+<style>
+.orders-revamp-page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 8px 0 40px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Page Header */
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+.title-with-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+.main-page-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.count-bubble {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+.main-page-desc {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+
+/* Flash alerts */
+.alert-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    margin-bottom: 20px;
+}
+.alert-box-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+.alert-box-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+
+/* 9 Top Status Cards Grid */
+.top-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.top-stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: default;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.top-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    border-color: #CBD5E1;
+}
+.card-current-active {
+    border-color: #2563EB !important;
+    background: #F8FAFC !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+}
+
+.card-icon-bubble {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Card Themes */
+.card-total .card-icon-bubble { background: #EFF6FF; color: #2563EB; }
+.card-confirmed .card-icon-bubble { background: #ECFDF5; color: #059669; }
+.card-processing .card-icon-bubble { background: #F3E8FF; color: #9333EA; }
+.card-shipped .card-icon-bubble { background: #F0F9FF; color: #0284C7; }
+.card-delivered .card-icon-bubble { background: #ECFDF5; color: #047857; }
+.card-cancelled .card-icon-bubble { background: #FFF1F2; color: #E11D48; }
+.card-returned .card-icon-bubble { background: #FFF7ED; color: #EA580C; }
+.card-refunded .card-icon-bubble { background: #F5F3FF; color: #7C3AED; }
+.card-failed .card-icon-bubble { background: #FEF2F2; color: #DC2626; }
+
+.card-content-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.card-heading-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+.card-metric-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+.card-caption-sub {
+    font-size: 11.5px;
+    color: #94A3B8;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 9 Tabs Scroll Bar */
+.tabs-scroll-wrapper {
+    margin-bottom: 18px;
+    border-bottom: 1px solid #E2E8F0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+.nav-tabs-bar {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 8px;
+    min-width: max-content;
+}
+.status-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748B;
+    text-decoration: none;
+    background: transparent;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+}
+.status-tab-btn:hover {
+    color: #0F172A;
+    background: #F1F5F9;
+}
+.tab-btn-active {
+    color: #2563EB !important;
+    background: #EFF6FF !important;
+    border-color: #BFDBFE !important;
+    font-weight: 700 !important;
+}
+.tab-btn-badge {
+    background: #E2E8F0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    transition: all 0.15s;
+}
+.tab-btn-active .tab-btn-badge {
+    background: #2563EB;
+    color: #FFFFFF;
+}
+
+/* Filter Card & Controls */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 220px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: liveSearchSpin 0.6s linear infinite;
+    pointer-events: none;
+}
+@keyframes liveSearchSpin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    flex: 1;
+    min-width: 125px;
+    padding: 7.5px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.filter-select:focus {
+    border-color: #2563EB;
+}
+.select-narrow {
+    min-width: 110px;
+}
+.filter-date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.filter-date {
+    padding: 6.5px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-date:focus {
+    border-color: #2563EB;
+}
+.date-sep {
+    color: #94A3B8;
+    font-size: 12px;
+}
+.btn-filter {
+    padding: 7.5px 16px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-filter:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 6px 4px;
+    transition: color 0.15s;
+}
+.btn-reset:hover {
+    color: #0F172A;
+    text-decoration: underline;
+}
+
+/* Table Container */
+.table-container-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+}
+.table-responsive-box {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.orders-master-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+.orders-master-table thead th {
+    background: #F8FAFC;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 14px;
+    border-bottom: 1px solid #E2E8F0;
+    white-space: nowrap;
+}
+.orders-master-table tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.12s ease;
+}
+.orders-master-table tbody tr:hover {
+    background: #F8FAFC;
+}
+.orders-master-table td {
+    padding: 14px;
+    vertical-align: middle;
+}
+
+/* Order ID Cell */
+.order-id-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.order-number-link {
+    font-family: monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2563EB;
+    text-decoration: none;
+}
+.order-number-link:hover { text-decoration: underline; }
+.order-num-hint {
+    font-size: 10.5px;
+    color: #94A3B8;
+}
+
+/* Tracking Cell */
+.tracking-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    color: #0369A1;
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hyphen-empty {
+    color: #94A3B8;
+    font-size: 16px;
+    font-weight: 700;
+    padding-left: 6px;
+}
+
+/* Customer Column */
+.customer-info-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.customer-full-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+}
+.customer-sub-meta {
+    font-size: 11px;
+    color: #64748B;
+    white-space: nowrap;
+}
+
+/* Address Column */
+.address-info-box {
+    max-width: 220px;
+}
+.address-line-text {
+    font-size: 12px;
+    color: #475569;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+}
+
+/* Products Column */
+.products-names-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-width: 240px;
+}
+.product-item-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #1E293B;
+}
+.item-bullet { color: #94A3B8; font-size: 11px; }
+.item-name-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+.item-qty-tag {
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.more-items-tag {
+    font-size: 11px;
+    color: #2563EB;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+/* Total Column */
+.total-count-pill {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    color: #334155;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+.qty-subtext { font-size: 10px; color: #64748B; }
+
+/* Price Column */
+.order-price-val {
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F172A;
+}
+
+/* Payment Chips */
+.payment-badges-wrap { display: flex; flex-direction: column; gap: 4px; }
+.pay-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    width: fit-content;
+    white-space: nowrap;
+}
+.chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.pay-chip-paid { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.pay-chip-paid .chip-dot { background: #059669; }
+
+.pay-chip-cod-unpaid { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.pay-chip-cod-unpaid .chip-dot { background: #D97706; }
+
+.pay-chip-unpaid { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+.pay-chip-unpaid .chip-dot { background: #B45309; }
+
+.pay-chip-failed { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.pay-chip-failed .chip-dot { background: #DC2626; }
+
+.pay-chip-refunded { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; }
+.pay-chip-refunded .chip-dot { background: #7C3AED; }
+
+/* Failure reason pill */
+.failure-reason-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #DC2626;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 5px;
+}
+
+/* Date */
+.order-date-text {
+    font-size: 12px;
+    color: #64748B;
+    white-space: nowrap;
+}
+
+/* Lifecycle Dropdowns & Status Badges */
+.status-lifecycle-dropdown {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.status-confirmed-select { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; }
+.status-processing-select { background: #F3E8FF; border: 1px solid #E9D5FF; color: #7E22CE; }
+.status-shipped-select { background: #F0F9FF; border: 1px solid #BAE6FD; color: #0284C7; }
+.status-delivered-select { background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; }
+.status-returned-select { background: #FFF7ED; border: 1px solid #FED7AA; color: #C2410C; }
+
+.status-static-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.badge-confirmed  { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.badge-processing { background: #F3E8FF; color: #9333EA; border: 1px solid #E9D5FF; }
+.badge-shipped    { background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; }
+.badge-delivered  { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.badge-cancelled  { background: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; }
+.badge-returned   { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
+.badge-refunded   { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; }
+.badge-failed     { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.badge-pending    { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+
+/* Actions Group */
+.actions-icon-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+}
+.action-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.action-icon-btn:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+    border-color: #94A3B8;
+}
+.btn-open-invoice:hover { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+.btn-print-invoice:hover { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+.btn-edit-tracking:hover { background: #F0F9FF; color: #0284C7; border-color: #BAE6FD; }
+.btn-delete-row:hover { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+
+/* Empty Table State */
+.empty-state-cell {
+    padding: 60px 20px;
+    text-align: center;
+}
+.empty-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 360px;
+    margin: 0 auto;
+}
+.empty-icon-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.empty-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+}
+.empty-subtext {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.btn-clear-table-filters {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.btn-clear-table-filters:hover { background: #F8FAFC; color: #0F172A; }
+
+/* Pagination footer */
+.orders-pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-top: 1px solid #E2E8F0;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.pg-info-text { font-size: 12.5px; color: #64748B; }
+.pg-info-text strong { color: #0F172A; }
+.pg-controls-box { display: flex; align-items: center; gap: 5px; }
+.pg-btn {
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    transition: all 0.12s;
+}
+.pg-btn:hover { background: #F8FAFC; color: #0F172A; border-color: #CBD5E1; }
+.pg-btn-active { background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important; }
+.pg-dots { padding: 0 4px; color: #94A3B8; font-size: 12px; }
+
+/* ========================================== */
+/* MODALS BASE STYLES                         */
+/* ========================================== */
+.modal-backdrop-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeInModal 0.15s ease-out;
+}
+@keyframes fadeInModal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-dialog-box {
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.2);
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUpModal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUpModal {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.invoice-modal-dialog { max-width: 760px; }
+.tracking-modal-dialog { max-width: 480px; }
+.delete-modal-dialog { max-width: 440px; }
+
+.modal-dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #E2E8F0;
+}
+.modal-head-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.modal-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #EFF6FF;
+    color: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-badge-info { background: #F0F9FF; color: #0284C7; }
+.icon-badge-danger { background: #FEF2F2; color: #DC2626; }
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+.modal-subtitle {
+    font-size: 12px;
+    color: #64748B;
+    margin: 0;
+}
+.btn-close-modal {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    color: #94A3B8;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+.btn-close-modal:hover { color: #0F172A; }
+
+.modal-dialog-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+}
+.modal-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+}
+
+.btn-modal-secondary {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-modal-secondary:hover { background: #F1F5F9; color: #0F172A; }
+
+.btn-modal-primary {
+    background: #2563EB;
+    border: 1px solid #2563EB;
+    color: #FFFFFF;
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+}
+.btn-modal-primary:hover { background: #1D4ED8; }
+
+.btn-modal-danger {
+    background: #DC2626;
+    border: 1px solid #DC2626;
+    color: #FFFFFF;
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-modal-danger:hover { background: #B91C1C; }
+
+/* Form inputs in tracking modal */
+.form-group-field {
+    margin-bottom: 16px;
+}
+.form-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+}
+.form-text-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #0F172A;
+    outline: none;
+    transition: border 0.15s;
+}
+.form-text-input:focus { border-color: #2563EB; }
+.form-help-hint {
+    display: block;
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 4px;
+}
+.quick-courier-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+.chip-preset {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.12s;
+}
+.chip-preset:hover {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #2563EB;
+}
+
+/* Delete disclaimer box */
+.delete-disclaimer-box {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #1E3A8A;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-top: 14px;
+    line-height: 1.5;
+}
+
+/* Loading state */
+.modal-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    gap: 12px;
+    color: #64748B;
+    font-size: 13px;
+}
+.spinner-circle {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #E2E8F0;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast Container */
+.toast-stack-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+.toast-item {
+    pointer-events: auto;
+    background: #0F172A;
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.2s, transform 0.2s;
+}
+.toast-item-success { border-left: 4px solid #10B981; }
+.toast-item-error   { border-left: 4px solid #EF4444; }
+@keyframes toastIn {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Row exit animation on delete / status transition */
+.row-fade-out {
+    opacity: 0;
+    transform: translateX(20px);
+    transition: all 0.25s ease-out;
+}
+</style>
+
+<!-- ========================================== -->
+<!-- JAVASCRIPT LOGIC                           -->
+<!-- ========================================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const baseUrl = window.TechStoreBaseUrl || '';
+    let activeDeleteOrderId = null;
+
+    // Toast Dispatcher
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('admin-toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = `toast-item toast-item-${type}`;
+        
+        const iconSvg = type === 'success'
+            ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+            : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+
+        toast.innerHTML = `${iconSvg} <span>${message}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            setTimeout(() => toast.remove(), 250);
+        }, 3200);
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+        const m = document.getElementById(id);
+        if (m) m.style.display = 'flex';
+    }
+    function closeModal(id) {
+        const m = document.getElementById(id);
+        if (m) m.style.display = 'none';
+    }
+
+    // Close on backdrop click
+    document.querySelectorAll('.modal-backdrop-layer').forEach(layer => {
+        layer.addEventListener('click', function (e) {
+            if (e.target === layer) layer.style.display = 'none';
+        });
+    });
+
+    // Close buttons
+    document.getElementById('btn-close-inv-modal')?.addEventListener('click', () => closeModal('invoice-modal-overlay'));
+    document.getElementById('btn-dismiss-inv-modal')?.addEventListener('click', () => closeModal('invoice-modal-overlay'));
+    document.getElementById('btn-close-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
+    document.getElementById('btn-dismiss-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
+    document.getElementById('btn-close-delete-modal')?.addEventListener('click', () => closeModal('delete-modal-overlay'));
+    document.getElementById('btn-dismiss-delete-modal')?.addEventListener('click', () => closeModal('delete-modal-overlay'));
+
+    // ==============================================
+    // TABLE ACTIONS BINDER (Called on load & post-AJAX)
+    // ==============================================
+    function bindTableActions() {
+        // 1. STATUS LIFECYCLE DROPDOWN TRANSITIONS (AJAX)
+        document.querySelectorAll('.status-lifecycle-dropdown').forEach(select => {
+        select.addEventListener('change', async function () {
+            const orderId = this.dataset.orderId;
+            const currentStatus = this.dataset.current;
+            const targetStatus = this.value;
+
+            if (targetStatus === currentStatus) return;
+
+            const confirmMsg = `Move order #${orderId} from ${currentStatus} to ${targetStatus}?`;
+            if (!confirm(confirmMsg)) {
+                this.value = currentStatus;
+                return;
+            }
+
+            try {
+                this.disabled = true;
+                const response = await fetch(`${baseUrl}/admin/orders/${orderId}/status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: new URLSearchParams({
+                        '_csrf_token': csrfToken,
+                        'order_id': orderId,
+                        'order_status': targetStatus,
+                        'status_notes': `Status transitioned to ${targetStatus} from admin orders dashboard`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Order status updated to ${targetStatus.toUpperCase()}`, 'success');
+
+                    // Smoothly remove row from current tab view if it's filtered
+                    const currentTabFilter = '<?= $currentStatus ?>';
+                    const row = document.getElementById(`order-row-${orderId}`);
+                    if (row && currentTabFilter !== 'all') {
+                        row.classList.add('row-fade-out');
+                        setTimeout(() => {
+                            row.remove();
+                            // Update tab counts
+                            const curTabBadge = document.getElementById(`tab-badge-${currentTabFilter}`);
+                            if (curTabBadge) {
+                                const currentCount = parseInt(curTabBadge.textContent) || 0;
+                                curTabBadge.textContent = Math.max(0, currentCount - 1);
+                            }
+                            const tgtTabBadge = document.getElementById(`tab-badge-${targetStatus}`);
+                            if (tgtTabBadge) {
+                                const tgtCount = parseInt(tgtTabBadge.textContent) || 0;
+                                tgtTabBadge.textContent = tgtCount + 1;
+                            }
+                        }, 250);
+                    }
+                } else {
+                    showToast(data.message || 'Failed to update order status.', 'error');
+                    this.value = currentStatus;
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error while updating status.', 'error');
+                this.value = currentStatus;
+            } finally {
+                this.disabled = false;
+            }
+        });
+    });
+
+    // ==============================================
+    // 2. EYE ICON: QUICK INVOICE PREVIEW MODAL
+    // ==============================================
+    document.querySelectorAll('.btn-open-invoice').forEach(btn => {
+        btn.addEventListener('click', async function () {
+            const orderId = this.dataset.orderId;
+            const contentArea = document.getElementById('invoice-modal-content-area');
+            const titleEl = document.getElementById('inv-modal-order-number');
+            const printBtn = document.getElementById('btn-print-from-modal');
+
+            if (printBtn) {
+                printBtn.href = `${baseUrl}/admin/orders/${orderId}/invoice?print=1`;
+            }
+
+            contentArea.innerHTML = `
+                <div class="modal-loading-state">
+                    <div class="spinner-circle"></div>
+                    <p>Loading invoice details...</p>
+                </div>
+            `;
+            openModal('invoice-modal-overlay');
+
+            try {
+                const response = await fetch(`${baseUrl}/admin/orders/${orderId}/invoice-data`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.order) {
+                    const ord = data.order;
+                    titleEl.textContent = `Invoice #${ord.order_number || ord.id}`;
+
+                    let itemsRowsHtml = '';
+                    if (ord.items && ord.items.length > 0) {
+                        ord.items.forEach((it, idx) => {
+                            const lineTotal = (parseFloat(it.price) * parseInt(it.quantity)).toFixed(2);
+                            itemsRowsHtml += `
+                                <tr style="border-bottom: 1px solid #F1F5F9; font-size: 13px;">
+                                    <td style="padding: 10px 8px; color: #94A3B8; text-align: center;">${idx + 1}</td>
+                                    <td style="padding: 10px 8px;">
+                                        <strong>${escapeHtml(it.product_name)}</strong>
+                                        ${it.sku ? `<div style="font-size: 11px; color: #64748B; font-family: monospace;">SKU: ${escapeHtml(it.sku)}</div>` : ''}
+                                    </td>
+                                    <td style="padding: 10px 8px; text-align: center;">${it.quantity}</td>
+                                    <td style="padding: 10px 8px; text-align: right; font-family: monospace;">৳${parseFloat(it.price).toFixed(2)}</td>
+                                    <td style="padding: 10px 8px; text-align: right; font-weight: 700; font-family: monospace;">৳${lineTotal}</td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        itemsRowsHtml = `<tr><td colspan="5" style="text-align: center; color: #94A3B8; padding: 16px;">No items recorded.</td></tr>`;
+                    }
+
+                    const subtotal = parseFloat(ord.subtotal || 0).toFixed(2);
+                    const discount = parseFloat(ord.discount_amount || 0).toFixed(2);
+                    const shipping = parseFloat(ord.shipping_cost || 0).toFixed(2);
+                    const total = parseFloat(ord.total_amount || 0).toFixed(2);
+
+                    contentArea.innerHTML = `
+                        <div style="font-size: 13px; color: #1E293B;">
+                            <!-- Header Grid -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                                <div>
+                                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Customer & Delivery</span>
+                                    <div style="font-weight: 700; font-size: 14px; margin-top: 4px;">${escapeHtml(ord.customer_name || 'Customer')}</div>
+                                    <div style="font-size: 12px; color: #475569; margin-top: 2px;">
+                                        📞 ${escapeHtml(ord.customer_phone || 'N/A')}<br>
+                                        📍 ${escapeHtml(ord.shipping_address || '')}, ${escapeHtml(ord.shipping_district || 'Dhaka')}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;">Order & Logistics</span>
+                                    <div style="font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.6;">
+                                        <strong>Date:</strong> ${escapeHtml(ord.placed_at || ord.created_at || '')}<br>
+                                        <strong>Payment:</strong> <span style="text-transform: uppercase; font-weight: 700;">${escapeHtml(ord.payment_method || 'Online')} (${escapeHtml(ord.payment_status || 'Pending')})</span><br>
+                                        <strong>Courier:</strong> ${escapeHtml(ord.courier_name || '-')} ${ord.tracking_code ? `(${escapeHtml(ord.tracking_code)})` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Items Table -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid #E2E8F0; text-align: left; font-size: 11.5px; text-transform: uppercase; color: #64748B;">
+                                        <th style="padding: 8px; text-align: center; width: 36px;">#</th>
+                                        <th style="padding: 8px;">Product</th>
+                                        <th style="padding: 8px; text-align: center; width: 60px;">Qty</th>
+                                        <th style="padding: 8px; text-align: right; width: 100px;">Price</th>
+                                        <th style="padding: 8px; text-align: right; width: 110px;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${itemsRowsHtml}
+                                </tbody>
+                            </table>
+
+                            <!-- Summary -->
+                            <div style="display: flex; justify-content: flex-end;">
+                                <table style="width: 260px; font-size: 13px; line-height: 1.8;">
+                                    <tr>
+                                        <td style="color: #64748B;">Subtotal:</td>
+                                        <td style="text-align: right; font-family: monospace;">৳${subtotal}</td>
+                                    </tr>
+                                    ${parseFloat(discount) > 0 ? `
+                                        <tr>
+                                            <td style="color: #059669;">Discount:</td>
+                                            <td style="text-align: right; color: #059669; font-family: monospace;">-৳${discount}</td>
+                                        </tr>
+                                    ` : ''}
+                                    <tr>
+                                        <td style="color: #64748B;">Delivery Fee:</td>
+                                        <td style="text-align: right; font-family: monospace;">৳${shipping}</td>
+                                    </tr>
+                                    <tr style="border-top: 2px solid #E2E8F0; font-weight: 800; font-size: 15px;">
+                                        <td style="padding-top: 6px;">Grand Total:</td>
+                                        <td style="padding-top: 6px; text-align: right; color: #2563EB; font-family: monospace;">৳${total}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contentArea.innerHTML = `<p style="color: #DC2626; text-align: center; padding: 20px;">Failed to load order invoice details.</p>`;
+                }
+            } catch (err) {
+                console.error(err);
+                contentArea.innerHTML = `<p style="color: #DC2626; text-align: center; padding: 20px;">Network error loading invoice data.</p>`;
+            }
+        });
+    });
+
+    // ==============================================
+    // 3. EDIT COURIER TRACKING MODAL
+    // ==============================================
+    document.querySelectorAll('.btn-edit-tracking').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const orderId = this.dataset.orderId;
+            const orderNum = this.dataset.orderNumber;
+            const courier = this.dataset.courier || '';
+            const tracking = this.dataset.tracking || '';
+
+            document.getElementById('track-order-id-input').value = orderId;
+            document.getElementById('track-courier-input').value = courier;
+            document.getElementById('track-code-input').value = tracking;
+            document.getElementById('tracking-modal-order-tag').textContent = `Order #${orderNum}`;
+
+            openModal('tracking-modal-overlay');
+        });
+    });
+
+    // 4. Soft Delete Row Buttons
+    document.querySelectorAll('.btn-delete-row').forEach(btn => {
+        btn.onclick = function () {
+            activeDeleteOrderId = this.dataset.orderId;
+            const orderNum = this.dataset.orderNumber;
+            document.getElementById('delete-modal-order-number').textContent = `Order #${orderNum}`;
+            openModal('delete-modal-overlay');
+        };
+    });
+
+    // 5. Pagination AJAX links
+    document.querySelectorAll('#orders-table-container .orders-pagination-bar a').forEach(a => {
+        a.onclick = function (e) {
+            e.preventDefault();
+            performLiveFilter(this.href);
+        };
+    });
+}
+
+    // Quick Courier Chip Clicks
+    document.querySelectorAll('.chip-preset').forEach(chip => {
+        chip.addEventListener('click', function () {
+            document.getElementById('track-courier-input').value = this.dataset.preset;
+        });
+    });
+
+    // Save Tracking Form Submit
+    document.getElementById('tracking-form-element')?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const orderId = document.getElementById('track-order-id-input').value;
+        const courierName = document.getElementById('track-courier-input').value.trim();
+        const trackingCode = document.getElementById('track-code-input').value.trim();
+        const saveBtn = document.getElementById('btn-save-tracking');
+
+        try {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            const response = await fetch(`${baseUrl}/admin/orders/${orderId}/tracking`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: new URLSearchParams({
+                    '_csrf_token': csrfToken,
+                    'order_id': orderId,
+                    'courier_name': courierName,
+                    'tracking_code': trackingCode
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showToast('Tracking details updated successfully!', 'success');
+                closeModal('tracking-modal-overlay');
+
+                // Update row in-place
+                const trackingCell = document.getElementById(`tracking-cell-${orderId}`);
+                if (trackingCell) {
+                    if (data.display_tracking && data.display_tracking !== '-') {
+                        trackingCell.innerHTML = `
+                            <div class="tracking-badge-pill" title="Courier Tracking">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                <span><strong>${escapeHtml(courierName)}:</strong> ${escapeHtml(trackingCode)}</span>
+                            </div>
+                        `;
+                    } else {
+                        trackingCell.innerHTML = `<span class="hyphen-empty">-</span>`;
+                    }
+                }
+
+                // Update edit button dataset
+                const editBtn = document.querySelector(`.btn-edit-tracking[data-order-id="${orderId}"]`);
+                if (editBtn) {
+                    editBtn.dataset.courier = courierName;
+                    editBtn.dataset.tracking = trackingCode;
+                }
+            } else {
+                showToast(data.message || 'Failed to update tracking.', 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Network error while saving tracking.', 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Tracking Details';
+        }
+    });
+
+    // ==============================================
+    // 4. CONFIRM SOFT DELETE MODAL ACTION
+    // ==============================================
+
+    document.getElementById('btn-confirm-delete-action')?.addEventListener('click', async function () {
+        if (!activeDeleteOrderId) return;
+        const deleteBtn = this;
+
+        try {
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = 'Removing...';
+
+            const response = await fetch(`${baseUrl}/admin/orders/${activeDeleteOrderId}/delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: new URLSearchParams({
+                    '_csrf_token': csrfToken,
+                    'order_id': activeDeleteOrderId
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showToast('Order removed from display successfully.', 'success');
+                closeModal('delete-modal-overlay');
+
+                // Animate row out
+                const row = document.getElementById(`order-row-${activeDeleteOrderId}`);
+                if (row) {
+                    row.classList.add('row-fade-out');
+                    setTimeout(() => {
+                        row.remove();
+                        // Decrement current tab badge and total bubble
+                        const curTab = '<?= $currentStatus ?>';
+                        const curTabBadge = document.getElementById(`tab-badge-${curTab}`);
+                        if (curTabBadge) {
+                            const cnt = parseInt(curTabBadge.textContent) || 0;
+                            curTabBadge.textContent = Math.max(0, cnt - 1);
+                        }
+                        const totalBubble = document.getElementById('header-total-bubble');
+                        if (totalBubble) {
+                            const totalNum = parseInt(totalBubble.textContent) || 0;
+                            totalBubble.textContent = `${Math.max(0, totalNum - 1)} Total`;
+                        }
+                    }, 250);
+                }
+            } else {
+                showToast(data.message || 'Failed to remove order.', 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Network error while removing order.', 'error');
+        } finally {
+            deleteBtn.disabled = false;
+            deleteBtn.textContent = 'Yes, Remove Order';
+            activeDeleteOrderId = null;
+        }
+    });
+
+    // ==============================================
+    // 5. LIVE AJAX FILTERING ENGINE (ZERO RELOAD / NEVER UNFOCUS)
+    // ==============================================
+    const filterForm = document.getElementById('admin-orders-filter-form');
+    const searchInput = document.getElementById('order-search-input');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const liveIndicator = document.getElementById('search-live-indicator');
+    const tableContainer = document.getElementById('orders-table-container');
+    const resetBtn = document.querySelector('.btn-reset');
+
+    let searchTimer = null;
+    let abortCtrl = null;
+
+    function updateClearButton() {
+        if (clearBtn && searchInput) {
+            clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
+        }
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!filterForm || !tableContainer) return;
+
+        if (!targetUrl) {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams();
+            for (const [key, val] of formData.entries()) {
+                const sVal = String(val).trim();
+                if (sVal !== '' && sVal !== 'all') {
+                    params.append(key, sVal);
+                }
+            }
+            targetUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            const newTable = doc.getElementById('orders-table-container');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Header Total Bubble & Tab Badges
+            const newTotalBubble = doc.getElementById('header-total-bubble');
+            const curTotalBubble = document.getElementById('header-total-bubble');
+            if (newTotalBubble && curTotalBubble) {
+                curTotalBubble.innerHTML = newTotalBubble.innerHTML;
+            }
+
+            doc.querySelectorAll('.tab-btn-badge').forEach(newBadge => {
+                const id = newBadge.id;
+                if (id) {
+                    const existingBadge = document.getElementById(id);
+                    if (existingBadge) existingBadge.textContent = newBadge.textContent;
+                }
+            });
+
+            // 3. Update Reset Button visibility
+            let hasFilters = false;
+            const checkData = new FormData(filterForm);
+            for (const [k, v] of checkData.entries()) {
+                if (k === 'status') continue;
+                const sv = String(v).trim();
+                if (sv !== '' && sv !== 'all') {
+                    hasFilters = true;
+                    break;
+                }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 4. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+
+            // 5. Re-bind action handlers for newly rendered table rows
+            bindTableActions();
+        })
+        .catch(err => {
+            if (err.name !== 'AbortError') {
+                console.error('Orders filter error:', err);
+            }
+        })
+        .finally(() => {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener: typing live filters instantly while maintaining full focus
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                performLiveFilter();
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            performLiveFilter();
+        });
+    }
+
+    // Dropdown filters (Payment Method, Payment Status, Dates)
+    filterForm?.querySelectorAll('select, input[type="date"]').forEach(elem => {
+        elem.addEventListener('change', function () {
+            performLiveFilter();
+        });
+    });
+
+    // Form submit prevention (triggers live filter instead)
+    filterForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
+    // Initial binding
+    bindTableActions();
+    updateClearButton();
+
+    // Helper: Escape HTML strings
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+});
+</script>

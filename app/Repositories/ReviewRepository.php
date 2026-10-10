@@ -171,20 +171,180 @@ class ReviewRepository extends BaseRepository
      */
     public function isCustomerEligible(int $userId, int $productId): bool
     {
-        if ($userId <= 0 || $productId <= 0) {
-            return false;
+        $eligibility = $this->getReviewEligibility($userId, $productId);
+        return $eligibility['can_review'] === true;
+    }
+
+    /**
+     * Comprehensive Review Eligibility Assessment.
+     * Evaluates whether a customer can review a product based on strict business rules:
+     * 1. Must be authenticated.
+     * 2. Must not have already reviewed the product.
+     * 3. Must have ordered the product.
+     * 4. The order must be delivered.
+     * 5. The product/order must NOT have been returned or refunded.
+     *
+     * @param int $userId
+     * @param int $productId
+     * @return array{can_review: bool, status: string, message: string, order_number: ?string, review?: ?array}
+     */
+    public function getReviewEligibility(int $userId, int $productId): array
+    {
+        // 1. Authentication check
+        if ($userId <= 0) {
+            return [
+                'can_review' => false,
+                'status' => 'not_logged_in',
+                'message' => 'Please log in to your account to review this product. Only verified buyers can submit reviews.',
+                'order_number' => null,
+            ];
+        }
+
+        if ($productId <= 0) {
+            return [
+                'can_review' => false,
+                'status' => 'invalid_product',
+                'message' => 'Invalid product specified.',
+                'order_number' => null,
+            ];
         }
 
         $db = $this->getConnection();
-        $stmt = $db->prepare("
-            SELECT COUNT(*) FROM `orders` o
+
+        // 2. Check if user has already submitted a review for this product
+        $revStmt = $db->prepare("SELECT id, rating, title, comment, status, created_at FROM `{$this->table}` WHERE `user_id` = :uid AND `product_id` = :pid LIMIT 1");
+        $revStmt->execute(['uid' => $userId, 'pid' => $productId]);
+        $existingReview = $revStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($existingReview) {
+            return [
+                'can_review' => false,
+                'status' => 'already_reviewed',
+                'message' => 'You have already submitted a review for this product.',
+                'order_number' => null,
+                'review' => $existingReview,
+            ];
+        }
+
+        // 3. Find all orders by this user containing this product
+        $orderSql = "
+            SELECT o.id, o.order_number, o.order_status, o.created_at, oi.id AS order_item_id
+            FROM `orders` o
             JOIN `order_items` oi ON o.id = oi.order_id
-            WHERE o.user_id = :uid
-              AND oi.product_id = :pid
-              AND o.order_status = 'delivered'
-        ");
+            WHERE o.user_id = :uid AND oi.product_id = :pid
+            ORDER BY o.id DESC
+        ";
+        $stmt = $db->prepare($orderSql);
         $stmt->execute(['uid' => $userId, 'pid' => $productId]);
-        return ((int) $stmt->fetchColumn()) > 0;
+        $userProductOrders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Case A: User has never ordered this product
+        if (empty($userProductOrders)) {
+            return [
+                'can_review' => false,
+                'status' => 'not_purchased',
+                'message' => 'You have not purchased this product yet. Only customers who have ordered and received this item can write a review.',
+                'order_number' => null,
+            ];
+        }
+
+        // Filter out cancelled or failed orders for active check
+        $activeOrders = array_values(array_filter($userProductOrders, function ($o) {
+            return !in_array($o['order_status'], ['cancelled', 'failed'], true);
+        }));
+
+        if (empty($activeOrders)) {
+            return [
+                'can_review' => false,
+                'status' => 'not_purchased',
+                'message' => 'You have not purchased this product yet. Please place an order to review this product.',
+                'order_number' => null,
+            ];
+        }
+
+        // Check for delivered orders
+        $deliveredOrders = array_values(array_filter($activeOrders, function ($o) {
+            return $o['order_status'] === 'delivered';
+        }));
+
+        // Case B: User ordered, but no order has been delivered yet
+        if (empty($deliveredOrders)) {
+            $latestOrder = reset($activeOrders);
+            return [
+                'can_review' => false,
+                'status' => 'order_not_delivered',
+                'message' => 'Your order for this product is currently being processed or shipped. Please wait until your order is delivered to submit a review.',
+                'order_number' => $latestOrder['order_number'] ?? null,
+                'order_status' => $latestOrder['order_status'] ?? 'pending',
+            ];
+        }
+
+        // Case C: Check if ANY delivered order was kept (NOT returned)
+        $eligibleOrder = null;
+        $hasReturned = false;
+
+        foreach ($deliveredOrders as $delOrder) {
+            $orderId = (int) $delOrder['id'];
+            $orderItemId = (int) ($delOrder['order_item_id'] ?? 0);
+
+            // Check if order status is returned or refunded
+            if (in_array($delOrder['order_status'], ['returned', 'refunded'], true)) {
+                $hasReturned = true;
+                continue;
+            }
+
+            // Check return_requests table (if return was initiated/approved/refunded)
+            $retStmt = $db->prepare("
+                SELECT COUNT(*) FROM `return_requests` 
+                WHERE `user_id` = :uid 
+                  AND `order_id` = :oid 
+                  AND (`order_item_id` = :oiid OR `product_id` = :pid)
+                  AND `status` NOT IN ('rejected')
+            ");
+            $retStmt->execute([
+                'uid' => $userId,
+                'oid' => $orderId,
+                'oiid' => $orderItemId,
+                'pid' => $productId,
+            ]);
+            $returnCount = (int) $retStmt->fetchColumn();
+
+            if ($returnCount > 0) {
+                $hasReturned = true;
+                continue;
+            }
+
+            // Delivered and not returned!
+            $eligibleOrder = $delOrder;
+            break;
+        }
+
+        // Case D: All delivered orders for this product were returned
+        if (!$eligibleOrder && $hasReturned) {
+            return [
+                'can_review' => false,
+                'status' => 'returned',
+                'message' => 'This product was returned. In accordance with store policy, reviews cannot be submitted for returned items.',
+                'order_number' => $deliveredOrders[0]['order_number'] ?? null,
+            ];
+        }
+
+        // Case E: Eligible! Delivered and kept
+        if ($eligibleOrder) {
+            return [
+                'can_review' => true,
+                'status' => 'eligible',
+                'message' => 'You are verified to review this product.',
+                'order_number' => $eligibleOrder['order_number'] ?? null,
+            ];
+        }
+
+        return [
+            'can_review' => false,
+            'status' => 'order_not_delivered',
+            'message' => 'Please wait until your order is delivered to submit a review.',
+            'order_number' => $deliveredOrders[0]['order_number'] ?? null,
+        ];
     }
 
     /**
@@ -210,6 +370,30 @@ class ReviewRepository extends BaseRepository
     }
 
     /**
+     * Get the existing review of a specific customer for a product.
+     *
+     * @param int $userId
+     * @param int $productId
+     * @return array|null
+     */
+    public function getUserReviewForProduct(int $userId, int $productId): ?array
+    {
+        if ($userId <= 0 || $productId <= 0) {
+            return null;
+        }
+
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT * FROM `{$this->table}`
+            WHERE `user_id` = :uid AND `product_id` = :pid
+            LIMIT 1
+        ");
+        $stmt->execute(['uid' => $userId, 'pid' => $productId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
      * Get all reviews submitted by a specific customer.
      *
      * @param int $userId
@@ -231,7 +415,8 @@ class ReviewRepository extends BaseRepository
     }
 
     /**
-     * Get products from delivered orders that the customer has not yet reviewed.
+     * Get products from delivered orders that the customer has not yet reviewed,
+     * excluding any returned products or refunded orders.
      *
      * @param int $userId
      * @return array<array<string, mixed>>
@@ -248,13 +433,21 @@ class ReviewRepository extends BaseRepository
                 JOIN `products` p ON oi.product_id = p.id
                 WHERE o.user_id = :uid
                   AND o.order_status = 'delivered'
+                  AND o.order_status NOT IN ('returned', 'refunded')
+                  AND NOT EXISTS (
+                      SELECT 1 FROM `return_requests` rr 
+                      WHERE rr.user_id = :uid2 
+                        AND rr.order_id = o.id 
+                        AND (rr.product_id = p.id OR rr.order_item_id = oi.id)
+                        AND rr.status NOT IN ('rejected')
+                  )
                   AND p.id NOT IN (
-                      SELECT product_id FROM `{$this->table}` WHERE user_id = :uid2
+                      SELECT product_id FROM `{$this->table}` WHERE user_id = :uid3
                   )
                 ORDER BY o.id DESC";
 
         $stmt = $this->getConnection()->prepare($sql);
-        $stmt->execute(['uid' => $userId, 'uid2' => $userId]);
+        $stmt->execute(['uid' => $userId, 'uid2' => $userId, 'uid3' => $userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -407,7 +600,7 @@ class ReviewRepository extends BaseRepository
         };
 
         // 4. Total Count
-        $countSql = "SELECT COUNT(*) FROM `{$this->table}` r JOIN `products` p ON r.product_id = p.id WHERE {$whereSql}";
+        $countSql = "SELECT COUNT(*) FROM `{$this->table}` r LEFT JOIN `products` p ON r.product_id = p.id WHERE {$whereSql}";
         $countStmt = $db->prepare($countSql);
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
@@ -415,10 +608,12 @@ class ReviewRepository extends BaseRepository
         // 5. Paginated Review Data
         $dataSql = "
             SELECT r.*,
-                   p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail,
+                   COALESCE(p.name, 'Unknown / Deleted Product') AS product_name,
+                   COALESCE(p.slug, '') AS product_slug,
+                   p.thumbnail AS product_thumbnail,
                    u.email AS customer_email
             FROM `{$this->table}` r
-            JOIN `products` p ON r.product_id = p.id
+            LEFT JOIN `products` p ON r.product_id = p.id
             LEFT JOIN `users` u ON r.user_id = u.id
             WHERE {$whereSql}
             ORDER BY {$orderBy}

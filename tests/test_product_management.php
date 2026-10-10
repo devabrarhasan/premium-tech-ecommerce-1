@@ -155,6 +155,8 @@ $createPayload = [
     'low_stock_threshold' => 4,
     'status' => 'published',
     'is_featured' => 1,
+    'short_description' => 'Flagship laptop test short description',
+    'description' => 'Flagship laptop test big detailed description',
     'warranty' => '2 Years AppleCare+',
     'images' => [
         'https://example.com/laptop-1.jpg',
@@ -355,8 +357,13 @@ echo "  -> 51st active product successfully blocked: '{$attempt51['message']}'\n
 // Try creating an archived product (should be allowed because it doesn't count towards active limit)
 $archivedProdRes = $prodService->create([
     'name' => 'Test Product Archived Over Limit',
+    'category_id' => $categoryId,
     'price' => 299.00,
+    'short_description' => 'Archived test short',
+    'description' => 'Archived test detailed description',
+    'stock' => 10,
     'status' => 'archived',
+    'images' => ['https://example.com/archived.jpg'],
 ], $adminId);
 assert($archivedProdRes['success'] === true, 'Archived product creation must be allowed');
 $archivedId = (int) $archivedProdRes['data']['product']->id;
@@ -423,6 +430,10 @@ $storeReq = makeTestRequest('POST', '/admin/products', [
     'price' => 1299.00,
     'status' => 'draft',
     'category_id' => $categoryId,
+    'short_description' => 'Test router laptop pro short description',
+    'description' => 'Test router laptop pro detailed description',
+    'stock' => 10,
+    'images' => ['https://example.com/laptop-pro.jpg'],
 ], ['X-Requested-With' => 'XMLHttpRequest']);
 
 $storeResp = $prodController->store($storeReq);

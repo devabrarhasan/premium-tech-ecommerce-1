@@ -51,7 +51,7 @@ class ProductController extends Controller
 
         $listData = $this->productService->list($filters, $limit, $offset);
         $categories = $this->categoryService->list(['status' => 'active']);
-        $brands = $this->brandService->list(['status' => 'active']);
+        $brands = $this->brandService->getBrandsWithProducts();
 
         $totalPages = max(1, (int) ceil($listData['total'] / $limit));
 
@@ -60,6 +60,7 @@ class ProductController extends Controller
             'products' => $listData['products'],
             'total' => $listData['total'],
             'limitStatus' => $listData['limit_status'],
+            'stats' => $listData['stats'] ?? $this->productService->getCatalogStats(),
             'categories' => $categories,
             'brands' => $brands,
             'filters' => $filters,
@@ -71,6 +72,11 @@ class ProductController extends Controller
     public function create(Request $request): Response
     {
         $categories = $this->categoryService->list(['status' => 'active']);
+        if (empty($categories)) {
+            Session::flash('error', '⚠️ No categories available! You must create at least one category before adding any products.');
+            return $this->redirect('/admin/categories/create');
+        }
+
         $brands = $this->brandService->list(['status' => 'active']);
         $limitStatus = $this->productService->getCommercialLimitStatus();
         $suggestedSku = $this->productService->generateUniqueSku();
@@ -79,7 +85,6 @@ class ProductController extends Controller
             'pageTitle' => 'Add New Product - ' . config('app.name') . ' Admin',
             'product' => null,
             'images' => [],
-            'variants' => [],
             'specifications' => [],
             'categories' => $categories,
             'brands' => $brands,
@@ -91,8 +96,18 @@ class ProductController extends Controller
 
     public function store(Request $request): Response
     {
+        $categories = $this->categoryService->list(['status' => 'active']);
+        if (empty($categories)) {
+            $msg = 'Cannot add product: No active categories exist in the store. Please create a category first.';
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => $msg], 422);
+            }
+            Session::flash('error', $msg);
+            return $this->redirect('/admin/categories/create');
+        }
+
         $adminId = Session::get('admin_id');
-        $result = $this->productService->create($request->all(), $adminId);
+        $result = $this->productService->create($request->all(), $_FILES, $adminId);
 
         if (!$result['success']) {
             if ($request->isAjax() || $request->isJson()) {
@@ -133,7 +148,6 @@ class ProductController extends Controller
             'pageTitle' => 'Edit ' . $data['product']->name . ' - ' . config('app.name') . ' Admin',
             'product' => $data['product'],
             'images' => $data['images'],
-            'variants' => $data['variants'],
             'specifications' => $data['specifications'],
             'categoryTemplate' => $categoryTemplate,
             'categories' => $categories,
@@ -146,7 +160,7 @@ class ProductController extends Controller
     public function update(Request $request, string|int $id): Response
     {
         $adminId = Session::get('admin_id');
-        $result = $this->productService->update((int) $id, $request->all(), $adminId);
+        $result = $this->productService->update((int) $id, $request->all(), $_FILES, $adminId);
 
         if (!$result['success']) {
             if ($request->isAjax() || $request->isJson()) {
@@ -199,6 +213,41 @@ class ProductController extends Controller
             Session::flash('error', $result['message']);
         }
 
+        return $this->redirect('/admin/products');
+    }
+
+    /**
+     * Bulk Action on multiple products (Publish, Draft, Archive).
+     */
+    public function bulkAction(Request $request): Response
+    {
+        $adminId = Session::get('admin_id');
+        $action = $request->input('action');
+        $productIds = (array) $request->input('product_ids', []);
+
+        if (empty($productIds)) {
+            Session::flash('error', 'No products were selected for bulk action.');
+            return $this->redirect('/admin/products');
+        }
+
+        $count = 0;
+        foreach ($productIds as $id) {
+            $id = (int) $id;
+            if ($id <= 0) continue;
+
+            if ($action === 'publish') {
+                $res = $this->productService->toggleStatus($id, 'published', $adminId);
+                if (!empty($res['success'])) $count++;
+            } elseif ($action === 'draft') {
+                $res = $this->productService->toggleStatus($id, 'draft', $adminId);
+                if (!empty($res['success'])) $count++;
+            } elseif ($action === 'archive') {
+                $res = $this->productService->delete($id, $adminId);
+                if (!empty($res['success'])) $count++;
+            }
+        }
+
+        Session::flash('success', "Bulk action '{$action}' applied successfully to {$count} product(s).");
         return $this->redirect('/admin/products');
     }
 

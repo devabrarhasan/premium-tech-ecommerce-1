@@ -65,21 +65,10 @@ class ProductController extends Controller
             ['name' => 'Home', 'url' => '/'],
         ];
 
-        if (!empty($details['parent_category'])) {
-            $breadcrumbs[] = [
-                'name' => $details['parent_category']['name'],
-                'url' => '/category/' . $details['parent_category']['slug'],
-            ];
-        }
-
         if (!empty($product->category_name) && !empty($product->category_slug)) {
-            $catUrl = !empty($details['parent_category'])
-                ? '/category/' . $details['parent_category']['slug'] . '/' . $product->category_slug
-                : '/category/' . $product->category_slug;
-
             $breadcrumbs[] = [
                 'name' => $product->category_name,
-                'url' => $catUrl,
+                'url' => '/category/' . $product->category_slug,
             ];
         }
 
@@ -93,7 +82,15 @@ class ProductController extends Controller
         $shippingOutsideDhaka = (float) config('shipping.delivery_outside_dhaka', 120);
 
         // Check if item is in customer/guest wishlist
-        $userId = Session::get('user_id');
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        if (!$userId) {
+            try {
+                $authUser = (new \App\Services\AuthService())->user();
+                if ($authUser) {
+                    $userId = is_array($authUser) ? ($authUser['id'] ?? null) : ($authUser->id ?? null);
+                }
+            } catch (\Throwable $e) {}
+        }
         $sessionId = Session::get('guest_session_id') ?: session_id();
         $isInWishlist = (new \App\Repositories\WishlistRepository())->isInWishlist(
             $productId,
@@ -101,7 +98,7 @@ class ProductController extends Controller
             $sessionId ?: null
         );
 
-        // Record recently viewed product in database for logged-in user
+        // Record recently viewed product in database for logged-in user and session
         $recentlyViewed = [];
         if ($userId) {
             try {
@@ -111,6 +108,12 @@ class ProductController extends Controller
             } catch (\Throwable $e) {
                 // Non-blocking
             }
+        } else {
+            // Track guest recent views in session (last 24 hours timestamped)
+            if (!isset($_SESSION['recently_viewed_session']) || !is_array($_SESSION['recently_viewed_session'])) {
+                $_SESSION['recently_viewed_session'] = [];
+            }
+            $_SESSION['recently_viewed_session'][$productId] = time();
         }
 
         // Prepare SEO & Structured Data (Phase 13 — Step 41)
@@ -126,6 +129,14 @@ class ProductController extends Controller
         if ($breadcrumbSchema) {
             $jsonLdSchemas[] = $breadcrumbSchema;
         }
+
+        // Active promotion check
+        $promotionRepo = new \App\Repositories\PromotionRepository();
+        $activePromotion = $promotionRepo->getActivePromotionForProduct($productId);
+
+        // Review eligibility & customer review check
+        $reviewEligibility = $this->reviewRepository->getReviewEligibility($userId ? (int) $userId : 0, (int) $productId);
+        $userReview = $userId ? $this->reviewRepository->getUserReviewForProduct((int) $userId, (int) $productId) : null;
 
         return $this->view('customer/product/show', [
             'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
@@ -148,11 +159,19 @@ class ProductController extends Controller
             'shippingInsideDhaka' => $shippingInsideDhaka,
             'shippingOutsideDhaka' => $shippingOutsideDhaka,
             'isInWishlist' => $isInWishlist,
+            'activePromotion' => $activePromotion,
+            'reviewEligibility' => $reviewEligibility,
+            'userReview' => $userReview,
         ], 'layouts/main');
     }
 
     /**
-     * Submit a customer product review.
+     * Submit a customer product review with strict real-world eligibility checks:
+     * - User must be logged in.
+     * - User must have ordered the product.
+     * - Order must be delivered.
+     * - Product/order must NOT have been returned or refunded.
+     * - User must not have already reviewed the product.
      */
     public function submitReview(Request $request, string $slug): Response
     {
@@ -163,65 +182,79 @@ class ProductController extends Controller
         }
 
         $product = $details['product'];
+
+        // 1. Customer MUST be logged in
+        $userId = Session::get('user_id');
+        if (!$userId) {
+            $msg = 'Please log in to your account to review this product. Only customers with delivered orders can write a review.';
+            if ($request->isAjax()) {
+                return $this->json(['success' => false, 'message' => $msg, 'require_login' => true], 401);
+            }
+            Session::flash('error', $msg);
+            return $this->redirect('/login?redirect=' . urlencode('/product/' . $slug . '#tab-reviews'));
+        }
+
+        // 2. Validate inputs
         $customerName = trim((string) $request->input('customer_name', ''));
         $rating = (int) $request->input('rating', 5);
         $title = trim((string) $request->input('title', ''));
         $comment = trim((string) $request->input('comment', ''));
 
-        if ($customerName === '' || $comment === '') {
+        if ($comment === '') {
             if ($request->isAjax()) {
-                return $this->json(['success' => false, 'message' => 'Name and review comments are required.'], 422);
+                return $this->json(['success' => false, 'message' => 'Please provide your review feedback comment.'], 422);
             }
-            Session::flash('error', 'Please provide both your name and review comments.');
-            return $this->redirect('/product/' . $slug . '#reviews-tab');
+            Session::flash('error', 'Please write your review feedback comments.');
+            return $this->redirect('/product/' . $slug . '#tab-reviews');
         }
 
-        $userId = Session::get('user_id');
-        $isVerified = 0;
-
-        if ($userId) {
-            // Verify eligibility (PRD Section 72 & Worklog Page 19)
-            if (!$this->reviewRepository->isCustomerEligible((int) $userId, (int) $product->id)) {
-                $msg = 'Only customers who have purchased and received this product (delivered order) are eligible to leave a review.';
-                if ($request->isAjax()) {
-                    return $this->json(['success' => false, 'message' => $msg], 403);
-                }
-                Session::flash('error', $msg);
-                return $this->redirect('/product/' . $slug . '#reviews-tab');
-            }
-
-            // Check duplicate review
-            if ($this->reviewRepository->hasUserReviewed((int) $userId, (int) $product->id)) {
-                $msg = 'You have already submitted a review for this product.';
-                if ($request->isAjax()) {
-                    return $this->json(['success' => false, 'message' => $msg], 422);
-                }
-                Session::flash('info', $msg);
-                return $this->redirect('/product/' . $slug . '#reviews-tab');
-            }
-
-            $isVerified = 1;
+        if ($customerName === '') {
+            $user = Session::get('user');
+            $customerName = !empty($user['name']) ? $user['name'] : 'Verified Buyer';
         }
 
+        // 3. Strict Real-World Review Eligibility Check
+        $eligibility = $this->reviewRepository->getReviewEligibility((int) $userId, (int) $product->id);
+
+        if (!$eligibility['can_review']) {
+            $statusCode = match ($eligibility['status']) {
+                'already_reviewed' => 422,
+                'not_logged_in' => 401,
+                default => 403,
+            };
+
+            if ($request->isAjax()) {
+                return $this->json([
+                    'success' => false,
+                    'message' => $eligibility['message'],
+                    'eligibility_status' => $eligibility['status'],
+                ], $statusCode);
+            }
+
+            Session::flash($eligibility['status'] === 'already_reviewed' ? 'info' : 'error', $eligibility['message']);
+            return $this->redirect('/product/' . $slug . '#tab-reviews');
+        }
+
+        // 4. Submit the verified review with default 'pending' status for moderation
         $this->reviewRepository->submitReview([
             'product_id' => (int) $product->id,
-            'user_id' => $userId ? (int) $userId : null,
+            'user_id' => (int) $userId,
             'customer_name' => $customerName,
             'rating' => max(1, min(5, $rating)),
             'title' => $title,
             'comment' => $comment,
-            'is_verified_purchase' => $isVerified,
-            'status' => 'approved',
+            'is_verified_purchase' => 1,
+            'status' => 'pending',
         ]);
 
         if ($request->isAjax()) {
             return $this->json([
                 'success' => true,
-                'message' => 'Your review has been successfully published!',
+                'message' => 'Thank you! Your verified review has been submitted for moderation and will appear once approved.',
             ]);
         }
 
-        Session::flash('success', 'Thank you! Your review has been published.');
-        return $this->redirect('/product/' . $slug . '#reviews-tab');
+        Session::flash('success', 'Thank you! Your verified review has been submitted for moderation.');
+        return $this->redirect('/product/' . $slug . '#tab-reviews');
     }
 }

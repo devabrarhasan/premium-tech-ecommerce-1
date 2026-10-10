@@ -193,7 +193,7 @@
                     <h4>Security Best Practices</h4>
                     <ul class="security-tips-list">
                         <li>Never share your account password or one-time verification tokens with anyone.</li>
-                        <li>TechStore representatives will never call or message asking for your password.</li>
+                        <li>Nexora representatives will never call or message asking for your password.</li>
                         <li>If you suspect unauthorized activity, change your password immediately and contact support.</li>
                     </ul>
                 </div>

@@ -320,8 +320,8 @@ class OrderRepository extends BaseRepository
         $prevProdStock = (int) $pStmt->fetchColumn();
         $newProdStock = max(0, $prevProdStock - $quantity);
 
-        $updProd = $db->prepare("UPDATE `products` SET `stock` = :stock WHERE `id` = :pid");
-        $updProd->execute(['stock' => $newProdStock, 'pid' => $productId]);
+        $updProd = $db->prepare("UPDATE `products` SET `stock` = :stock, `sales_count` = `sales_count` + :qty WHERE `id` = :pid");
+        $updProd->execute(['stock' => $newProdStock, 'qty' => $quantity, 'pid' => $productId]);
 
         // Deduct in Inventory table
         $invSql = "SELECT `quantity` FROM `inventory` WHERE `product_id` = :pid";
@@ -440,16 +440,17 @@ class OrderRepository extends BaseRepository
     }
 
     /**
-     * Generate a unique order number conforming to PRD specifications (e.g. ORD-TN-10245).
+     * Generate a unique order number conforming to standard pattern (e.g. ORD-20261009-10245).
      */
-    protected function generateUniqueOrderNumber(): string
+    public function generateUniqueOrderNumber(): string
     {
         $db = $this->getConnection();
         $checkStmt = $db->prepare("SELECT COUNT(*) FROM `orders` WHERE `order_number` = :num");
 
+        $datePrefix = date('Ymd');
         do {
             $randomPart = (string) mt_rand(10000, 99999);
-            $orderNumber = "ORD-TN-{$randomPart}";
+            $orderNumber = "ORD-{$datePrefix}-{$randomPart}";
             $checkStmt->execute(['num' => $orderNumber]);
             $exists = (int) $checkStmt->fetchColumn() > 0;
         } while ($exists);
@@ -549,6 +550,7 @@ class OrderRepository extends BaseRepository
             SELECT 
                 COUNT(*) AS total_orders,
                 COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'processing', 'confirmed', 'packed') THEN 1 ELSE 0 END), 0) AS pending_orders,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('processing', 'confirmed', 'packed') THEN 1 ELSE 0 END), 0) AS processing_orders,
                 COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS delivered_orders,
                 COALESCE(SUM(CASE WHEN `order_status` IN ('cancelled', 'failed') THEN 1 ELSE 0 END), 0) AS cancelled_orders,
                 COALESCE(SUM(CASE WHEN `payment_status` = 'completed' THEN `total_amount` ELSE 0 END), 0) AS total_spent
@@ -561,6 +563,7 @@ class OrderRepository extends BaseRepository
         return [
             'total_orders' => (int) ($row['total_orders'] ?? 0),
             'pending_orders' => (int) ($row['pending_orders'] ?? 0),
+            'processing_orders' => (int) ($row['processing_orders'] ?? $row['pending_orders'] ?? 0),
             'delivered_orders' => (int) ($row['delivered_orders'] ?? 0),
             'cancelled_orders' => (int) ($row['cancelled_orders'] ?? 0),
             'total_spent' => (float) ($row['total_spent'] ?? 0.00),
@@ -859,58 +862,55 @@ class OrderRepository extends BaseRepository
         $perPage = max(1, min(100, $perPage));
         $offset = ($page - 1) * $perPage;
 
-        // 1. Calculate Global KPIs
+        // 1. Calculate Global KPIs (Excluding soft-deleted orders)
         $kpiStmt = $db->query("
             SELECT 
                 COUNT(*) AS total_orders,
-                COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'confirmed', 'processing', 'packed') THEN 1 ELSE 0 END), 0) AS count_pending_processing,
+                COALESCE(SUM(CASE WHEN `order_status` = 'pending' THEN 1 ELSE 0 END), 0) AS count_pending,
+                COALESCE(SUM(CASE WHEN `order_status` = 'confirmed' THEN 1 ELSE 0 END), 0) AS count_confirmed,
+                COALESCE(SUM(CASE WHEN `order_status` = 'processing' THEN 1 ELSE 0 END), 0) AS count_processing,
+                COALESCE(SUM(CASE WHEN `order_status` = 'shipped' THEN 1 ELSE 0 END), 0) AS count_shipped,
                 COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
+                COALESCE(SUM(CASE WHEN `order_status` = 'cancelled' THEN 1 ELSE 0 END), 0) AS count_cancelled,
+                COALESCE(SUM(CASE WHEN `order_status` = 'returned' THEN 1 ELSE 0 END), 0) AS count_returned,
+                COALESCE(SUM(CASE WHEN `order_status` = 'refunded' THEN 1 ELSE 0 END), 0) AS count_refunded,
+                COALESCE(SUM(CASE WHEN `order_status` = 'failed' THEN 1 ELSE 0 END), 0) AS count_failed,
                 COALESCE(SUM(CASE WHEN `order_status` NOT IN ('cancelled', 'failed') THEN `total_amount` ELSE 0 END), 0) AS total_revenue
             FROM `orders`
+            WHERE `deleted_at` IS NULL
         ");
         $kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $kpis = [
             'total_orders' => (int) ($kpiRow['total_orders'] ?? 0),
-            'pending_processing' => (int) ($kpiRow['count_pending_processing'] ?? 0),
+            'confirmed' => (int) ($kpiRow['count_confirmed'] ?? 0),
+            'processing' => (int) ($kpiRow['count_processing'] ?? 0),
+            'shipped' => (int) ($kpiRow['count_shipped'] ?? 0),
             'delivered' => (int) ($kpiRow['count_delivered'] ?? 0),
+            'cancelled' => (int) ($kpiRow['count_cancelled'] ?? 0),
+            'returned' => (int) ($kpiRow['count_returned'] ?? 0),
+            'refunded' => (int) ($kpiRow['count_refunded'] ?? 0),
+            'failed' => (int) ($kpiRow['count_failed'] ?? 0),
+            'pending' => (int) ($kpiRow['count_pending'] ?? 0),
             'total_revenue' => (float) ($kpiRow['total_revenue'] ?? 0.0),
         ];
 
-        // 2. Calculate Tab Counts
-        $statusCountsStmt = $db->query("
-            SELECT 
-                COUNT(*) AS count_all,
-                COALESCE(SUM(CASE WHEN `order_status` = 'pending' THEN 1 ELSE 0 END), 0) AS count_pending,
-                COALESCE(SUM(CASE WHEN `order_status` = 'confirmed' THEN 1 ELSE 0 END), 0) AS count_confirmed,
-                COALESCE(SUM(CASE WHEN `order_status` = 'processing' THEN 1 ELSE 0 END), 0) AS count_processing,
-                COALESCE(SUM(CASE WHEN `order_status` = 'packed' THEN 1 ELSE 0 END), 0) AS count_packed,
-                COALESCE(SUM(CASE WHEN `order_status` = 'shipped' THEN 1 ELSE 0 END), 0) AS count_shipped,
-                COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
-                COALESCE(SUM(CASE WHEN `order_status` = 'cancelled' THEN 1 ELSE 0 END), 0) AS count_cancelled,
-                COALESCE(SUM(CASE WHEN `order_status` = 'failed' THEN 1 ELSE 0 END), 0) AS count_failed,
-                COALESCE(SUM(CASE WHEN `order_status` = 'returned' THEN 1 ELSE 0 END), 0) AS count_returned,
-                COALESCE(SUM(CASE WHEN `order_status` = 'refunded' THEN 1 ELSE 0 END), 0) AS count_refunded
-            FROM `orders`
-        ");
-        $scRow = $statusCountsStmt->fetch(PDO::FETCH_ASSOC) ?: [];
-
+        // 2. Tab Counts directly mapped from KPIs
         $statusCounts = [
-            'all' => (int) ($scRow['count_all'] ?? 0),
-            'pending' => (int) ($scRow['count_pending'] ?? 0),
-            'confirmed' => (int) ($scRow['count_confirmed'] ?? 0),
-            'processing' => (int) ($scRow['count_processing'] ?? 0),
-            'packed' => (int) ($scRow['count_packed'] ?? 0),
-            'shipped' => (int) ($scRow['count_shipped'] ?? 0),
-            'delivered' => (int) ($scRow['count_delivered'] ?? 0),
-            'cancelled' => (int) ($scRow['count_cancelled'] ?? 0),
-            'failed' => (int) ($scRow['count_failed'] ?? 0),
-            'returned' => (int) ($scRow['count_returned'] ?? 0),
-            'refunded' => (int) ($scRow['count_refunded'] ?? 0),
+            'all'        => $kpis['total_orders'],
+            'confirmed'  => $kpis['confirmed'],
+            'processing' => $kpis['processing'],
+            'shipped'    => $kpis['shipped'],
+            'delivered'  => $kpis['delivered'],
+            'cancelled'  => $kpis['cancelled'],
+            'returned'   => $kpis['returned'],
+            'refunded'   => $kpis['refunded'],
+            'failed'     => $kpis['failed'],
+            'pending'    => $kpis['pending'],
         ];
 
-        // 3. Build Filtered Query
-        $whereClauses = ["1=1"];
+        // 3. Build Filtered Query (Excluding soft-deleted)
+        $whereClauses = ["o.deleted_at IS NULL"];
         $params = [];
 
         // Search (Order ID, Customer Name, Email, Phone)
@@ -971,12 +971,14 @@ class OrderRepository extends BaseRepository
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
-        // Fetch paginated data
+        // Fetch paginated data with payment details
         $dataSql = "
             SELECT o.*,
                    (SELECT COUNT(*) FROM `order_items` oi WHERE oi.order_id = o.id) AS item_count,
+                   (SELECT COALESCE(SUM(oi_qty.quantity), 1) FROM `order_items` oi_qty WHERE oi_qty.order_id = o.id) AS total_quantity,
                    (SELECT oi2.product_name FROM `order_items` oi2 WHERE oi2.order_id = o.id ORDER BY oi2.id ASC LIMIT 1) AS first_item_name,
-                   (SELECT oi3.thumbnail FROM `order_items` oi3 WHERE oi3.order_id = o.id ORDER BY oi3.id ASC LIMIT 1) AS first_item_thumb
+                   (SELECT oi3.thumbnail FROM `order_items` oi3 WHERE oi3.order_id = o.id ORDER BY oi3.id ASC LIMIT 1) AS first_item_thumb,
+                   (SELECT p.gateway FROM `payments` p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS payment_gateway
             FROM `orders` o
             {$whereSql}
             ORDER BY o.placed_at DESC, o.id DESC
@@ -986,6 +988,28 @@ class OrderRepository extends BaseRepository
         $dataStmt = $db->prepare($dataSql);
         $dataStmt->execute($params);
         $orders = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Hydrate all line items for each order
+        if (!empty($orders)) {
+            $orderIds = array_column($orders, 'id');
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            $itemsStmt = $db->prepare("
+                SELECT `id`, `order_id`, `product_id`, `product_name`, `quantity`, `price`, `thumbnail`, `sku`
+                FROM `order_items`
+                WHERE `order_id` IN ({$placeholders})
+                ORDER BY `id` ASC
+            ");
+            $itemsStmt->execute($orderIds);
+            $itemsByOrder = [];
+            while ($itemRow = $itemsStmt->fetch(PDO::FETCH_ASSOC)) {
+                $itemsByOrder[(int)$itemRow['order_id']][] = $itemRow;
+            }
+
+            foreach ($orders as &$ord) {
+                $ord['items'] = $itemsByOrder[(int)$ord['id']] ?? [];
+            }
+            unset($ord);
+        }
 
         $lastPage = max(1, (int) ceil($total / $perPage));
 
@@ -998,6 +1022,68 @@ class OrderRepository extends BaseRepository
             'status_counts' => $statusCounts,
             'kpis' => $kpis,
         ];
+    }
+
+    /**
+     * Soft-delete an order from admin view (preserves DB record for audits).
+     */
+    public function softDeleteOrderAdmin(int $orderId, ?string $adminName = null): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("UPDATE `orders` SET `deleted_at` = NOW() WHERE `id` = :id");
+        $result = $stmt->execute(['id' => $orderId]);
+        if ($result) {
+            $this->recordStatusHistory($orderId, 'deleted', $adminName ?? 'Administrator', 'Order hidden/soft-deleted from admin list');
+        }
+        return $result;
+    }
+
+    /**
+     * Update Courier & Tracking Code for an order.
+     */
+    public function updateTrackingAdmin(int $orderId, ?string $courierName, ?string $trackingCode, ?string $adminName = null): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            UPDATE `orders`
+            SET `courier_name` = :courier,
+                `tracking_code` = :tracking,
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $result = $stmt->execute([
+            'courier' => !empty($courierName) ? trim($courierName) : null,
+            'tracking' => !empty($trackingCode) ? trim($trackingCode) : null,
+            'id' => $orderId,
+        ]);
+        if ($result) {
+            $desc = "Tracking details updated: " . ($courierName ?: 'Courier') . " - " . ($trackingCode ?: 'N/A');
+            $this->recordStatusHistory($orderId, 'tracking_updated', $adminName ?? 'Administrator', $desc);
+        }
+        return $result;
+    }
+
+    /**
+     * Record an entry in order_status_history.
+     */
+    public function recordStatusHistory(int $orderId, string $status, ?string $adminName = null, ?string $notes = null, bool $notified = false): bool
+    {
+        try {
+            $db = $this->getConnection();
+            $stmt = $db->prepare("
+                INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `notified_customer`, `created_at`)
+                VALUES (:oid, :status, :notes, :notified, NOW())
+            ");
+            $formattedNotes = ($adminName ? "[{$adminName}] " : '') . ($notes ?? "Status updated to " . ucfirst($status));
+            return $stmt->execute([
+                'oid' => $orderId,
+                'status' => $status,
+                'notes' => $formattedNotes,
+                'notified' => $notified ? 1 : 0,
+            ]);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -1269,6 +1355,120 @@ class OrderRepository extends BaseRepository
 
         return true;
     }
+
+    /**
+     * Customer Self-Service Order Cancellation with strict verification.
+     */
+    public function cancelOrderCustomer(int $userId, string $orderNumber, string $reason): array
+    {
+        $db = $this->getConnection();
+
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `user_id` = :uid AND `order_number` = :num LIMIT 1");
+        $stmt->execute(['uid' => $userId, 'num' => $orderNumber]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return ['success' => false, 'message' => 'Order not found or unauthorized.'];
+        }
+
+        $orderId = (int) $order['id'];
+        $currentStatus = strtolower((string) ($order['order_status'] ?? ''));
+
+        // Cancellation eligibility check
+        $eligibleStatuses = ['pending', 'confirmed', 'processing'];
+        if (!in_array($currentStatus, $eligibleStatuses, true)) {
+            if ($currentStatus === 'cancelled') {
+                return ['success' => false, 'message' => 'This order has already been cancelled.'];
+            }
+            if (in_array($currentStatus, ['shipped', 'packed', 'delivered'])) {
+                return ['success' => false, 'message' => 'This order has already been processed or dispatched and cannot be cancelled online. Please contact support or request a return upon delivery.'];
+            }
+            return ['success' => false, 'message' => "Orders with status '{$order['order_status']}' cannot be cancelled."];
+        }
+
+        $cancelReason = !empty($reason) ? trim($reason) : 'Customer cancelled through dashboard';
+        $note = "Customer Cancellation: " . $cancelReason;
+
+        // 1. Update order status
+        $upStmt = $db->prepare("
+            UPDATE `orders`
+            SET `order_status` = 'cancelled', `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $upStmt->execute(['id' => $orderId]);
+
+        // 2. Insert audit status record
+        $histStmt = $db->prepare("
+            INSERT INTO `order_status_history` (`order_id`, `status`, `notes`, `notified_customer`, `created_at`)
+            VALUES (:oid, 'cancelled', :notes, 1, NOW())
+        ");
+        $histStmt->execute([
+            'oid' => $orderId,
+            'notes' => $note,
+        ]);
+
+        // 3. Restore inventory stock
+        $itemsStmt = $db->prepare("SELECT product_id, variant_id, quantity FROM `order_items` WHERE `order_id` = :oid");
+        $itemsStmt->execute(['oid' => $orderId]);
+        $items = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($items as $item) {
+            $qty = (int) $item['quantity'];
+            if ($qty > 0) {
+                if (!empty($item['product_id'])) {
+                    $pStmt = $db->prepare("UPDATE `products` SET `stock` = `stock` + :qty WHERE `id` = :pid");
+                    $pStmt->execute(['qty' => $qty, 'pid' => (int) $item['product_id']]);
+                }
+                if (!empty($item['variant_id'])) {
+                    $vStmt = $db->prepare("UPDATE `product_variants` SET `stock` = `stock` + :qty WHERE `id` = :vid");
+                    $vStmt->execute(['qty' => $qty, 'vid' => (int) $item['variant_id']]);
+                }
+            }
+        }
+
+        // 4. Send customer confirmation notification
+        $notifRepo = new NotificationRepository($db);
+        $notifRepo->createNotification(
+            $userId,
+            'order',
+            "Order #{$orderNumber} Cancelled",
+            "Your order #{$orderNumber} has been successfully cancelled. Reason: {$cancelReason}.",
+            "/account/orders/{$orderNumber}"
+        );
+
+        return ['success' => true, 'message' => "Order #{$orderNumber} has been successfully cancelled."];
+    }
+
+    /**
+     * Get delivered items eligible for return (delivered orders, excluding items already returned/under review).
+     */
+    public function getReturnableOrderItems(int $userId): array
+    {
+        $db = $this->getConnection();
+        $sql = "SELECT oi.id AS order_item_id,
+                       oi.product_id,
+                       oi.product_name,
+                       oi.sku,
+                       oi.price,
+                       oi.quantity,
+                       oi.thumbnail,
+                       o.id AS order_id,
+                       o.order_number,
+                       o.placed_at,
+                       p.slug AS product_slug
+                FROM `order_items` oi
+                JOIN `orders` o ON oi.order_id = o.id
+                LEFT JOIN `products` p ON oi.product_id = p.id
+                LEFT JOIN `return_requests` rr ON rr.order_item_id = oi.id AND rr.status NOT IN ('rejected')
+                WHERE o.user_id = ? 
+                  AND o.order_status = 'delivered'
+                  AND rr.id IS NULL
+                ORDER BY o.placed_at DESC";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
+
 
 

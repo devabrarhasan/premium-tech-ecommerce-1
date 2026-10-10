@@ -8,7 +8,8 @@ class CatalogSeeder extends Seeder
 {
     public function run(PDO $db): void
     {
-        // 1. Seed Categories
+        // Seeding disabled to prevent demo products from overwriting live user database
+        return;
         $categories = [
             [
                 'name' => 'Laptops & MacBooks',
@@ -445,15 +446,12 @@ class CatalogSeeder extends Seeder
         ");
 
         foreach ($subcategories as $sub) {
-            $parentId = $catIds[$sub['parent']] ?? null;
-            if ($parentId) {
-                $subStmt->execute([
-                    'parent_id' => $parentId,
-                    'name' => $sub['name'],
-                    'slug' => $sub['slug'],
-                    'sort' => $sub['sort'],
-                ]);
-            }
+            $subStmt->execute([
+                'parent_id' => null,
+                'name' => $sub['name'],
+                'slug' => $sub['slug'],
+                'sort' => $sub['sort'] + 10,
+            ]);
         }
 
         // 6. Seed Technical Specifications for Dynamic Filtering

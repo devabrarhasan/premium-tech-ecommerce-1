@@ -7,21 +7,21 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 ?>
 
 <style>
-.policy-hero { padding: 52px 0 36px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.08) 0%, transparent 55%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.policy-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 10px; }
+.policy-hero { padding: 52px 0 36px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.policy-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 10px; }
 .policy-hero p { color: var(--text-secondary); font-size: 14px; }
 .policy-layout { display: grid; grid-template-columns: 220px 1fr; gap: 36px; padding: 48px 0 80px; align-items: start; }
-.policy-nav { position: sticky; top: 90px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; }
+.policy-nav { position: sticky; top: 90px; background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
 .policy-nav h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
 .policy-nav a { display: block; font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 5px 0; transition: color var(--transition-fast); border-left: 2px solid transparent; padding-left: 10px; margin-left: -10px; }
 .policy-nav a:hover { color: var(--accent-primary); border-left-color: var(--accent-primary); }
 .policy-body { min-width: 0; }
-.policy-section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 20px; scroll-margin-top: 90px; }
-.policy-section h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #FFF; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
+.policy-section { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 20px; scroll-margin-top: 90px; box-shadow: var(--shadow-sm); }
+.policy-section h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
 .policy-section p { color: var(--text-secondary); font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
 .policy-section ul { list-style: none; padding: 0; margin: 8px 0 12px; }
 .policy-section ul li { display: flex; align-items: flex-start; gap: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; padding: 3px 0; }

@@ -6,28 +6,28 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 ?>
 
 <style>
 .static-page { padding: 64px 0 80px; }
-.static-hero { padding: 56px 0 48px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.12) 0%, transparent 60%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.static-hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; background: rgba(37,99,235,0.1); border: 1px solid rgba(59,130,246,0.3); border-radius: var(--radius-pill); color: #93C5FD; font-size: 12px; font-weight: 600; margin-bottom: 20px; }
-.static-hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 16px; }
+.static-hero { padding: 56px 0 48px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.static-hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; background: rgba(26,26,46,0.06); border: 1px solid rgba(26,26,46,0.15); border-radius: var(--radius-pill); color: var(--accent-primary); font-size: 12px; font-weight: 600; margin-bottom: 20px; }
+.static-hero h1 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 16px; }
 .static-hero p { font-size: 16px; color: var(--text-secondary); max-width: 560px; margin: 0 auto; line-height: 1.7; }
 .static-content { max-width: 820px; margin: 0 auto; padding: 0 16px; }
-.static-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 32px 36px; margin-bottom: 24px; }
-.static-card h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #FFF; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.static-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 32px 36px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.static-card h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
 .static-card h2 svg { color: var(--accent-primary); flex-shrink: 0; }
 .static-card p { color: var(--text-secondary); line-height: 1.7; margin-bottom: 12px; }
 .static-card p:last-child { margin-bottom: 0; }
 .value-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 8px; }
-.value-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: var(--radius-md); padding: 20px; }
-.value-item-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(37,99,235,0.12); display: flex; align-items: center; justify-content: center; color: var(--accent-primary); margin-bottom: 12px; }
-.value-item h4 { font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 6px; }
+.value-item { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 20px; }
+.value-item-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(26,26,46,0.08); display: flex; align-items: center; justify-content: center; color: var(--accent-primary); margin-bottom: 12px; }
+.value-item h4 { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
 .value-item p { font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.5; }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
-.stat-box { text-align: center; padding: 20px 12px; background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.2); border-radius: var(--radius-md); }
+.stat-box { text-align: center; padding: 20px 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .stat-box .num { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--accent-primary); }
 .stat-box .lbl { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 @media(max-width:640px) { .static-card { padding: 24px 20px; } .stat-row { grid-template-columns: 1fr 1fr; } }

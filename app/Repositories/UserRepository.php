@@ -458,5 +458,16 @@ class UserRepository extends BaseRepository
         $stmt->execute(['uid' => $userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Permanently delete user account and clean up session association.
+     */
+    public function deleteAccount(int $userId): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("DELETE FROM `users` WHERE `id` = :id");
+        return $stmt->execute(['id' => $userId]);
+    }
 }
+
 

@@ -78,7 +78,25 @@ class PromotionRepository extends BaseRepository
             $sql .= " AND p.is_flash_sale = 1";
         }
 
-        $sql .= " GROUP BY p.id ORDER BY p.created_at DESC";
+        // Discount Type filter (percentage or fixed)
+        $discountType = strtolower(trim((string) ($filters['discount_type'] ?? '')));
+        if ($discountType === 'percentage' || $discountType === 'fixed') {
+            $sql .= " AND p.discount_type = ?";
+            $params[] = $discountType;
+        }
+
+        // Sorting
+        $sort = strtolower(trim((string) ($filters['sort'] ?? 'newest')));
+        $orderBy = match ($sort) {
+            'oldest' => 'p.created_at ASC',
+            'ending_soon' => 'p.end_date ASC',
+            'starting_soon' => 'p.start_date ASC',
+            'discount_high' => 'p.discount_value DESC',
+            'name_asc' => 'p.name ASC',
+            default => 'p.created_at DESC',
+        };
+
+        $sql .= " GROUP BY p.id ORDER BY {$orderBy}";
 
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
@@ -424,6 +442,209 @@ class PromotionRepository extends BaseRepository
             WHERE p.status = 'published'
             ORDER BY p.name ASC
         ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * Calculate promotional discounted price given regular price and promotion record.
+     */
+    public function calculatePromotionalPrice(float $regularPrice, array $promo): float
+    {
+        $discountType = $promo['discount_type'] ?? 'percentage';
+        $discountValue = (float) ($promo['custom_discount'] ?? ($promo['discount_value'] ?? 0));
+
+        if ($discountType === 'percentage') {
+            $effective = $regularPrice * (1 - ($discountValue / 100));
+        } else {
+            $effective = $regularPrice - $discountValue;
+        }
+
+        return max(0.00, round($effective, 2));
+    }
+
+    /**
+     * Get all active promotions with their enrolled products for storefront.
+     */
+    public function getActivePromotionsWithProducts(int $limit = 10): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT * FROM `promotions`
+            WHERE `status` = 'active'
+              AND NOW() BETWEEN `start_date` AND `end_date`
+            ORDER BY `is_flash_sale` DESC, `created_at` DESC
+            LIMIT ?
+        ");
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $promotions = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($promotions as &$promo) {
+            $promoId = (int) $promo['id'];
+            $now = time();
+            $endTime = strtotime($promo['end_date']);
+            $promo['seconds_remaining'] = max(0, $endTime - $now);
+
+            $prodStmt = $db->prepare("
+                SELECT 
+                    p.id, p.name, p.slug, p.sku, p.price, p.sale_price, p.stock, p.thumbnail,
+                    p.rating, p.reviews_count, p.is_featured, p.is_bestseller,
+                    c.name AS category_name, c.slug AS category_slug,
+                    b.name AS brand_name,
+                    pp.custom_discount
+                FROM `promotion_products` pp
+                JOIN `products` p ON pp.product_id = p.id
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE pp.promotion_id = ?
+                  AND p.status = 'published'
+                ORDER BY p.sales_count DESC, p.id DESC
+            ");
+            $prodStmt->execute([$promoId]);
+            $rawProducts = $prodStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $products = [];
+            foreach ($rawProducts as $prod) {
+                $regularPrice = (float) $prod['price'];
+                $promoPrice = $this->calculatePromotionalPrice($regularPrice, array_merge($promo, [
+                    'custom_discount' => $prod['custom_discount']
+                ]));
+                $savings = max(0.00, round($regularPrice - $promoPrice, 2));
+                $discountPct = $regularPrice > 0 ? (int) round(($savings / $regularPrice) * 100) : 0;
+
+                $prod['promo_price'] = $promoPrice;
+                $prod['savings'] = $savings;
+                $prod['discount_pct'] = $discountPct;
+                $prod['promotion_name'] = $promo['name'];
+                $prod['is_flash_sale'] = (bool) $promo['is_flash_sale'];
+                $products[] = $prod;
+            }
+            $promo['products'] = $products;
+        }
+        unset($promo);
+
+        return $promotions;
+    }
+
+    /**
+     * Get a single active promotion with its enrolled products by unique slug.
+     */
+    public function getActivePromotionBySlug(string $slug): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT * FROM `promotions`
+            WHERE `slug` = ?
+              AND `status` = 'active'
+              AND NOW() BETWEEN `start_date` AND `end_date`
+            LIMIT 1
+        ");
+        $stmt->execute([$slug]);
+        $promo = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$promo) {
+            return null;
+        }
+
+        $promoId = (int) $promo['id'];
+        $now = time();
+        $endTime = strtotime($promo['end_date']);
+        $promo['seconds_remaining'] = max(0, $endTime - $now);
+
+        $prodStmt = $db->prepare("
+            SELECT 
+                p.id, p.name, p.slug, p.sku, p.price, p.sale_price, p.stock, p.thumbnail,
+                p.rating, p.reviews_count, p.is_featured, p.is_bestseller,
+                c.name AS category_name, c.slug AS category_slug,
+                b.name AS brand_name,
+                pp.custom_discount
+            FROM `promotion_products` pp
+            JOIN `products` p ON pp.product_id = p.id
+            LEFT JOIN `categories` c ON p.category_id = c.id
+            LEFT JOIN `brands` b ON p.brand_id = b.id
+            WHERE pp.promotion_id = ?
+              AND p.status = 'published'
+            ORDER BY p.sales_count DESC, p.id DESC
+        ");
+        $prodStmt->execute([$promoId]);
+        $rawProducts = $prodStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $products = [];
+        foreach ($rawProducts as $prod) {
+            $regularPrice = (float) $prod['price'];
+            $promoPrice = $this->calculatePromotionalPrice($regularPrice, array_merge($promo, [
+                'custom_discount' => $prod['custom_discount']
+            ]));
+            $savings = max(0.00, round($regularPrice - $promoPrice, 2));
+            $discountPct = $regularPrice > 0 ? (int) round(($savings / $regularPrice) * 100) : 0;
+
+            $prod['promo_price'] = $promoPrice;
+            $prod['savings'] = $savings;
+            $prod['discount_pct'] = $discountPct;
+            $prod['promotion_name'] = $promo['name'];
+            $prod['is_flash_sale'] = (bool) $promo['is_flash_sale'];
+            $products[] = $prod;
+        }
+        $promo['products'] = $products;
+
+        return $promo;
+    }
+
+    /**
+     * Batch lookup: Get active promotions map for an array of product IDs.
+     *
+     * @param int[] $productIds
+     * @return array<int, array> Map of productId => promotionDetails
+     */
+    public function getActivePromotionMapForProducts(array $productIds): array
+    {
+        if (empty($productIds)) {
+            return [];
+        }
+
+        $db = $this->getConnection();
+        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+        $stmt = $db->prepare("
+            SELECT 
+                p.id AS promotion_id, p.name AS promotion_name, p.slug AS promotion_slug,
+                p.discount_type, p.discount_value, p.is_flash_sale, p.end_date,
+                pp.product_id, pp.custom_discount
+            FROM `promotions` p
+            JOIN `promotion_products` pp ON p.id = pp.promotion_id
+            WHERE pp.product_id IN ({$placeholders})
+              AND p.status = 'active'
+              AND NOW() BETWEEN p.start_date AND p.end_date
+            ORDER BY p.is_flash_sale DESC, p.discount_value DESC
+        ");
+        $stmt->execute(array_values($productIds));
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $map = [];
+        foreach ($rows as $row) {
+            $pid = (int) $row['product_id'];
+            if (!isset($map[$pid])) {
+                $map[$pid] = $row;
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * Get upcoming / scheduled promotions for storefront awareness.
+     */
+    public function getUpcomingPromotions(int $limit = 4): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT * FROM `promotions`
+            WHERE `status` = 'active'
+              AND `start_date` > NOW()
+            ORDER BY `start_date` ASC
+            LIMIT ?
+        ");
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }

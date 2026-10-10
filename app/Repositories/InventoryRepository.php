@@ -34,8 +34,10 @@ class InventoryRepository extends BaseRepository
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR i.sku LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (p.name LIKE :search_name OR i.sku LIKE :search_sku)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_name'] = $term;
+            $params['search_sku'] = $term;
         }
 
         if (!empty($filters['status'])) {
@@ -84,8 +86,10 @@ class InventoryRepository extends BaseRepository
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR i.sku LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (p.name LIKE :search_name OR i.sku LIKE :search_sku)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_name'] = $term;
+            $params['search_sku'] = $term;
         }
 
         if (!empty($filters['status'])) {
@@ -165,7 +169,11 @@ class InventoryRepository extends BaseRepository
         if (!$row) {
             // Lazy initialization: product may not have an inventory row yet
             $this->ensureInventoryExists($productId, $variantId);
-            return $this->findByProductId($productId, $variantId);
+            $stmt->execute($params);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                return null;
+            }
         }
 
         return new Inventory($row);
@@ -408,8 +416,11 @@ class InventoryRepository extends BaseRepository
         }
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR l.reason LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (p.name LIKE :search_pname OR p.sku LIKE :search_psku OR l.reason LIKE :search_reason)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_pname'] = $term;
+            $params['search_psku'] = $term;
+            $params['search_reason'] = $term;
         }
 
         $sql .= " ORDER BY l.created_at DESC, l.id DESC LIMIT {$limit} OFFSET {$offset}";
@@ -443,8 +454,11 @@ class InventoryRepository extends BaseRepository
         }
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (p.name LIKE :search OR p.sku LIKE :search OR l.reason LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (p.name LIKE :search_pname OR p.sku LIKE :search_psku OR l.reason LIKE :search_reason)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_pname'] = $term;
+            $params['search_psku'] = $term;
+            $params['search_reason'] = $term;
         }
 
         $stmt = $this->getConnection()->prepare($sql);

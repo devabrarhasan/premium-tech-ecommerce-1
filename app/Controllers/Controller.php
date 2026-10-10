@@ -14,6 +14,11 @@ abstract class Controller
      */
     protected function view(string $template, array $data = [], ?string $layout = null): Response
     {
+        if ($layout === null) {
+            $layout = str_starts_with($template, 'admin/') ? 'layouts/admin' : 'layouts/main';
+        } elseif ($layout === '' || $layout === 'none' || $layout === 'blank') {
+            $layout = null;
+        }
         $html = View::render($template, $data, $layout);
         return Response::html($html);
     }

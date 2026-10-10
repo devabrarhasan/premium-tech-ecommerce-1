@@ -11,9 +11,13 @@ use App\Core\Session;
 use App\Core\View;
 use App\Repositories\AddressRepository;
 use App\Repositories\CartRepository;
+use App\Repositories\CouponRepository;
 use App\Repositories\NotificationRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\ReviewRepository;
+use App\Repositories\ReturnRequestRepository;
+use App\Repositories\ServiceRequestRepository;
+use App\Repositories\SupportTicketRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\RecentlyViewedRepository;
 use App\Repositories\WishlistRepository;
@@ -30,6 +34,10 @@ class AccountController extends Controller
     private ReviewRepository $reviewRepo;
     private NotificationRepository $notificationRepo;
     private RecentlyViewedRepository $recentRepo;
+    private CouponRepository $couponRepo;
+    private ReturnRequestRepository $returnRepo;
+    private ServiceRequestRepository $serviceRepo;
+    private SupportTicketRepository $supportRepo;
 
     public function __construct(
         ?OrderRepository $orderRepo = null,
@@ -40,7 +48,11 @@ class AccountController extends Controller
         ?AddressRepository $addressRepo = null,
         ?ReviewRepository $reviewRepo = null,
         ?NotificationRepository $notificationRepo = null,
-        ?RecentlyViewedRepository $recentRepo = null
+        ?RecentlyViewedRepository $recentRepo = null,
+        ?CouponRepository $couponRepo = null,
+        ?ReturnRequestRepository $returnRepo = null,
+        ?ServiceRequestRepository $serviceRepo = null,
+        ?SupportTicketRepository $supportRepo = null
     ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->wishlistRepo = $wishlistRepo ?? new WishlistRepository();
@@ -51,6 +63,22 @@ class AccountController extends Controller
         $this->reviewRepo = $reviewRepo ?? new ReviewRepository();
         $this->notificationRepo = $notificationRepo ?? new NotificationRepository();
         $this->recentRepo = $recentRepo ?? new RecentlyViewedRepository();
+        $this->couponRepo = $couponRepo ?? new CouponRepository();
+        $this->returnRepo = $returnRepo ?? new ReturnRequestRepository();
+        $this->serviceRepo = $serviceRepo ?? new ServiceRequestRepository();
+        $this->supportRepo = $supportRepo ?? new SupportTicketRepository();
+    }
+
+    /**
+     * Render view with no-cache headers for authenticated account security.
+     */
+    protected function accountView(string $template, array $data = [], ?string $layout = 'layouts/main'): Response
+    {
+        $html = View::render($template, $data, $layout);
+        return Response::html($html, 200, [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+        ]);
     }
 
     /**
@@ -72,7 +100,7 @@ class AccountController extends Controller
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $stats['wishlist_count'] = $wishlistCount;
 
-        return $this->view('customer/account/dashboard', [
+        return $this->accountView('customer/account/dashboard', [
             'pageTitle' => 'Dashboard — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'stats' => $stats,
@@ -107,7 +135,7 @@ class AccountController extends Controller
         $orderData = $this->orderRepo->getOrdersByUserWithFilter($userId, $status, $page, $perPage);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
-        return $this->view('customer/account/orders', [
+        return $this->accountView('customer/account/orders', [
             'pageTitle' => 'My Orders — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'orders' => $orderData['orders'],
@@ -156,7 +184,7 @@ class AccountController extends Controller
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $timeline = $this->buildTrackingTimeline($order);
 
-        return $this->view('customer/account/order_details', [
+        return $this->accountView('customer/account/order_details', [
             'pageTitle' => 'Order #' . View::e($order['order_number']) . ' — Details — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'order' => $order,
@@ -237,7 +265,7 @@ class AccountController extends Controller
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
-        return $this->view('customer/account/profile', [
+        return $this->accountView('customer/account/profile', [
             'pageTitle' => 'My Profile — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'wishlistCount' => $wishlistCount,
@@ -266,9 +294,12 @@ class AccountController extends Controller
         $phone = trim((string) $request->post('phone', ''));
         $avatarUrl = trim((string) $request->post('avatar_url', ''));
 
+        $isSettings = str_contains($request->path(), 'settings') || str_contains($_SERVER['HTTP_REFERER'] ?? '', 'settings');
+        $returnUrl = $isSettings ? '/account/settings#personal-info' : '/account/profile';
+
         if (empty($name) || mb_strlen($name) < 2) {
             Session::flash('error', 'Please provide a valid name (at least 2 characters).');
-            return $this->redirect('/account/profile');
+            return $this->redirect($returnUrl);
         }
 
         $data = [
@@ -306,7 +337,7 @@ class AccountController extends Controller
         Session::set('user_name', $name);
 
         Session::flash('success', 'Profile updated successfully.');
-        return $this->redirect('/account/profile');
+        return $this->redirect($returnUrl);
     }
 
     // =========================================================================
@@ -332,7 +363,7 @@ class AccountController extends Controller
         $editId = (int) $request->query('edit', 0);
         $editingAddress = $editId > 0 ? $this->addressRepo->findByIdAndUser($editId, $userId) : null;
 
-        return $this->view('customer/account/addresses', [
+        return $this->accountView('customer/account/addresses', [
             'pageTitle' => 'My Addresses — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'addresses' => $addresses,
@@ -532,7 +563,7 @@ class AccountController extends Controller
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
-        return $this->view('customer/account/security', [
+        return $this->accountView('customer/account/security', [
             'pageTitle' => 'Security & Password — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'wishlistCount' => $wishlistCount,
@@ -561,25 +592,28 @@ class AccountController extends Controller
         $newPassword = (string) $request->post('new_password', '');
         $confirmPassword = (string) $request->post('new_password_confirmation', '');
 
+        $isSettings = str_contains($request->path(), 'settings') || str_contains($_SERVER['HTTP_REFERER'] ?? '', 'settings');
+        $returnUrl = $isSettings ? '/account/settings#password-security' : '/account/security';
+
         if (empty($currentPassword) || empty($newPassword)) {
             Session::flash('error', 'Please fill in all password fields.');
-            return $this->redirect('/account/security');
+            return $this->redirect($returnUrl);
         }
 
         // Verify current password against database hash
         if (!$this->userRepo->verifyPassword($userId, $currentPassword)) {
             Session::flash('error', 'The current password you entered is incorrect.');
-            return $this->redirect('/account/security');
+            return $this->redirect($returnUrl);
         }
 
         if (strlen($newPassword) < 8) {
             Session::flash('error', 'The new password must be at least 8 characters long.');
-            return $this->redirect('/account/security');
+            return $this->redirect($returnUrl);
         }
 
         if ($newPassword !== $confirmPassword) {
             Session::flash('error', 'New password confirmation does not match.');
-            return $this->redirect('/account/security');
+            return $this->redirect($returnUrl);
         }
 
         // Hash and update
@@ -587,7 +621,7 @@ class AccountController extends Controller
         $this->userRepo->updatePassword($userId, $hashed);
 
         Session::flash('success', 'Your password has been changed successfully.');
-        return $this->redirect('/account/security');
+        return $this->redirect($returnUrl);
     }
 
     // =========================================================================
@@ -612,7 +646,7 @@ class AccountController extends Controller
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $unreadNotificationsCount = $this->notificationRepo->getUnreadCount($userId);
 
-        return $this->view('customer/account/reviews', [
+        return $this->accountView('customer/account/reviews', [
             'pageTitle' => 'My Reviews & Ratings — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'submittedReviews' => $submittedReviews,
@@ -652,15 +686,10 @@ class AccountController extends Controller
             return $this->redirect('/account/reviews');
         }
 
-        // Strict Review Eligibility (PRD Section 72 & Worklog Page 19)
-        if (!$this->reviewRepo->isCustomerEligible($userId, $productId)) {
-            Session::flash('error', 'Only customers who have purchased and received this product (delivered order) are eligible to leave a review.');
-            return $this->redirect('/account/reviews');
-        }
-
-        // Check for duplicate review
-        if ($this->reviewRepo->hasUserReviewed($userId, $productId)) {
-            Session::flash('info', 'You have already submitted a review for this product.');
+        // Strict Review Eligibility
+        $eligibility = $this->reviewRepo->getReviewEligibility($userId, $productId);
+        if (!$eligibility['can_review']) {
+            Session::flash($eligibility['status'] === 'already_reviewed' ? 'info' : 'error', $eligibility['message']);
             return $this->redirect('/account/reviews');
         }
 
@@ -672,19 +701,19 @@ class AccountController extends Controller
             'title' => !empty($title) ? $title : null,
             'comment' => $comment,
             'is_verified_purchase' => 1,
-            'status' => 'approved',
+            'status' => 'pending',
         ]);
 
         // Send a customer notification
         $this->notificationRepo->createNotification(
             $userId,
             'system',
-            'Review Published Successfully',
-            'Thank you for reviewing your purchased product! Your feedback is now live on the store.',
+            'Review Submitted for Moderation',
+            'Thank you for reviewing your purchased product! Your feedback has been received and will appear on the store once approved.',
             '/account/reviews'
         );
 
-        Session::flash('success', 'Thank you! Your verified customer review has been published.');
+        Session::flash('success', 'Thank you! Your verified customer review has been submitted for moderation.');
         return $this->redirect('/account/reviews');
     }
 
@@ -734,7 +763,7 @@ class AccountController extends Controller
         $unreadCount = $this->notificationRepo->getUnreadCount($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
-        return $this->view('customer/account/notifications', [
+        return $this->accountView('customer/account/notifications', [
             'pageTitle' => 'My Notifications — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'notifications' => $notifications,
@@ -921,7 +950,7 @@ class AccountController extends Controller
         $products = $this->recentRepo->getRecentProductsForUser($userId, 20);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
-        return $this->view('customer/account/recently_viewed', [
+        return $this->accountView('customer/account/recently_viewed', [
             'pageTitle' => 'Recently Viewed — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'products' => $products,
@@ -932,7 +961,7 @@ class AccountController extends Controller
                 ['name' => 'My Account', 'url' => '/account'],
                 ['name' => 'Recently Viewed', 'url' => null],
             ],
-        ], 'layouts/main');
+        ]);
     }
 
     /**
@@ -958,4 +987,610 @@ class AccountController extends Controller
         Session::flash('success', 'Your recently viewed history has been cleared.');
         return $this->redirect('/account/recently-viewed');
     }
+
+    // =========================================================================
+    // ORDER ACTIONS: CANCEL & INVOICE
+    // =========================================================================
+
+    /**
+     * Cancel customer order with strict server validation.
+     */
+    public function cancelOrder(Request $request, ?string $orderNumber = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderNum = $orderNumber ?? (string) $request->param('orderNumber') ?? (string) $request->post('order_number', '');
+        $reason = trim((string) $request->post('reason', 'Customer requested cancellation'));
+
+        if (empty($orderNum)) {
+            Session::flash('error', 'Please specify a valid order number to cancel.');
+            return $this->redirect('/account/orders');
+        }
+
+        $result = $this->orderRepo->cancelOrderCustomer($userId, $orderNum, $reason);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json($result);
+        }
+
+        if ($result['success']) {
+            Session::flash('success', $result['message']);
+        } else {
+            Session::flash('error', $result['message']);
+        }
+
+        return $this->redirect('/account/orders');
+    }
+
+    /**
+     * Printable Tax Invoice for Customer Order.
+     */
+    public function invoice(Request $request, ?string $orderNumber = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderNum = $orderNumber ?? (string) $request->param('orderNumber') ?? (string) $request->query('orderNumber', '');
+
+        $order = $this->orderRepo->findCustomerOrderByNumber($userId, $orderNum);
+        if (!$order) {
+            Session::flash('error', 'Order not found or unauthorized.');
+            return $this->redirect('/account/orders');
+        }
+
+        return $this->accountView('customer/account/invoice', [
+            'pageTitle' => 'Invoice #' . View::e($order['order_number']) . ' — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'order' => $order,
+        ], 'layouts/blank');
+    }
+
+    // =========================================================================
+    // ORDER TRACKING IN DASHBOARD (PRD Section 10)
+    // =========================================================================
+
+    /**
+     * Dedicated Customer Order Tracking View.
+     */
+    public function trackOrder(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/track-order');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $requestedOrderNum = trim((string) ($request->query('order') ?? $request->query('order_number') ?? ''));
+
+        // Fetch user's orders for quick switcher
+        $userOrders = $this->orderRepo->getRecentOrdersByUser($userId, 20);
+
+        $selectedOrder = null;
+        if (!empty($requestedOrderNum)) {
+            $selectedOrder = $this->orderRepo->findCustomerOrderByNumber($userId, $requestedOrderNum);
+        }
+
+        if (!$selectedOrder && !empty($userOrders)) {
+            $selectedOrder = $this->orderRepo->findCustomerOrderByNumber($userId, (string) $userOrders[0]['order_number']);
+        }
+
+        $timeline = $selectedOrder ? $this->buildTrackingTimeline($selectedOrder) : null;
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/track_order', [
+            'pageTitle' => 'Track Order — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'orders' => $userOrders,
+            'selectedOrder' => $selectedOrder,
+            'timeline' => $timeline,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'track-order',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Track Order', 'url' => null],
+            ],
+        ]);
+    }
+
+    // =========================================================================
+    // COUPONS & OFFERS (PRD Section 14)
+    // =========================================================================
+
+    /**
+     * Customer Coupons & Offers.
+     */
+    public function coupons(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/coupons');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $categorizedCoupons = $this->couponRepo->getCustomerCoupons($userId);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/coupons', [
+            'pageTitle' => 'Coupons & Offers — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'availableCoupons' => $categorizedCoupons['available'],
+            'usedCoupons' => $categorizedCoupons['used'],
+            'expiredCoupons' => $categorizedCoupons['expired'],
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'coupons',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Coupons & Offers', 'url' => null],
+            ],
+        ]);
+    }
+
+    // =========================================================================
+    // RETURNS & REFUNDS (PRD Section 15)
+    // =========================================================================
+
+    /**
+     * Customer Returns & Refunds Portal.
+     */
+    public function returns(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/returns');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $allReturns = $this->returnRepo->getByUserId($userId);
+        $returnableItems = $this->orderRepo->getReturnableOrderItems($userId);
+
+        $activeRequests = array_filter($allReturns, fn($r) => !in_array($r['status'], ['refunded', 'rejected']));
+        $completedRequests = array_filter($allReturns, fn($r) => in_array($r['status'], ['refunded', 'rejected']));
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/returns', [
+            'pageTitle' => 'Returns & Refunds — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'returnableItems' => $returnableItems,
+            'activeRequests' => array_values($activeRequests),
+            'completedRequests' => array_values($completedRequests),
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'returns',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Returns & Refunds', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Submit a Return Request.
+     */
+    public function storeReturn(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderId = (int) $request->post('order_id', 0);
+        $orderItemId = (int) $request->post('order_item_id', 0);
+        $productId = (int) $request->post('product_id', 0);
+        $reason = (string) $request->post('reason', 'defective');
+        $quantity = max(1, (int) $request->post('quantity', 1));
+        $description = trim((string) $request->post('description', ''));
+
+        if ($orderId <= 0 || empty($description)) {
+            Session::flash('error', 'Please provide complete details for your return request.');
+            return $this->redirect('/account/returns');
+        }
+
+        // Verify order ownership
+        $db = \App\Core\Database::getConnection();
+        $stmt = $db->prepare("SELECT id, order_number, order_status FROM `orders` WHERE `id` = ? AND `user_id` = ? LIMIT 1");
+        $stmt->execute([$orderId, $userId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order || $order['order_status'] !== 'delivered') {
+            Session::flash('error', 'Only delivered orders can be requested for return.');
+            return $this->redirect('/account/returns');
+        }
+
+        // Check if already requested
+        if ($this->returnRepo->hasExistingReturn($userId, $orderId, $orderItemId ?: null)) {
+            Session::flash('error', 'A return request for this item is already active.');
+            return $this->redirect('/account/returns');
+        }
+
+        // Handle Image Upload if attached
+        $imageUrl = null;
+        $imageFile = $request->file('image');
+        if ($imageFile && !empty($imageFile['tmp_name']) && $imageFile['error'] === UPLOAD_ERR_OK) {
+            $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            $fileType = mime_content_type($imageFile['tmp_name']) ?: ($imageFile['type'] ?? '');
+            if (in_array($fileType, $allowedTypes) && $imageFile['size'] <= 5 * 1024 * 1024) {
+                $ext = pathinfo($imageFile['name'], PATHINFO_EXTENSION) ?: 'jpg';
+                $filename = 'return_' . $userId . '_' . time() . '.' . $ext;
+                $uploadDir = ROOT_PATH . '/public/uploads/returns';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                if (move_uploaded_file($imageFile['tmp_name'], $uploadDir . '/' . $filename)) {
+                    $imageUrl = '/uploads/returns/' . $filename;
+                }
+            }
+        }
+
+        $returnNumber = $this->returnRepo->createReturnRequest([
+            'user_id' => $userId,
+            'order_id' => $orderId,
+            'order_item_id' => $orderItemId ?: null,
+            'product_id' => $productId ?: null,
+            'reason' => $reason,
+            'quantity' => $quantity,
+            'description' => $description,
+            'image_url' => $imageUrl,
+        ]);
+
+        // Send notification
+        $this->notificationRepo->createNotification(
+            $userId,
+            'order',
+            "Return Request #{$returnNumber} Submitted",
+            "Your return request for Order #{$order['order_number']} has been received and is under review.",
+            "/account/returns"
+        );
+
+        Session::flash('success', "Return Request #{$returnNumber} has been created successfully. Our team will review it within 24–48 hours.");
+        return $this->redirect('/account/returns');
+    }
+
+    /**
+     * Get single return request details.
+     */
+    public function returnDetails(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $returnId = (int) ($id ?? $request->param('id') ?? 0);
+        $returnRequest = $this->returnRepo->findByIdAndUser($returnId, $userId);
+
+        if (!$returnRequest) {
+            return $request->isAjax() ? $this->json(['error' => 'Not found'], 404) : $this->redirect('/account/returns');
+        }
+
+        return $this->json(['success' => true, 'return' => $returnRequest]);
+    }
+
+    // =========================================================================
+    // WARRANTY & SERVICE (PRD Section 16)
+    // =========================================================================
+
+    /**
+     * Customer Warranty & Service Portal (Removed per directive - redirect to /account).
+     */
+    public function warranty(Request $request): Response
+    {
+        return $this->redirect('/account');
+    }
+
+    /**
+     * Submit a Warranty Service Request.
+     */
+    public function storeServiceRequest(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderId = (int) $request->post('order_id', 0);
+        $productId = (int) $request->post('product_id', 0);
+        $issueType = (string) $request->post('issue_type', 'hardware_defect');
+        $contactPhone = trim((string) $request->post('contact_phone', ''));
+        $description = trim((string) $request->post('description', ''));
+
+        if ($orderId <= 0 || $productId <= 0 || empty($description) || empty($contactPhone)) {
+            Session::flash('error', 'Please fill in all required fields (Product, Issue Description, Contact Phone).');
+            return $this->redirect('/account/warranty');
+        }
+
+        // Verify product in order
+        $db = \App\Core\Database::getConnection();
+        $stmt = $db->prepare("SELECT oi.id FROM `order_items` oi JOIN `orders` o ON oi.order_id = o.id WHERE o.id = ? AND o.user_id = ? AND oi.product_id = ? LIMIT 1");
+        $stmt->execute([$orderId, $userId, $productId]);
+        if (!$stmt->fetch()) {
+            Session::flash('error', 'Product warranty claim unauthorized or item not found in order.');
+            return $this->redirect('/account/warranty');
+        }
+
+        // Handle attachment
+        $attachmentUrl = null;
+        $attachment = $request->file('attachment');
+        if ($attachment && !empty($attachment['tmp_name']) && $attachment['error'] === UPLOAD_ERR_OK) {
+            $ext = pathinfo($attachment['name'], PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = 'service_' . $userId . '_' . time() . '.' . $ext;
+            $uploadDir = ROOT_PATH . '/public/uploads/service';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            if (move_uploaded_file($attachment['tmp_name'], $uploadDir . '/' . $filename)) {
+                $attachmentUrl = '/uploads/service/' . $filename;
+            }
+        }
+
+        $requestNumber = $this->serviceRepo->createServiceRequest([
+            'user_id' => $userId,
+            'order_id' => $orderId,
+            'product_id' => $productId,
+            'issue_type' => $issueType,
+            'description' => $description,
+            'attachment_url' => $attachmentUrl,
+            'contact_phone' => $contactPhone,
+        ]);
+
+        $this->notificationRepo->createNotification(
+            $userId,
+            'system',
+            "Service Request #{$requestNumber} Submitted",
+            "Your warranty service ticket #{$requestNumber} has been logged. Our technical team will reach out shortly.",
+            "/account/warranty"
+        );
+
+        Session::flash('success', "Service Request #{$requestNumber} submitted successfully. We will contact you at {$contactPhone}.");
+        return $this->redirect('/account/warranty');
+    }
+
+    // =========================================================================
+    // SUPPORT CENTER (PRD Section 19)
+    // =========================================================================
+
+    /**
+     * Customer Support Center.
+     */
+    public function support(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/support');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $tickets = $this->supportRepo->getByUserId($userId);
+        $userOrders = $this->orderRepo->getRecentOrdersByUser($userId, 10);
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/support', [
+            'pageTitle' => 'Support Center — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'tickets' => $tickets,
+            'orders' => $userOrders,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'support',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Support Center', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Create Support Ticket.
+     */
+    public function createTicket(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $subject = trim((string) $request->post('subject', ''));
+        $category = (string) $request->post('category', 'order_issue');
+        $priority = (string) $request->post('priority', 'medium');
+        $orderId = !empty($request->post('order_id')) ? (int) $request->post('order_id') : null;
+        $description = trim((string) $request->post('description', ''));
+
+        if (empty($subject) || empty($description)) {
+            Session::flash('error', 'Please provide a ticket subject and description.');
+            return $this->redirect('/account/support');
+        }
+
+        // Handle attachment
+        $attachmentUrl = null;
+        $attachment = $request->file('attachment');
+        if ($attachment && !empty($attachment['tmp_name']) && $attachment['error'] === UPLOAD_ERR_OK) {
+            $ext = pathinfo($attachment['name'], PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = 'ticket_' . $userId . '_' . time() . '.' . $ext;
+            $uploadDir = ROOT_PATH . '/public/uploads/support';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            if (move_uploaded_file($attachment['tmp_name'], $uploadDir . '/' . $filename)) {
+                $attachmentUrl = '/uploads/support/' . $filename;
+            }
+        }
+
+        $ticketId = $this->supportRepo->createTicket([
+            'user_id' => $userId,
+            'order_id' => $orderId,
+            'subject' => $subject,
+            'category' => $category,
+            'priority' => $priority,
+            'description' => $description,
+            'attachment_url' => $attachmentUrl,
+        ]);
+
+        Session::flash('success', 'Support ticket submitted successfully. A specialist will reply shortly.');
+        return $this->redirect('/account/support/ticket/' . $ticketId);
+    }
+
+    /**
+     * View Support Ticket Discussion Thread.
+     */
+    public function ticketDetails(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $ticketId = (int) ($id ?? $request->param('id') ?? 0);
+        $ticket = $this->supportRepo->findByIdAndUser($ticketId, $userId);
+
+        if (!$ticket) {
+            Session::flash('error', 'Support ticket not found or unauthorized.');
+            return $this->redirect('/account/support');
+        }
+
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/ticket_detail', [
+            'pageTitle' => 'Ticket #' . View::e($ticket['ticket_number']) . ' — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'ticket' => $ticket,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'support',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Support Center', 'url' => '/account/support'],
+                ['name' => '#' . $ticket['ticket_number'], 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Add Reply to Support Ticket.
+     */
+    public function replyTicket(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $ticketId = (int) ($id ?? $request->param('id') ?? 0);
+        $ticket = $this->supportRepo->findByIdAndUser($ticketId, $userId);
+
+        if (!$ticket) {
+            Session::flash('error', 'Support ticket not found.');
+            return $this->redirect('/account/support');
+        }
+
+        $message = trim((string) $request->post('message', ''));
+        if (empty($message)) {
+            Session::flash('error', 'Please write a message before sending.');
+            return $this->redirect('/account/support/ticket/' . $ticketId);
+        }
+
+        // Handle attachment
+        $attachmentUrl = null;
+        $attachment = $request->file('attachment');
+        if ($attachment && !empty($attachment['tmp_name']) && $attachment['error'] === UPLOAD_ERR_OK) {
+            $ext = pathinfo($attachment['name'], PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = 'reply_' . $userId . '_' . time() . '.' . $ext;
+            $uploadDir = ROOT_PATH . '/public/uploads/support';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            if (move_uploaded_file($attachment['tmp_name'], $uploadDir . '/' . $filename)) {
+                $attachmentUrl = '/uploads/support/' . $filename;
+            }
+        }
+
+        $this->supportRepo->addReply($ticketId, $userId, $message, $attachmentUrl, false);
+
+        Session::flash('success', 'Your reply has been added.');
+        return $this->redirect('/account/support/ticket/' . $ticketId);
+    }
+
+    // =========================================================================
+    // UNIFIED ACCOUNT SETTINGS (PRD Section 20)
+    // =========================================================================
+
+    /**
+     * Unified Customer Account Settings.
+     */
+    public function settings(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/settings');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+
+        return $this->accountView('customer/account/settings', [
+            'pageTitle' => 'Account Settings — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'wishlistCount' => $wishlistCount,
+            'activeTab' => 'settings',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Settings', 'url' => null],
+            ],
+        ]);
+    }
+
+    /**
+     * Delete Customer Account permanently.
+     */
+    public function deleteAccount(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $password = (string) $request->post('password', '');
+        $confirmation = (string) $request->post('confirm_delete', '');
+
+        if ($confirmation !== 'DELETE') {
+            Session::flash('error', 'Please type DELETE to confirm account removal.');
+            return $this->redirect('/account/settings#danger-zone');
+        }
+
+        if (!$this->userRepo->verifyPassword($userId, $password)) {
+            Session::flash('error', 'Incorrect password. Account deletion aborted.');
+            return $this->redirect('/account/settings#danger-zone');
+        }
+
+        $this->userRepo->deleteAccount($userId);
+
+        // Clear user session completely
+        Session::destroy();
+
+        // Redirect to homepage with clear message
+        Session::start();
+        Session::flash('success', 'Your account has been permanently removed.');
+        return $this->redirect('/');
+    }
 }
+

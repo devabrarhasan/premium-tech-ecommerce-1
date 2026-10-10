@@ -165,6 +165,19 @@ class CartRepository extends BaseRepository
             $hasDiscount = $salePrice !== null && $salePrice > 0 && $salePrice < $regPrice;
             $unitPrice = $hasDiscount ? $salePrice : $regPrice;
 
+            // Check active promotional campaign for product
+            $promo = (new \App\Repositories\PromotionRepository())->getActivePromotionForProduct((int) $r['product_id']);
+            $promoName = null;
+            if ($promo) {
+                $promoPrice = (new \App\Repositories\PromotionRepository())->calculatePromotionalPrice($regPrice, $promo);
+                if ($promoPrice < $unitPrice) {
+                    $unitPrice = $promoPrice;
+                    $hasDiscount = true;
+                    $salePrice = $promoPrice;
+                    $promoName = $promo['name'];
+                }
+            }
+
             // If variant price is defined, use it
             if (!empty($r['variant_price']) && (float) $r['variant_price'] > 0) {
                 $unitPrice = (float) $r['variant_price'];
@@ -197,6 +210,7 @@ class CartRepository extends BaseRepository
                 'regular_price' => $regPrice,
                 'sale_price' => $salePrice,
                 'has_discount' => $hasDiscount,
+                'promotion_name' => $promoName,
                 'line_total' => $lineTotal,
                 'product_name' => $r['product_name'],
                 'product_slug' => $r['product_slug'],
@@ -319,6 +333,15 @@ class CartRepository extends BaseRepository
         $regPrice = (float) $product['price'];
         $salePrice = !empty($product['sale_price']) ? (float) $product['sale_price'] : null;
         $unitPrice = ($salePrice !== null && $salePrice > 0 && $salePrice < $regPrice) ? $salePrice : $regPrice;
+
+        // Active promotion discount check
+        $promo = (new \App\Repositories\PromotionRepository())->getActivePromotionForProduct($productId);
+        if ($promo) {
+            $promoPrice = (new \App\Repositories\PromotionRepository())->calculatePromotionalPrice($regPrice, $promo);
+            if ($promoPrice < $unitPrice) {
+                $unitPrice = $promoPrice;
+            }
+        }
 
         if (isset($variant) && !empty($variant['price']) && (float) $variant['price'] > 0) {
             $unitPrice = (float) $variant['price'];

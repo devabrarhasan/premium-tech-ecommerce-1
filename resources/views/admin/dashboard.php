@@ -1,207 +1,249 @@
 <?php
 /**
- * Admin Console Dashboard View
+ * Admin Console Dashboard View - Modern Professional White Theme
  * Phase 14 — Step 42 (PRD Sections 05, 74, 75, 77, 78, 79, 80, 81 & Worklog Step 42)
  */
+
+$hour = (int) date('H');
+if ($hour < 12) {
+    $timeGreeting = 'Good morning';
+} elseif ($hour < 18) {
+    $timeGreeting = 'Good afternoon';
+} else {
+    $timeGreeting = 'Good evening';
+}
+$adminDisplayName = $admin->name ?? \App\Core\Session::get('admin_name', 'Administrator');
+
+$activeProducts = (int) ($stats['active_products'] ?? 0);
+$maxProducts = (int) ($stats['max_products'] ?? 50);
+$usagePercent = (int) ($stats['products_usage_percent'] ?? round(($activeProducts / $maxProducts) * 100));
+$isNearLimit = !empty($stats['is_near_limit']);
+$isLimitReached = !empty($stats['is_limit_reached']);
 ?>
+
 <div class="admin-dashboard-container" style="max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
 
-    <!-- Top Greeting & Action Header (PRD Section 77) -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+    <!-- Top Greeting & Action Header -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
         <div>
-            <h1 style="font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-bottom: 4px;">
-                <?= \App\Core\View::e($greeting ?? 'Good day') ?>, <?= \App\Core\View::e($admin->name ?? 'Administrator') ?>.
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #2563EB; background: #EFF6FF; padding: 2px 8px; border-radius: 6px; border: 1px solid #BFDBFE;">
+                    Console Overview
+                </span>
+                <span style="font-size: 12px; color: #94A3B8;">•</span>
+                <span style="font-size: 12.5px; color: #64748B; font-weight: 500;">
+                    <?= date('l, d F Y') ?>
+                </span>
+            </div>
+            <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 4px;">
+                <?= \App\Core\View::e($greeting ?? $timeGreeting) ?>, <?= \App\Core\View::e($adminDisplayName) ?> 👋
             </h1>
-            <p style="font-size: 13px; color: var(--admin-muted);">
-                Here's what's happening with your store today.
+            <p style="font-size: 13.5px; color: #64748B; margin: 0;">
+                Here's what's happening with your store today. Everything is running smoothly.
             </p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/" target="_blank" rel="noopener" style="background: rgba(255, 255, 255, 0.06); border: 1px solid var(--admin-border); color: #E6EDF3; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <a href="/" target="_blank" rel="noopener" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 View Storefront
             </a>
-            <a href="/admin/products/create" style="background: var(--admin-accent); color: #FFFFFF; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                Add Product
+            <a href="/admin/products/create" class="admin-btn-primary" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF !important; padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #FFFFFF !important;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span style="color: #FFFFFF !important; font-weight: 700;">Add Product</span>
             </a>
         </div>
     </div>
 
-    <!-- Commercial Product Limit Tracker (PRD Section 05 & 77: 50 Products Commercial Cap) -->
-    <?php
-        $activeProducts = (int) ($stats['active_products'] ?? 0);
-        $maxProducts = (int) ($stats['max_products'] ?? 50);
-        $usagePercent = (int) ($stats['products_usage_percent'] ?? round(($activeProducts / $maxProducts) * 100));
-        $isNearLimit = !empty($stats['is_near_limit']);
-        $isLimitReached = !empty($stats['is_limit_reached']);
-    ?>
-    <div style="background: var(--admin-surface); border: 1px solid <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : 'var(--admin-border)') ?>; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; position: relative; overflow: hidden;">
+    <!-- Commercial Product Limit Tracker Banner -->
+    <div style="background: #FFFFFF; border: 1px solid <?= $isLimitReached ? '#FCA5A5' : ($isNearLimit ? '#FDE68A' : '#E2E8F0') ?>; border-radius: 16px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; position: relative; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
         <div style="display: flex; flex-direction: column; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : '#60A5FA') ?>; background: <?= $isLimitReached ? 'rgba(239, 68, 68, 0.15)' : ($isNearLimit ? 'rgba(245, 158, 11, 0.15)' : 'rgba(37, 99, 235, 0.15)') ?>; padding: 2px 8px; border-radius: 4px;">
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: <?= $isLimitReached ? '#B91C1C' : ($isNearLimit ? '#B45309' : '#1D4ED8') ?>; background: <?= $isLimitReached ? '#FEF2F2' : ($isNearLimit ? '#FFFBEB' : '#EFF6FF') ?>; border: 1px solid <?= $isLimitReached ? '#FECACA' : ($isNearLimit ? '#FDE68A' : '#BFDBFE') ?>; padding: 2px 8px; border-radius: 6px;">
                     Commercial Catalog Limit
                 </span>
-                <span style="font-size: 12px; color: var(--admin-muted);">Package: $299 Single-Vendor High Performance</span>
             </div>
-            <div style="font-size: 14px; color: #FFFFFF; font-weight: 600;">
-                Products: <strong style="color: <?= $isLimitReached ? '#EF4444' : '#FFFFFF' ?>;"><?= $activeProducts ?></strong> / <?= $maxProducts ?> slots used
+            <div style="font-size: 14.5px; color: #0F172A; font-weight: 700; margin-top: 2px;">
+                Products: <span id="kpi-banner-active-products" style="color: <?= $isLimitReached ? '#EF4444' : '#2563EB' ?>;"><?= $activeProducts ?></span> / <?= $maxProducts ?> slots used
                 <?php if ($isLimitReached): ?>
-                    <span style="font-size: 12px; color: #EF4444; font-weight: 500; margin-left: 8px;">• Limit Reached</span>
+                    <span style="font-size: 12px; color: #EF4444; font-weight: 600; margin-left: 8px; background: #FEF2F2; padding: 2px 6px; border-radius: 4px;">• Limit Reached</span>
                 <?php elseif ($isNearLimit): ?>
-                    <span style="font-size: 12px; color: #F59E0B; font-weight: 500; margin-left: 8px;">• Approaching Limit</span>
+                    <span style="font-size: 12px; color: #F59E0B; font-weight: 600; margin-left: 8px; background: #FFFBEB; padding: 2px 6px; border-radius: 4px;">• Approaching Limit</span>
                 <?php endif; ?>
             </div>
             <?php if ($isLimitReached): ?>
-                <div style="font-size: 12px; color: #FCA5A5; margin-top: 2px;">
+                <div style="font-size: 12px; color: #DC2626; margin-top: 2px;">
                     Your current plan supports up to 50 active products. Upgrade your plan to add more products.
                 </div>
             <?php endif; ?>
         </div>
 
-        <div style="width: 280px; max-width: 100%;">
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--admin-muted); margin-bottom: 6px;">
+        <div style="width: 300px; max-width: 100%;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748B; margin-bottom: 8px; font-weight: 500;">
                 <span>Slots Allocated</span>
-                <span><strong><?= $usagePercent ?>%</strong> (<?= max(0, $maxProducts - $activeProducts) ?> remaining)</span>
+                <span><strong id="kpi-banner-usage-text" style="color: #0F172A; font-weight: 700;"><?= $usagePercent ?>%</strong> (<span id="kpi-banner-remaining"><?= max(0, $maxProducts - $activeProducts) ?></span> remaining)</span>
             </div>
-            <div style="background: rgba(255, 255, 255, 0.08); height: 8px; border-radius: 9999px; overflow: hidden;">
-                <div style="width: <?= $usagePercent ?>%; height: 100%; background: <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : '#2563EB') ?>; border-radius: 9999px; transition: width 0.4s ease;"></div>
+            <div style="background: #F1F5F9; height: 10px; border-radius: 9999px; overflow: hidden; border: 1px solid #E2E8F0;">
+                <div id="kpi-banner-progress-bar" style="width: <?= $usagePercent ?>%; height: 100%; background: <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : 'linear-gradient(90deg, #2563EB, #3B82F6)') ?>; border-radius: 9999px; transition: width 0.4s ease;"></div>
             </div>
         </div>
     </div>
 
-    <!-- 5 Core KPI Summary Cards (PRD Section 77 & Worklog Step 42) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+    <!-- Real-Time Data Sync Header & Controls -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 4px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h2 style="font-size: 15.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em; margin: 0;">
+                Live Store Performance
+            </h2>
+            <span style="display: inline-flex; align-items: center; gap: 6px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 6px #10B981; display: inline-block;"></span>
+                Live DB Sync
+            </span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span id="kpi-last-synced-time" style="font-size: 12px; color: #64748B; font-weight: 500;">
+                Synced just now
+            </span>
+            <button type="button" id="btn-refresh-kpis" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';" data-tooltip="Fetch fresh metrics from database">
+                <svg id="refresh-kpi-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.4s ease;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                <span>Sync Now</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 5 Core KPI Summary Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;">
         
         <!-- Card 1: Gross Revenue -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(16, 185, 129, 0.12)'; this.style.borderColor='#A7F3D0'; this.style.borderTopColor='#10B981';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#10B981';">
             <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);">Gross Revenue</span>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 16px;">৳</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Gross Revenue</span>
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">৳</div>
                 </div>
-                <div style="font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-bottom: 4px;">
-                    ৳ <?= number_format((float) ($stats['total_revenue'] ?? 0), 2) ?>
+                <div style="font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
+                    ৳ <span id="kpi-total-revenue"><?= number_format((float) ($stats['total_revenue'] ?? 0), 2) ?></span>
                 </div>
             </div>
-            <div style="font-size: 12px; color: var(--admin-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 8px;">
+            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>This month:</span>
-                <span style="color: #FFFFFF; font-weight: 600;">৳ <?= number_format((float) ($stats['this_month_revenue'] ?? 0), 0) ?></span>
+                <span style="color: #059669; font-weight: 700; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 5px;">৳ <span id="kpi-this-month-revenue"><?= number_format((float) ($stats['this_month_revenue'] ?? 0), 0) ?></span></span>
             </div>
         </div>
 
         <!-- Card 2: Total Orders -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(37, 99, 235, 0.12)'; this.style.borderColor='#BFDBFE'; this.style.borderTopColor='#2563EB';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#2563EB';">
             <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);">Total Orders</span>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(37, 99, 235, 0.12); color: #60A5FA; display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Total Orders</span>
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                     </div>
                 </div>
-                <div style="font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-bottom: 4px;">
-                    <?= number_format((int) ($stats['total_orders'] ?? 0)) ?>
+                <div style="font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
+                    <span id="kpi-total-orders"><?= number_format((int) ($stats['total_orders'] ?? 0)) ?></span>
                 </div>
             </div>
-            <div style="font-size: 12px; color: var(--admin-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 8px;">
-                <span>Needs action:</span>
-                <span style="color: #F59E0B; font-weight: 600;"><?= (int) ($stats['pending_orders'] ?? 0) ?> pending</span>
+            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
+                <span>Pending action:</span>
+                <span style="color: #B45309; font-weight: 700; background: #FEF3C7; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 5px;"><span id="kpi-pending-orders"><?= (int) ($stats['pending_orders'] ?? 0) ?></span> pending</span>
             </div>
         </div>
 
         <!-- Card 3: Active Customers -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #7C3AED; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(124, 58, 237, 0.12)'; this.style.borderColor='#DDD6FE'; this.style.borderTopColor='#7C3AED';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#7C3AED';">
             <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);">Customers</span>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(139, 92, 246, 0.12); color: #A78BFA; display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Customers</span>
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     </div>
                 </div>
-                <div style="font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-bottom: 4px;">
-                    <?= number_format((int) ($stats['total_customers'] ?? 0)) ?>
+                <div style="font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
+                    <span id="kpi-total-customers"><?= number_format((int) ($stats['total_customers'] ?? 0)) ?></span>
                 </div>
             </div>
-            <div style="font-size: 12px; color: var(--admin-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 8px;">
+            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>New this month:</span>
-                <span style="color: #10B981; font-weight: 600;">+<?= (int) ($stats['new_customers_this_month'] ?? 0) ?></span>
+                <span style="color: #059669; font-weight: 700; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 5px;">+<span id="kpi-new-customers"><?= (int) ($stats['new_customers_this_month'] ?? 0) ?></span> joined</span>
             </div>
         </div>
 
         <!-- Card 4: Published Products -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #0284C7; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(2, 132, 199, 0.12)'; this.style.borderColor='#BAE6FD'; this.style.borderTopColor='#0284C7';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#0284C7';">
             <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);">Products</span>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); color: #60A5FA; display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Products</span>
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                     </div>
                 </div>
-                <div style="font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-bottom: 4px;">
-                    <?= $activeProducts ?> <span style="font-size: 14px; font-weight: 500; color: var(--admin-muted);">/ <?= $maxProducts ?></span>
+                <div style="font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
+                    <span id="kpi-active-products"><?= $activeProducts ?></span> <span style="font-size: 15px; font-weight: 600; color: #94A3B8;">/ <span id="kpi-max-products"><?= $maxProducts ?></span></span>
                 </div>
             </div>
-            <div style="font-size: 12px; color: var(--admin-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 8px;">
+            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>Plan status:</span>
-                <span style="color: #60A5FA; font-weight: 600;"><?= $usagePercent ?>% utilized</span>
+                <span style="color: #1D4ED8; font-weight: 700; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 5px;"><span id="kpi-usage-percent"><?= $usagePercent ?></span>% utilized</span>
             </div>
         </div>
 
         <!-- Card 5: Low Stock Alerts -->
-        <div style="background: var(--admin-surface); border: 1px solid <?= ($stats['low_stock_count'] ?? 0) > 0 ? 'rgba(239, 68, 68, 0.3)' : 'var(--admin-border)' ?>; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#FECACA' : '#E2E8F0' ?>; border-top: 3.5px solid #DC2626; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(220, 38, 38, 0.12)'; this.style.borderColor='#FECACA'; this.style.borderTopColor='#DC2626';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='<?= ($stats['low_stock_count'] ?? 0) > 0 ? '#FECACA' : '#E2E8F0' ?>'; this.style.borderTopColor='#DC2626';">
             <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted);">Low Stock</span>
-                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(239, 68, 68, 0.12); color: #EF4444; display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <span id="kpi-low-stock-label" style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #DC2626;">Low Stock</span>
+                    <div id="kpi-low-stock-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </div>
                 </div>
-                <div style="font-size: 24px; font-weight: 700; color: <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#EF4444' : '#FFFFFF' ?>; letter-spacing: -0.02em; margin-bottom: 4px;">
-                    <?= (int) ($stats['low_stock_count'] ?? 0) ?>
+                <div style="font-size: 27px; font-weight: 800; color: <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#DC2626' : '#0F172A' ?>; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
+                    <span id="kpi-low-stock"><?= (int) ($stats['low_stock_count'] ?? 0) ?></span>
                 </div>
             </div>
-            <div style="font-size: 12px; color: var(--admin-muted); display: flex; justify-content: space-between; align-items: center; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 8px;">
+            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>Stock condition:</span>
-                <?php if (($stats['low_stock_count'] ?? 0) > 0): ?>
-                    <a href="/admin/inventory" style="color: #EF4444; font-weight: 600; text-decoration: none;">Restock required &rarr;</a>
-                <?php else: ?>
-                    <span style="color: #10B981; font-weight: 600;">Healthy</span>
-                <?php endif; ?>
+                <span id="kpi-stock-condition-wrap">
+                    <?php if (($stats['low_stock_count'] ?? 0) > 0): ?>
+                        <a href="/admin/inventory" style="color: #DC2626; font-weight: 700; text-decoration: none; background: #FEF2F2; border: 1px solid #FECACA; padding: 2px 7px; border-radius: 5px;">Restock required &rarr;</a>
+                    <?php else: ?>
+                        <span style="color: #059669; font-weight: 700; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 5px;">Healthy</span>
+                    <?php endif; ?>
+                </span>
             </div>
         </div>
 
     </div>
 
-    <!-- Middle Section: Revenue Overview Chart & Order Summary (PRD Section 78 & 79) -->
+    <!-- Middle Section: Revenue Overview Chart & Order Summary -->
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: stretch;">
         
-        <!-- Left: Revenue Overview Chart (PRD Section 78) -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column;">
+        <!-- Left: Revenue Overview Chart -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
             
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
                 <div>
-                    <h2 style="font-size: 16px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Revenue Overview
                     </h2>
-                    <p style="font-size: 12px; color: var(--admin-muted);">
-                        Period Earnings: <strong id="chart-total-rev" style="color: #10B981;">৳ <?= number_format((float) ($revenueChart['total_revenue'] ?? 0), 2) ?></strong>
-                        <span style="margin: 0 4px;">•</span>
-                        Orders: <strong id="chart-total-orders" style="color: #FFFFFF;"><?= (int) ($revenueChart['total_orders'] ?? 0) ?></strong>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0;">
+                        Period Earnings: <strong id="chart-total-rev" style="color: #059669; font-weight: 700;">৳ <?= number_format((float) ($revenueChart['total_revenue'] ?? 0), 2) ?></strong>
+                        <span style="margin: 0 6px; color: #CBD5E1;">•</span>
+                        Orders: <strong id="chart-total-orders" style="color: #0F172A; font-weight: 700;"><?= (int) ($revenueChart['total_orders'] ?? 0) ?></strong>
                     </p>
                 </div>
 
-                <!-- Period Switcher Controls (PRD Section 78: 7 days, 30 days, 3 months, 12 months) -->
-                <div class="chart-period-tabs" style="display: inline-flex; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--admin-border); border-radius: 8px; padding: 3px; gap: 2px;">
-                    <button type="button" class="period-tab-btn" data-period="7d" style="background: transparent; border: none; color: var(--admin-muted); padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                <!-- Period Switcher Controls -->
+                <div class="chart-period-tabs" style="display: inline-flex; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 10px; padding: 3px; gap: 3px;">
+                    <button type="button" class="period-tab-btn" data-period="7d" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
                         7 Days
                     </button>
-                    <button type="button" class="period-tab-btn active-tab" data-period="30d" style="background: var(--admin-accent); border: none; color: #FFFFFF; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" class="period-tab-btn active-tab" data-period="30d" style="background: #2563EB; border: none; color: #FFFFFF; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);">
                         30 Days
                     </button>
-                    <button type="button" class="period-tab-btn" data-period="3m" style="background: transparent; border: none; color: var(--admin-muted); padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" class="period-tab-btn" data-period="3m" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
                         3 Months
                     </button>
-                    <button type="button" class="period-tab-btn" data-period="12m" style="background: transparent; border: none; color: var(--admin-muted); padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" class="period-tab-btn" data-period="12m" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
                         12 Months
                     </button>
                 </div>
@@ -209,37 +251,36 @@
 
             <!-- Responsive Interactive SVG Canvas Container -->
             <div id="chart-viewport" style="position: relative; flex: 1; min-height: 260px; width: 100%;">
-                <div id="chart-tooltip" style="position: absolute; display: none; background: #0E1117; border: 1px solid #2D333B; padding: 8px 12px; border-radius: 6px; font-size: 11px; color: #FFF; pointer-events: none; z-index: 10; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); min-width: 120px;">
-                    <div id="tooltip-label" style="color: var(--admin-muted); margin-bottom: 2px;"></div>
-                    <div id="tooltip-rev" style="font-size: 13px; font-weight: 700; color: #10B981;"></div>
-                    <div id="tooltip-orders" style="color: var(--admin-muted);"></div>
+                <div id="chart-tooltip" style="position: absolute; display: none; background: #0F172A; border: 1px solid #1E293B; padding: 10px 14px; border-radius: 8px; font-size: 12px; color: #FFFFFF; pointer-events: none; z-index: 10; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25); min-width: 130px;">
+                    <div id="tooltip-label" style="color: #94A3B8; font-size: 11px; margin-bottom: 2px;"></div>
+                    <div id="tooltip-rev" style="font-size: 14px; font-weight: 700; color: #34D399;"></div>
+                    <div id="tooltip-orders" style="color: #CBD5E1; font-size: 11px;"></div>
                 </div>
                 <svg id="revenue-svg-chart" viewBox="0 0 700 240" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block; overflow: visible;">
                     <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.4"></stop>
+                            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18"></stop>
                             <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0"></stop>
                         </linearGradient>
                     </defs>
-                    <!-- Chart contents injected by Vanilla JS -->
                 </svg>
             </div>
 
         </div>
 
-        <!-- Right: Order Summary Breakdown (PRD Section 79) -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column;">
+        <!-- Right: Order Summary Breakdown -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
             <div style="margin-bottom: 18px;">
-                <h2 style="font-size: 16px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em; margin-bottom: 4px;">
+                <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 4px;">
                     Order Summary
                 </h2>
-                <p style="font-size: 12px; color: var(--admin-muted);">
+                <p style="font-size: 12.5px; color: #64748B; margin: 0;">
                     <?= (int) ($orderSummary['total_orders'] ?? 0) ?> orders in system
                 </p>
             </div>
 
             <!-- Visual Multi-segment Distribution Bar -->
-            <div style="height: 10px; border-radius: 9999px; overflow: hidden; background: rgba(255, 255, 255, 0.06); display: flex; margin-bottom: 20px;">
+            <div style="height: 10px; border-radius: 9999px; overflow: hidden; background: #F1F5F9; display: flex; margin-bottom: 22px; border: 1px solid #E2E8F0;">
                 <?php foreach (($orderSummary['statuses'] ?? []) as $stKey => $stData): ?>
                     <?php if (($stData['percentage'] ?? 0) > 0): ?>
                         <div style="width: <?= $stData['percentage'] ?>%; height: 100%; background: <?= $stData['color'] ?>;" title="<?= $stData['label'] ?>: <?= $stData['count'] ?> (<?= $stData['percentage'] ?>%)"></div>
@@ -248,23 +289,23 @@
             </div>
 
             <!-- Detailed Status Breakdown List -->
-            <div style="display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: space-around;">
+            <div style="display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: space-around;">
                 <?php foreach (($orderSummary['statuses'] ?? []) as $stKey => $stData): ?>
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 8px; height: 8px; border-radius: 50%; background: <?= $stData['color'] ?>;"></span>
-                            <span style="color: #E6EDF3; font-weight: 500;"><?= $stData['label'] ?></span>
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <span style="width: 9px; height: 9px; border-radius: 50%; background: <?= $stData['color'] ?>; flex-shrink: 0;"></span>
+                            <span style="color: #334155; font-weight: 600;"><?= $stData['label'] ?></span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px;">
-                            <span style="font-weight: 600; color: #FFFFFF;"><?= $stData['count'] ?></span>
-                            <span style="font-size: 11px; color: var(--admin-muted); width: 36px; text-align: right;"><?= $stData['percentage'] ?>%</span>
+                            <span style="font-weight: 700; color: #0F172A;"><?= $stData['count'] ?></span>
+                            <span style="font-size: 11px; color: #64748B; background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-weight: 600; min-width: 38px; text-align: right;"><?= $stData['percentage'] ?>%</span>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
 
-            <div style="border-top: 1px solid var(--admin-border); margin-top: 16px; padding-top: 12px;">
-                <a href="/admin/orders" style="font-size: 12px; color: #60A5FA; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+            <div style="border-top: 1px solid #F1F5F9; margin-top: 18px; padding-top: 14px;">
+                <a href="/admin/orders" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: color 0.15s;" onmouseover="this.style.color='#1D4ED8'" onmouseout="this.style.color='#2563EB'">
                     View All Orders &rarr;
                 </a>
             </div>
@@ -272,73 +313,74 @@
 
     </div>
 
-    <!-- Lower Section: Top Products (PRD Sec 80) & Low Stock Widget (PRD Sec 81) -->
+    <!-- Lower Section: Top Products & Low Stock Widget -->
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start;">
         
-        <!-- Left: Top Best-Selling Products (PRD Section 80) -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 22px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <!-- Left: Top Best-Selling Products -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <div>
-                    <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Top Products
                     </h2>
-                    <p style="font-size: 12px; color: var(--admin-muted);">Best performers by units sold &amp; revenue</p>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0;">Best performers by units sold &amp; revenue</p>
                 </div>
-                <a href="/admin/products" style="font-size: 12px; color: #60A5FA; text-decoration: none; font-weight: 600;">
+                <a href="/admin/products" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700;">
                     Manage Products &rarr;
                 </a>
             </div>
 
+            <div id="top-products-container">
             <?php if (!empty($topProducts)): ?>
                 <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
                         <thead>
-                            <tr style="border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
-                                <th style="padding: 10px 8px; font-weight: 600;">Product</th>
-                                <th style="padding: 10px 8px; font-weight: 600;">Price</th>
-                                <th style="padding: 10px 8px; font-weight: 600; text-align: center;">Sold</th>
-                                <th style="padding: 10px 8px; font-weight: 600; text-align: right;">Revenue</th>
-                                <th style="padding: 10px 8px; font-weight: 600; text-align: right;">Stock</th>
+                            <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
+                                <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Product</th>
+                                <th style="padding: 10px 12px; font-weight: 700;">Price</th>
+                                <th style="padding: 10px 12px; font-weight: 700; text-align: center;">Sold</th>
+                                <th style="padding: 10px 12px; font-weight: 700; text-align: right;">Revenue</th>
+                                <th style="padding: 10px 12px; font-weight: 700; text-align: right; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">Stock</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="top-products-tbody">
                             <?php foreach ($topProducts as $tp): ?>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
-                                    <td style="padding: 10px 8px;">
-                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
                                             <?php if (!empty($tp['thumbnail'])): ?>
-                                                <img src="<?= \App\Core\View::e($tp['thumbnail']) ?>" alt="" style="width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #0E1117; flex-shrink: 0;">
+                                                <img src="<?= \App\Core\View::e($tp['thumbnail']) ?>" alt="" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #F8FAFC; border: 1px solid #E2E8F0; flex-shrink: 0;">
                                             <?php else: ?>
-                                                <div style="width: 34px; height: 34px; border-radius: 6px; background: #1C2128; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--admin-muted);">📦</div>
+                                                <div style="width: 38px; height: 38px; border-radius: 8px; background: #F1F5F9; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #64748B; flex-shrink: 0;">📦</div>
                                             <?php endif; ?>
                                             <div>
-                                                <div style="font-weight: 600; color: #FFFFFF; line-height: 1.3;">
-                                                    <a href="/admin/products/<?= (int)$tp['id'] ?>/edit" style="color: #FFF; text-decoration: none;">
+                                                <div style="font-weight: 600; color: #0F172A; line-height: 1.3;">
+                                                    <a href="/admin/products/<?= (int)$tp['id'] ?>/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#0F172A'">
                                                         <?= \App\Core\View::e($tp['name']) ?>
                                                     </a>
                                                 </div>
-                                                <div style="font-size: 11px; color: var(--admin-muted);">
+                                                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
                                                     SKU: <?= \App\Core\View::e($tp['sku']) ?>
                                                 </div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td style="padding: 10px 8px; color: #E6EDF3; font-weight: 500;">
+                                    <td style="padding: 12px; color: #334155; font-weight: 600; border-bottom: 1px solid #F1F5F9;">
                                         ৳ <?= number_format((float)($tp['sale_price'] ?? $tp['price']), 0) ?>
                                     </td>
-                                    <td style="padding: 10px 8px; text-align: center;">
-                                        <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">
+                                    <td style="padding: 12px; text-align: center; border-bottom: 1px solid #F1F5F9;">
+                                        <span style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
                                             <?= (int) ($tp['units_sold'] ?? 0) ?>
                                         </span>
                                     </td>
-                                    <td style="padding: 10px 8px; text-align: right; color: #10B981; font-weight: 600;">
+                                    <td style="padding: 12px; text-align: right; color: #059669; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
                                         ৳ <?= number_format((float) ($tp['revenue'] ?? 0), 0) ?>
                                     </td>
-                                    <td style="padding: 10px 8px; text-align: right;">
+                                    <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
                                         <?php if ((int)$tp['stock'] <= 5): ?>
-                                            <span style="color: #EF4444; font-weight: 600; font-size: 12px;"><?= (int)$tp['stock'] ?> left</span>
+                                            <span style="color: #DC2626; font-weight: 700; font-size: 12px; background: #FEF2F2; padding: 2px 7px; border-radius: 4px;"><?= (int)$tp['stock'] ?> left</span>
                                         <?php else: ?>
-                                            <span style="color: var(--admin-muted); font-size: 12px;"><?= (int)$tp['stock'] ?> in stock</span>
+                                            <span style="color: #64748B; font-size: 12px; font-weight: 500;"><?= (int)$tp['stock'] ?> in stock</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -347,20 +389,29 @@
                     </table>
                 </div>
             <?php else: ?>
-                <p style="font-size: 13px; color: var(--admin-muted); padding: 16px 0;">No product sales recorded yet.</p>
+                <div style="padding: 44px 20px; text-align: center; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; margin-top: 6px;">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #94A3B8; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin-bottom: 4px;">No Sales Recorded Yet</div>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0 auto; max-width: 320px; line-height: 1.5;">
+                        Top performing products by units sold and revenue will appear here dynamically as real orders are placed.
+                    </p>
+                </div>
             <?php endif; ?>
+            </div>
         </div>
 
-        <!-- Right: Low Stock Widget (PRD Section 81) -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 22px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <!-- Right: Low Stock Widget -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <div>
-                    <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Low Stock Alert
                     </h2>
-                    <p style="font-size: 12px; color: var(--admin-muted);">Items requiring replenishment</p>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0;">Items requiring replenishment</p>
                 </div>
-                <a href="/admin/inventory" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); color: #EF4444; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none;">
+                <a href="/admin/inventory" style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 5px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-decoration: none;">
                     View Inventory
                 </a>
             </div>
@@ -368,24 +419,24 @@
             <?php if (!empty($lowStockProducts)): ?>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
                     <?php foreach ($lowStockProducts as $lsp): ?>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 8px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; transition: all 0.15s ease;" onmouseover="this.style.borderColor='#CBD5E1'; this.style.background='#F1F5F9';" onmouseout="this.style.borderColor='#E2E8F0'; this.style.background='#F8FAFC';">
+                            <div style="display: flex; align-items: center; gap: 12px;">
                                 <?php if (!empty($lsp['thumbnail'])): ?>
-                                    <img src="<?= \App\Core\View::e($lsp['thumbnail']) ?>" alt="" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #0E1117;">
+                                    <img src="<?= \App\Core\View::e($lsp['thumbnail']) ?>" alt="" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #FFFFFF; border: 1px solid #E2E8F0;">
                                 <?php else: ?>
-                                    <div style="width: 32px; height: 32px; border-radius: 6px; background: #1C2128; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--admin-muted);">📦</div>
+                                    <div style="width: 36px; height: 36px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #64748B;">📦</div>
                                 <?php endif; ?>
                                 <div>
-                                    <div style="font-size: 13px; font-weight: 600; color: #FFFFFF; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <div style="font-size: 13px; font-weight: 700; color: #0F172A; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                         <?= \App\Core\View::e($lsp['name']) ?>
                                     </div>
-                                    <div style="font-size: 11px; color: var(--admin-muted);">
+                                    <div style="font-size: 11px; color: #64748B; margin-top: 1px;">
                                         Threshold: <?= (int)$lsp['low_stock_threshold'] ?>
                                     </div>
                                 </div>
                             </div>
                             <div>
-                                <span style="background: <?= (int)$lsp['stock'] === 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(245, 158, 11, 0.2)' ?>; color: <?= (int)$lsp['stock'] === 0 ? '#EF4444' : '#F59E0B' ?>; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">
+                                <span style="background: <?= (int)$lsp['stock'] === 0 ? '#FEF2F2' : '#FFFBEB' ?>; color: <?= (int)$lsp['stock'] === 0 ? '#DC2626' : '#B45309' ?>; border: 1px solid <?= (int)$lsp['stock'] === 0 ? '#FECACA' : '#FDE68A' ?>; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;">
                                     <?= (int)$lsp['stock'] === 0 ? 'Out of stock' : (int)$lsp['stock'] . ' left' ?>
                                 </span>
                             </div>
@@ -393,9 +444,9 @@
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <div style="padding: 24px 0; text-align: center; color: var(--admin-muted); font-size: 13px;">
-                    <span style="font-size: 24px; display: block; margin-bottom: 6px;">✓</span>
-                    All inventory levels are currently above thresholds.
+                <div style="padding: 24px 0; text-align: center; color: #64748B; font-size: 13px;">
+                    <div style="width: 44px; height: 44px; border-radius: 50%; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 18px; margin: 0 auto 10px;">✓</div>
+                    All inventory levels are currently healthy and above thresholds.
                 </div>
             <?php endif; ?>
         </div>
@@ -406,69 +457,70 @@
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
         
         <!-- Recent Orders Table -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 22px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <div>
-                    <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Recent Store Orders
                     </h2>
-                    <p style="font-size: 12px; color: var(--admin-muted);">Latest transactions across the storefront</p>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0;">Latest transactions across the storefront</p>
                 </div>
-                <a href="/admin/orders" style="font-size: 12px; color: #60A5FA; text-decoration: none; font-weight: 600;">
+                <a href="/admin/orders" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700;">
                     All Orders &rarr;
                 </a>
             </div>
 
+            <div id="recent-orders-container">
             <?php if (!empty($recentOrders)): ?>
                 <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
                         <thead>
-                            <tr style="border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
-                                <th style="padding: 10px 8px; font-weight: 600;">Order #</th>
-                                <th style="padding: 10px 8px; font-weight: 600;">Customer</th>
-                                <th style="padding: 10px 8px; font-weight: 600;">Total</th>
-                                <th style="padding: 10px 8px; font-weight: 600;">Status</th>
-                                <th style="padding: 10px 8px; font-weight: 600;">Payment</th>
-                                <th style="padding: 10px 8px; font-weight: 600; text-align: right;">Action</th>
+                            <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
+                                <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Order #</th>
+                                <th style="padding: 10px 12px; font-weight: 700;">Customer</th>
+                                <th style="padding: 10px 12px; font-weight: 700;">Total</th>
+                                <th style="padding: 10px 12px; font-weight: 700;">Status</th>
+                                <th style="padding: 10px 12px; font-weight: 700;">Payment</th>
+                                <th style="padding: 10px 12px; font-weight: 700; text-align: right; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">Action</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="recent-orders-tbody">
                             <?php foreach ($recentOrders as $ro): ?>
-                                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
-                                    <td style="padding: 10px 8px; font-weight: 600; color: #FFFFFF;">
-                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="color: #60A5FA; text-decoration: none;">
+                                <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                                    <td style="padding: 12px; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
+                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="color: #2563EB; text-decoration: none; font-family: monospace; font-size: 12.5px;">
                                             <?= \App\Core\View::e($ro['order_number']) ?>
                                         </a>
                                     </td>
-                                    <td style="padding: 10px 8px; color: #E6EDF3;">
+                                    <td style="padding: 12px; color: #334155; font-weight: 500; border-bottom: 1px solid #F1F5F9;">
                                         <?= \App\Core\View::e($ro['customer_name'] ?? 'Guest') ?>
                                     </td>
-                                    <td style="padding: 10px 8px; color: #FFFFFF; font-weight: 600;">
+                                    <td style="padding: 12px; color: #0F172A; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
                                         ৳ <?= number_format((float)$ro['total_amount'], 2) ?>
                                     </td>
-                                    <td style="padding: 10px 8px;">
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
                                         <?php
                                             $st = strtolower((string)$ro['order_status']);
-                                            $badgeColor = match($st) {
-                                                'delivered' => '#10B981',
-                                                'shipped' => '#8B5CF6',
-                                                'processing', 'confirmed' => '#2563EB',
-                                                'cancelled' => '#EF4444',
-                                                default => '#F59E0B',
+                                            $badgeStyle = match($st) {
+                                                'delivered' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;',
+                                                'shipped' => 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;',
+                                                'processing', 'confirmed' => 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;',
+                                                'cancelled' => 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;',
+                                                default => 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;',
                                             };
                                         ?>
-                                        <span style="color: <?= $badgeColor ?>; background: <?= $badgeColor ?>22; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;">
+                                        <span style="<?= $badgeStyle ?> padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
                                             <?= \App\Core\View::e($st) ?>
                                         </span>
                                     </td>
-                                    <td style="padding: 10px 8px;">
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
                                         <?php $pst = strtolower((string)$ro['payment_status']); ?>
-                                        <span style="color: <?= $pst === 'paid' ? '#10B981' : '#F59E0B' ?>; font-size: 12px; font-weight: 500;">
+                                        <span style="color: <?= $pst === 'paid' || $pst === 'completed' ? '#047857' : '#B45309' ?>; background: <?= $pst === 'paid' || $pst === 'completed' ? '#ECFDF5' : '#FEF3C7' ?>; border: 1px solid <?= $pst === 'paid' || $pst === 'completed' ? '#A7F3D0' : '#FDE68A' ?>; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;">
                                             <?= ucfirst($pst) ?>
                                         </span>
                                     </td>
-                                    <td style="padding: 10px 8px; text-align: right;">
-                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="color: #60A5FA; text-decoration: none; font-size: 12px; font-weight: 500;">
+                                    <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
+                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#BFDBFE'; this.style.color='#2563EB';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
                                             Manage &rarr;
                                         </a>
                                     </td>
@@ -478,38 +530,47 @@
                     </table>
                 </div>
             <?php else: ?>
-                <p style="font-size: 13px; color: var(--admin-muted); padding: 16px 0;">No orders found.</p>
+                <div style="padding: 44px 20px; text-align: center; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; margin-top: 6px;">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #94A3B8; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin-bottom: 4px;">No Store Orders Yet</div>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0 auto; max-width: 340px; line-height: 1.5;">
+                        New customer orders placed through the store checkout will appear here in real time.
+                    </p>
+                </div>
             <?php endif; ?>
+            </div>
         </div>
 
         <!-- Recent Audit Logs -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 22px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <div>
-                    <h2 style="font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
-                        Recent Admin Audit Log
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
+                        Recent Audit Trail
                     </h2>
-                    <p style="font-size: 12px; color: var(--admin-muted);">Admin audit trail</p>
+                    <p style="font-size: 12.5px; color: #64748B; margin: 0;">Administrative activity logs</p>
                 </div>
-                <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--admin-muted); background: rgba(255, 255, 255, 0.05); padding: 2px 6px; border-radius: 4px;">PRD Sec 141</span>
+                <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; background: #F1F5F9; border: 1px solid #E2E8F0; padding: 2px 7px; border-radius: 6px; font-weight: 600;">PRD SEC 141</span>
             </div>
 
             <?php if (!empty($recentLogs)): ?>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
                     <?php foreach ($recentLogs as $log): ?>
-                        <div style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); font-size: 12px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <strong style="color: #60A5FA; text-transform: uppercase; font-size: 10px;"><?= \App\Core\View::e($log['action'] ?? 'ACTION') ?></strong>
-                                <span style="font-size: 10px; color: var(--admin-muted);"><?= \App\Core\View::e($log['created_at'] ?? '') ?></span>
+                        <div style="padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <strong style="color: #2563EB; text-transform: uppercase; font-size: 10.5px; font-weight: 700;"><?= \App\Core\View::e($log['action'] ?? 'ACTION') ?></strong>
+                                <span style="font-size: 11px; color: #94A3B8;"><?= \App\Core\View::e($log['created_at'] ?? '') ?></span>
                             </div>
-                            <div style="color: #C9D1D9; font-size: 12px;">
+                            <div style="color: #334155; font-size: 12px; line-height: 1.4;">
                                 <?= \App\Core\View::e($log['description'] ?? '') ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <p style="font-size: 13px; color: var(--admin-muted); padding: 16px 0;">No recent audit activity recorded.</p>
+                <p style="font-size: 13px; color: #64748B; padding: 16px 0;">No recent audit activity recorded.</p>
             <?php endif; ?>
         </div>
 
@@ -517,7 +578,7 @@
 
 </div>
 
-<!-- Interactive Pure Vanilla JS Revenue Chart Controller (PRD Section 78) -->
+<!-- Interactive Pure Vanilla JS Revenue Chart Controller -->
 <script>
 (function() {
     // Initial payload provided by server
@@ -537,7 +598,7 @@
 
         const width = 700;
         const height = 240;
-        const paddingLeft = 40;
+        const paddingLeft = 45;
         const paddingRight = 20;
         const paddingTop = 20;
         const paddingBottom = 35;
@@ -570,16 +631,17 @@
             line.setAttribute('y1', y);
             line.setAttribute('x2', width - paddingRight);
             line.setAttribute('y2', y);
-            line.setAttribute('stroke', 'rgba(255, 255, 255, 0.05)');
-            line.setAttribute('stroke-width', '1');
+            line.setAttribute('stroke', '#F1F5F9');
+            line.setAttribute('stroke-width', '1.2');
             svg.appendChild(line);
 
             // Label
             const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             text.setAttribute('x', paddingLeft - 8);
             text.setAttribute('y', y + 3);
-            text.setAttribute('fill', '#7D8590');
-            text.setAttribute('font-size', '9');
+            text.setAttribute('fill', '#94A3B8');
+            text.setAttribute('font-size', '9.5');
+            text.setAttribute('font-weight', '500');
             text.setAttribute('text-anchor', 'end');
             text.textContent = val >= 1000 ? Math.round(val / 1000) + 'k' : Math.round(val);
             svg.appendChild(text);
@@ -641,8 +703,9 @@
                 const xText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 xText.setAttribute('x', pt.x);
                 xText.setAttribute('y', height - 8);
-                xText.setAttribute('fill', '#7D8590');
-                xText.setAttribute('font-size', '9');
+                xText.setAttribute('fill', '#94A3B8');
+                xText.setAttribute('font-size', '9.5');
+                xText.setAttribute('font-weight', '500');
                 xText.setAttribute('text-anchor', 'middle');
                 xText.textContent = pt.label;
                 svg.appendChild(xText);
@@ -652,17 +715,18 @@
             const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             dot.setAttribute('cx', pt.x);
             dot.setAttribute('cy', pt.y);
-            dot.setAttribute('r', '3.5');
-            dot.setAttribute('fill', '#2563EB');
-            dot.setAttribute('stroke', '#090B0E');
-            dot.setAttribute('stroke-width', '1.5');
+            dot.setAttribute('r', '4');
+            dot.setAttribute('fill', '#FFFFFF');
+            dot.setAttribute('stroke', '#2563EB');
+            dot.setAttribute('stroke-width', '2');
             dot.style.cursor = 'pointer';
-            dot.style.transition = 'r 0.15s ease, fill 0.15s ease';
+            dot.style.transition = 'all 0.15s ease';
 
             // Hover interactions
             dot.addEventListener('mouseenter', function(e) {
-                dot.setAttribute('r', '6');
-                dot.setAttribute('fill', '#60A5FA');
+                dot.setAttribute('r', '6.5');
+                dot.setAttribute('fill', '#2563EB');
+                dot.setAttribute('stroke', '#FFFFFF');
 
                 if (tooltip && tooltipLabel && tooltipRev && tooltipOrders) {
                     tooltipLabel.textContent = pt.label;
@@ -673,15 +737,16 @@
                     const tooltipX = (pt.x / width) * rect.width;
                     const tooltipY = (pt.y / height) * rect.height;
 
-                    tooltip.style.left = Math.min(rect.width - 130, Math.max(10, tooltipX - 60)) + 'px';
-                    tooltip.style.top = Math.max(0, tooltipY - 65) + 'px';
+                    tooltip.style.left = Math.min(rect.width - 140, Math.max(10, tooltipX - 65)) + 'px';
+                    tooltip.style.top = Math.max(0, tooltipY - 70) + 'px';
                     tooltip.style.display = 'block';
                 }
             });
 
             dot.addEventListener('mouseleave', function() {
-                dot.setAttribute('r', '3.5');
-                dot.setAttribute('fill', '#2563EB');
+                dot.setAttribute('r', '4');
+                dot.setAttribute('fill', '#FFFFFF');
+                dot.setAttribute('stroke', '#2563EB');
                 if (tooltip) tooltip.style.display = 'none';
             });
 
@@ -701,15 +766,18 @@
             // Toggle active style
             periodButtons.forEach(b => {
                 b.style.background = 'transparent';
-                b.style.color = 'var(--admin-muted)';
+                b.style.color = '#64748B';
+                b.style.boxShadow = 'none';
                 b.classList.remove('active-tab');
             });
-            this.style.background = 'var(--admin-accent)';
+            this.style.background = '#2563EB';
             this.style.color = '#FFFFFF';
+            this.style.boxShadow = '0 2px 6px rgba(37, 99, 235, 0.25)';
             this.classList.add('active-tab');
 
             try {
-                const res = await fetch('/admin/api/dashboard/revenue-chart?period=' + encodeURIComponent(period));
+                const baseUrl = window.TechStoreBaseUrl || '';
+                const res = await fetch(baseUrl + '/admin/api/dashboard/revenue-chart?period=' + encodeURIComponent(period));
                 const json = await res.json();
                 if (json && json.success && json.data) {
                     chartState = json.data;
@@ -726,6 +794,297 @@
                 console.error('Error fetching revenue chart data:', err);
             }
         });
+    });
+
+    // ----------------------------------------------------
+    // Real-Time Dynamic KPI Card Sync Controller
+    // ----------------------------------------------------
+    const btnRefreshKpis = document.getElementById('btn-refresh-kpis');
+    const refreshKpiIcon = document.getElementById('refresh-kpi-icon');
+    const lastUpdatedText = document.getElementById('kpi-last-synced-time');
+    const baseUrl = window.TechStoreBaseUrl || '';
+
+    let isSyncing = false;
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]);
+    }
+
+    async function fetchKpiStats(isManual = false) {
+        if (isSyncing) return;
+        isSyncing = true;
+
+        if (isManual && refreshKpiIcon) {
+            refreshKpiIcon.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            refreshKpiIcon.style.transform = 'rotate(360deg)';
+        }
+
+        try {
+            const res = await fetch(baseUrl + '/admin/api/dashboard/stats', {
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store'
+            });
+
+            if (!res.ok) throw new Error('Network error ' + res.status);
+            const json = await res.json();
+
+            if (json && json.success && json.data) {
+                const d = json.data;
+                const totalRevEl = document.getElementById('kpi-total-revenue');
+                const thisMonthRevEl = document.getElementById('kpi-this-month-revenue');
+                const totalOrdersEl = document.getElementById('kpi-total-orders');
+                const pendingOrdersEl = document.getElementById('kpi-pending-orders');
+                const totalCustomersEl = document.getElementById('kpi-total-customers');
+                const newCustomersEl = document.getElementById('kpi-new-customers');
+                const activeProductsEl = document.getElementById('kpi-active-products');
+                const maxProductsEl = document.getElementById('kpi-max-products');
+                const usagePercentEl = document.getElementById('kpi-usage-percent');
+                const lowStockEl = document.getElementById('kpi-low-stock');
+                const stockConditionWrap = document.getElementById('kpi-stock-condition-wrap');
+                const lowStockIconWrap = document.getElementById('kpi-low-stock-icon-wrap');
+                const bannerActive = document.getElementById('kpi-banner-active-products');
+                const bannerUsage = document.getElementById('kpi-banner-usage-text');
+                const bannerRemaining = document.getElementById('kpi-banner-remaining');
+                const bannerProgress = document.getElementById('kpi-banner-progress-bar');
+
+                if (totalRevEl && d.formatted_total_revenue) totalRevEl.textContent = d.formatted_total_revenue;
+                if (thisMonthRevEl && d.formatted_this_month_revenue) thisMonthRevEl.textContent = d.formatted_this_month_revenue;
+                if (totalOrdersEl && d.formatted_total_orders) totalOrdersEl.textContent = d.formatted_total_orders;
+                if (pendingOrdersEl && d.pending_orders !== undefined) pendingOrdersEl.textContent = d.pending_orders;
+                if (totalCustomersEl && d.formatted_total_customers) totalCustomersEl.textContent = d.formatted_total_customers;
+                if (newCustomersEl && d.new_customers_this_month !== undefined) newCustomersEl.textContent = d.new_customers_this_month;
+                if (activeProductsEl && d.active_products !== undefined) activeProductsEl.textContent = d.active_products;
+                if (maxProductsEl && d.max_products !== undefined) maxProductsEl.textContent = d.max_products;
+                if (usagePercentEl && d.products_usage_percent !== undefined) usagePercentEl.textContent = d.products_usage_percent;
+                if (bannerActive && d.active_products !== undefined) bannerActive.textContent = d.active_products;
+                if (bannerUsage && d.products_usage_percent !== undefined) bannerUsage.textContent = d.products_usage_percent + '%';
+                if (bannerRemaining && d.remaining_slots !== undefined) bannerRemaining.textContent = d.remaining_slots;
+                if (bannerProgress && d.products_usage_percent !== undefined) bannerProgress.style.width = d.products_usage_percent + '%';
+
+                if (lowStockEl && d.low_stock_count !== undefined) {
+                    lowStockEl.textContent = d.low_stock_count;
+                    if (d.low_stock_count > 0) {
+                        lowStockEl.style.color = '#DC2626';
+                        if (stockConditionWrap) {
+                            stockConditionWrap.innerHTML = '<a href="' + baseUrl + '/admin/inventory" style="color: #DC2626; font-weight: 700; text-decoration: none; background: #FEF2F2; border: 1px solid #FECACA; padding: 2px 7px; border-radius: 5px;">Restock required &rarr;</a>';
+                        }
+                    } else {
+                        lowStockEl.style.color = '#0F172A';
+                        if (stockConditionWrap) {
+                            stockConditionWrap.innerHTML = '<span style="color: #059669; font-weight: 700; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 5px;">Healthy</span>';
+                        }
+                    }
+                    if (lowStockIconWrap) {
+                        lowStockIconWrap.style.background = '#FEF2F2';
+                        lowStockIconWrap.style.color = '#DC2626';
+                        lowStockIconWrap.style.borderColor = '#FECACA';
+                    }
+                    const lowStockLabel = document.getElementById('kpi-low-stock-label');
+                    if (lowStockLabel) {
+                        lowStockLabel.style.color = '#DC2626';
+                    }
+                }
+
+                // 1. Top Products Table or Empty State
+                const topProductsContainer = document.getElementById('top-products-container');
+                if (topProductsContainer) {
+                    if (Array.isArray(d.top_products) && d.top_products.length > 0) {
+                        const rowsHtml = d.top_products.map(tp => {
+                            const thumbHtml = tp.thumbnail 
+                                ? `<img src="${escapeHtml(tp.thumbnail)}" alt="" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #F8FAFC; border: 1px solid #E2E8F0; flex-shrink: 0;">`
+                                : `<div style="width: 38px; height: 38px; border-radius: 8px; background: #F1F5F9; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #64748B; flex-shrink: 0;">📦</div>`;
+                            
+                            const stockHtml = tp.stock <= 5 
+                                ? `<span style="color: #DC2626; font-weight: 700; font-size: 12px; background: #FEF2F2; padding: 2px 7px; border-radius: 4px;">${tp.stock} left</span>`
+                                : `<span style="color: #64748B; font-size: 12px; font-weight: 500;">${tp.stock} in stock</span>`;
+
+                            return `
+                                <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            ${thumbHtml}
+                                            <div>
+                                                <div style="font-weight: 600; color: #0F172A; line-height: 1.3;">
+                                                    <a href="${baseUrl}/admin/products/${tp.id}/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#0F172A'">
+                                                        ${escapeHtml(tp.name)}
+                                                    </a>
+                                                </div>
+                                                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
+                                                    SKU: ${escapeHtml(tp.sku || '')}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 12px; color: #334155; font-weight: 600; border-bottom: 1px solid #F1F5F9;">
+                                        ৳ ${tp.formatted_price}
+                                    </td>
+                                    <td style="padding: 12px; text-align: center; border-bottom: 1px solid #F1F5F9;">
+                                        <span style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
+                                            ${tp.units_sold}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 12px; text-align: right; color: #059669; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
+                                        ৳ ${tp.formatted_revenue}
+                                    </td>
+                                    <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
+                                        ${stockHtml}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+
+                        topProductsContainer.innerHTML = `
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                                    <thead>
+                                        <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
+                                            <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Product</th>
+                                            <th style="padding: 10px 12px; font-weight: 700;">Price</th>
+                                            <th style="padding: 10px 12px; font-weight: 700; text-align: center;">Sold</th>
+                                            <th style="padding: 10px 12px; font-weight: 700; text-align: right;">Revenue</th>
+                                            <th style="padding: 10px 12px; font-weight: 700; text-align: right; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="top-products-tbody">
+                                        ${rowsHtml}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    } else {
+                        topProductsContainer.innerHTML = `
+                            <div style="padding: 44px 20px; text-align: center; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; margin-top: 6px;">
+                                <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #94A3B8; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                                </div>
+                                <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin-bottom: 4px;">No Sales Recorded Yet</div>
+                                <p style="font-size: 12.5px; color: #64748B; margin: 0 auto; max-width: 320px; line-height: 1.5;">
+                                    Top performing products by units sold and revenue will appear here dynamically as real orders are placed.
+                                </p>
+                            </div>
+                        `;
+                    }
+                }
+
+                // 2. Recent Orders Table or Empty State
+                const recentOrdersContainer = document.getElementById('recent-orders-container');
+                if (recentOrdersContainer) {
+                    if (Array.isArray(d.recent_orders) && d.recent_orders.length > 0) {
+                        const orderRowsHtml = d.recent_orders.map(ro => {
+                            let badgeStyle = 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;';
+                            if (ro.order_status === 'delivered') badgeStyle = 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;';
+                            else if (ro.order_status === 'shipped') badgeStyle = 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;';
+                            else if (ro.order_status === 'processing' || ro.order_status === 'confirmed') badgeStyle = 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;';
+                            else if (ro.order_status === 'cancelled') badgeStyle = 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;';
+
+                            const isPaid = (ro.payment_status === 'paid' || ro.payment_status === 'completed');
+                            const payStyle = isPaid 
+                                ? 'color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0;'
+                                : 'color: #B45309; background: #FEF3C7; border: 1px solid #FDE68A;';
+
+                            return `
+                                <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                                    <td style="padding: 12px; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
+                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="color: #2563EB; text-decoration: none; font-family: monospace; font-size: 12.5px;">
+                                            ${escapeHtml(ro.order_number)}
+                                        </a>
+                                    </td>
+                                    <td style="padding: 12px; color: #334155; font-weight: 500; border-bottom: 1px solid #F1F5F9;">
+                                        ${escapeHtml(ro.customer_name)}
+                                    </td>
+                                    <td style="padding: 12px; color: #0F172A; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
+                                        ৳ ${ro.formatted_total}
+                                    </td>
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
+                                        <span style="${badgeStyle} padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
+                                            ${escapeHtml(ro.order_status)}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
+                                        <span style="${payStyle} font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; text-transform: capitalize;">
+                                            ${escapeHtml(ro.payment_status)}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
+                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#BFDBFE'; this.style.color='#2563EB';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
+                                            Manage &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+
+                        recentOrdersContainer.innerHTML = `
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                                    <thead>
+                                        <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
+                                            <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Order #</th>
+                                            <th style="padding: 10px 12px; font-weight: 700;">Customer</th>
+                                            <th style="padding: 10px 12px; font-weight: 700;">Total</th>
+                                            <th style="padding: 10px 12px; font-weight: 700;">Status</th>
+                                            <th style="padding: 10px 12px; font-weight: 700;">Payment</th>
+                                            <th style="padding: 10px 12px; font-weight: 700; text-align: right; border-top-right-radius: 8px; border-bottom-right-radius: 8px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-orders-tbody">
+                                        ${orderRowsHtml}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    } else {
+                        recentOrdersContainer.innerHTML = `
+                            <div style="padding: 44px 20px; text-align: center; color: #64748B; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; margin-top: 6px;">
+                                <div style="width: 48px; height: 48px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #94A3B8; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                                </div>
+                                <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin-bottom: 4px;">No Store Orders Yet</div>
+                                <p style="font-size: 12.5px; color: #64748B; margin: 0 auto; max-width: 340px; line-height: 1.5;">
+                                    New customer orders placed through the store checkout will appear here in real time.
+                                </p>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (lastUpdatedText && json.timestamp) {
+                    lastUpdatedText.textContent = 'Synced at ' + json.timestamp;
+                }
+            }
+        } catch (err) {
+            console.error('Error auto-syncing dashboard stats:', err);
+            if (lastUpdatedText && isManual) {
+                lastUpdatedText.textContent = 'Sync failed';
+            }
+        } finally {
+            isSyncing = false;
+            if (isManual && refreshKpiIcon) {
+                setTimeout(() => {
+                    refreshKpiIcon.style.transition = 'none';
+                    refreshKpiIcon.style.transform = 'rotate(0deg)';
+                }, 600);
+            }
+        }
+    }
+
+    if (btnRefreshKpis) {
+        btnRefreshKpis.addEventListener('click', () => fetchKpiStats(true));
+    }
+
+    // Auto polling every 15 seconds
+    setInterval(() => {
+        if (!document.hidden) {
+            fetchKpiStats(false);
+        }
+    }, 15000);
+
+    // Immediate sync when tab becomes visible again
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            fetchKpiStats(false);
+        }
     });
 
 })();

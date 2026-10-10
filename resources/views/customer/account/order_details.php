@@ -77,26 +77,50 @@
                         <p class="order-date-text">Placed on <?= View::e($placedDate) ?></p>
                     </div>
 
-                    <div class="order-header-actions">
-                        <!-- Print Invoice Button (PRD Section 68) -->
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print();" title="Print or Save Invoice as PDF">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="order-header-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <!-- Track Shipment Button (Section 9 & 10) -->
+                        <a href="<?= url('/account/track-order?order=' . urlencode($ordNum)) ?>" class="btn btn-secondary btn-sm" title="Track Live Order Shipment">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Track Order</span>
+                        </a>
+
+                        <!-- Printable Tax Invoice Button (Section 9) -->
+                        <a href="<?= url('/account/orders/' . urlencode($ordNum) . '/invoice') ?>" target="_blank" class="btn btn-secondary btn-sm" title="View & Print Official Invoice">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="6 9 6 2 18 2 18 9"/>
                                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                                 <rect x="6" y="14" width="12" height="8"/>
                             </svg>
-                            <span>Print Invoice</span>
-                        </button>
+                            <span>Invoice</span>
+                        </a>
+
+                        <?php if (in_array($ordStatus, ['pending', 'confirmed', 'processing'], true)): ?>
+                            <!-- Cancel Order Button (Section 8 & 9) -->
+                            <button type="button" class="btn btn-danger-outline btn-sm" onclick="openCancelOrderModal('<?= View::e($ordNum) ?>')">
+                                <span>Cancel Order</span>
+                            </button>
+                        <?php elseif ($ordStatus === 'delivered'): ?>
+                            <!-- Return & Review Actions for Delivered Products (Section 9) -->
+                            <a href="<?= url('/account/returns') ?>" class="btn btn-secondary btn-sm">
+                                <span>Request Return</span>
+                            </a>
+                            <a href="<?= url('/account/reviews') ?>" class="btn btn-secondary btn-sm">
+                                <span>Write Review</span>
+                            </a>
+                        <?php endif; ?>
 
                         <!-- Re-order Button (Worklog Step 29) -->
-                        <form action="/account/orders/<?= urlencode($ordNum) ?>/reorder" method="POST" class="reorder-form">
+                        <form action="<?= url('/account/orders/' . urlencode($ordNum) . '/reorder') ?>" method="POST" class="reorder-form" style="margin: 0;">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-primary btn-sm">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="1 4 1 10 7 10"/>
                                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
                                 </svg>
-                                <span>Re-order Items</span>
+                                <span>Re-order</span>
                             </button>
                         </form>
 
@@ -403,5 +427,60 @@
 
         </div>
 
+    </div>
+</div>
+
+<!-- Cancel Order Confirmation Modal (Specification Section 8 & 9) -->
+<div class="account-modal-overlay" id="cancel-order-modal" style="display: none;">
+    <div class="account-modal-dialog">
+        <div class="account-modal-header">
+            <div class="modal-header-icon modal-icon-danger">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="modal-title">Cancel this order?</h3>
+                <p class="modal-subtitle">Order <span id="cancel-modal-ordernum" class="font-mono font-bold">#<?= View::e($ordNum) ?></span></p>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="TechModal.close('cancel-order-modal')" aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <form method="POST" id="cancel-order-form" action="<?= url('/account/orders/' . urlencode($ordNum) . '/cancel') ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="order_number" id="cancel-modal-order-input" value="<?= View::e($ordNum) ?>" />
+
+            <div class="account-modal-body">
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Are you sure you want to cancel order #<?= View::e($ordNum) ?>? Once cancelled, reserved stock is returned to the store inventory.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="cancel-reason-select" class="form-label">Reason for cancellation *</label>
+                    <select name="reason" id="cancel-reason-select" class="form-select" required>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Found a better price elsewhere">Found a better price elsewhere</option>
+                        <option value="Delivery time is too long">Delivery time is too long</option>
+                        <option value="Need to change shipping address or items">Need to change shipping address or items</option>
+                        <option value="Payment issue">Payment issue</option>
+                        <option value="Other reason">Other reason</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="account-modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="TechModal.close('cancel-order-modal')">
+                    Keep Order
+                </button>
+                <button type="submit" class="btn btn-danger">
+                    Cancel Order
+                </button>
+            </div>
+        </form>
     </div>
 </div>

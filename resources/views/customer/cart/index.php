@@ -386,27 +386,5 @@
 
         </div>
 
-        <!-- Recommended Hardware Cross-Sell -->
-        <?php if (!empty($recommended)): ?>
-            <div class="cart-recommended-section">
-                <div class="section-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end;">
-                    <div>
-                        <span class="section-tag">Flagship Ecosystem</span>
-                        <h2 class="section-title" style="font-size: 22px; margin-top: 4px;">Recommended Add-Ons</h2>
-                    </div>
-                    <a href="/shop" class="btn btn-ghost btn-sm" style="color: var(--accent-primary);">
-                        <span>Browse Catalog</span>
-                        <span style="font-size: 14px;">→</span>
-                    </a>
-                </div>
-
-                <div class="products-grid grid-4-col">
-                    <?php foreach ($recommended as $product): ?>
-                        <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        <?php endif; ?>
-
     </div>
 </div>

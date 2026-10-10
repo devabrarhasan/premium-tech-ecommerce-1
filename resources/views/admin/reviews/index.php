@@ -1,6 +1,7 @@
 <?php
 /**
- * Admin Reviews Moderation View (PRD Section 93 & Worklog Step 34)
+ * Admin Reviews Moderation View
+ * Modern, High-Contrast Executive Light Design System
  * 
  * @var array $reviews
  * @var int $total
@@ -21,172 +22,364 @@ $currentRating = $filters['rating'] ?? 'all';
 $currentSort = $filters['sort'] ?? 'newest';
 ?>
 
-<style>
-.admin-reviews-page { max-width: 1400px; margin: 0 auto; padding-bottom: 40px; }
-.admin-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-.admin-page-title { font-size: 22px; font-weight: 700; color: #FFF; margin-bottom: 4px; }
-.admin-page-subtitle { font-size: 13px; color: var(--admin-muted); }
+<div style="max-width: 1400px; margin: 0 auto; padding-bottom: 60px;">
 
-.admin-alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-.admin-alert-success { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; }
-.admin-alert-info { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60A5FA; }
-.admin-alert-danger { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; }
-
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.admin-kpi-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; }
-.kpi-icon-wrap { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.kpi-info { display: flex; flex-direction: column; gap: 4px; }
-.kpi-label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-value { font-size: 22px; font-weight: 700; color: #FFF; line-height: 1.1; }
-
-/* Status Tabs Nav (PRD Section 93: Pending, Approved, Rejected) */
-.admin-tabs-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; -webkit-overflow-scrolling: touch; }
-.admin-tab-pill { padding: 7px 14px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 20px; color: var(--admin-muted); text-decoration: none; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.15s; }
-.admin-tab-pill:hover { background: rgba(255,255,255,0.05); color: #FFF; }
-.admin-tab-pill.active { background: var(--admin-accent); border-color: var(--admin-accent); color: #FFF; }
-.tab-count { background: rgba(255,255,255,0.15); padding: 1px 6px; border-radius: 9999px; font-size: 10px; font-weight: 600; }
-.admin-tab-pill.active .tab-count { background: rgba(255,255,255,0.25); color: #FFF; }
-
-.admin-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
-.filter-card { padding: 16px; }
-.reviews-filter-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-.filter-field { display: flex; flex-direction: column; gap: 6px; }
-.search-field { flex: 1; min-width: 220px; }
-.filter-field label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; }
-.input-with-icon { position: relative; }
-.input-with-icon svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--admin-muted); }
-.input-with-icon input { width: 100%; padding: 8px 12px 8px 32px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-field select { padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-actions { display: flex; gap: 8px; align-items: center; }
-
-.bulk-actions-strip { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #0E1117; border-bottom: 1px solid var(--admin-border); font-size: 13px; }
-.bulk-select { padding: 6px 10px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 12px; }
-
-.admin-btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; border: none; }
-.admin-btn-primary { background: var(--admin-accent); color: #FFF; }
-.admin-btn-primary:hover { background: var(--admin-accent-hover); }
-.admin-btn-secondary { background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; }
-.admin-btn-secondary:hover { background: rgba(255,255,255,0.05); }
-.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 5px; }
-.btn-approve { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.btn-approve:hover { background: rgba(16, 185, 129, 0.25); color: #FFF; }
-.btn-reject { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.btn-reject:hover { background: rgba(245, 158, 11, 0.25); color: #FFF; }
-.btn-delete { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-.btn-delete:hover { background: rgba(239, 68, 68, 0.25); color: #FFF; }
-
-.table-responsive { overflow-x: auto; }
-.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.admin-table th { background: #0E1117; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--admin-muted); border-bottom: 1px solid var(--admin-border); }
-.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--admin-border); vertical-align: top; }
-.admin-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
-
-.prod-cell { display: flex; align-items: center; gap: 12px; max-width: 260px; }
-.prod-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--admin-border); flex-shrink: 0; }
-.prod-thumb-placeholder { width: 44px; height: 44px; border-radius: 8px; background: #0E1117; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-.prod-info { display: flex; flex-direction: column; gap: 2px; }
-.prod-name { color: #FFF; font-weight: 600; font-size: 13px; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.prod-name:hover { color: #60A5FA; text-decoration: underline; }
-
-.reviewer-cell { display: flex; flex-direction: column; gap: 3px; min-width: 140px; }
-.reviewer-name { color: #FFF; font-weight: 600; font-size: 13px; }
-.reviewer-email { color: var(--admin-muted); font-size: 11px; }
-.verified-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: #34D399; background: rgba(16, 185, 129, 0.12); padding: 1px 6px; border-radius: 4px; width: fit-content; }
-
-.review-cell { display: flex; flex-direction: column; gap: 4px; max-width: 380px; }
-.rating-stars { color: #FBBF24; font-size: 13px; letter-spacing: 1px; }
-.review-title { color: #E2E8F0; font-weight: 600; font-size: 13px; }
-.review-comment { color: var(--admin-muted); font-size: 12px; line-height: 1.4; margin: 0; word-break: break-word; }
-
-.status-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 9999px; text-transform: capitalize; display: inline-block; width: fit-content; }
-.status-pill.status-approved { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.status-pill.status-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.status-pill.status-rejected { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-.action-buttons-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.action-form { margin: 0; display: inline; }
-
-.table-empty-cell { padding: 48px 20px; text-align: center; color: var(--admin-muted); }
-.empty-state-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-
-.admin-pagination-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--admin-border); flex-wrap: wrap; gap: 12px; font-size: 13px; }
-.pagination-info { color: var(--admin-muted); }
-.pagination-links { display: flex; gap: 4px; align-items: center; }
-.page-link { padding: 5px 10px; border-radius: 5px; background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; text-decoration: none; font-size: 12px; }
-.page-link.active { background: var(--admin-accent); border-color: var(--admin-accent); }
-</style>
-
-<div class="admin-reviews-page">
-    <!-- Header -->
-    <div class="admin-page-header">
+    <!-- 1. Header Section -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div>
-            <h1 class="admin-page-title">Reviews Moderation</h1>
-            <p class="admin-page-subtitle">Curate customer reviews, moderate social proof, and manage verified ratings.</p>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+                <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
+                    Reviews Moderation
+                </h1>
+                <span id="reviews-total-badge" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                    <?= number_format($kpis['total_reviews'] ?? $total) ?> Total
+                </span>
+            </div>
+            <p style="font-size: 13.5px; color: #64748B; margin: 0;">
+                Curate customer feedback, moderate social proof, and manage verified ratings for your store.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="/admin/reviews" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Refresh</span>
+            </a>
         </div>
     </div>
 
-    <!-- Flash Messages -->
+    <!-- Flash Alerts -->
     <?php if ($msg = Session::getFlash('success')): ?>
-        <div class="admin-alert admin-alert-success">
-            <span>✓</span> <?= View::e($msg) ?>
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #059669; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.05);">
+            <span style="font-size: 16px;">✓</span> <?= View::e($msg) ?>
         </div>
     <?php endif; ?>
+
     <?php if ($msg = Session::getFlash('info')): ?>
-        <div class="admin-alert admin-alert-info">
-            <span>ℹ</span> <?= View::e($msg) ?>
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(37, 99, 235, 0.05);">
+            <span style="font-size: 16px;">ℹ</span> <?= View::e($msg) ?>
         </div>
     <?php endif; ?>
+
     <?php if ($msg = Session::getFlash('error')): ?>
-        <div class="admin-alert admin-alert-danger">
-            <span>⚠️</span> <?= View::e($msg) ?>
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(239, 68, 68, 0.05);">
+            <span style="font-size: 16px;">⚠️</span> <?= View::e($msg) ?>
         </div>
     <?php endif; ?>
 
-    <!-- KPI Metric Cards -->
-    <div class="admin-kpi-grid">
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(37, 99, 235, 0.15); color: #60A5FA;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <style>
+    /* Scoped High-Contrast Styles for Reviews Page */
+    .content .review-kpi-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .content .review-icon-blue {
+        background-color: #EFF6FF !important;
+        border: 1.5px solid #BFDBFE !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12) !important;
+    }
+    .content .review-icon-blue svg,
+    .content .review-icon-blue svg * {
+        stroke: #2563EB !important;
+        color: #2563EB !important;
+    }
+
+    .content .review-icon-amber {
+        background-color: #FFFBEB !important;
+        border: 1.5px solid #FDE68A !important;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12) !important;
+    }
+    .content .review-icon-amber svg,
+    .content .review-icon-amber svg * {
+        stroke: #D97706 !important;
+        color: #D97706 !important;
+    }
+
+    .content .review-icon-green {
+        background-color: #ECFDF5 !important;
+        border: 1.5px solid #A7F3D0 !important;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12) !important;
+    }
+    .content .review-icon-green svg,
+    .content .review-icon-green svg * {
+        stroke: #059669 !important;
+        color: #059669 !important;
+    }
+
+    .content .review-icon-gold {
+        background-color: #FEF9C3 !important;
+        border: 1.5px solid #FDE047 !important;
+        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.12) !important;
+    }
+    .content .review-icon-gold svg {
+        fill: #CA8A04 !important;
+        stroke: #CA8A04 !important;
+        color: #CA8A04 !important;
+    }
+
+    /* Tab Pills */
+    .review-tab-item {
+        padding: 9px 18px;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: 9999px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .review-tab-item:hover {
+        background: #F8FAFC;
+        border-color: #94A3B8;
+        color: #0F172A;
+    }
+    .review-tab-item.active {
+        background: #2563EB !important;
+        border-color: #2563EB !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    }
+    .review-tab-item.active .tab-counter {
+        background: rgba(255, 255, 255, 0.25) !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Status Pills */
+    .status-badge {
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        letter-spacing: 0.02em;
+    }
+    .status-badge.status-approved {
+        background: #ECFDF5;
+        color: #059669;
+        border: 1px solid #A7F3D0;
+    }
+    .status-badge.status-pending {
+        background: #FFFBEB;
+        color: #D97706;
+        border: 1px solid #FDE68A;
+    }
+    .status-badge.status-rejected {
+        background: #FEF2F2;
+        color: #DC2626;
+        border: 1px solid #FECACA;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+    }
+    .action-btn-approve {
+        background: #ECFDF5;
+        color: #059669;
+        border-color: #A7F3D0;
+    }
+    .action-btn-approve:hover {
+        background: #059669;
+        color: #FFFFFF;
+        border-color: #059669;
+    }
+    .action-btn-reject {
+        background: #FFFBEB;
+        color: #D97706;
+        border-color: #FDE68A;
+    }
+    .action-btn-reject:hover {
+        background: #D97706;
+        color: #FFFFFF;
+        border-color: #D97706;
+    }
+    .action-btn-delete {
+        background: #FEF2F2;
+        color: #DC2626;
+        border-color: #FECACA;
+        padding: 6px 9px;
+    }
+    .action-btn-delete:hover {
+        background: #DC2626;
+        color: #FFFFFF;
+        border-color: #DC2626;
+    }
+
+    /* Review Text */
+    .review-text-quote {
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.5;
+        background: #F8FAFC;
+        border-left: 3px solid #CBD5E1;
+        padding: 8px 12px;
+        border-radius: 0 8px 8px 0;
+        margin-top: 4px;
+        word-break: break-word;
+    }
+
+    /* Search clear & live spinner */
+    .search-clear-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #E2E8F0;
+        color: #475569;
+        border: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        line-height: 1;
+        font-weight: 700;
+        transition: all 0.15s ease;
+        padding: 0;
+        z-index: 2;
+    }
+    .search-clear-btn:hover {
+        background: #CBD5E1;
+        color: #0F172A;
+    }
+    .search-live-indicator {
+        position: absolute;
+        right: 38px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        border: 2px solid #BFDBFE;
+        border-top-color: #2563EB;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        pointer-events: none;
+        z-index: 2;
+    }
+    @keyframes spin {
+        to { transform: translateY(-50%) rotate(360deg); }
+    }
+    #reviews-table-container {
+        transition: opacity 0.15s ease;
+    }
+    </style>
+
+    <!-- 2. KPI Metric Cards (4 Cards Grid) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px;">
+        
+        <!-- Card 1: Total Reviews -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(37, 99, 235, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
+            <div class="review-kpi-icon review-icon-blue" style="width: 52px; height: 52px; border-radius: 14px; background-color: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #2563EB !important; color: #2563EB !important; display: block;">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
             </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Total Reviews</span>
-                <span class="kpi-value"><?= number_format($kpis['total_reviews'] ?? 0) ?></span>
+            <div>
+                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
+                    Total Reviews
+                </div>
+                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                    <?= number_format($kpis['total_reviews'] ?? 0) ?>
+                </div>
+                <div style="font-size: 11.5px; color: #2563EB; margin-top: 4px; font-weight: 600;">
+                    💬 All user submissions
+                </div>
             </div>
         </div>
 
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <!-- Card 2: Pending Moderation -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #F59E0B; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(245, 158, 11, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
+            <div class="review-kpi-icon review-icon-amber" style="width: 52px; height: 52px; border-radius: 14px; background-color: #FFFBEB; border: 1.5px solid #FDE68A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #D97706 !important; color: #D97706 !important; display: block;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
             </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Pending Moderation</span>
-                <span class="kpi-value" style="color: #FBBF24;"><?= number_format($kpis['pending_reviews'] ?? 0) ?></span>
+            <div>
+                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
+                    Pending Moderation
+                </div>
+                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                    <?= number_format($kpis['pending_reviews'] ?? 0) ?>
+                </div>
+                <div style="font-size: 11.5px; color: <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '#D97706' : '#64748B' ?>; margin-top: 4px; font-weight: 600;">
+                    <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '⏳ Requires review' : '✓ No pending queue' ?>
+                </div>
             </div>
         </div>
 
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <!-- Card 3: Approved Reviews -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(16, 185, 129, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
+            <div class="review-kpi-icon review-icon-green" style="width: 52px; height: 52px; border-radius: 14px; background-color: #ECFDF5; border: 1.5px solid #A7F3D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #059669 !important; color: #059669 !important; display: block;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
             </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Approved Reviews</span>
-                <span class="kpi-value" style="color: #34D399;"><?= number_format($kpis['approved_reviews'] ?? 0) ?></span>
+            <div>
+                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
+                    Approved Reviews
+                </div>
+                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                    <?= number_format($kpis['approved_reviews'] ?? 0) ?>
+                </div>
+                <div style="font-size: 11.5px; color: #059669; margin-top: 4px; font-weight: 600;">
+                    ✓ Live on storefront
+                </div>
             </div>
         </div>
 
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(251, 191, 36, 0.15); color: #FBBF24;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <!-- Card 4: Average Store Rating -->
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EAB308; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(234, 179, 8, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
+            <div class="review-kpi-icon review-icon-gold" style="width: 52px; height: 52px; border-radius: 14px; background-color: #FEF9C3; border: 1.5px solid #FDE047; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#CA8A04" stroke="#CA8A04" stroke-width="1.5" style="fill: #CA8A04 !important; stroke: #CA8A04 !important; color: #CA8A04 !important; display: block;">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
             </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Average Store Rating</span>
-                <span class="kpi-value"><?= number_format((float) ($kpis['average_rating'] ?? 0.0), 1) ?> ★</span>
+            <div>
+                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
+                    Average Store Rating
+                </div>
+                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                    <?= number_format((float) ($kpis['average_rating'] ?? 0.0), 1) ?> <span style="font-size: 20px; color: #EAB308;">★</span>
+                </div>
+                <div style="font-size: 11.5px; color: #CA8A04; margin-top: 4px; font-weight: 600;">
+                    ⭐ Overall store satisfaction
+                </div>
             </div>
         </div>
+
     </div>
 
-    <!-- Status Tabs (PRD Section 93: Tabs: Pending, Approved, Rejected) -->
-    <div class="admin-tabs-nav">
+    <!-- 3. Status Tabs Navigation (3 Tabs: All Reviews, Pending Reviews, Approved Reviews) -->
+    <div id="reviews-tabs-container" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; -webkit-overflow-scrolling: touch;">
         <?php
         $baseParams = $filters;
         unset($baseParams['status']);
@@ -195,43 +388,54 @@ $currentSort = $filters['sort'] ?? 'newest';
             return '/admin/reviews?' . http_build_query($p);
         };
         ?>
-        <a href="<?= $makeTabUrl('pending') ?>" class="admin-tab-pill <?= $currentStatus === 'pending' ? 'active' : '' ?>">
-            <span>Pending Moderation</span>
-            <span class="tab-count" style="background: rgba(245, 158, 11, 0.3); color: #FBBF24;"><?= (int) ($tabCounts['pending'] ?? 0) ?></span>
+        <a href="<?= $makeTabUrl('all') ?>" class="review-tab-item <?= $currentStatus === 'all' ? 'active' : '' ?>">
+            <span>📋 All Reviews</span>
+            <span class="tab-counter" style="background: #F1F5F9; color: #475569; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
+                <?= (int) ($tabCounts['all'] ?? 0) ?>
+            </span>
         </a>
-        <a href="<?= $makeTabUrl('approved') ?>" class="admin-tab-pill <?= $currentStatus === 'approved' ? 'active' : '' ?>">
-            <span>Approved</span>
-            <span class="tab-count" style="background: rgba(16, 185, 129, 0.3); color: #34D399;"><?= (int) ($tabCounts['approved'] ?? 0) ?></span>
+        <a href="<?= $makeTabUrl('pending') ?>" class="review-tab-item <?= $currentStatus === 'pending' ? 'active' : '' ?>">
+            <span>⏳ Pending Reviews</span>
+            <span class="tab-counter" style="background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
+                <?= (int) ($tabCounts['pending'] ?? 0) ?>
+            </span>
         </a>
-        <a href="<?= $makeTabUrl('rejected') ?>" class="admin-tab-pill <?= $currentStatus === 'rejected' ? 'active' : '' ?>">
-            <span>Rejected</span>
-            <span class="tab-count" style="background: rgba(239, 68, 68, 0.3); color: #F87171;"><?= (int) ($tabCounts['rejected'] ?? 0) ?></span>
-        </a>
-        <a href="<?= $makeTabUrl('all') ?>" class="admin-tab-pill <?= $currentStatus === 'all' ? 'active' : '' ?>">
-            <span>All Reviews</span>
-            <span class="tab-count"><?= (int) ($tabCounts['all'] ?? 0) ?></span>
+        <a href="<?= $makeTabUrl('approved') ?>" class="review-tab-item <?= $currentStatus === 'approved' ? 'active' : '' ?>">
+            <span>✓ Approved Reviews</span>
+            <span class="tab-counter" style="background: #D1FAE5; color: #065F46; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
+                <?= (int) ($tabCounts['approved'] ?? 0) ?>
+            </span>
         </a>
     </div>
 
-    <!-- Filter & Search Toolbar -->
-    <div class="admin-card filter-card">
-        <form method="GET" action="/admin/reviews" class="reviews-filter-form">
+    <!-- 4. Smart Search & Filter Toolbar -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px 22px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+        <form id="reviews-filter-form" data-no-auto-submit="true" method="GET" action="/admin/reviews" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;">
             <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
 
             <!-- Search Field -->
-            <div class="filter-field search-field">
-                <label for="searchInput">Search Reviews</label>
-                <div class="input-with-icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="searchInput" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Product name, customer name, review text...">
+            <div style="flex: 1; min-width: 260px;">
+                <label for="searchInput" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
+                    Search Reviews
+                </label>
+                <div style="position: relative;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" name="search" data-no-auto-submit="true" autocomplete="off" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search product name, customer name, review comment..." style="width: 100%; padding: 10px 42px 10px 42px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.1)';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC'; this.style.boxShadow='none';">
+                    <span id="search-live-indicator" class="search-live-indicator" style="display: none;" title="Filtering..."></span>
+                    <button type="button" id="search-clear-btn" class="search-clear-btn" style="display: none;" title="Clear search">&times;</button>
                 </div>
             </div>
 
             <!-- Star Rating Filter -->
-            <div class="filter-field">
-                <label for="ratingSelect">Star Rating</label>
-                <select id="ratingSelect" name="rating">
-                    <option value="all" <?= $currentRating === 'all' ? 'selected' : '' ?>>All Ratings</option>
+            <div style="min-width: 170px;">
+                <label for="ratingSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
+                    Star Rating
+                </label>
+                <select id="ratingSelect" name="rating" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                    <option value="all" <?= $currentRating === 'all' ? 'selected' : '' ?>>All Ratings (1–5 ★)</option>
                     <option value="5" <?= $currentRating === '5' ? 'selected' : '' ?>>5 Stars (★★★★★)</option>
                     <option value="4" <?= $currentRating === '4' ? 'selected' : '' ?>>4 Stars (★★★★☆)</option>
                     <option value="3" <?= $currentRating === '3' ? 'selected' : '' ?>>3 Stars (★★★☆☆)</option>
@@ -241,9 +445,11 @@ $currentSort = $filters['sort'] ?? 'newest';
             </div>
 
             <!-- Sort By -->
-            <div class="filter-field">
-                <label for="sortSelect">Sort Order</label>
-                <select id="sortSelect" name="sort">
+            <div style="min-width: 170px;">
+                <label for="sortSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
+                    Sort Order
+                </label>
+                <select id="sortSelect" name="sort" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
                     <option value="newest" <?= $currentSort === 'newest' ? 'selected' : '' ?>>Newest First</option>
                     <option value="oldest" <?= $currentSort === 'oldest' ? 'selected' : '' ?>>Oldest First</option>
                     <option value="rating_desc" <?= $currentSort === 'rating_desc' ? 'selected' : '' ?>>Highest Rating</option>
@@ -251,215 +457,791 @@ $currentSort = $filters['sort'] ?? 'newest';
                 </select>
             </div>
 
-            <!-- Filter Buttons -->
-            <div class="filter-actions">
-                <button type="submit" class="admin-btn admin-btn-primary">
-                    <span>🔍</span> Filter
-                </button>
-                <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'newest') !== 'newest'): ?>
-                    <a href="/admin/reviews?status=<?= View::e($currentStatus) ?>" class="admin-btn admin-btn-secondary">Reset</a>
-                <?php endif; ?>
+            <!-- Filter Actions -->
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <?php
+                $hasFilters = (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'newest') !== 'newest');
+                ?>
+                <a href="/admin/reviews?status=<?= View::e($currentStatus) ?>" id="filter-reset-btn" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #64748B; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: <?= $hasFilters ? 'inline-flex' : 'none' ?>; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.color='#0F172A';" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B';">
+                    <span>Reset</span>
+                </a>
             </div>
         </form>
     </div>
 
-    <!-- Reviews Table with Bulk Actions -->
-    <form method="POST" action="/admin/reviews/bulk" id="bulkForm">
-        <input type="hidden" name="csrf_token" value="<?= View::e(Csrf::token()) ?>">
+    <!-- 5. Reviews Table Card (Bulk Action Bar Removed) -->
+    <input type="hidden" id="reviewCsrfToken" value="<?= View::e(Csrf::token()) ?>">
 
-        <div class="admin-card">
-            <!-- Bulk Action Strip -->
-            <div class="bulk-actions-strip">
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--admin-muted);">
-                    <input type="checkbox" id="selectAll" style="cursor: pointer;"> Select All
-                </label>
-                <span style="color: var(--admin-border);">|</span>
-                <select name="action" class="bulk-select" required>
-                    <option value="">Bulk Actions...</option>
-                    <option value="approve">Approve Selected</option>
-                    <option value="reject">Reject Selected</option>
-                    <option value="delete">Delete Selected</option>
-                </select>
-                <button type="submit" class="admin-btn admin-btn-secondary btn-sm" onclick="return confirm('Apply bulk action to selected reviews?')">
-                    Apply
-                </button>
+    <div id="reviews-table-container" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: opacity 0.15s ease;">
+        
+        <!-- Table Top Header Strip -->
+        <div style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+            <div style="font-size: 13.5px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px;">
+                <span>Customer Reviews List</span>
             </div>
+            <div style="font-size: 12.5px; color: #64748B;">
+                Showing <strong><?= count($reviews) ?></strong> of <strong><?= number_format($total) ?></strong> entries
+            </div>
+        </div>
 
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
+        <!-- Table Responsive Container -->
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                <thead>
+                    <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
+                        <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 220px;">Product</th>
+                        <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 180px;">Reviewer</th>
+                        <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 320px;">Rating &amp; Feedback</th>
+                        <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 140px;">Status</th>
+                        <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 110px;">Date</th>
+                        <th style="padding: 14px 20px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; text-align: right; min-width: 110px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody style="divide-y: 1px solid #F1F5F9;">
+                    <?php if (empty($reviews)): ?>
                         <tr>
-                            <th style="width: 30px;"></th>
-                            <th>Product</th>
-                            <th>Reviewer</th>
-                            <th>Rating &amp; Feedback</th>
-                            <th>Status</th>
-                            <th>Date</th>
-                            <th style="text-align: right; min-width: 170px;">Actions</th>
+                            <td colspan="6" style="padding: 56px 24px; text-align: center;">
+                                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 400px; margin: 0 auto;">
+                                    <div style="width: 68px; height: 68px; border-radius: 20px; background: #F8FAFC; border: 1.5px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);">
+                                        ⭐
+                                    </div>
+                                    <h3 style="font-size: 17px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
+                                        No Reviews Found
+                                    </h3>
+                                    <p style="font-size: 13.5px; color: #64748B; margin: 0 0 16px 0; line-height: 1.5;">
+                                        <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'): ?>
+                                            No reviews matched your status tab or filter criteria. Try resetting filters.
+                                        <?php else: ?>
+                                            There are no customer reviews submitted yet. When customers review products, they will appear here.
+                                        <?php endif; ?>
+                                    </p>
+                                    <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'): ?>
+                                        <a href="/admin/reviews?status=all" style="background: #2563EB; color: #FFFFFF; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,99,235,0.2);">
+                                            Clear Filters
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($reviews)): ?>
-                            <tr>
-                                <td colspan="7" class="table-empty-cell">
-                                    <div class="empty-state-wrap">
-                                        <span style="font-size: 32px;">⭐</span>
-                                        <strong style="color: #FFF;">No reviews found</strong>
-                                        <p style="font-size: 12px; margin: 0;">No reviews match the current status tab or search filters.</p>
+                    <?php else: ?>
+                        <?php foreach ($reviews as $r): ?>
+                            <?php
+                            $status = strtolower((string) $r['status']);
+                            if ($status !== 'approved') {
+                                $status = 'pending';
+                            }
+
+                            // Reviewer initials avatar
+                            $reviewerName = !empty($r['customer_name']) ? trim((string) $r['customer_name']) : 'Customer';
+                            $initials = strtoupper(substr($reviewerName, 0, 1) ?: 'C');
+                            ?>
+                            <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC';" onmouseout="this.style.background='#FFFFFF';">
+                                
+                                <!-- Product Info -->
+                                <td style="padding: 16px 18px; vertical-align: top;">
+                                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                        <?php if (!empty($r['product_thumbnail'])): ?>
+                                            <img src="<?= View::e($r['product_thumbnail']) ?>" alt="<?= View::e($r['product_name']) ?>" style="width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid #E2E8F0; flex-shrink: 0; background: #FFFFFF;">
+                                        <?php else: ?>
+                                            <div style="width: 46px; height: 46px; border-radius: 10px; background: #F1F5F9; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                                                📦
+                                            </div>
+                                        <?php endif; ?>
+                                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                                            <a href="/product/<?= View::e($r['product_slug']) ?>" target="_blank" style="color: #0F172A; font-weight: 700; font-size: 13.5px; text-decoration: none; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.15s;" onmouseover="this.style.color='#2563EB';" onmouseout="this.style.color='#0F172A';">
+                                                <?= View::e($r['product_name']) ?>
+                                            </a>
+                                            <span style="font-size: 11px; color: #94A3B8;">Product ID: #<?= (int) ($r['product_id'] ?? 0) ?></span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Reviewer Info -->
+                                <td style="padding: 16px 18px; vertical-align: top;">
+                                    <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                        <div style="width: 34px; height: 34px; border-radius: 9999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                            <?= View::e($initials) ?>
+                                        </div>
+                                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                                            <span style="color: #0F172A; font-weight: 700; font-size: 13.5px;">
+                                                <?= View::e($reviewerName) ?>
+                                            </span>
+                                            <?php if (!empty($r['customer_email'])): ?>
+                                                <span style="color: #64748B; font-size: 11.5px;">
+                                                    <?= View::e($r['customer_email']) ?>
+                                                </span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($r['is_verified_purchase'])): ?>
+                                                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #059669; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 9999px; width: fit-content; margin-top: 3px;">
+                                                    ✓ Verified Buyer
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Rating & Feedback -->
+                                <td style="padding: 16px 18px; vertical-align: top;">
+                                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="color: #F59E0B; font-size: 15px; letter-spacing: 2px;">
+                                                <?= str_repeat('★', (int) $r['rating']) . str_repeat('☆', max(0, 5 - (int) $r['rating'])) ?>
+                                            </span>
+                                            <span style="background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px;">
+                                                <?= (int) $r['rating'] ?>.0 / 5.0
+                                            </span>
+                                        </div>
+                                        <?php if (!empty($r['title'])): ?>
+                                            <div style="color: #0F172A; font-weight: 700; font-size: 13.5px;">
+                                                "<?= View::e($r['title']) ?>"
+                                            </div>
+                                        <?php endif; ?>
+                                        <div class="review-text-quote">
+                                            <?= nl2br(View::e($r['comment'])) ?>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Status Dropdown (Pending / Approved) -->
+                                <td style="padding: 16px 18px; vertical-align: top;">
+                                    <div style="position: relative; display: inline-block;">
+                                        <select class="review-status-select" 
+                                                data-review-id="<?= (int) $r['id'] ?>" 
+                                                data-original-status="<?= View::e($status) ?>"
+                                                style="padding: 6px 28px 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; cursor: pointer; outline: none; transition: all 0.2s ease; appearance: none; -webkit-appearance: none; <?= $status === 'approved' ? 'background: #ECFDF5; color: #059669; border: 1.5px solid #A7F3D0;' : 'background: #FFFBEB; color: #D97706; border: 1.5px solid #FDE68A;' ?>">
+                                            <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>⏳ Pending</option>
+                                            <option value="approved" <?= $status === 'approved' ? 'selected' : '' ?>>✓ Approved</option>
+                                        </select>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: <?= $status === 'approved' ? '#059669' : '#D97706' ?>;">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </div>
+                                </td>
+
+                                <!-- Submission Date -->
+                                <td style="padding: 16px 18px; vertical-align: top; white-space: nowrap;">
+                                    <div style="color: #334155; font-size: 12.5px; font-weight: 600;">
+                                        <?= date('M d, Y', strtotime((string) $r['created_at'])) ?>
+                                    </div>
+                                    <div style="color: #94A3B8; font-size: 11px;">
+                                        <?= date('h:i A', strtotime((string) $r['created_at'])) ?>
+                                    </div>
+                                </td>
+
+                                <!-- Actions: Eye Icon & Print Icon -->
+                                <td style="padding: 16px 20px; vertical-align: top; text-align: right;">
+                                    <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+                                        <!-- Eye Icon: View Details Modal -->
+                                        <button type="button" 
+                                                class="review-action-btn review-btn-view"
+                                                title="View Review Details"
+                                                data-tooltip="View Details"
+                                                data-customer-name="<?= View::e($reviewerName) ?>"
+                                                data-product-name="<?= View::e($r['product_name'] ?? '') ?>"
+                                                data-rating="<?= (int) $r['rating'] ?>"
+                                                data-comment="<?= View::e($r['comment'] ?? '') ?>"
+                                                style="width: 36px; height: 36px; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
+                                                onmouseover="this.style.background='#2563EB'; this.style.color='#FFFFFF'; this.style.borderColor='#2563EB';"
+                                                onmouseout="this.style.background='#EFF6FF'; this.style.color='#2563EB'; this.style.borderColor='#BFDBFE';">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+
+                                        <!-- Print Icon: Print Details -->
+                                        <button type="button" 
+                                                class="review-action-btn review-btn-print"
+                                                title="Print Review Details"
+                                                data-tooltip="Print Review"
+                                                data-customer-name="<?= View::e($reviewerName) ?>"
+                                                data-product-name="<?= View::e($r['product_name'] ?? '') ?>"
+                                                data-rating="<?= (int) $r['rating'] ?>"
+                                                data-comment="<?= View::e($r['comment'] ?? '') ?>"
+                                                style="width: 36px; height: 36px; border-radius: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
+                                                onmouseover="this.style.background='#0F172A'; this.style.color='#FFFFFF'; this.style.borderColor='#0F172A';"
+                                                onmouseout="this.style.background='#F8FAFC'; this.style.color='#475569'; this.style.borderColor='#CBD5E1';">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                                <rect x="6" y="14" width="12" height="8"></rect>
+                                            </svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
-                        <?php else: ?>
-                            <?php foreach ($reviews as $r): ?>
-                                <?php
-                                $statusClass = match (strtolower((string) $r['status'])) {
-                                    'approved' => 'status-approved',
-                                    'pending' => 'status-pending',
-                                    'rejected' => 'status-rejected',
-                                    default => 'status-pending',
-                                };
-                                ?>
-                                <tr>
-                                    <!-- Checkbox for Bulk Action -->
-                                    <td>
-                                        <input type="checkbox" name="review_ids[]" value="<?= (int) $r['id'] ?>" class="review-checkbox">
-                                    </td>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
 
-                                    <!-- Product Info -->
-                                    <td>
-                                        <div class="prod-cell">
-                                            <?php if (!empty($r['product_thumbnail'])): ?>
-                                                <img src="<?= View::e($r['product_thumbnail']) ?>" alt="<?= View::e($r['product_name']) ?>" class="prod-thumb">
-                                            <?php else: ?>
-                                                <div class="prod-thumb-placeholder">📦</div>
-                                            <?php endif; ?>
-                                            <div class="prod-info">
-                                                <a href="/product/<?= View::e($r['product_slug']) ?>" target="_blank" class="prod-name">
-                                                    <?= View::e($r['product_name']) ?>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </td>
+        <!-- Pagination Bar -->
+        <?php if ($totalPages > 1): ?>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-top: 1px solid #E2E8F0; background: #F8FAFC; flex-wrap: wrap; gap: 14px;">
+                <div style="font-size: 13px; color: #64748B;">
+                    Showing page <strong><?= $currentPage ?></strong> of <strong><?= $totalPages ?></strong> (Total <strong><?= number_format($total) ?></strong> reviews)
+                </div>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <?php
+                    $queryParams = $_GET;
+                    if ($currentPage > 1):
+                        $queryParams['page'] = $currentPage - 1;
+                    ?>
+                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
+                            ‹ Previous
+                        </a>
+                    <?php endif; ?>
 
-                                    <!-- Reviewer Info -->
-                                    <td>
-                                        <div class="reviewer-cell">
-                                            <span class="reviewer-name"><?= View::e($r['customer_name']) ?></span>
-                                            <?php if (!empty($r['customer_email'])): ?>
-                                                <span class="reviewer-email"><?= View::e($r['customer_email']) ?></span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($r['is_verified_purchase'])): ?>
-                                                <span class="verified-tag">✓ Verified Buyer</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
+                    <?php for ($p = 1; $p <= $totalPages; $p++): 
+                        if ($p === 1 || $p === $totalPages || abs($p - $currentPage) <= 2):
+                            $queryParams['page'] = $p;
+                            $isActive = ($p === $currentPage);
+                    ?>
+                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; <?= $isActive ? 'background: #2563EB; border: 1px solid #2563EB; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 4px rgba(37,99,235,0.2);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-weight: 600;' ?> text-decoration: none; font-size: 12.5px;">
+                            <?= $p ?>
+                        </a>
+                    <?php elseif ($p === 2 || $p === $totalPages - 1): ?>
+                        <span style="color: #94A3B8; padding: 0 4px; font-size: 12px;">…</span>
+                    <?php endif; endfor; ?>
 
-                                    <!-- Rating & Feedback -->
-                                    <td>
-                                        <div class="review-cell">
-                                            <div class="rating-stars">
-                                                <?= str_repeat('★', (int) $r['rating']) . str_repeat('☆', max(0, 5 - (int) $r['rating'])) ?>
-                                                <span style="color: var(--admin-muted); font-size: 11px; margin-left: 4px;">
-                                                    (<?= (int) $r['rating'] ?>/5)
-                                                </span>
-                                            </div>
-                                            <?php if (!empty($r['title'])): ?>
-                                                <div class="review-title">"<?= View::e($r['title']) ?>"</div>
-                                            <?php endif; ?>
-                                            <p class="review-comment"><?= nl2br(View::e($r['comment'])) ?></p>
-                                        </div>
-                                    </td>
+                    <?php if ($currentPage < $totalPages): 
+                        $queryParams['page'] = $currentPage + 1;
+                    ?>
+                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
+                            Next ›
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
 
-                                    <!-- Status Pill -->
-                                    <td>
-                                        <span class="status-pill <?= $statusClass ?>">
-                                            <?= View::e(ucfirst((string) $r['status'])) ?>
-                                        </span>
-                                    </td>
-
-                                    <!-- Submission Date -->
-                                    <td>
-                                        <span style="color: var(--admin-muted); font-size: 12px; white-space: nowrap;">
-                                            <?= date('M d, Y', strtotime((string) $r['created_at'])) ?>
-                                        </span>
-                                    </td>
-
-                                    <!-- Quick Moderation Actions (PRD Section 93: Approve, Reject, Delete) -->
-                                    <td style="text-align: right;">
-                                        <div class="action-buttons-group">
-                                            <?php if ($r['status'] !== 'approved'): ?>
-                                                <button type="submit" formaction="/admin/reviews/<?= (int) $r['id'] ?>/approve" class="admin-btn btn-sm btn-approve" title="Approve review and publish">
-                                                    ✓ Approve
-                                                </button>
-                                            <?php endif; ?>
-
-                                            <?php if ($r['status'] !== 'rejected'): ?>
-                                                <button type="submit" formaction="/admin/reviews/<?= (int) $r['id'] ?>/reject" class="admin-btn btn-sm btn-reject" title="Reject review">
-                                                    ✕ Reject
-                                                </button>
-                                            <?php endif; ?>
-
-                                            <button type="submit" formaction="/admin/reviews/<?= (int) $r['id'] ?>/delete" class="admin-btn btn-sm btn-delete" onclick="return confirm('Permanently delete review #<?= (int) $r['id'] ?>?')" title="Permanently delete review">
-                                                🗑
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+    <!-- Review Details Modal -->
+    <div id="reviewDetailsModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: #FFFFFF; border-radius: 20px; width: 100%; max-width: 580px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); border: 1px solid #E2E8F0; overflow: hidden; animation: modalPop 0.2s ease-out;">
+            <!-- Modal Header -->
+            <div style="padding: 20px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: #F8FAFC;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; color: #2563EB;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </div>
+                    <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em;">Review Details</h3>
+                </div>
+                <button type="button" id="closeReviewModal" style="background: #F1F5F9; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 20px; line-height: 1; cursor: pointer; color: #64748B; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" onmouseover="this.style.background='#E2E8F0'; this.style.color='#0F172A';" onmouseout="this.style.background='#F1F5F9'; this.style.color='#64748B';">&times;</button>
             </div>
 
-            <!-- Pagination Bar -->
-            <?php if ($totalPages > 1): ?>
-                <div class="admin-pagination-bar">
-                    <div class="pagination-info">
-                        Showing <strong><?= count($reviews) ?></strong> of <strong><?= number_format($total) ?></strong> reviews
-                    </div>
-                    <div class="pagination-links">
-                        <?php
-                        $queryParams = $_GET;
-                        if ($currentPage > 1):
-                            $queryParams['page'] = $currentPage - 1;
-                        ?>
-                            <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" class="page-link">‹ Prev</a>
-                        <?php endif; ?>
-
-                        <?php for ($p = 1; $p <= $totalPages; $p++): 
-                            if ($p === 1 || $p === $totalPages || abs($p - $currentPage) <= 2):
-                                $queryParams['page'] = $p;
-                        ?>
-                            <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" class="page-link <?= $p === $currentPage ? 'active' : '' ?>">
-                                <?= $p ?>
-                            </a>
-                        <?php elseif ($p === 2 || $p === $totalPages - 1): ?>
-                            <span style="color: var(--admin-muted); padding: 0 4px;">…</span>
-                        <?php endif; endfor; ?>
-
-                        <?php if ($currentPage < $totalPages): 
-                            $queryParams['page'] = $currentPage + 1;
-                        ?>
-                            <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" class="page-link">Next ›</a>
-                        <?php endif; ?>
-                    </div>
+            <!-- Modal Body (Customer Name, Product, Rating, Feedback Message) -->
+            <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+                <!-- 1. Customer Name -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Customer Name</div>
+                    <div id="modalCustomerName" style="font-size: 15px; font-weight: 700; color: #0F172A;">-</div>
                 </div>
-            <?php endif; ?>
+
+                <!-- 2. Product Name -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Product</div>
+                    <div id="modalProductName" style="font-size: 15px; font-weight: 700; color: #2563EB;">-</div>
+                </div>
+
+                <!-- 3. Rating -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Rating</div>
+                        <div id="modalRatingText" style="font-size: 16px; font-weight: 800; color: #0F172A;">-</div>
+                    </div>
+                    <div id="modalRatingStars" style="font-size: 20px; color: #F59E0B; letter-spacing: 3px;">★★★★★</div>
+                </div>
+
+                <!-- 4. Feedback Message -->
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px;">
+                    <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Feedback Message</div>
+                    <div id="modalFeedbackMessage" style="font-size: 14px; color: #334155; line-height: 1.6; white-space: pre-wrap; word-break: break-word;">-</div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div style="padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 10px; background: #F8FAFC;">
+                <button type="button" id="modalPrintBtn" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #0F172A; font-weight: 700; font-size: 13px; padding: 9px 18px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>Print</span>
+                </button>
+                <button type="button" id="modalCloseBtn" style="background: #2563EB; border: 1px solid #2563EB; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 9px 20px; border-radius: 8px; cursor: pointer;">
+                    Close
+                </button>
+            </div>
         </div>
-    </form>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="reviewToast" style="position: fixed; bottom: 24px; right: 24px; z-index: 10000; background: #0F172A; color: #FFFFFF; padding: 12px 20px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4); display: none; align-items: center; gap: 10px; transition: all 0.3s ease;">
+        <span id="toastIcon" style="color: #10B981; font-size: 16px;">✓</span>
+        <span id="toastMsg"></span>
+    </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    var selectAll = document.getElementById('selectAll');
-    var checkboxes = document.querySelectorAll('.review-checkbox');
+document.addEventListener('DOMContentLoaded', function () {
+    const filterForm = document.getElementById('reviews-filter-form');
+    const searchInput = document.getElementById('searchInput');
+    const ratingSelect = document.getElementById('ratingSelect');
+    const sortSelect = document.getElementById('sortSelect');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const liveIndicator = document.getElementById('search-live-indicator');
+    const tableContainer = document.getElementById('reviews-table-container');
+    const tabsContainer = document.getElementById('reviews-tabs-container');
+    const totalBadge = document.getElementById('reviews-total-badge');
+    const resetBtn = document.getElementById('filter-reset-btn');
+    const csrfToken = document.getElementById('reviewCsrfToken')?.value || '';
 
-    if (selectAll) {
-        selectAll.addEventListener('change', function() {
-            checkboxes.forEach(function(cb) {
-                cb.checked = selectAll.checked;
+    // Modal elements
+    const modal = document.getElementById('reviewDetailsModal');
+    const closeBtn = document.getElementById('closeReviewModal');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalPrintBtn = document.getElementById('modalPrintBtn');
+    const modalCustName = document.getElementById('modalCustomerName');
+    const modalProdName = document.getElementById('modalProductName');
+    const modalRatingText = document.getElementById('modalRatingText');
+    const modalRatingStars = document.getElementById('modalRatingStars');
+    const modalFeedback = document.getElementById('modalFeedbackMessage');
+
+    // Toast elements
+    const toast = document.getElementById('reviewToast');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimer = null;
+
+    let currentModalData = null;
+    let searchTimer = null;
+    let abortController = null;
+
+    function showToast(msg, isSuccess = true) {
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        if (toastIcon) {
+            toastIcon.textContent = isSuccess ? '✓' : '⚠️';
+            toastIcon.style.color = isSuccess ? '#10B981' : '#EF4444';
+        }
+        toast.style.display = 'flex';
+        toast.style.opacity = '1';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => { toast.style.display = 'none'; }, 300);
+        }, 3000);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    function printReviewDetails(customerName, productName, rating, comment) {
+        const printWindow = window.open('', '_blank', 'width=700,height=600');
+        if (!printWindow) {
+            alert('Please allow popups to print the review details.');
+            return;
+        }
+        const numericRating = Math.min(5, Math.max(1, parseInt(rating) || 5));
+        const stars = '★'.repeat(numericRating) + '☆'.repeat(5 - numericRating);
+        const html = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Review — ${escapeHtml(customerName)}</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #0F172A; max-width: 600px; margin: 0 auto; }
+        .header { border-bottom: 2px solid #0F172A; padding-bottom: 14px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .header h1 { margin: 0; font-size: 20px; font-weight: 800; color: #0F172A; text-transform: uppercase; letter-spacing: 0.05em; }
+        .header .date { font-size: 12px; color: #64748B; }
+        .info-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+        .label { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+        .value { font-size: 15px; font-weight: 700; color: #0F172A; }
+        .product-val { color: #2563EB; }
+        .rating-box { display: flex; align-items: center; justify-content: space-between; }
+        .stars { font-size: 20px; color: #F59E0B; letter-spacing: 2px; }
+        .feedback-box { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+        .feedback-text { font-size: 14px; line-height: 1.6; color: #334155; white-space: pre-wrap; word-break: break-word; }
+        .footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid #E2E8F0; font-size: 11px; color: #94A3B8; text-align: center; }
+        @media print {
+            body { padding: 20px; }
+            @page { margin: 15mm; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>Customer Review Details</h1>
+        </div>
+        <div class="date">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">Customer Name</div>
+        <div class="value">${escapeHtml(customerName)}</div>
+    </div>
+    <div class="info-card">
+        <div class="label">Product</div>
+        <div class="value product-val">${escapeHtml(productName)}</div>
+    </div>
+    <div class="info-card rating-box">
+        <div>
+            <div class="label">Rating</div>
+            <div class="value">${numericRating}.0 / 5.0</div>
+        </div>
+        <div class="stars">${stars}</div>
+    </div>
+    <div class="feedback-box">
+        <div class="label" style="margin-bottom: 8px;">Feedback Message</div>
+        <div class="feedback-text">${escapeHtml(comment)}</div>
+    </div>
+    <div class="footer">
+        Printed from Store Administration System
+    </div>
+    <script>
+        window.onload = function() {
+            window.print();
+        };
+    <\/script>
+</body>
+</html>`;
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+    }
+
+    function openModal(data) {
+        if (!modal) return;
+        currentModalData = data;
+        if (modalCustName) modalCustName.textContent = data.customerName || '-';
+        if (modalProdName) modalProdName.textContent = data.productName || '-';
+        const rating = parseInt(data.rating) || 5;
+        if (modalRatingText) modalRatingText.textContent = rating + '.0 / 5.0';
+        if (modalRatingStars) {
+            modalRatingStars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        }
+        if (modalFeedback) modalFeedback.textContent = data.comment || 'No feedback message provided.';
+
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        if (modal) modal.style.display = 'none';
+        currentModalData = null;
+    }
+
+    closeBtn?.addEventListener('click', closeModal);
+    modalCloseBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', function(e) {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
+            closeModal();
+        }
+    });
+
+    modalPrintBtn?.addEventListener('click', function() {
+        if (currentModalData) {
+            printReviewDetails(
+                currentModalData.customerName,
+                currentModalData.productName,
+                currentModalData.rating,
+                currentModalData.comment
+            );
+        }
+    });
+
+    function updateClearButton() {
+        if (!clearBtn || !searchInput) return;
+        clearBtn.style.display = searchInput.value.trim().length > 0 ? 'inline-flex' : 'none';
+    }
+
+    function bindTableEvents() {
+        // 1. Status Dropdown Handlers
+        const statusSelects = document.querySelectorAll('.review-status-select');
+        statusSelects.forEach(function (sel) {
+            sel.addEventListener('change', function () {
+                const reviewId = sel.dataset.reviewId;
+                const newStatus = sel.value;
+                const prevStatus = sel.dataset.originalStatus || 'pending';
+                const currentTab = filterForm?.querySelector('input[name="status"]')?.value || 'all';
+
+                sel.disabled = true;
+                sel.style.opacity = '0.6';
+
+                const postData = new URLSearchParams();
+                postData.append('status', newStatus);
+                postData.append('csrf_token', csrfToken);
+
+                fetch('/admin/reviews/' + reviewId + '/status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: postData.toString()
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message || `Review #${reviewId} status updated to ${newStatus}.`, true);
+                        sel.dataset.originalStatus = newStatus;
+
+                        // Visual color updates
+                        if (newStatus === 'approved') {
+                            sel.style.background = '#ECFDF5';
+                            sel.style.color = '#059669';
+                            sel.style.border = '1.5px solid #A7F3D0';
+                            const svg = sel.nextElementSibling;
+                            if (svg) svg.style.color = '#059669';
+                        } else {
+                            sel.style.background = '#FFFBEB';
+                            sel.style.color = '#D97706';
+                            sel.style.border = '1.5px solid #FDE68A';
+                            const svg = sel.nextElementSibling;
+                            if (svg) svg.style.color = '#D97706';
+                        }
+
+                        // If user is inside pending or approved tab, this row belongs to the other tab now!
+                        if (currentTab === 'pending' || currentTab === 'approved') {
+                            const tr = sel.closest('tr');
+                            if (tr) {
+                                tr.style.transition = 'all 0.3s ease';
+                                tr.style.opacity = '0';
+                                tr.style.transform = 'scale(0.98)';
+                                setTimeout(() => {
+                                    performLiveFilter();
+                                }, 300);
+                            } else {
+                                performLiveFilter();
+                            }
+                        } else {
+                            // Update tab counts
+                            performLiveFilter();
+                        }
+                    } else {
+                        showToast(data.message || 'Failed to update review status.', false);
+                        sel.value = prevStatus;
+                    }
+                })
+                .catch(err => {
+                    console.error('Status update error:', err);
+                    showToast('Network error while updating status.', false);
+                    sel.value = prevStatus;
+                })
+                .finally(() => {
+                    sel.disabled = false;
+                    sel.style.opacity = '1';
+                });
+            });
+        });
+
+        // 2. Eye Icon Button (View Details Modal)
+        const viewBtns = document.querySelectorAll('.review-btn-view');
+        viewBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openModal({
+                    customerName: btn.dataset.customerName || 'Customer',
+                    productName: btn.dataset.productName || 'Product',
+                    rating: btn.dataset.rating || '5',
+                    comment: btn.dataset.comment || ''
+                });
+            });
+        });
+
+        // 3. Print Icon Button
+        const printBtns = document.querySelectorAll('.review-btn-print');
+        printBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                printReviewDetails(
+                    btn.dataset.customerName || 'Customer',
+                    btn.dataset.productName || 'Product',
+                    btn.dataset.rating || '5',
+                    btn.dataset.comment || ''
+                );
             });
         });
     }
+
+    // Intercept pagination clicks inside table container
+    tableContainer?.addEventListener('click', function (e) {
+        const link = e.target.closest('a');
+        if (!link || !tableContainer.contains(link)) return;
+        const href = link.getAttribute('href');
+        if (href && href.startsWith('/admin/reviews') && !href.includes('/product/')) {
+            e.preventDefault();
+            performLiveFilter(href);
+        }
+    });
+
+    // Intercept tab clicks
+    tabsContainer?.addEventListener('click', function (e) {
+        const tabLink = e.target.closest('.review-tab-item');
+        if (!tabLink) return;
+        const href = tabLink.getAttribute('href');
+        if (href && href.startsWith('/admin/reviews')) {
+            e.preventDefault();
+            const urlObj = new URL(href, window.location.origin);
+            const newStatus = urlObj.searchParams.get('status') || 'all';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = newStatus;
+
+            tabsContainer.querySelectorAll('.review-tab-item').forEach(t => t.classList.remove('active'));
+            tabLink.classList.add('active');
+
+            performLiveFilter(href);
+        }
+    });
+
+    function performLiveFilter(overrideUrl = null) {
+        if (abortController) {
+            abortController.abort();
+        }
+        abortController = new AbortController();
+
+        let targetUrl = overrideUrl;
+        if (!targetUrl && filterForm) {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                const str = String(value).trim();
+                if (str !== '' && str !== 'all') {
+                    params.set(key, str);
+                } else if (key === 'status') {
+                    params.set(key, str || 'all');
+                }
+            }
+            params.set('page', '1');
+            targetUrl = '/admin/reviews?' + params.toString();
+        }
+
+        if (!targetUrl) return;
+
+        if (liveIndicator) liveIndicator.style.display = 'block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            signal: abortController.signal,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Network error ' + res.status);
+            return res.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            const newTable = doc.getElementById('reviews-table-container');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Tabs Container Counters & active status
+            const newTabs = doc.getElementById('reviews-tabs-container');
+            if (newTabs && tabsContainer) {
+                tabsContainer.innerHTML = newTabs.innerHTML;
+            }
+
+            // 3. Update Total Badge
+            const newBadge = doc.getElementById('reviews-total-badge');
+            if (newBadge && totalBadge) {
+                totalBadge.innerHTML = newBadge.innerHTML;
+            }
+
+            // 4. Update Reset Button
+            const newReset = doc.getElementById('filter-reset-btn');
+            if (resetBtn) {
+                if (newReset && newReset.style.display !== 'none') {
+                    resetBtn.style.display = 'inline-flex';
+                    resetBtn.setAttribute('href', newReset.getAttribute('href') || '/admin/reviews');
+                } else {
+                    let hasFilters = false;
+                    const checkData = new FormData(filterForm);
+                    for (const [k, v] of checkData.entries()) {
+                        const sv = String(v).trim();
+                        if (k === 'search' && sv !== '') hasFilters = true;
+                        if ((k === 'rating' || k === 'sort') && sv !== '' && sv !== 'all' && sv !== 'newest') hasFilters = true;
+                    }
+                    resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
+                }
+            }
+
+            // 5. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+
+            // 6. Rebind table events
+            bindTableEvents();
+        })
+        .catch(err => {
+            if (err.name !== 'AbortError') {
+                console.error('Reviews filter error:', err);
+            }
+        })
+        .finally(() => {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener: typing live filters instantly while maintaining full focus
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                performLiveFilter();
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            performLiveFilter();
+        });
+    }
+
+    // Dropdown filters
+    if (ratingSelect) {
+        ratingSelect.addEventListener('change', function () {
+            performLiveFilter();
+        });
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function () {
+            performLiveFilter();
+        });
+    }
+
+    // Form submit prevention (triggers live filter instead)
+    filterForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
+    updateClearButton();
+    bindTableEvents();
 });
 </script>

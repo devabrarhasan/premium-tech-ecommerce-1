@@ -1,170 +1,174 @@
-<div style="max-width: 1400px; margin: 0 auto;">
+<div style="max-width: 1400px; margin: 0 auto; padding-bottom: 60px;">
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div>
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Categories</h1>
-                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
+                <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">Categories</h1>
+                <span class="count-pill" id="categories-total-count" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
                     <?= count($categories) ?> total
                 </span>
             </div>
-            <p style="font-size: 13px; color: var(--admin-muted);">Manage product catalog categories, subcategories, and hierarchy</p>
+            <p style="font-size: 13px; color: #64748B; margin: 0;">Manage product catalog categories, icons, and homepage showcase</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="/admin/categories/create" style="background: var(--admin-accent); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;">
-                <span>+</span> Add Category
+            <a href="/admin/categories/create" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+                <span style="font-size: 15px;">+</span> Add Category
             </a>
         </div>
     </div>
 
     <!-- Flash Alerts -->
     <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #059669; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-weight: 600;">
             <span>✓</span> <?= \App\Core\View::e($flashSuccess) ?>
         </div>
     <?php endif; ?>
 
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-weight: 600;">
             <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
         </div>
     <?php endif; ?>
 
     <!-- Search and Filter Bar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/categories" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 1; min-width: 220px;">
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+        <form method="GET" action="/admin/categories" id="categories-filter-form" data-no-auto-submit="true" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 1; min-width: 240px; position: relative; display: flex; align-items: center;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; pointer-events: none;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input 
                     type="text" 
                     name="search" 
+                    id="category-search-input"
                     value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
                     placeholder="Search category by name or slug..." 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    autocomplete="off"
+                    data-no-auto-submit="true"
+                    style="width: 100%; padding: 8.5px 36px 8.5px 36px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; transition: border-color 0.15s;"
+                    onfocus="this.style.borderColor='#2563EB';"
+                    onblur="this.style.borderColor='#CBD5E1';"
                 >
+                <button type="button" id="category-search-clear" class="cat-search-clear" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="category-search-spinner" class="cat-search-spinner" style="display:none;"></span>
             </div>
-            <div style="width: 180px;">
-                <select name="parent_id" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Hierarchy</option>
-                    <option value="root" <?= ($filters['parent_id'] ?? '') === 'root' ? 'selected' : '' ?>>Root Categories Only</option>
-                    <?php foreach ($parents as $p): ?>
-                        <option value="<?= $p->id ?>" <?= ($filters['parent_id'] ?? '') == $p->id ? 'selected' : '' ?>>
-                            Subcategories of: <?= \App\Core\View::e($p->name) ?>
-                        </option>
-                    <?php endforeach; ?>
+            <div style="width: 200px;">
+                <select name="is_featured" id="category-featured-select" style="width: 100%; padding: 8.5px 12px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; cursor: pointer;">
+                    <option value="">All Categories</option>
+                    <option value="1" <?= ($filters['is_featured'] ?? '') === '1' ? 'selected' : '' ?>>⭐ Added to Homepage</option>
+                    <option value="0" <?= ($filters['is_featured'] ?? '') === '0' ? 'selected' : '' ?>>Not on Homepage</option>
                 </select>
             </div>
-            <div style="width: 130px;">
-                <select name="status" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Status</option>
-                    <option value="active" <?= ($filters['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
-                    <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                </select>
-            </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Filter
-            </button>
-            <?php if (!empty($filters['search']) || !empty($filters['parent_id']) || !empty($filters['status'])): ?>
-                <a href="/admin/categories" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 6px;">Reset</a>
-            <?php endif; ?>
+            <?php 
+                $hasActiveCatFilters = !empty($filters['search']) || (isset($filters['is_featured']) && $filters['is_featured'] !== null && $filters['is_featured'] !== '');
+            ?>
+            <a href="/admin/categories" id="btn-reset-categories" style="color: #64748B; font-size: 13px; text-decoration: none; padding: 8px 10px; font-weight: 500; <?= $hasActiveCatFilters ? '' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 
-    <!-- Categories Data Table -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden;">
+    <!-- Categories Data Table Container -->
+    <div id="categories-table-container" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: opacity 0.15s ease;">
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
             <thead>
-                <tr style="background: #0E1117; border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
+                <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #475569; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">
                     <th style="padding: 14px 20px;">Category</th>
                     <th style="padding: 14px 16px;">Slug</th>
-                    <th style="padding: 14px 16px;">Type / Parent</th>
                     <th style="padding: 14px 16px; text-align: center;">Products</th>
-                    <th style="padding: 14px 16px; text-align: center;">Sort</th>
-                    <th style="padding: 14px 16px; text-align: center;">Status</th>
+                    <th style="padding: 14px 16px; text-align: center;">Homepage</th>
                     <th style="padding: 14px 20px; text-align: right;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($categories)): ?>
                     <tr>
-                        <td colspan="7" style="padding: 48px; text-align: center; color: var(--admin-muted);">
-                            <div style="font-size: 32px; margin-bottom: 8px;">📁</div>
-                            <div style="font-size: 14px; font-weight: 500; color: #FFF; margin-bottom: 4px;">No Categories Found</div>
-                            <div style="font-size: 12px; margin-bottom: 16px;">Create your first category or adjust your search filters.</div>
-                            <a href="/admin/categories/create" style="display: inline-block; background: var(--admin-accent); color: #FFF; padding: 7px 16px; border-radius: 6px; font-size: 12px; text-decoration: none; font-weight: 600;">+ Add Category</a>
+                        <td colspan="5" style="padding: 56px 24px; text-align: center; color: #64748B;">
+                            <div style="font-size: 36px; margin-bottom: 10px;">📁</div>
+                            <div style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">No Categories Found</div>
+                            <div style="font-size: 13px; margin-bottom: 18px; color: #64748B;">No categories match your search filters or the catalog is empty.</div>
+                            <?php if ($hasActiveCatFilters): ?>
+                                <a href="/admin/categories" id="btn-clear-cat-filters" style="display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; color: #334155; padding: 7px 18px; border-radius: 8px; font-size: 12.5px; text-decoration: none; font-weight: 600;">Clear Filters</a>
+                            <?php else: ?>
+                                <a href="/admin/categories/create" style="display: inline-flex; align-items: center; gap: 6px; background: #2563EB; color: #FFF; padding: 8px 20px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">+ Add Category</a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php else: ?>
                     <?php foreach ($categories as $cat): ?>
-                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: background 0.1s;" onmouseover="this.style.background='rgba(255, 255, 255, 0.02)'" onmouseout="this.style.background='transparent'">
+                        <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC';" onmouseout="this.style.background='transparent';">
+                            <!-- 1. Category (Icon + Name) -->
                             <td style="padding: 14px 20px;">
                                 <div style="display: flex; align-items: center; gap: 12px;">
-                                    <div style="width: 36px; height: 36px; border-radius: 6px; background: #0E1117; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden;">
+                                    <div style="width: 38px; height: 38px; border-radius: 10px; background: #F8FAFC; border: 1.5px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; overflow: hidden; padding: 4px;">
                                         <?php if (!empty($cat->image)): ?>
-                                            <img src="<?= \App\Core\View::e($cat->image) ?>" alt="<?= \App\Core\View::e($cat->name) ?>" style="width: 100%; height: 100%; object-fit: cover;">
+                                            <img src="<?= htmlspecialchars(asset($cat->image)) ?>" 
+                                                 alt="<?= \App\Core\View::e($cat->name) ?>" 
+                                                 style="width: 100%; height: 100%; object-fit: contain;" 
+                                                 loading="lazy"
+                                                 onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">
+                                            <span style="display: none; font-size: 18px;">📁</span>
                                         <?php else: ?>
-                                            <span><?= $cat->isSubcategory() ? '↳' : '📁' ?></span>
+                                            <span>📁</span>
                                         <?php endif; ?>
                                     </div>
                                     <div>
-                                        <div style="font-weight: 600; color: #FFF; font-size: 14px;">
+                                        <div style="font-weight: 700; color: #0F172A; font-size: 14px;">
                                             <?= \App\Core\View::e($cat->name) ?>
-                                            <?php if ($cat->isFeatured()): ?>
-                                                <span style="font-size: 10px; background: rgba(245, 158, 11, 0.15); color: #F59E0B; padding: 1px 6px; border-radius: 4px; margin-left: 6px; font-weight: 600;">★ Featured</span>
-                                            <?php endif; ?>
                                         </div>
                                         <?php if (!empty($cat->description)): ?>
-                                            <div style="font-size: 12px; color: var(--admin-muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <div style="font-size: 12px; color: #64748B; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">
                                                 <?= \App\Core\View::e($cat->description) ?>
                                             </div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
                             </td>
-                            <td style="padding: 14px 16px; font-family: monospace; font-size: 12px; color: #60A5FA;">
+
+                            <!-- 2. Slug -->
+                            <td style="padding: 14px 16px; font-family: monospace; font-size: 12.5px; color: #2563EB; font-weight: 600;">
                                 /<?= \App\Core\View::e($cat->slug) ?>
                             </td>
-                            <td style="padding: 14px 16px;">
-                                <?php if ($cat->isSubcategory()): ?>
-                                    <span style="font-size: 11px; background: rgba(255, 255, 255, 0.06); color: #C9D1D9; padding: 3px 8px; border-radius: 4px;">
-                                        Sub of: <strong><?= \App\Core\View::e($cat->parent_name ?? 'Category #' . $cat->parent_id) ?></strong>
+
+                            <!-- 3. Products Count -->
+                            <td style="padding: 14px 16px; text-align: center; font-weight: 700; color: #0F172A; font-size: 13.5px;">
+                                <?= (int) ($cat->product_count ?? 0) ?>
+                            </td>
+
+                            <!-- 4. Homepage Status (Added / Not Added) -->
+                            <td style="padding: 14px 16px; text-align: center;">
+                                <?php if ($cat->isFeatured()): ?>
+                                    <span style="display: inline-flex; align-items: center; gap: 5px; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 9999px;">
+                                        <span style="font-size: 13px;">⭐</span> Added to Homepage
                                     </span>
                                 <?php else: ?>
-                                    <span style="font-size: 11px; background: rgba(37, 99, 235, 0.15); color: #60A5FA; padding: 3px 8px; border-radius: 4px; font-weight: 600;">
-                                        Root Category
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 4px 12px; border-radius: 9999px;">
+                                        <span>—</span> Not on Homepage
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td style="padding: 14px 16px; text-align: center; font-weight: 600; color: #FFF;">
-                                <?= (int) ($cat->product_count ?? 0) ?>
-                            </td>
-                            <td style="padding: 14px 16px; text-align: center; color: var(--admin-muted); font-size: 12px;">
-                                <?= (int) $cat->sort_order ?>
-                            </td>
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <form action="/admin/categories/<?= $cat->id ?>/toggle-status" method="POST" style="display: inline-block; margin: 0;">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" style="background: none; border: none; cursor: pointer; padding: 0;">
-                                        <?php if ($cat->isActive()): ?>
-                                            <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); color: #10B981; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: uppercase;">
-                                                <span style="width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span> Active
-                                            </span>
-                                        <?php else: ?>
-                                            <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(239, 68, 68, 0.15); color: #EF4444; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: uppercase;">
-                                                <span style="width: 6px; height: 6px; background: #EF4444; border-radius: 50%;"></span> Inactive
-                                            </span>
-                                        <?php endif; ?>
-                                    </button>
-                                </form>
-                            </td>
+
+                            <!-- 5. Actions (Edit & Delete) -->
                             <td style="padding: 14px 20px; text-align: right;">
-                                <div style="display: inline-flex; gap: 8px;">
-                                    <a href="/admin/categories/<?= $cat->id ?>/edit" style="background: #0E1117; border: 1px solid var(--admin-border); color: #C9D1D9; padding: 5px 10px; border-radius: 6px; font-size: 12px; text-decoration: none; font-weight: 500; transition: color 0.15s;" onmouseover="this.style.color='#60A5FA'" onmouseout="this.style.color='#C9D1D9'">
-                                        Edit
+                                <div style="display: inline-flex; gap: 8px; align-items: center;">
+                                    <a href="/admin/categories/<?= $cat->id ?>/edit" class="btn-cat-act btn-cat-edit" data-tooltip="Edit Category">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                        <span>Edit</span>
                                     </a>
-                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete category \'<?= \App\Core\View::e($cat->name) ?>\'? Subcategories will be promoted to root.');">
+                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete category \'<?= \App\Core\View::e($cat->name) ?>\'?');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" style="background: #0E1117; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: color 0.15s;" onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='var(--admin-muted)'">
-                                            Delete
+                                        <button type="submit" class="btn-cat-act btn-cat-del" data-tooltip="Delete Category">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                                            </svg>
+                                            <span>Delete</span>
                                         </button>
                                     </form>
                                 </div>
@@ -176,3 +180,221 @@
         </table>
     </div>
 </div>
+
+<style>
+.cat-search-clear {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.cat-search-clear:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.cat-search-spinner {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: catSpin 0.6s linear infinite;
+}
+@keyframes catSpin {
+    to { transform: rotate(360deg); }
+}
+.btn-cat-act {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-cat-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.08);
+}
+.btn-cat-edit {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #2563EB;
+}
+.btn-cat-edit:hover {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+.btn-cat-del {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #DC2626;
+}
+.btn-cat-del:hover {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+}
+</style>
+
+<script>
+(function() {
+    var form = document.getElementById('categories-filter-form');
+    if (!form) return;
+
+    var input = document.getElementById('category-search-input');
+    var clearBtn = document.getElementById('category-search-clear');
+    var spinner = document.getElementById('category-search-spinner');
+    var select = document.getElementById('category-featured-select');
+    var resetBtn = document.getElementById('btn-reset-categories');
+    var tableContainer = document.getElementById('categories-table-container');
+    var countBadge = document.getElementById('categories-total-count');
+
+    var timer = null;
+    var abortCtrl = null;
+
+    function updateClearBtn() {
+        if (clearBtn && input) {
+            clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
+        }
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(form));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
+
+        if (abortCtrl) abortCtrl.abort();
+        abortCtrl = new AbortController();
+
+        if (spinner) spinner.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error');
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            var newTable = doc.getElementById('categories-table-container');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            var newCount = doc.getElementById('categories-total-count');
+            if (newCount && countBadge) {
+                countBadge.innerHTML = newCount.innerHTML;
+            }
+
+            var hasActive = false;
+            var fd = new FormData(form);
+            for (var val of fd.values()) {
+                if (val && val.trim()) { hasActive = true; break; }
+            }
+            if (resetBtn) resetBtn.style.display = hasActive ? 'inline-block' : 'none';
+
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') console.error('Filter error:', err);
+        })
+        .finally(function() {
+            if (spinner) spinner.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    if (input) {
+        input.addEventListener('input', function() {
+            updateClearBtn();
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function() {
+                performLiveFilter();
+            }, 260);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (timer) clearTimeout(timer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (select) {
+        select.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (input) {
+                input.value = '';
+                input.focus();
+                updateClearBtn();
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            form.reset();
+            if (input) input.value = '';
+            if (select) select.selectedIndex = 0;
+            updateClearBtn();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept clicks on clear filters in empty state
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var clearLink = e.target.closest('#btn-clear-cat-filters');
+            if (clearLink) {
+                e.preventDefault();
+                form.reset();
+                if (input) input.value = '';
+                if (select) select.selectedIndex = 0;
+                updateClearBtn();
+                performLiveFilter(window.location.pathname);
+            }
+        });
+    }
+})();
+</script>

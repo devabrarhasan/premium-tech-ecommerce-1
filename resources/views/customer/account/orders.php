@@ -1,6 +1,6 @@
 <?php
     /**
-     * Customer Orders Listing View (PRD Section 67: My Orders & Worklog Step 29)
+     * Customer Orders Listing View (Specification Section 8)
      * 
      * @var object|array $user
      * @var array $orders
@@ -49,30 +49,30 @@
 
         <div class="account-layout-grid">
 
-            <!-- Sidebar Partial (PRD Section 65) -->
+            <!-- Sidebar Partial -->
             <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
-            <!-- Main Orders Content (PRD Section 67) -->
+            <!-- Main Orders Content (Section 8) -->
             <main class="account-main-content">
                 
                 <!-- Page Title & Top Action Bar -->
                 <div class="account-section-header">
                     <div class="section-title-wrap">
                         <h1 class="page-main-heading">My Orders</h1>
-                        <p class="section-subtitle">View your purchase history, check real-time shipment status, and download invoices.</p>
+                        <p class="section-subtitle">Manage your purchases, track live shipping status, and request cancellation or returns.</p>
                     </div>
                     <div class="header-extra-action">
-                        <a href="/track-order" class="btn btn-secondary btn-sm" title="Track with Order ID & Phone">
+                        <a href="<?= url('/account/track-order') ?>" class="btn btn-secondary btn-sm" title="Track with visual timeline">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="12" r="10"/>
-                                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                                <polyline points="12 6 12 12 16 14"/>
                             </svg>
-                            <span>Quick Track</span>
+                            <span>Live Tracking</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Status Filter Tabs (PRD Section 67) -->
+                <!-- Status Filter Tabs (Section 8) -->
                 <div class="orders-filter-bar" aria-label="Filter Orders by Status">
                     <div class="order-filter-tabs">
                         <?php foreach ($tabs as $key => $label): ?>
@@ -80,7 +80,7 @@
                                 $isActive = ($filter === $key);
                                 $count = (int) ($statusCounts[$key] ?? 0);
                             ?>
-                            <a href="/account/orders<?= $key !== 'all' ? '?status=' . $key : '' ?>" 
+                            <a href="<?= url('/account/orders' . ($key !== 'all' ? '?status=' . $key : '')) ?>" 
                                class="order-filter-pill <?= $isActive ? 'active' : '' ?>"
                                data-status="<?= View::e($key) ?>">
                                 <span><?= View::e($label) ?></span>
@@ -91,7 +91,7 @@
                 </div>
 
                 <?php if (empty($orders)): ?>
-                    <!-- Empty State (PRD Section 67) -->
+                    <!-- Meaningful Empty State (Section 25) -->
                     <div class="account-empty-card">
                         <div class="empty-card-icon">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -101,135 +101,138 @@
                             </svg>
                         </div>
                         <h3 class="empty-card-title">
-                            <?= $filter === 'all' ? 'No orders placed yet' : 'No ' . ucfirst($filter) . ' orders found' ?>
+                            <?= $filter === 'all' ? "You haven't placed any orders yet" : "No {$tabs[$filter]} orders found" ?>
                         </h3>
                         <p class="empty-card-desc">
                             <?= $filter === 'all' 
-                                ? 'Browse our high-performance devices, flagships, and accessories to find your next upgrade.' 
-                                : 'You currently do not have any orders with status "' . ucfirst($filter) . '".' ?>
+                                ? 'Find the best gear, components, and electronics in our store.' 
+                                : "You currently have no orders matching the '{$tabs[$filter]}' filter criteria." ?>
                         </p>
-                        <div class="empty-card-actions">
-                            <a href="/shop" class="btn btn-primary btn-md">Start Shopping</a>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
                             <?php if ($filter !== 'all'): ?>
-                                <a href="/account/orders" class="btn btn-secondary btn-md">View All Orders</a>
+                                <a href="<?= url('/account/orders') ?>" class="btn btn-secondary">View All Orders</a>
                             <?php endif; ?>
+                            <a href="<?= url('/products') ?>" class="btn btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="21" r="1"/>
+                                    <circle cx="20" cy="21" r="1"/>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                </svg>
+                                <span>Start Shopping</span>
+                            </a>
                         </div>
                     </div>
                 <?php else: ?>
 
-                    <!-- Desktop / Tablet Table View (PRD Section 67) -->
-                    <div class="recent-orders-table-wrap">
-                        <table class="recent-orders-table" id="table-my-orders">
-                            <thead>
-                                <tr>
-                                    <th>Order ID</th>
-                                    <th>Date</th>
-                                    <th>Total</th>
-                                    <th>Payment</th>
-                                    <th>Status</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($orders as $ord): ?>
-                                    <?php
-                                        $ordNum = $ord['order_number'] ?? '';
-                                        $displayNum = str_starts_with($ordNum, 'ORD-') ? substr($ordNum, 4) : $ordNum;
-                                        $placedDate = !empty($ord['placed_at']) ? date('d M Y', strtotime($ord['placed_at'])) : date('d M Y');
-                                        $totAmt = (float) ($ord['total_amount'] ?? 0);
-                                        $payMethod = $ord['payment_method'] ?? 'zinipay';
-                                        $payStatus = $ord['payment_status'] ?? 'pending';
-                                        $ordStatus = $ord['order_status'] ?? 'pending';
-                                        $itemCount = (int) ($ord['item_count'] ?? 1);
-                                    ?>
-                                    <tr class="order-row">
-                                        <td class="col-order-id">
-                                            <a href="/account/orders/<?= urlencode($ordNum) ?>" class="order-id-link">
-                                                <span class="order-id-pill" data-order-number="<?= View::e($ordNum) ?>">
-                                                    Order #<?= View::e($displayNum) ?>
-                                                </span>
-                                            </a>
-                                            <span class="item-count-subtext"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
-                                        </td>
-                                        <td class="col-date">
-                                            <span class="date-text"><?= View::e($placedDate) ?></span>
-                                        </td>
-                                        <td class="col-total">
-                                            <strong class="total-text">৳<?= number_format($totAmt, 0) ?></strong>
-                                        </td>
-                                        <td class="col-payment">
-                                            <div class="payment-cell-wrap">
-                                                <span class="payment-method-name"><?= $payMethod === 'cod' ? 'COD' : 'ZiniPay' ?></span>
-                                                <?php if ($payStatus === 'completed'): ?>
-                                                    <span class="status-badge badge-success">Paid</span>
-                                                <?php elseif ($payStatus === 'failed'): ?>
-                                                    <span class="status-badge badge-danger">Failed</span>
-                                                <?php else: ?>
-                                                    <span class="status-badge badge-warning">Pending</span>
-                                                <?php endif; ?>
-                                            </div>
-                                        </td>
-                                        <td class="col-status">
-                                            <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
-                                                <?= ucfirst(View::e($ordStatus)) ?>
-                                            </span>
-                                        </td>
-                                        <td class="col-action" style="text-align: right;">
-                                            <a href="/account/orders/<?= urlencode($ordNum) ?>" class="btn-table-action" title="View Order Details & Timeline">
-                                                <span>View Details</span>
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                                            </a>
-                                        </td>
+                    <!-- Desktop Orders Table (Section 8) -->
+                    <div class="account-card hide-mobile" style="padding: 0; overflow: hidden; margin-bottom: 24px;">
+                        <div class="account-table-responsive">
+                            <table class="account-table" aria-label="Customer Orders Table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Order ID</th>
+                                        <th scope="col">Date Placed</th>
+                                        <th scope="col">Items</th>
+                                        <th scope="col">Total Amount</th>
+                                        <th scope="col">Payment</th>
+                                        <th scope="col">Order Status</th>
+                                        <th scope="col" style="text-align: right;">Actions</th>
                                     </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($orders as $order): ?>
+                                        <?php
+                                            $orderNum = $order['order_number'] ?? ('#' . $order['id']);
+                                            $status = strtolower((string) ($order['order_status'] ?? 'pending'));
+                                            $payStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
+                                            $date = !empty($order['placed_at']) ? date('d M Y, h:i A', strtotime((string)$order['placed_at'])) : date('d M Y');
+                                            $total = number_format((float) ($order['total_amount'] ?? 0), 0);
+                                            $itemCount = (int) ($order['item_count'] ?? 1);
+                                            $isCancellable = in_array($status, ['pending', 'confirmed', 'processing'], true);
+                                        ?>
+                                        <tr class="order-table-row" id="order-row-<?= View::e($orderNum) ?>">
+                                            <td>
+                                                <a href="<?= url('/account/orders/' . $orderNum) ?>" class="order-id-link font-mono" title="View details for #<?= View::e($orderNum) ?>">
+                                                    #<?= View::e($orderNum) ?>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="order-date-text"><?= $date ?></span>
+                                            </td>
+                                            <td>
+                                                <span class="order-items-badge">
+                                                    <?= $itemCount ?> <?= $itemCount === 1 ? 'Product' : 'Products' ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="order-amount-text font-mono font-bold">৳<?= $total ?></span>
+                                            </td>
+                                            <td>
+                                                <span class="account-badge badge-payment-<?= $payStatus ?>">
+                                                    <?= ucfirst($payStatus) ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="account-badge badge-<?= $status ?>">
+                                                    <?= ucfirst($status) ?>
+                                                </span>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <div class="order-row-actions">
+                                                    <a href="<?= url('/account/track-order?order=' . $orderNum) ?>" class="btn btn-ghost btn-xs" title="Track Shipment">
+                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                                        <span>Track</span>
+                                                    </a>
+                                                    <a href="<?= url('/account/orders/' . $orderNum) ?>" class="btn btn-secondary btn-xs" title="View Order Details">
+                                                        <span>Details</span>
+                                                    </a>
+                                                    <?php if ($isCancellable): ?>
+                                                        <button type="button" class="btn btn-danger-outline btn-xs" onclick="openCancelOrderModal('<?= View::e($orderNum) ?>')" title="Cancel Order">
+                                                            <span>Cancel</span>
+                                                        </button>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <!-- Mobile Cards Layout (PRD Section 67: Mobile cards instead of table) -->
-                    <div class="recent-orders-mobile-list" aria-label="Orders Mobile View">
-                        <?php foreach ($orders as $ord): ?>
+                    <!-- Mobile Order Cards List (Section 23) -->
+                    <div class="account-mobile-cards show-mobile">
+                        <?php foreach ($orders as $order): ?>
                             <?php
-                                $ordNum = $ord['order_number'] ?? '';
-                                $displayNum = str_starts_with($ordNum, 'ORD-') ? substr($ordNum, 4) : $ordNum;
-                                $placedDate = !empty($ord['placed_at']) ? date('d M Y', strtotime($ord['placed_at'])) : date('d M Y');
-                                $totAmt = (float) ($ord['total_amount'] ?? 0);
-                                $payMethod = $ord['payment_method'] ?? 'zinipay';
-                                $payStatus = $ord['payment_status'] ?? 'pending';
-                                $ordStatus = $ord['order_status'] ?? 'pending';
-                                $itemCount = (int) ($ord['item_count'] ?? 1);
+                                $orderNum = $order['order_number'] ?? ('#' . $order['id']);
+                                $status = strtolower((string) ($order['order_status'] ?? 'pending'));
+                                $payStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
+                                $date = !empty($order['placed_at']) ? date('d M Y', strtotime((string)$order['placed_at'])) : date('d M Y');
+                                $total = number_format((float) ($order['total_amount'] ?? 0), 0);
+                                $itemCount = (int) ($order['item_count'] ?? 1);
+                                $isCancellable = in_array($status, ['pending', 'confirmed', 'processing'], true);
                             ?>
-                            <div class="order-mobile-card">
-                                <div class="mobile-card-top">
-                                    <div>
-                                        <span class="order-id-pill">Order #<?= View::e($displayNum) ?></span>
-                                        <span class="m-subtext"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
+                            <div class="account-order-card">
+                                <div class="order-card-header">
+                                    <span class="order-card-id font-mono font-bold">#<?= View::e($orderNum) ?></span>
+                                    <span class="account-badge badge-<?= $status ?>"><?= ucfirst($status) ?></span>
+                                </div>
+                                <div class="order-card-meta">
+                                    <span class="meta-date"><?= $date ?></span>
+                                    <span class="meta-dot">•</span>
+                                    <span class="meta-items"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
+                                    <span class="meta-dot">•</span>
+                                    <span class="meta-pay badge-payment-<?= $payStatus ?>"><?= ucfirst($payStatus) ?></span>
+                                </div>
+                                <div class="order-card-footer">
+                                    <div class="order-card-total font-mono">৳<?= $total ?></div>
+                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        <a href="<?= url('/account/track-order?order=' . $orderNum) ?>" class="btn btn-ghost btn-sm">Track</a>
+                                        <a href="<?= url('/account/orders/' . $orderNum) ?>" class="btn btn-secondary btn-sm">Details</a>
+                                        <?php if ($isCancellable): ?>
+                                            <button type="button" class="btn btn-danger-outline btn-sm" onclick="openCancelOrderModal('<?= View::e($orderNum) ?>')">Cancel</button>
+                                        <?php endif; ?>
                                     </div>
-                                    <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
-                                        <?= ucfirst(View::e($ordStatus)) ?>
-                                    </span>
-                                </div>
-                                <div class="mobile-card-row">
-                                    <span class="m-label">Placed On</span>
-                                    <span class="m-val"><?= View::e($placedDate) ?></span>
-                                </div>
-                                <div class="mobile-card-row">
-                                    <span class="m-label">Grand Total</span>
-                                    <span class="m-val total-highlight">৳<?= number_format($totAmt, 0) ?></span>
-                                </div>
-                                <div class="mobile-card-row">
-                                    <span class="m-label">Payment</span>
-                                    <span class="m-val">
-                                        <?= $payMethod === 'cod' ? 'COD' : 'ZiniPay' ?> &bull; 
-                                        <span class="badge-mini badge-<?= $payStatus === 'completed' ? 'success' : ($payStatus === 'failed' ? 'danger' : 'warning') ?>">
-                                            <?= ucfirst($payStatus) ?>
-                                        </span>
-                                    </span>
-                                </div>
-                                <div class="mobile-card-actions">
-                                    <a href="/account/orders/<?= urlencode($ordNum) ?>" class="btn btn-primary btn-sm btn-block">
-                                        View Details & Tracking
-                                    </a>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -237,27 +240,35 @@
 
                     <!-- Pagination Controls -->
                     <?php if ($lastPage > 1): ?>
-                        <nav class="pagination-wrap" aria-label="Orders Pagination">
-                            <ul class="pagination-list">
+                        <div class="account-pagination">
+                            <span class="pagination-info">
+                                Showing <?= count($orders) ?> of <?= $total ?> orders
+                            </span>
+                            <div class="pagination-controls">
                                 <?php if ($currentPage > 1): ?>
-                                    <li class="page-item">
-                                        <a href="/account/orders?<?= http_build_query(array_merge($_GET, ['page' => $currentPage - 1])) ?>" class="page-link">&laquo; Prev</a>
-                                    </li>
+                                    <a href="<?= url('/account/orders?page=' . ($currentPage - 1) . ($filter !== 'all' ? '&status=' . $filter : '')) ?>" class="btn btn-ghost btn-sm">
+                                        ← Previous
+                                    </a>
                                 <?php endif; ?>
 
                                 <?php for ($p = 1; $p <= $lastPage; $p++): ?>
-                                    <li class="page-item <?= $p === $currentPage ? 'active' : '' ?>">
-                                        <a href="/account/orders?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>" class="page-link"><?= $p ?></a>
-                                    </li>
+                                    <?php if ($p === 1 || $p === $lastPage || abs($p - $currentPage) <= 2): ?>
+                                        <a href="<?= url('/account/orders?page=' . $p . ($filter !== 'all' ? '&status=' . $filter : '')) ?>" 
+                                           class="pagination-page-btn <?= $p === $currentPage ? 'active' : '' ?>">
+                                            <?= $p ?>
+                                        </a>
+                                    <?php elseif (abs($p - $currentPage) === 3): ?>
+                                        <span class="pagination-ellipsis">…</span>
+                                    <?php endif; ?>
                                 <?php endfor; ?>
 
                                 <?php if ($currentPage < $lastPage): ?>
-                                    <li class="page-item">
-                                        <a href="/account/orders?<?= http_build_query(array_merge($_GET, ['page' => $currentPage + 1])) ?>" class="page-link">Next &raquo;</a>
-                                    </li>
+                                    <a href="<?= url('/account/orders?page=' . ($currentPage + 1) . ($filter !== 'all' ? '&status=' . $filter : '')) ?>" class="btn btn-ghost btn-sm">
+                                        Next →
+                                    </a>
                                 <?php endif; ?>
-                            </ul>
-                        </nav>
+                            </div>
+                        </div>
                     <?php endif; ?>
 
                 <?php endif; ?>
@@ -265,6 +276,60 @@
             </main>
 
         </div>
+    </div>
+</div>
 
+<!-- Cancel Order Confirmation Modal (Specification Section 8) -->
+<div class="account-modal-overlay" id="cancel-order-modal" style="display: none;">
+    <div class="account-modal-dialog">
+        <div class="account-modal-header">
+            <div class="modal-header-icon modal-icon-danger">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="modal-title">Cancel this order?</h3>
+                <p class="modal-subtitle">Order <span id="cancel-modal-ordernum" class="font-mono font-bold"></span></p>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="TechModal.close('cancel-order-modal')" aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <form method="POST" id="cancel-order-form" action="">
+            <?= csrf_field() ?>
+            <input type="hidden" name="order_number" id="cancel-modal-order-input" value="" />
+
+            <div class="account-modal-body">
+                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Are you sure you want to cancel this order? Once cancelled, your items will be released back to store inventory.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="cancel-reason-select" class="form-label">Reason for cancellation *</label>
+                    <select name="reason" id="cancel-reason-select" class="form-select" required>
+                        <option value="Changed my mind">Changed my mind</option>
+                        <option value="Ordered by mistake">Ordered by mistake</option>
+                        <option value="Found a better price elsewhere">Found a better price elsewhere</option>
+                        <option value="Delivery time is too long">Delivery time is too long</option>
+                        <option value="Need to change shipping address or items">Need to change shipping address or items</option>
+                        <option value="Payment issue">Payment issue</option>
+                        <option value="Other reason">Other reason</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="account-modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="TechModal.close('cancel-order-modal')">
+                    Keep Order
+                </button>
+                <button type="submit" class="btn btn-danger">
+                    Cancel Order
+                </button>
+            </div>
+        </form>
     </div>
 </div>

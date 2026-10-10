@@ -54,7 +54,7 @@
                             <?php endif; ?>
                         </div>
                         <p class="section-subtitle" style="margin-top: 6px; color: var(--text-muted); font-size: 0.9375rem;">
-                            Items you recently viewed on TechStore. Products stay synced across your account.
+                            Items you recently viewed on Nexora. Products stay synced across your account.
                         </p>
                     </div>
 

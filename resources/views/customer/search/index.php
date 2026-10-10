@@ -42,7 +42,7 @@
                 </span>
             </div>
 
-            <h1 style="font-size: clamp(24px, 4vw, 32px); font-weight: 900; color: #FFF; margin-bottom: 8px; letter-spacing: -0.03em;">
+            <h1 style="font-size: clamp(24px, 4vw, 32px); font-weight: 900; color: var(--text-primary); margin-bottom: 8px; letter-spacing: -0.03em;">
                 <?php if ($search !== ''): ?>
                     Search results for <span style="color: var(--accent-primary);">“<?= \App\Core\View::e($search) ?>”</span>
                 <?php else: ?>
@@ -94,7 +94,7 @@
         <!-- LEFT SIDEBAR: FILTERS -->
         <aside class="shop-sidebar">
             <div class="filter-card-head">
-                <span style="font-size: 15px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 15px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
                     <span>⚙️</span> Filters
                 </span>
                 <?php if (!empty($activeFilters)): ?>
@@ -130,19 +130,6 @@
                                     <span><?= \App\Core\View::e($cat->name) ?></span>
                                     <span class="filter-item-count"><?= (int) ($cat->product_count ?? 0) ?></span>
                                 </a>
-                                <?php if (!empty($cat->children)): ?>
-                                    <ul class="category-sub-tree">
-                                        <?php foreach ($cat->children as $sub): ?>
-                                            <?php $isSubActive = ($categorySlug === $sub->slug); ?>
-                                            <li>
-                                                <a href="<?= $buildFilterUrl(['category' => $sub->slug]) ?>" class="category-tree-link <?= $isSubActive ? 'active' : '' ?>">
-                                                    <span><?= \App\Core\View::e($sub->name) ?></span>
-                                                    <span class="filter-item-count"><?= (int) ($sub->product_count ?? 0) ?></span>
-                                                </a>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -418,9 +405,9 @@
                 <div class="search-empty-state" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 48px 32px; text-align: center;">
                     <div style="font-size: 48px; margin-bottom: 16px;">🔎</div>
                     
-                    <h2 style="font-size: 24px; font-weight: 800; color: #FFF; margin-bottom: 12px; letter-spacing: -0.02em;">
+                    <h2 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; letter-spacing: -0.02em;">
                         <?php if ($search !== ''): ?>
-                            We couldn't find anything matching <span style="color: #F87171;">“<?= \App\Core\View::e($search) ?>”</span>
+                            We couldn't find anything matching <span style="color: #EF4444;">“<?= \App\Core\View::e($search) ?>”</span>
                         <?php else: ?>
                             No Products Match Your Criteria
                         <?php endif; ?>
@@ -441,14 +428,14 @@
 
                     <!-- Recommended Popular Categories Grid -->
                     <div style="border-top: 1px solid var(--color-border); padding-top: 36px; text-align: left;">
-                        <h3 style="font-size: 16px; font-weight: 700; color: #FFF; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
                             <span>⚡</span> Try These Popular Categories:
                         </h3>
 
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
                             <?php foreach (array_slice($popularCategories, 0, 4) as $recCat): ?>
                                 <a href="/category/<?= \App\Core\View::e($recCat->slug) ?>" class="card card-interactive" style="padding: 16px; text-decoration: none; display: flex; align-items: center; gap: 12px;">
-                                    <div style="width: 44px; height: 44px; border-radius: var(--radius-md); overflow: hidden; background: #12151B; flex-shrink: 0;">
+                                    <div style="width: 44px; height: 44px; border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface); flex-shrink: 0;">
                                         <?php if (!empty($recCat->image)): ?>
                                             <img src="<?= \App\Core\View::e($recCat->image) ?>" alt="<?= \App\Core\View::e($recCat->name) ?>" style="width: 100%; height: 100%; object-fit: cover;">
                                         <?php else: ?>
@@ -456,7 +443,7 @@
                                         <?php endif; ?>
                                     </div>
                                     <div>
-                                        <div style="font-size: 14px; font-weight: 700; color: #FFF; margin-bottom: 2px;">
+                                        <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">
                                             <?= \App\Core\View::e($recCat->name) ?>
                                         </div>
                                         <div style="font-size: 12px; color: var(--text-muted);">
@@ -478,7 +465,7 @@
     <div class="mobile-filter-backdrop" onclick="document.getElementById('mobile-filter-drawer').classList.remove('active')"></div>
     <div class="mobile-filter-content">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
-            <h3 style="font-size: 18px; font-weight: 800; color: #FFF; margin: 0;">Filter Search</h3>
+            <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0;">Filter Search</h3>
             <button 
                 type="button" 
                 class="btn-icon btn-ghost" 
@@ -497,7 +484,7 @@
 
             <!-- Mobile Brand Select -->
             <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 700; color: #FFF; margin-bottom: 8px;">Brand</label>
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Brand</label>
                 <select name="brand" class="form-input">
                     <option value="">All Brands</option>
                     <?php foreach ($allBrands as $b): ?>
@@ -510,7 +497,7 @@
 
             <!-- Mobile Price Range -->
             <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 700; color: #FFF; margin-bottom: 8px;">Price (BDT)</label>
+                <label style="display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Price (BDT)</label>
                 <div style="display: flex; gap: 8px;">
                     <input type="number" name="min_price" placeholder="Min" value="<?= $minPrice ?>" class="form-input">
                     <input type="number" name="max_price" placeholder="Max" value="<?= $maxPrice ?>" class="form-input">

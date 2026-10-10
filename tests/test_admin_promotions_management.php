@@ -231,7 +231,15 @@ echo "\n--- Group 4: PromotionRepository CRUD & Product Assignment ---\n";
 // Get 2 sample products
 $sampleProducts = $promoRepo->getAllActiveProductsForSelection();
 $pid1 = !empty($sampleProducts[0]['id']) ? (int) $sampleProducts[0]['id'] : 1;
-$pid2 = !empty($sampleProducts[1]['id']) ? (int) $sampleProducts[1]['id'] : 2;
+$createdTestProduct = false;
+if (count($sampleProducts) < 2) {
+    $db->prepare("INSERT INTO `products` (`category_id`, `brand_id`, `name`, `slug`, `sku`, `price`, `stock`, `status`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+       ->execute([14, 34, 'Test Integration Product 2', 'test-integration-product-2', 'TEST-PROD-2', 50000.00, 10, 'published']);
+    $pid2 = (int) $db->lastInsertId();
+    $createdTestProduct = true;
+} else {
+    $pid2 = (int) $sampleProducts[1]['id'];
+}
 
 $newPromoId = $promoRepo->createPromotion([
     'name' => 'Test Promo Summer 2026',
@@ -447,6 +455,9 @@ if ($createdPromo) {
 // Clean up remaining test promo
 if ($newPromoId > 0) {
     $promoRepo->deletePromotion($newPromoId);
+}
+if (!empty($createdTestProduct) && !empty($pid2)) {
+    $db->exec("DELETE FROM `products` WHERE `id` = " . (int) $pid2);
 }
 
 // --------------------------------------------------------------------------

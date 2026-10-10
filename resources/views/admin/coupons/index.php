@@ -1,210 +1,223 @@
-<div style="max-width: 1400px; margin: 0 auto;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<?php
+/**
+ * Admin Coupons & Discounts Listing View
+ * Minimal, Clean & Premium Nexora Admin Interface.
+ *
+ * @var array $coupons
+ * @var array $filters
+ * @var string $pageTitle
+ */
+use App\Core\View;
+use App\Core\Session;
+?>
+
+<div class="coupons-page">
+
+    <!-- Header -->
+    <div class="page-header">
         <div>
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Coupons &amp; Discounts</h1>
-                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                    <?= count($coupons) ?> total
-                </span>
+            <div class="title-row">
+                <h1 class="page-title">Coupons & Discounts</h1>
+                <span class="count-pill"><?= count($coupons) ?> total</span>
             </div>
-            <p style="font-size: 13px; color: var(--admin-muted);">Manage promotional voucher codes, percentage discounts, minimum cart requirements, and usage quotas (PRD Section 94).</p>
+            <p class="page-subtitle">Manage promotional voucher codes, percentage discounts, minimum cart requirements, and usage quotas.</p>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <a href="/admin/coupons/create" style="background: var(--admin-accent); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;">
-                <span>+</span> Create Coupon
-            </a>
-        </div>
+        <a href="<?= url('/admin/coupons/create') ?>" class="btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create Coupon
+        </a>
     </div>
 
     <!-- Flash Alerts -->
-    <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>✓</span> <?= \App\Core\View::e($flashSuccess) ?>
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div class="alert alert-success">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span><?= View::e($flashSuccess) ?></span>
+        </div>
+    <?php endif; ?>
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div class="alert alert-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
-        </div>
-    <?php endif; ?>
-
-    <!-- Search and Filter Bar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/coupons" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 1; min-width: 240px;">
-                <input 
-                    type="text" 
-                    name="search" 
-                    value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
-                    placeholder="Search coupon code (e.g. TECH10, FLAGSHIP500)..." 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+    <!-- Filter Bar -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/coupons') ?>" class="filter-form" id="coupons-filter-form" data-no-auto-submit="true">
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                    type="text"
+                    name="search"
+                    id="coupon-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>"
+                    placeholder="Search coupon code (e.g. TECH10, FLAGSHIP500)..."
+                    autocomplete="off"
+                    data-no-auto-submit="true"
                 >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <div style="width: 160px;">
-                <select name="status" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Statuses</option>
-                    <option value="active" <?= ($filters['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active Only</option>
-                    <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive Only</option>
-                </select>
-            </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Filter
-            </button>
-            <?php if (!empty($filters['search']) || !empty($filters['status'])): ?>
-                <a href="/admin/coupons" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 6px;">Reset</a>
-            <?php endif; ?>
+            <select name="status" id="coupon-status-select" class="filter-select" data-no-auto-submit="true">
+                <option value="">All Statuses</option>
+                <option value="active"   <?= ($filters['status'] ?? '') === 'active'   ? 'selected' : '' ?>>Active Only</option>
+                <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive Only</option>
+            </select>
+            <button type="submit" class="btn-apply">Apply</button>
+            <?php $hasFilterActive = !empty($filters['search']) || !empty($filters['status']); ?>
+            <a href="<?= url('/admin/coupons') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasFilterActive ? '' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 
-    <!-- Coupons Table Card -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden;">
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+    <!-- Coupons Table -->
+    <div class="table-card" id="coupons-table-container">
+        <div class="table-wrap">
+            <table class="coupons-table">
                 <thead>
-                    <tr style="border-bottom: 1px solid var(--admin-border); background: rgba(255,255,255,0.02);">
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted); width: 180px;">Coupon Code</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Discount</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Min Order</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Max Cap</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Usage / Limit</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Customer Limit</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Validity Period</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Status</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted); text-align: right;">Actions</th>
+                    <tr>
+                        <th style="padding-left: 20px;">Code</th>
+                        <th>Discount</th>
+                        <th>Min Order</th>
+                        <th>Max Cap</th>
+                        <th>Usage / Limit</th>
+                        <th>Per Customer</th>
+                        <th>Validity</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="text-align: right; padding-right: 20px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($coupons)): ?>
                         <tr>
-                            <td colspan="9" style="padding: 48px 20px; text-align: center; color: var(--admin-muted);">
-                                <div style="font-size: 32px; margin-bottom: 12px;">🎟️</div>
-                                <div style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 6px;">No coupons found</div>
-                                <p style="font-size: 13px; max-width: 360px; margin: 0 auto 16px;">Create your first promo code or adjust your search filters to view existing campaigns.</p>
-                                <a href="/admin/coupons/create" style="background: var(--admin-accent); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 500; display: inline-block;">+ Create Coupon</a>
+                            <td colspan="9" class="empty-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    </div>
+                                    <div class="empty-title">No Coupons Found</div>
+                                    <div class="empty-subtitle">Create your first promo code or adjust your search filters.</div>
+                                    <a href="<?= url('/admin/coupons/create') ?>" class="btn-primary" style="margin-top: 4px;">+ Create Coupon</a>
+                                </div>
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($coupons as $c): ?>
                             <?php
-                                $isExpired = !empty($c['is_expired']);
-                                $notStarted = !empty($c['not_started']);
-                                $isExhausted = !empty($c['is_exhausted']);
-                                $isActive = $c['status'] === 'active' && !$isExpired && !$notStarted && !$isExhausted;
+                            $isExpired   = !empty($c['is_expired']);
+                            $notStarted  = !empty($c['not_started']);
+                            $isExhausted = !empty($c['is_exhausted']);
+                            $isActive    = $c['status'] === 'active' && !$isExpired && !$notStarted && !$isExhausted;
                             ?>
-                            <tr style="border-bottom: 1px solid var(--admin-border); transition: background 0.15s;">
+                            <tr class="table-row">
                                 <!-- Code -->
-                                <td style="padding: 14px 20px;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <code style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 13px; letter-spacing: 0.04em;">
-                                            <?= \App\Core\View::e($c['code']) ?>
-                                        </code>
-                                    </div>
+                                <td style="padding-left: 20px;">
+                                    <code class="coupon-code"><?= View::e($c['code']) ?></code>
                                 </td>
 
                                 <!-- Discount -->
-                                <td style="padding: 14px 20px;">
-                                    <span style="font-weight: 700; color: #34D399; font-size: 14px;">
-                                        <?= \App\Core\View::e($c['display_discount']) ?>
-                                    </span>
-                                    <div style="font-size: 11px; color: var(--admin-muted); text-transform: capitalize;">
-                                        <?= \App\Core\View::e($c['discount_type']) ?> discount
-                                    </div>
+                                <td>
+                                    <span class="discount-value"><?= View::e($c['display_discount']) ?></span>
+                                    <div class="discount-type"><?= ucfirst(View::e($c['discount_type'])) ?> discount</div>
                                 </td>
 
                                 <!-- Min Order -->
-                                <td style="padding: 14px 20px; color: #FFF;">
+                                <td>
                                     <?php if ($c['min_order_amount'] > 0): ?>
-                                        ৳<?= number_format($c['min_order_amount'], 0) ?>
+                                        <span class="data-val">৳<?= number_format($c['min_order_amount'], 0) ?></span>
                                     <?php else: ?>
-                                        <span style="color: var(--admin-muted);">None (৳0)</span>
+                                        <span class="data-muted">None</span>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Max Cap -->
-                                <td style="padding: 14px 20px; color: #FFF;">
+                                <td>
                                     <?php if (!empty($c['max_discount_amount'])): ?>
-                                        ৳<?= number_format($c['max_discount_amount'], 0) ?>
+                                        <span class="data-val">৳<?= number_format($c['max_discount_amount'], 0) ?></span>
                                     <?php else: ?>
-                                        <span style="color: var(--admin-muted);">No Cap</span>
+                                        <span class="data-muted">No Cap</span>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Usage / Limit -->
-                                <td style="padding: 14px 20px;">
-                                    <div style="display: flex; align-items: center; gap: 6px;">
-                                        <span style="font-weight: 600; color: #FFF;"><?= $c['used_count'] ?></span>
-                                        <span style="color: var(--admin-muted);">/</span>
-                                        <span style="color: var(--admin-muted);"><?= $c['usage_limit'] !== null ? $c['usage_limit'] : '∞' ?></span>
+                                <td>
+                                    <div class="usage-col">
+                                        <span class="usage-used"><?= (int) $c['used_count'] ?></span>
+                                        <span class="usage-sep">/</span>
+                                        <span class="usage-limit"><?= $c['usage_limit'] !== null ? $c['usage_limit'] : '∞' ?></span>
                                     </div>
                                     <?php if ($isExhausted): ?>
-                                        <span style="font-size: 10px; color: #EF4444; font-weight: 600;">MAX USAGE REACHED</span>
+                                        <span class="micro-tag tag-exhausted">MAX REACHED</span>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Per Customer -->
-                                <td style="padding: 14px 20px; color: #FFF;">
-                                    <?= $c['per_customer_limit'] ?> <?= $c['per_customer_limit'] === 1 ? 'use' : 'uses' ?> / user
+                                <td>
+                                    <span class="data-val"><?= (int) $c['per_customer_limit'] ?> <?= (int) $c['per_customer_limit'] === 1 ? 'use' : 'uses' ?></span>
                                 </td>
 
-                                <!-- Validity Period -->
-                                <td style="padding: 14px 20px;">
+                                <!-- Validity -->
+                                <td>
                                     <?php if (empty($c['start_date']) && empty($c['end_date'])): ?>
-                                        <span style="color: #34D399; font-size: 12px; font-weight: 500;">Perpetual</span>
+                                        <span class="validity-perpetual">Perpetual</span>
                                     <?php else: ?>
-                                        <div style="font-size: 12px; color: #E6EDF3;">
+                                        <div class="validity-range">
                                             <?= !empty($c['start_date']) ? date('M j, Y', strtotime($c['start_date'])) : 'Any' ?>
-                                            <span style="color: var(--admin-muted);">to</span>
+                                            <span class="validity-to">→</span>
                                             <?= !empty($c['end_date']) ? date('M j, Y', strtotime($c['end_date'])) : 'Ongoing' ?>
                                         </div>
                                         <?php if ($isExpired): ?>
-                                            <span style="font-size: 10px; color: #EF4444; font-weight: 600;">EXPIRED</span>
+                                            <span class="micro-tag tag-expired">EXPIRED</span>
                                         <?php elseif ($notStarted): ?>
-                                            <span style="font-size: 10px; color: #F59E0B; font-weight: 600;">SCHEDULED</span>
+                                            <span class="micro-tag tag-scheduled">SCHEDULED</span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Status -->
-                                <td style="padding: 14px 20px;">
+                                <td style="text-align: center;">
                                     <?php if ($c['status'] === 'inactive'): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(239, 68, 68, 0.15); color: #F87171; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600;">
-                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #EF4444;"></span> Inactive
+                                        <span class="status-pill pill-inactive">
+                                            <span class="status-dot"></span>Inactive
                                         </span>
                                     <?php elseif ($isExpired): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(107, 114, 128, 0.2); color: #9CA3AF; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600;">
-                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #6B7280;"></span> Expired
+                                        <span class="status-pill pill-expired">
+                                            <span class="status-dot"></span>Expired
                                         </span>
                                     <?php elseif ($isExhausted): ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(245, 158, 11, 0.15); color: #FBBF24; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600;">
-                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span> Exhausted
+                                        <span class="status-pill pill-exhausted">
+                                            <span class="status-dot"></span>Exhausted
+                                        </span>
+                                    <?php elseif ($notStarted): ?>
+                                        <span class="status-pill pill-scheduled">
+                                            <span class="status-dot"></span>Scheduled
                                         </span>
                                     <?php else: ?>
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); color: #34D399; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600;">
-                                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #10B981;"></span> Active
+                                        <span class="status-pill pill-active">
+                                            <span class="status-dot"></span>Active
                                         </span>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Actions -->
-                                <td style="padding: 14px 20px; text-align: right;">
-                                    <div style="display: inline-flex; gap: 6px; align-items: center;">
-                                        <a href="/admin/coupons/<?= $c['id'] ?>/edit" style="color: #60A5FA; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.2); padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 500;">
-                                            Edit
-                                        </a>
+                                <td style="padding-right: 20px; text-align: right;">
+                                    <div class="actions-group">
+                                        <a href="<?= url('/admin/coupons/' . $c['id'] . '/edit') ?>" class="btn-edit" data-tooltip="Edit Coupon">Edit</a>
 
-                                        <form method="POST" action="/admin/coupons/<?= $c['id'] ?>/toggle-status" style="display: inline;">
+                                        <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/toggle-status') ?>" style="display: inline;">
                                             <?= csrf_field() ?>
-                                            <button type="submit" style="background: transparent; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">
+                                            <button type="submit" class="btn-toggle" data-tooltip="<?= $c['status'] === 'active' ? 'Disable Coupon' : 'Enable Coupon' ?>">
                                                 <?= $c['status'] === 'active' ? 'Disable' : 'Enable' ?>
                                             </button>
                                         </form>
 
-                                        <form method="POST" action="/admin/coupons/<?= $c['id'] ?>/delete" onsubmit="return confirm('Are you sure you want to delete coupon <?= \App\Core\View::e($c['code']) ?>?');" style="display: inline;">
+                                        <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/delete') ?>" style="display: inline;"
+                                              onsubmit="return confirm('Delete coupon <?= View::e($c['code']) ?>? This cannot be undone.');">
                                             <?= csrf_field() ?>
-                                            <button type="submit" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #F87171; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">
-                                                Delete
+                                            <button type="submit" class="btn-delete" data-tooltip="Delete Coupon">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
                                             </button>
                                         </form>
                                     </div>
@@ -216,4 +229,384 @@
             </table>
         </div>
     </div>
+
 </div>
+
+<style>
+.coupons-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4px 0 32px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.page-title { font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0; }
+.count-pill {
+    background: #EFF6FF; color: #2563EB;
+    border: 1px solid #BFDBFE;
+    font-size: 11.5px; font-weight: 700;
+    padding: 2px 9px; border-radius: 9999px;
+}
+.page-subtitle { font-size: 13px; color: #64748B; margin: 0; }
+.btn-primary {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #2563EB; color: #FFFFFF;
+    padding: 8px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: background 0.15s;
+    border: none; cursor: pointer;
+}
+.btn-primary:hover { background: #1D4ED8; }
+
+/* Alerts */
+.alert { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+.alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+.alert-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+
+/* Filter */
+.filter-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; }
+.filter-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-search-box {
+    flex: 2; min-width: 240px;
+    position: relative; display: flex; align-items: center;
+}
+.filter-search-box svg { position: absolute; left: 10px; }
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0; border-radius: 6px;
+    font-size: 13px; color: #0F172A; background: #FFFFFF;
+    outline: none; transition: border-color 0.15s;
+}
+.filter-search-box input:focus { border-color: #2563EB; }
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: liveSearchSpin 0.6s linear infinite;
+    pointer-events: none;
+}
+@keyframes liveSearchSpin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    min-width: 140px;
+    padding: 7.5px 10px;
+    border: 1px solid #E2E8F0; border-radius: 6px;
+    font-size: 13px; color: #0F172A; background: #FFFFFF;
+    outline: none; cursor: pointer; transition: border-color 0.15s;
+}
+.filter-select:focus { border-color: #2563EB; }
+.btn-apply {
+    padding: 7.5px 16px;
+    background: #2563EB; color: #FFFFFF;
+    border: none; border-radius: 6px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-apply:hover { background: #1D4ED8; }
+.btn-reset { font-size: 12.5px; color: #64748B; text-decoration: none; padding: 6px 4px; }
+.btn-reset:hover { color: #0F172A; text-decoration: underline; }
+
+/* Table */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+}
+.table-wrap { overflow-x: auto; width: 100%; }
+.coupons-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.coupons-table thead { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+.coupons-table th {
+    padding: 12px 14px;
+    font-size: 11px; font-weight: 700;
+    color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+.table-row { border-bottom: 1px solid #F1F5F9; transition: background 0.12s; }
+.table-row:hover { background: #F8FAFC; }
+.table-row:last-child { border-bottom: none; }
+.coupons-table td { padding: 13px 14px; vertical-align: middle; }
+
+/* Coupon code */
+.coupon-code {
+    font-family: monospace; font-size: 13px; font-weight: 700;
+    background: #EFF6FF; color: #2563EB;
+    border: 1px solid #BFDBFE;
+    padding: 3px 8px; border-radius: 4px;
+    letter-spacing: 0.04em;
+}
+
+/* Discount */
+.discount-value { font-size: 14px; font-weight: 800; color: #059669; display: block; }
+.discount-type  { font-size: 11px; color: #64748B; text-transform: capitalize; margin-top: 1px; }
+
+/* Generic data value */
+.data-val  { font-size: 13px; color: #0F172A; font-weight: 500; }
+.data-muted { font-size: 13px; color: #94A3B8; }
+
+/* Usage */
+.usage-col { display: flex; align-items: center; gap: 4px; }
+.usage-used  { font-weight: 700; color: #0F172A; font-size: 13px; }
+.usage-sep   { color: #CBD5E1; font-size: 12px; }
+.usage-limit { color: #64748B; font-size: 12px; }
+
+/* Micro tags */
+.micro-tag {
+    display: inline-block;
+    font-size: 9px; font-weight: 800;
+    padding: 1px 6px; border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em; margin-top: 3px;
+}
+.tag-exhausted { background: #FEF3C7; color: #D97706; border: 1px solid #FDE68A; }
+.tag-expired   { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.tag-scheduled { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+
+/* Validity */
+.validity-perpetual { font-size: 12px; font-weight: 600; color: #059669; }
+.validity-range { font-size: 12px; color: #334155; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.validity-to { color: #94A3B8; font-size: 11px; }
+
+/* Status pills */
+.status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 9px; border-radius: 9999px;
+    white-space: nowrap;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; }
+.pill-active    { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.pill-active    .status-dot { background: #059669; }
+.pill-inactive  { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.pill-inactive  .status-dot { background: #DC2626; }
+.pill-expired   { background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+.pill-expired   .status-dot { background: #94A3B8; }
+.pill-exhausted { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.pill-exhausted .status-dot { background: #D97706; }
+.pill-scheduled { background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; }
+.pill-scheduled .status-dot { background: #0284C7; }
+
+/* Actions */
+.actions-group { display: inline-flex; align-items: center; gap: 6px; }
+.btn-edit {
+    display: inline-flex; align-items: center;
+    padding: 5px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    background: #F8FAFC; color: #334155;
+    border: 1px solid #E2E8F0;
+    text-decoration: none; transition: all 0.15s;
+}
+.btn-edit:hover { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+.btn-toggle {
+    display: inline-flex; align-items: center;
+    padding: 5px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    background: #F8FAFC; color: #64748B;
+    border: 1px solid #E2E8F0;
+    cursor: pointer; transition: all 0.15s;
+}
+.btn-toggle:hover { background: #E2E8F0; color: #0F172A; }
+.btn-delete {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px;
+    background: #FEF2F2; color: #DC2626;
+    border: 1px solid #FEE2E2; cursor: pointer; transition: all 0.15s;
+}
+.btn-delete:hover { background: #FEE2E2; border-color: #FECACA; }
+
+/* Empty state */
+.empty-cell { padding: 52px 20px; text-align: center; }
+.empty-box { display: flex; flex-direction: column; align-items: center; max-width: 320px; margin: 0 auto; }
+.empty-icon-wrap {
+    width: 54px; height: 54px; border-radius: 12px;
+    background: #F1F5F9;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+}
+.empty-title   { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+.empty-subtitle { font-size: 12.5px; color: #64748B; line-height: 1.4; margin-bottom: 14px; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const filterForm = document.getElementById('coupons-filter-form');
+    const searchInput = document.getElementById('coupon-search-input');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const liveIndicator = document.getElementById('search-live-indicator');
+    const tableContainer = document.getElementById('coupons-table-container');
+    const countPill = document.querySelector('.count-pill');
+    const resetBtn = document.getElementById('btn-reset-filters');
+    const statusSelect = document.getElementById('coupon-status-select');
+
+    let searchTimer = null;
+    let abortCtrl = null;
+
+    function updateClearButton() {
+        if (clearBtn && searchInput) {
+            clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
+        }
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!filterForm || !tableContainer) return;
+
+        if (!targetUrl) {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams();
+            for (const [key, val] of formData.entries()) {
+                const sVal = String(val).trim();
+                if (sVal !== '') {
+                    params.append(key, sVal);
+                }
+            }
+            targetUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            const newTable = doc.getElementById('coupons-table-container');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Count Pill
+            const newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Reset Button visibility
+            let hasFilters = false;
+            const checkData = new FormData(filterForm);
+            for (const [k, v] of checkData.entries()) {
+                const sv = String(v).trim();
+                if (sv !== '') {
+                    hasFilters = true;
+                    break;
+                }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 4. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(err => {
+            if (err.name !== 'AbortError') {
+                console.error('Coupons filter error:', err);
+            }
+        })
+        .finally(() => {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener: typing live filters instantly while maintaining full focus
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                performLiveFilter();
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            performLiveFilter();
+        });
+    }
+
+    // Dropdown filter
+    if (statusSelect) {
+        statusSelect.addEventListener('change', function () {
+            performLiveFilter();
+        });
+    }
+
+    // Form submit prevention (triggers live filter instead)
+    filterForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
+    updateClearButton();
+});
+</script>

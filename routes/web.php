@@ -12,21 +12,19 @@ use App\Controllers\AccountController;
 use App\Controllers\OrderTrackingController;
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\AdminDashboardController;
-use App\Controllers\Admin\BrandController;
 use App\Controllers\Admin\CategoryController;
 use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
-use App\Controllers\Admin\AdminHomepageController;
 use App\Controllers\Admin\AdminBannerController;
 use App\Controllers\Admin\AdminEmailLogController;
+use App\Controllers\Admin\AdminNotificationController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\AdminReportController;
 use App\Controllers\Admin\AdminSettingController;
 use App\Controllers\Admin\ProductController as AdminProductController;
-use App\Controllers\Admin\SpecificationController;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
@@ -54,7 +52,12 @@ $router->get('/robots.txt', [SeoController::class, 'robots']);
 // Static PRD Pages (Step 46 — PRD Route Map §150)
 $router->get('/about', [StaticPageController::class, 'about']);
 $router->get('/contact', [StaticPageController::class, 'contact']);
+$router->get('/support', [StaticPageController::class, 'contact']);
 $router->post('/contact', [StaticPageController::class, 'submitContact'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/support', [StaticPageController::class, 'submitContact'], [
     RateLimitMiddleware::class,
     CsrfMiddleware::class,
 ]);
@@ -80,7 +83,15 @@ $router->get('/products', [ShopController::class, 'index']);
 $router->get('/shop', [ShopController::class, 'index']);
 $router->get('/category/{slug}', [ShopController::class, 'category']);
 $router->get('/category/{parentSlug}/{subSlug}', [ShopController::class, 'subcategory']);
-$router->get('/deals', [ShopController::class, 'deals']);
+$router->get('/deals', function() {
+    return (new \App\Core\Response())->redirect('/products', 301);
+});
+$router->get('/promotions', function() {
+    return (new \App\Core\Response())->redirect('/products', 301);
+});
+$router->get('/promotions/{slug}', function() {
+    return (new \App\Core\Response())->redirect('/products', 301);
+});
 
 // Storefront Search System (Phase 05 - Step 17)
 $router->get('/search', [SearchController::class, 'index']);
@@ -205,6 +216,7 @@ $router->post('/reset-password', [AuthController::class, 'resetPassword'], [
 ]);
 // Public Order Tracking (PRD Section 69 & Worklog Page 18)
 $router->get('/track-order', [OrderTrackingController::class, 'index']);
+$router->get('/tracking', [OrderTrackingController::class, 'index']);
 $router->post('/track-order', [OrderTrackingController::class, 'track'], [
     CsrfMiddleware::class,
 ]);
@@ -311,6 +323,84 @@ $router->post('/account/recently-viewed/clear', [AccountController::class, 'clea
     CsrfMiddleware::class,
 ]);
 
+// Customer Order Actions: Cancel Order & Printable Invoice
+$router->post('/account/orders/{orderNumber}/cancel', [AccountController::class, 'cancelOrder'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/orders/cancel', [AccountController::class, 'cancelOrder'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/account/orders/{orderNumber}/invoice', [AccountController::class, 'invoice'], [
+    AuthMiddleware::class,
+]);
+
+// Customer Dashboard Order Tracking
+$router->get('/account/track-order', [AccountController::class, 'trackOrder'], [
+    AuthMiddleware::class,
+]);
+
+// Customer Coupons & Offers (PRD Section 14)
+$router->get('/account/coupons', [AccountController::class, 'coupons'], [
+    AuthMiddleware::class,
+]);
+
+// Customer Returns & Refunds (PRD Section 15)
+$router->get('/account/returns', [AccountController::class, 'returns'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/returns', [AccountController::class, 'storeReturn'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/account/returns/{id}', [AccountController::class, 'returnDetails'], [
+    AuthMiddleware::class,
+]);
+
+// Customer Warranty & Service (Removed per user directive - redirecting to /account)
+$router->get('/account/warranty', function () {
+    header('Location: ' . url('/account'), true, 301);
+    exit;
+});
+$router->post('/account/warranty/service-request', function () {
+    header('Location: ' . url('/account'), true, 301);
+    exit;
+});
+
+// Customer Support Center (PRD Section 19)
+$router->get('/account/support', [AccountController::class, 'support'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/support/ticket', [AccountController::class, 'createTicket'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/account/support/ticket/{id}', [AccountController::class, 'ticketDetails'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/support/ticket/{id}/reply', [AccountController::class, 'replyTicket'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Unified Account Settings (PRD Section 20)
+$router->get('/account/settings', [AccountController::class, 'settings'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/settings/profile', [AccountController::class, 'updateProfile'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/settings/password', [AccountController::class, 'changePassword'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/settings/delete-account', [AccountController::class, 'deleteAccount'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
 // ----------------------------------------------------
 // Admin Authentication & Console Routes (PRD Section 112 & 141)
 // ----------------------------------------------------
@@ -329,6 +419,9 @@ $router->get('/admin/dashboard', [AdminDashboardController::class, 'index'], [
 $router->get('/admin/api/dashboard/revenue-chart', [AdminDashboardController::class, 'revenueChartApi'], [
     AdminAuthMiddleware::class,
 ]);
+$router->get('/admin/api/dashboard/stats', [AdminDashboardController::class, 'statsApi'], [
+    AdminAuthMiddleware::class,
+]);
 
 // ----------------------------------------------------
 // Admin Categories Management (PRD Section 85)
@@ -342,39 +435,6 @@ $router->post('/admin/categories/{id}/delete', [CategoryController::class, 'dele
 $router->post('/admin/categories/{id}/toggle-status', [CategoryController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
-// Admin Brands Management (PRD Section 86)
-// ----------------------------------------------------
-$router->get('/admin/brands', [BrandController::class, 'index'], [AdminAuthMiddleware::class]);
-$router->get('/admin/brands/create', [BrandController::class, 'create'], [AdminAuthMiddleware::class]);
-$router->post('/admin/brands', [BrandController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/brands/{id}/edit', [BrandController::class, 'edit'], [AdminAuthMiddleware::class]);
-$router->post('/admin/brands/{id}', [BrandController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/brands/{id}/delete', [BrandController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/brands/{id}/toggle-status', [BrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-
-// ----------------------------------------------------
-// Admin Specifications Management (PRD Section 87)
-// ----------------------------------------------------
-$router->get('/admin/specifications', [SpecificationController::class, 'index'], [AdminAuthMiddleware::class]);
-
-// Groups
-$router->get('/admin/specifications/groups/create', [SpecificationController::class, 'createGroup'], [AdminAuthMiddleware::class]);
-$router->post('/admin/specifications/groups', [SpecificationController::class, 'storeGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/specifications/groups/{id}/edit', [SpecificationController::class, 'editGroup'], [AdminAuthMiddleware::class]);
-$router->post('/admin/specifications/groups/{id}', [SpecificationController::class, 'updateGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/specifications/groups/{id}/delete', [SpecificationController::class, 'deleteGroup'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-
-// Fields
-$router->get('/admin/specifications/groups/{groupId}/fields/create', [SpecificationController::class, 'createField'], [AdminAuthMiddleware::class]);
-$router->post('/admin/specifications/groups/{groupId}/fields', [SpecificationController::class, 'storeField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/specifications/fields/{id}/edit', [SpecificationController::class, 'editField'], [AdminAuthMiddleware::class]);
-$router->post('/admin/specifications/fields/{id}', [SpecificationController::class, 'updateField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/specifications/fields/{id}/delete', [SpecificationController::class, 'deleteField'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-
-// Category Specification Template Dynamic Endpoint (Used by Product Creator)
-$router->get('/admin/specifications/category/{categoryId}', [SpecificationController::class, 'categoryFields'], [AdminAuthMiddleware::class]);
-
-// ----------------------------------------------------
 // Admin Product Management (PRD Section 83 & 84)
 // ----------------------------------------------------
 $router->get('/admin/products', [AdminProductController::class, 'index'], [AdminAuthMiddleware::class]);
@@ -385,6 +445,7 @@ $router->post('/admin/products/{id}', [AdminProductController::class, 'update'],
 $router->post('/admin/products/{id}/delete', [AdminProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/products/{id}/toggle-status', [AdminProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/products/category-specs/{categoryId}', [AdminProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
+$router->post('/admin/products/bulk-action', [AdminProductController::class, 'bulkAction'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Inventory Management (PRD Section 88 & 89)
@@ -410,7 +471,11 @@ $router->post('/admin/coupons/{id}/toggle-status', [AdminCouponController::class
 // ----------------------------------------------------
 $router->get('/admin/orders', [AdminOrderController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->get('/admin/orders/{id}', [AdminOrderController::class, 'show'], [AdminAuthMiddleware::class]);
+$router->get('/admin/orders/{id}/invoice-data', [AdminOrderController::class, 'invoiceData'], [AdminAuthMiddleware::class]);
+$router->get('/admin/orders/{id}/invoice', [AdminOrderController::class, 'printInvoice'], [AdminAuthMiddleware::class]);
 $router->post('/admin/orders/{id}/status', [AdminOrderController::class, 'updateStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/orders/{id}/tracking', [AdminOrderController::class, 'updateTracking'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/orders/{id}/delete', [AdminOrderController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/payment', [AdminOrderController::class, 'updatePayment'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/notes', [AdminOrderController::class, 'updateNotes'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/cancel', [AdminOrderController::class, 'cancel'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
@@ -427,6 +492,7 @@ $router->post('/admin/customers/{id}/status', [AdminCustomerController::class, '
 // ----------------------------------------------------
 $router->get('/admin/reviews', [AdminReviewController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/reviews/bulk', [AdminReviewController::class, 'bulk'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/reviews/{id}/status', [AdminReviewController::class, 'updateStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/reviews/{id}/approve', [AdminReviewController::class, 'approve'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/reviews/{id}/reject', [AdminReviewController::class, 'reject'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/reviews/{id}/delete', [AdminReviewController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
@@ -442,14 +508,6 @@ $router->post('/admin/promotions/{id}', [AdminPromotionController::class, 'updat
 $router->post('/admin/promotions/{id}/delete', [AdminPromotionController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/promotions/{id}/toggle-status', [AdminPromotionController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
-// ----------------------------------------------------
-// Admin Homepage CMS (Step 36 - PRD Content Management)
-// ----------------------------------------------------
-$router->get('/admin/homepage', [AdminHomepageController::class, 'index'], [AdminAuthMiddleware::class]);
-$router->get('/admin/homepage/{sectionKey}/edit', [AdminHomepageController::class, 'edit'], [AdminAuthMiddleware::class]);
-$router->post('/admin/homepage/reorder', [AdminHomepageController::class, 'reorder'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/homepage/{sectionKey}/toggle', [AdminHomepageController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('/admin/homepage/{sectionKey}', [AdminHomepageController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Banner Management (Step 37 - PRD Section 98)
@@ -457,6 +515,7 @@ $router->post('/admin/homepage/{sectionKey}', [AdminHomepageController::class, '
 $router->get('/admin/banners', [AdminBannerController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->get('/admin/banners/create', [AdminBannerController::class, 'create'], [AdminAuthMiddleware::class]);
 $router->post('/admin/banners', [AdminBannerController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/banners/save-slot', [AdminBannerController::class, 'saveSlot'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/banners/reorder', [AdminBannerController::class, 'reorder'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/banners/{id}/edit', [AdminBannerController::class, 'edit'], [AdminAuthMiddleware::class]);
 $router->post('/admin/banners/{id}', [AdminBannerController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
@@ -464,13 +523,19 @@ $router->post('/admin/banners/{id}/delete', [AdminBannerController::class, 'dele
 $router->post('/admin/banners/{id}/toggle-status', [AdminBannerController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
+// Admin Notifications Management (Dedicated Center)
+// ----------------------------------------------------
+$router->get('/admin/notifications', [AdminNotificationController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/send', [AdminNotificationController::class, 'send'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/{id}/delete', [AdminNotificationController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
 // Admin Email Notifications & Logs (Step 38 - PRD Section 103)
 // ----------------------------------------------------
 $router->get('/admin/email-logs', [AdminEmailLogController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/email-logs/test', [AdminEmailLogController::class, 'sendTest'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('/admin/notifications', function() {
-    return (new \App\Core\Response())->redirect('/admin/email-logs');
-}, [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Analytics & Reports (Phase 14 — Step 43 & PRD Section 76, 100, 151)

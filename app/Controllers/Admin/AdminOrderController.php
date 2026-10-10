@@ -118,11 +118,124 @@ class AdminOrderController extends Controller
             Session::flash('error', 'Failed to update order status.');
         }
 
-        if ($request->isAjax()) {
-            return $this->json(['success' => $updated, 'new_status' => $newStatus]);
+        if ($request->isAjax() || $request->isJson() || $request->header('Accept') === 'application/json') {
+            return $this->json([
+                'success' => $updated,
+                'new_status' => $newStatus,
+                'message' => $updated ? 'Order status updated to ' . ucfirst($newStatus) . '.' : 'Failed to update order status.',
+            ]);
         }
 
         return $this->redirect('/admin/orders/' . $orderId);
+    }
+
+    /**
+     * Update Order Courier Name and Tracking Code (PRD Section 91 & Orders Revamp).
+     */
+    public function updateTracking(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->post('order_id', 0)));
+        $courierName = trim((string) $request->post('courier_name', ''));
+        $trackingCode = trim((string) $request->post('tracking_code', ''));
+        $adminName = Session::get('admin_name', 'Administrator');
+
+        $updated = $this->orderRepo->updateTrackingAdmin($orderId, $courierName, $trackingCode, $adminName);
+
+        $displayTracking = '-';
+        if (!empty($courierName) && !empty($trackingCode)) {
+            $displayTracking = $courierName . ': ' . $trackingCode;
+        } elseif (!empty($courierName)) {
+            $displayTracking = $courierName;
+        } elseif (!empty($trackingCode)) {
+            $displayTracking = $trackingCode;
+        }
+
+        if ($request->isAjax() || $request->isJson() || $request->header('Accept') === 'application/json') {
+            return $this->json([
+                'success' => $updated,
+                'message' => $updated ? 'Courier tracking details updated successfully.' : 'Failed to update tracking details.',
+                'courier_name' => $courierName,
+                'tracking_code' => $trackingCode,
+                'display_tracking' => $displayTracking,
+            ]);
+        }
+
+        if ($updated) {
+            Session::flash('success', 'Tracking details updated successfully.');
+        } else {
+            Session::flash('error', 'Failed to update tracking details.');
+        }
+
+        return $this->redirect('/admin/orders');
+    }
+
+    /**
+     * Soft-delete Order from Admin Display (DB record preserved with deleted_at timestamp).
+     */
+    public function delete(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->post('order_id', 0)));
+        $adminName = Session::get('admin_name', 'Administrator');
+
+        $deleted = $this->orderRepo->softDeleteOrderAdmin($orderId, $adminName);
+
+        if ($request->isAjax() || $request->isJson() || $request->header('Accept') === 'application/json') {
+            return $this->json([
+                'success' => $deleted,
+                'message' => $deleted ? 'Order removed from display successfully.' : 'Failed to remove order.',
+            ]);
+        }
+
+        if ($deleted) {
+            Session::flash('success', 'Order removed from display successfully.');
+        } else {
+            Session::flash('error', 'Failed to remove order.');
+        }
+
+        return $this->redirect('/admin/orders');
+    }
+
+    /**
+     * Return JSON payload with full order details and items for quick invoice preview modal.
+     */
+    public function invoiceData(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->query('id', 0)));
+        $order = $this->orderRepo->findOrderForAdmin($orderId);
+
+        if (!$order) {
+            return $this->json(['success' => false, 'message' => 'The requested order was not found.'], 404);
+        }
+
+        $items = $this->orderRepo->getOrderItems($orderId);
+        $order['items'] = $items;
+
+        return $this->json([
+            'success' => true,
+            'order' => $order,
+        ]);
+    }
+
+    /**
+     * Clean Printable Invoice for Admin.
+     */
+    public function printInvoice(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->query('id', 0)));
+        $order = $this->orderRepo->findOrderForAdmin($orderId);
+
+        if (!$order) {
+            Session::flash('error', 'Order not found.');
+            return $this->redirect('/admin/orders');
+        }
+
+        $items = $this->orderRepo->getOrderItems($orderId);
+        $order['items'] = $items;
+
+        return $this->view('admin/orders/invoice', [
+            'order' => $order,
+            'pageTitle' => 'Invoice #' . ($order['order_number'] ?? $orderId) . ' — ' . config('app.name', 'TechStore'),
+        ]);
     }
 
     /**

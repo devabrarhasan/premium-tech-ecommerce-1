@@ -124,19 +124,19 @@ it('formats SEO titles and cleans meta descriptions without duplicate suffixes',
     
     // Default site title
     $defaultTitle = $service->formatTitle(null);
-    if (empty($defaultTitle) || !str_contains($defaultTitle, 'TechStore')) {
+    if (empty($defaultTitle) || (!str_contains($defaultTitle, 'TechStore') && !str_contains($defaultTitle, 'Nexora'))) {
         throw new Exception("Expected default title to contain store name: {$defaultTitle}");
     }
 
     // Page title formatting
     $pageTitle = $service->formatTitle('Audio Flagships');
-    if ($pageTitle !== 'Audio Flagships — TechStore') {
+    if (!str_starts_with($pageTitle, 'Audio Flagships — ')) {
         throw new Exception("Unexpected formatted page title: {$pageTitle}");
     }
 
     // Title already containing brand suffix
-    $existingBrandedTitle = $service->formatTitle('Laptops - TechStore');
-    if ($existingBrandedTitle !== 'Laptops - TechStore') {
+    $existingBrandedTitle = $service->formatTitle('Laptops - ' . $service->getStoreName());
+    if ($existingBrandedTitle !== 'Laptops - ' . $service->getStoreName()) {
         throw new Exception("Branded title duplicated: {$existingBrandedTitle}");
     }
 

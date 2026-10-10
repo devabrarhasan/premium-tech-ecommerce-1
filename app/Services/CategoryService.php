@@ -47,20 +47,12 @@ class CategoryService extends BaseService
         $rawSlug = !empty($data['slug']) ? trim((string) $data['slug']) : $name;
         $slug = $this->generateUniqueSlug($rawSlug);
 
-        $parentId = !empty($data['parent_id']) && is_numeric($data['parent_id']) ? (int) $data['parent_id'] : null;
-        if ($parentId !== null) {
-            $parent = $this->categoryRepository->find($parentId);
-            if (!$parent) {
-                return $this->error('Selected parent category does not exist.', 422);
-            }
-        }
-
         $payload = [
-            'parent_id' => $parentId,
+            'parent_id' => null,
             'name' => $name,
             'slug' => $slug,
             'description' => !empty($data['description']) ? trim((string) $data['description']) : null,
-            'image' => !empty($data['image']) ? trim((string) $data['image']) : null,
+            'image' => $this->normalizeImageUrl($data['image'] ?? null),
             'banner' => !empty($data['banner']) ? trim((string) $data['banner']) : null,
             'is_featured' => !empty($data['is_featured']) ? 1 : 0,
             'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
@@ -96,23 +88,12 @@ class CategoryService extends BaseService
         $rawSlug = !empty($data['slug']) ? trim((string) $data['slug']) : $name;
         $slug = $this->generateUniqueSlug($rawSlug, $id);
 
-        $parentId = !empty($data['parent_id']) && is_numeric($data['parent_id']) ? (int) $data['parent_id'] : null;
-        if ($parentId !== null) {
-            if ($parentId === $id) {
-                return $this->error('A category cannot be set as its own parent.', 422);
-            }
-            $parent = $this->categoryRepository->find($parentId);
-            if (!$parent) {
-                return $this->error('Selected parent category does not exist.', 422);
-            }
-        }
-
         $payload = [
-            'parent_id' => $parentId,
+            'parent_id' => null,
             'name' => $name,
             'slug' => $slug,
             'description' => !empty($data['description']) ? trim((string) $data['description']) : null,
-            'image' => !empty($data['image']) ? trim((string) $data['image']) : null,
+            'image' => $this->normalizeImageUrl($data['image'] ?? null),
             'banner' => !empty($data['banner']) ? trim((string) $data['banner']) : null,
             'is_featured' => !empty($data['is_featured']) ? 1 : 0,
             'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
@@ -140,12 +121,6 @@ class CategoryService extends BaseService
         $productCount = $this->categoryRepository->countProducts($id);
         if ($productCount > 0) {
             return $this->error("Cannot delete category '{$category->name}'. It has {$productCount} product(s) attached.", 422);
-        }
-
-        // If subcategories exist, reassign them to root (parent_id = NULL)
-        $children = $this->categoryRepository->getChildren($id);
-        foreach ($children as $child) {
-            $this->categoryRepository->update((int) $child->id, ['parent_id' => null]);
         }
 
         $this->categoryRepository->delete($id);
@@ -213,4 +188,32 @@ class CategoryService extends BaseService
             // Non-critical logging failure
         }
     }
+
+    /**
+     * Clean and normalize category icon image URL.
+     * Automatically converts Flaticon webpage URLs to direct CDN image URLs.
+     */
+    private function normalizeImageUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        $url = trim($url);
+        if ($url === '') {
+            return null;
+        }
+
+        // Flaticon webpage URL auto-converter
+        // e.g. https://www.flaticon.com/free-icon/air-conditioner_1530297?term=ac...
+        // e.g. https://www.flaticon.com/premium-icon/laptop_1234567
+        if (preg_match('/flaticon\.com\/(?:[a-z-]+\/)?(?:free-icon|premium-icon)\/[a-zA-Z0-9_-]+_(\d+)/i', $url, $matches)) {
+            $iconId = $matches[1];
+            $folder = (int) floor(((int) $iconId) / 1000);
+            return "https://cdn-icons-png.flaticon.com/512/{$folder}/{$iconId}.png";
+        }
+
+        return $url;
+    }
 }
+

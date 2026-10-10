@@ -37,7 +37,6 @@ $tests = [
     'test_admin_customer_management.php',
     'test_admin_review_moderation.php',
     'test_admin_promotions_management.php',
-    'test_homepage_cms.php',
     'test_banner_management.php',
     'test_email_notifications.php',
     'test_whatsapp_integration.php',

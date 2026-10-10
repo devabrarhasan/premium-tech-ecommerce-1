@@ -47,14 +47,9 @@ class CartController extends Controller
         // Sync session badge count
         Session::set('cart_count', $cartDetails['items_count']);
 
-        // Exclude in-cart products from recommended recommendations
-        $inCartProductIds = array_column($cartDetails['items'], 'product_id');
-        $recommended = $this->productRepo->getRecommended(4, $inCartProductIds);
-
         return $this->view('customer/cart/index', [
             'pageTitle' => 'Your Cart - ' . config('app.name', 'TechStore'),
             'cart' => $cartDetails,
-            'recommended' => $recommended,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'Cart', 'url' => null],
@@ -72,6 +67,22 @@ class CartController extends Controller
         $variantId = $request->input('variant_id') ? (int) $request->input('variant_id') : null;
 
         $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        // Requirement 4: User must be logged in to add to cart
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        if (!$userId) {
+            if ($isJson) {
+                return $this->json([
+                    'success' => false,
+                    'require_login' => true,
+                    'redirect' => url('/login'),
+                    'message' => 'Please sign in to add products to your cart.',
+                ], 401);
+            }
+            Session::flash('info', 'Please sign in to add products to your cart.');
+            Session::set('intended_url', $request->header('Referer') ?: url('/cart'));
+            return $this->redirect('/login');
+        }
 
         if ($productId <= 0) {
             if ($isJson) {

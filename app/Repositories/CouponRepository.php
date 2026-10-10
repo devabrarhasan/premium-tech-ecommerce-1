@@ -394,4 +394,53 @@ class CouponRepository extends BaseRepository
         $stmt->execute([$couponId, $userId]);
         return (int) $stmt->fetchColumn();
     }
+
+    /**
+     * Get categorized coupons for customer dashboard (Available, Used, Expired).
+     */
+    public function getCustomerCoupons(int $userId): array
+    {
+        $db = $this->getConnection();
+        $now = date('Y-m-d H:i:s');
+
+        // 1. Used coupons by this user
+        $usedSql = "SELECT c.*, cu.used_at, cu.discount_amount AS saved_amount, o.order_number
+                    FROM `coupon_usages` cu
+                    JOIN `coupons` c ON cu.coupon_id = c.id
+                    JOIN `orders` o ON cu.order_id = o.id
+                    WHERE cu.user_id = ?
+                    ORDER BY cu.used_at DESC";
+        $stmt = $db->prepare($usedSql);
+        $stmt->execute([$userId]);
+        $usedCoupons = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $usedCouponIds = array_unique(array_column($usedCoupons, 'id'));
+
+        // 2. All coupons to categorize into Available vs Expired
+        $allSql = "SELECT * FROM `coupons` ORDER BY `id` DESC";
+        $allCoupons = $db->query($allSql)->fetchAll(PDO::FETCH_ASSOC);
+
+        $available = [];
+        $expired = [];
+
+        foreach ($allCoupons as $coupon) {
+            $isExpired = !empty($coupon['end_date']) && $coupon['end_date'] < $now;
+            $isExhausted = $coupon['usage_limit'] !== null && (int) $coupon['used_count'] >= (int) $coupon['usage_limit'];
+            $isActive = ($coupon['status'] === 'active');
+            $userUsage = $this->getUserUsageCount((int) $coupon['id'], $userId);
+            $hasReachedUserLimit = $userUsage >= (int) ($coupon['per_customer_limit'] ?? 1);
+
+            if ($isExpired || ($isExhausted && !$isActive)) {
+                $expired[] = $coupon;
+            } elseif ($isActive && !$isExhausted && !$hasReachedUserLimit && !$isExpired) {
+                $available[] = $coupon;
+            }
+        }
+
+        return [
+            'available' => $available,
+            'used' => $usedCoupons,
+            'expired' => $expired,
+        ];
+    }
 }

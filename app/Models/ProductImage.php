@@ -15,6 +15,7 @@ class ProductImage extends Model
         'image_path',
         'alt_text',
         'sort_order',
+        'is_primary',
         'created_at',
         'updated_at',
     ];

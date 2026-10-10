@@ -6,12 +6,12 @@
     <title><?= \App\Core\View::e($pageTitle ?? 'Admin Sign In - ' . config('app.name')) ?></title>
     <style>
         :root {
-            --bg-color: #090B0E;
-            --surface-color: #0E1117;
-            --card-color: #141820;
-            --border-color: #1E232F;
-            --text-color: #E6EDF3;
-            --muted-color: #7D8590;
+            --bg-color: #F8FAFC;
+            --surface-color: #FFFFFF;
+            --card-color: #FFFFFF;
+            --border-color: #E2E8F0;
+            --text-color: #0F172A;
+            --muted-color: #64748B;
             --accent-color: #2563EB;
             --accent-hover: #1D4ED8;
             --danger-color: #EF4444;
@@ -20,7 +20,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
-            background-color: var(--bg-color);
+            background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F1F5F9 100%);
             color: var(--text-color);
             min-height: 100vh;
             display: flex;
@@ -31,11 +31,11 @@
         .login-card {
             background-color: var(--card-color);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 16px;
             width: 100%;
             max-width: 420px;
-            padding: 36px 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            padding: 40px 36px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
         }
         .header {
             text-align: center;
@@ -45,97 +45,103 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(37, 99, 235, 0.15);
-            color: #60A5FA;
-            border: 1px solid rgba(37, 99, 235, 0.3);
-            padding: 4px 10px;
-            border-radius: 6px;
+            background: #EFF6FF;
+            color: var(--accent-color);
+            border: 1px solid #DBEAFE;
+            padding: 4px 12px;
+            border-radius: 9999px;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             margin-bottom: 12px;
         }
         .brand-title {
-            font-size: 22px;
-            font-weight: 700;
+            font-size: 24px;
+            font-weight: 800;
             letter-spacing: -0.02em;
-            color: #FFF;
+            color: #0F172A;
             margin-bottom: 6px;
         }
         .brand-subtitle {
-            font-size: 13px;
+            font-size: 13.5px;
             color: var(--muted-color);
         }
         .alert {
             padding: 12px 14px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 13px;
             margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 8px;
+            font-weight: 500;
         }
         .alert-error {
-            background: rgba(239, 68, 68, 0.12);
-            color: #F87171;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FEE2E2;
         }
         .alert-success {
-            background: rgba(16, 185, 129, 0.12);
-            color: #34D399;
-            border: 1px solid rgba(16, 185, 129, 0.25);
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
         }
         .alert-info {
-            background: rgba(37, 99, 235, 0.12);
-            color: #60A5FA;
-            border: 1px solid rgba(37, 99, 235, 0.25);
+            background: #EFF6FF;
+            color: #2563EB;
+            border: 1px solid #DBEAFE;
         }
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
         .form-label {
             display: block;
             font-size: 13px;
-            font-weight: 500;
-            color: #C9D1D9;
+            font-weight: 600;
+            color: #334155;
             margin-bottom: 6px;
         }
         .form-input {
             width: 100%;
-            padding: 10px 14px;
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            color: #FFF;
+            padding: 11px 14px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            color: #0F172A;
             font-size: 14px;
             outline: none;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
+        .form-input::placeholder {
+            color: #94A3B8;
+        }
         .form-input:focus {
             border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
         .btn-submit {
             width: 100%;
-            padding: 11px;
+            padding: 12px;
             background: var(--accent-color);
             color: #FFF;
             border: none;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: 10px;
+            font-size: 14.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: background 0.15s, transform 0.15s;
             margin-top: 6px;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
         }
         .btn-submit:hover {
             background: var(--accent-hover);
+            transform: translateY(-1px);
         }
         .footer-note {
             margin-top: 24px;
             text-align: center;
-            font-size: 12px;
+            font-size: 12.5px;
             color: var(--muted-color);
             display: flex;
             align-items: center;
@@ -143,11 +149,12 @@
             gap: 6px;
         }
         .footer-note a {
-            color: var(--muted-color);
+            color: var(--accent-color);
             text-decoration: none;
+            font-weight: 600;
         }
         .footer-note a:hover {
-            color: #FFF;
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -155,7 +162,7 @@
     <div class="login-card">
         <div class="header">
             <div class="brand-badge">Admin Console</div>
-            <h1 class="brand-title"><?= \App\Core\View::e(config('app.name', 'TechStore')) ?></h1>
+            <h1 class="brand-title"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?></h1>
             <p class="brand-subtitle">Enter your administrator credentials</p>
         </div>
 
@@ -180,7 +187,7 @@
             </div>
         <?php endif; ?>
 
-        <form action="/admin/login" method="POST">
+        <form action="<?= url('/admin/login') ?>" method="POST">
             <?= csrf_field() ?>
 
             <div class="form-group">
@@ -217,7 +224,7 @@
         <div class="footer-note">
             <span>🔒 Strict Access Control</span>
             <span>&bull;</span>
-            <a href="/">Return to Storefront</a>
+            <a href="<?= url('/') ?>">Return to Storefront</a>
         </div>
     </div>
 </body>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($subject ?? 'TechStore Notification') ?></title>
+    <title><?= htmlspecialchars($subject ?? 'Nexora Notification') ?></title>
     <style>
         body {
             margin: 0;
@@ -119,7 +119,7 @@
             <tr>
                 <td class="header">
                     <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>" class="brand-logo">
-                        <?= htmlspecialchars($storeName ?? 'TechStore') ?><span>.</span>
+                        <?= htmlspecialchars($storeName ?? 'Nexora') ?><span>.</span>
                     </a>
                     <div class="tagline">Engineered Hardware &bull; Studio Acoustics</div>
                 </td>
@@ -152,10 +152,10 @@
                 <td class="footer">
                     <p style="margin: 0 0 8px 0;">
                         This email was sent to <?= htmlspecialchars($recipientEmail ?? '') ?> regarding your account or orders on 
-                        <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>"><?= htmlspecialchars($storeName ?? 'TechStore') ?></a>.
+                        <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>"><?= htmlspecialchars($storeName ?? 'Nexora') ?></a>.
                     </p>
                     <p style="margin: 0; color: #475569;">
-                        &copy; <?= date('Y') ?> <?= htmlspecialchars($storeName ?? 'TechStore') ?> Inc. Banani, Dhaka, Bangladesh. All rights reserved.
+                        &copy; <?= date('Y') ?> <?= htmlspecialchars($storeName ?? 'Nexora') ?> Inc. Banani, Dhaka, Bangladesh. All rights reserved.
                     </p>
                 </td>
             </tr>

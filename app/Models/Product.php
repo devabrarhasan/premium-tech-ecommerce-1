@@ -30,6 +30,8 @@ class Product extends Model
         'reviews_count',
         'views_count',
         'sales_count',
+        'colors',
+        'video',
         'warranty',
         'meta_title',
         'meta_description',
@@ -40,6 +42,28 @@ class Product extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function colors(): array
+    {
+        if (empty($this->colors)) {
+            return [];
+        }
+        if (is_array($this->colors)) {
+            return $this->colors;
+        }
+        $decoded = json_decode((string) $this->colors, true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    public function hasColors(): bool
+    {
+        return !empty($this->colors());
+    }
+
+    public function hasVideo(): bool
+    {
+        return !empty($this->video);
+    }
 
     public function isPublished(): bool
     {

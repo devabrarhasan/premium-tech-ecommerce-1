@@ -49,26 +49,11 @@ class ShopController extends Controller
     }
 
     /**
-     * Display a subcategory page.
+     * Display a subcategory page (redirects to main category in flat architecture).
      */
     public function subcategory(Request $request, string $parentSlug, string $subSlug): Response
     {
-        $subCategory = $this->categoryRepository->findWithParentBySlug($subSlug);
-        if (!$subCategory) {
-            return $this->renderNotFound("Subcategory '{$subSlug}' not found.");
-        }
-
-        return $this->renderCatalog($request, $subCategory);
-    }
-
-    /**
-     * Display flash deals and discounted hardware.
-     */
-    public function deals(Request $request): Response
-    {
-        // Force discount query parameter
-        $_GET['discount'] = '1';
-        return $this->renderCatalog($request);
+        return $this->redirect('/category/' . $subSlug, 301);
     }
 
     /**
@@ -129,17 +114,34 @@ class ShopController extends Controller
         $totalPages = max(1, (int) ceil($totalProducts / $perPage));
         $products = $this->productRepository->getAllWithRelations($filters, $perPage, $offset);
 
+        // Attach active promotional pricing & flash sale badges to products
+        if (!empty($products)) {
+            $pIds = array_map(fn($p) => (int) $p->id, $products);
+            $pRepo = new \App\Repositories\PromotionRepository();
+            $promoMap = $pRepo->getActivePromotionMapForProducts($pIds);
+            if (!empty($promoMap)) {
+                foreach ($products as $p) {
+                    $pid = (int) $p->id;
+                    if (isset($promoMap[$pid])) {
+                        $pPromo = $promoMap[$pid];
+                        $regP = (float) $p->price;
+                        $calcPromo = $pRepo->calculatePromotionalPrice($regP, $pPromo);
+                        $p->promo_price = $calcPromo;
+                        $p->is_flash_sale = !empty($pPromo['is_flash_sale']);
+                        $p->promotion_name = $pPromo['promotion_name'];
+                    }
+                }
+            }
+        }
+
         // Sidebar filter data
         $categoriesTree = $this->categoryRepository->getTree();
         $allBrands = $this->brandRepository->getAllWithProductCounts();
         $priceRange = $this->productRepository->getPriceRange($currentCategory ? (int) $currentCategory->id : null, $categorySlug);
         $filterableSpecs = $this->productRepository->getFilterableSpecs($currentCategory ? (int) $currentCategory->id : null, $categorySlug);
 
-        // Subcategories if inside a category
+        // Subcategories empty in flat category system
         $subcategories = [];
-        if ($currentCategory) {
-            $subcategories = $this->categoryRepository->getChildren((int) $currentCategory->id);
-        }
 
         // Active Filter Chips Generation
         $activeFilters = $this->buildActiveFilterChips($request, [
@@ -161,12 +163,6 @@ class ShopController extends Controller
             ['label' => 'Shop', 'url' => '/products'],
         ];
         if ($currentCategory) {
-            if (!empty($currentCategory->parent_name)) {
-                $breadcrumbs[] = [
-                    'label' => $currentCategory->parent_name,
-                    'url' => '/category/' . $currentCategory->parent_slug,
-                ];
-            }
             $breadcrumbs[] = [
                 'label' => $currentCategory->name,
                 'url' => '/category/' . $currentCategory->slug,
@@ -174,10 +170,10 @@ class ShopController extends Controller
         }
 
         $pageTitle = $currentCategory 
-            ? (!empty($currentCategory->meta_title) ? $currentCategory->meta_title : ($currentCategory->name . ' - ' . config('app.name', 'TechStore'))) 
-            : 'Shop All Flagship Tech - ' . config('app.name', 'TechStore');
+            ? (!empty($currentCategory->meta_title) ? $currentCategory->meta_title : ($currentCategory->name . ' - ' . config('app.name', 'Nexora'))) 
+            : 'Shop All Flagship Tech - ' . config('app.name', 'Nexora');
         $metaDescription = $currentCategory 
-            ? (!empty($currentCategory->meta_description) ? $currentCategory->meta_description : ($currentCategory->description ?? "Explore {$currentCategory->name} at TechStore.")) 
+            ? (!empty($currentCategory->meta_description) ? $currentCategory->meta_description : ($currentCategory->description ?? "Explore {$currentCategory->name} at Nexora.")) 
             : 'Discover flagship laptops, smartphones, acoustics, and accessories with official warranty and rapid delivery.';
 
         // SEO canonical URL & Structured Data (Phase 13 — Step 41)
@@ -274,25 +270,6 @@ class ShopController extends Controller
             ];
         }
 
-        // Brands chips
-        if (!empty($state['selectedBrands'])) {
-            foreach ($state['selectedBrands'] as $brandSlug) {
-                $copy = $baseParams;
-                if (isset($copy['brands']) && is_array($copy['brands'])) {
-                    $copy['brands'] = array_values(array_filter($copy['brands'], fn($b) => $b !== $brandSlug));
-                    if (empty($copy['brands'])) unset($copy['brands']);
-                } elseif (isset($copy['brand'])) {
-                    unset($copy['brand']);
-                }
-                $q = http_build_query($copy);
-                $chips[] = [
-                    'key' => 'brand_' . $brandSlug,
-                    'label' => 'Brand: ' . ucwords(str_replace('-', ' ', $brandSlug)),
-                    'remove_url' => '/products' . ($q !== '' ? '?' . $q : ''),
-                ];
-            }
-        }
-
         // Price chip
         if ($state['minPrice'] !== null || $state['maxPrice'] !== null) {
             $lbl = 'Price: ';
@@ -310,15 +287,6 @@ class ShopController extends Controller
             ];
         }
 
-        // Rating chip
-        if ($state['rating'] !== null) {
-            $chips[] = [
-                'key' => 'rating',
-                'label' => $state['rating'] . '★ & Above',
-                'remove_url' => $makeUrl(['rating']),
-            ];
-        }
-
         // Availability chip
         if (!empty($state['availability'])) {
             $chips[] = [
@@ -326,26 +294,6 @@ class ShopController extends Controller
                 'label' => 'In Stock Only',
                 'remove_url' => $makeUrl(['availability']),
             ];
-        }
-
-        // Discount chip
-        if (!empty($state['discount'])) {
-            $chips[] = [
-                'key' => 'discount',
-                'label' => 'On Sale Only',
-                'remove_url' => $makeUrl(['discount', 'on_sale']),
-            ];
-        }
-
-        // Specs chips
-        if (!empty($state['specs']) && is_array($state['specs'])) {
-            foreach ($state['specs'] as $sKey => $sVal) {
-                $chips[] = [
-                    'key' => 'spec_' . $sKey,
-                    'label' => ucwords(str_replace('_', ' ', (string) $sKey)) . ': ' . $sVal,
-                    'remove_url' => $makeUrl([], [$sKey]),
-                ];
-            }
         }
 
         return $chips;
@@ -357,7 +305,7 @@ class ShopController extends Controller
     private function renderNotFound(string $message): Response
     {
         return $this->view('customer/errors/404', [
-            'pageTitle' => 'Page Not Found - ' . config('app.name', 'TechStore'),
+            'pageTitle' => 'Page Not Found - ' . config('app.name', 'Nexora'),
             'message' => $message,
         ], 'layouts/main');
     }

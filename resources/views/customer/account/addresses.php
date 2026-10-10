@@ -17,8 +17,8 @@
 
     $isEditing = !empty($editingAddress);
     $formAction = $isEditing 
-        ? '/account/addresses/' . (int) $editingAddress['id'] 
-        : '/account/addresses';
+        ? url('/account/addresses/' . (int) $editingAddress['id']) 
+        : url('/account/addresses');
     
     $divisions = ['Dhaka', 'Chittagong', 'Rajshahi', 'Khulna', 'Barisal', 'Sylhet', 'Rangpur', 'Mymensingh'];
 ?>
@@ -148,35 +148,35 @@
                                     </div>
                                 </div>
 
-                                <div class="address-card-actions">
-                                    <?php if (!$isDef): ?>
-                                        <form action="/account/addresses/<?= (int) $addr['id'] ?>/set-default" method="POST" class="inline-action-form">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" class="btn-card-action btn-set-default" title="Set as default shipping address">
-                                                Set Default
-                                            </button>
-                                        </form>
-                                    <?php endif; ?>
+                                 <div class="address-card-actions">
+                                     <?php if (!$isDef): ?>
+                                         <form action="<?= url('/account/addresses/' . (int) $addr['id'] . '/set-default') ?>" method="POST" class="inline-action-form">
+                                             <?= csrf_field() ?>
+                                             <button type="submit" class="btn-card-action btn-set-default" title="Set as default shipping address">
+                                                 Set Default
+                                             </button>
+                                         </form>
+                                     <?php endif; ?>
 
-                                    <a href="/account/addresses?edit=<?= (int) $addr['id'] ?>#address-form" class="btn-card-action btn-edit-address">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                                        </svg>
-                                        Edit
-                                    </a>
+                                     <a href="<?= url('/account/addresses?edit=' . (int) $addr['id']) ?>#address-form" class="btn-card-action btn-edit-address">
+                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                         </svg>
+                                         Edit
+                                     </a>
 
-                                    <form action="/account/addresses/<?= (int) $addr['id'] ?>/delete" method="POST" class="inline-action-form" onsubmit="return confirm('Are you sure you want to delete this address?');">
-                                        <?= csrf_field() ?>
-                                        <button type="submit" class="btn-card-action btn-delete-address" title="Delete address">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <polyline points="3 6 5 6 21 6"/>
-                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                            </svg>
-                                            Delete
-                                        </button>
-                                    </form>
-                                </div>
+                                     <form action="<?= url('/account/addresses/' . (int) $addr['id'] . '/delete') ?>" method="POST" class="inline-action-form" onsubmit="return confirm('Are you sure you want to delete this address?');">
+                                         <?= csrf_field() ?>
+                                         <button type="submit" class="btn-card-action btn-delete-address" title="Delete address">
+                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                 <polyline points="3 6 5 6 21 6"/>
+                                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                             </svg>
+                                             Delete
+                                         </button>
+                                     </form>
+                                 </div>
 
                             </div>
                         <?php endforeach; ?>
@@ -195,7 +195,7 @@
                             </span>
                         </div>
                         <?php if ($isEditing): ?>
-                            <a href="/account/addresses" class="btn btn-secondary btn-sm">
+                            <a href="<?= url('/account/addresses') ?>" class="btn btn-secondary btn-sm">
                                 Cancel Editing
                             </a>
                         <?php endif; ?>

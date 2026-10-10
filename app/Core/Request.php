@@ -100,12 +100,35 @@ class Request
     }
 
     /**
+     * Get the request path (alias for uri).
+     */
+    public function path(): string
+    {
+        return $this->uri;
+    }
+
+    /**
      * Get all inputs combined (GET, POST, and parsed JSON).
+     *
+     * NOTE: When the request is multipart/form-data (file upload), php://input
+     * is unavailable. We skip JSON parsing in that case to prevent hangs.
      */
     public function all(): array
     {
-        $json = $this->json() ?? [];
+        $json = [];
+        if (!$this->isMultipart()) {
+            $json = $this->json() ?? [];
+        }
         return array_merge($this->get, $this->post, $json);
+    }
+
+    /**
+     * Check if the request Content-Type is multipart/form-data.
+     */
+    public function isMultipart(): bool
+    {
+        $contentType = $this->server['CONTENT_TYPE'] ?? $this->server['HTTP_CONTENT_TYPE'] ?? '';
+        return str_contains(strtolower($contentType), 'multipart/form-data');
     }
 
     /**
@@ -145,12 +168,14 @@ class Request
     public function json(?string $key = null, mixed $default = null): mixed
     {
         if ($this->json === null) {
-            $content = file_get_contents('php://input');
             $this->json = [];
-            if (!empty($content)) {
-                $decoded = json_decode($content, true);
-                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                    $this->json = $decoded;
+            if (!$this->isMultipart()) {
+                $content = file_get_contents('php://input');
+                if (!empty($content)) {
+                    $decoded = json_decode($content, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $this->json = $decoded;
+                    }
                 }
             }
         }

@@ -21,7 +21,7 @@ class AuthController extends Controller
     public function showLogin(Request $request): Response
     {
         if ($this->authService->check()) {
-            return $this->redirect('/account');
+            return $this->redirect('/');
         }
 
         return $this->view('customer/auth/login', [
@@ -47,20 +47,20 @@ class AuthController extends Controller
         }
 
         if ($request->isAjax() || $request->isJson()) {
-            return $this->json($result);
+            return $this->json(array_merge($result, ['redirect' => url('/')]));
         }
 
-        $intended = Session::get('intended_url', '/account');
         Session::remove('intended_url');
         Session::flash('success', 'Welcome back, ' . htmlspecialchars($result['data']->name, ENT_QUOTES, 'UTF-8') . '!');
 
-        return $this->redirect($intended);
+        // Requirement 5: Redirect to homepage after login
+        return $this->redirect('/');
     }
 
     public function showRegister(Request $request): Response
     {
         if ($this->authService->check()) {
-            return $this->redirect('/account');
+            return $this->redirect('/');
         }
 
         return $this->view('customer/auth/register', [
@@ -89,11 +89,14 @@ class AuthController extends Controller
         }
 
         if ($request->isAjax() || $request->isJson()) {
-            return $this->json($result, 201);
+            return $this->json(array_merge($result, ['redirect' => url('/')]), 201);
         }
 
+        Session::remove('intended_url');
         Session::flash('success', 'Account created successfully! Welcome to ' . config('app.name') . '.');
-        return $this->redirect('/account');
+
+        // Requirement 5: Redirect to homepage after register/sign up
+        return $this->redirect('/');
     }
 
     public function logout(Request $request): Response

@@ -9,30 +9,30 @@
  * @var array $old  Previous form values on validation error
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 $old = $old ?? [];
 ?>
 
 <style>
-.contact-hero { padding: 56px 0 40px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.10) 0%, transparent 60%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.contact-hero h1 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 12px; }
+.contact-hero { padding: 56px 0 40px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.contact-hero h1 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 12px; }
 .contact-hero p { color: var(--text-secondary); font-size: 15px; max-width: 500px; margin: 0 auto; }
 .contact-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; padding: 56px 0 80px; }
-.contact-info-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; gap: 24px; height: fit-content; }
-.contact-info-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #FFF; margin-bottom: 4px; }
+.contact-info-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; gap: 24px; height: fit-content; box-shadow: var(--shadow-sm); }
+.contact-info-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
 .contact-method { display: flex; align-items: flex-start; gap: 14px; }
-.contact-method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2); display: flex; align-items: center; justify-content: center; color: var(--accent-primary); flex-shrink: 0; }
+.contact-method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(26,26,46,0.06); border: 1px solid rgba(26,26,46,0.12); display: flex; align-items: center; justify-content: center; color: var(--accent-primary); flex-shrink: 0; }
 .contact-method-text label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; margin-bottom: 3px; }
 .contact-method-text a, .contact-method-text span { font-size: 14px; color: var(--text-primary); text-decoration: none; transition: color var(--transition-fast); }
 .contact-method-text a:hover { color: var(--accent-primary); }
-.contact-form-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 32px 36px; }
-.contact-form-card h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #FFF; margin-bottom: 24px; }
+.contact-form-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 32px 36px; box-shadow: var(--shadow-sm); }
+.contact-form-card h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 24px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .form-group label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
 .success-banner { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .success-banner svg { color: #10B981; flex-shrink: 0; }
-.success-banner span { color: #6EE7B7; font-size: 14px; font-weight: 500; }
+.success-banner span { color: #065F46; font-size: 14px; font-weight: 500; }
 .error-banner { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .error-banner svg { color: #EF4444; flex-shrink: 0; }
 .error-banner span { color: #FCA5A5; font-size: 14px; }

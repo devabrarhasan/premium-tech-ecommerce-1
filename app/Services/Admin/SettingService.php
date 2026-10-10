@@ -230,8 +230,13 @@ class SettingService
         ];
 
         if (isset($toggleKeys[$group])) {
+            $isFormSubmission = isset($values['group']) || isset($values['_csrf_token']);
             foreach ($toggleKeys[$group] as $toggleKey) {
-                $values[$toggleKey] = !empty($values[$toggleKey]) ? '1' : '0';
+                if (array_key_exists($toggleKey, $values)) {
+                    $values[$toggleKey] = !empty($values[$toggleKey]) ? '1' : '0';
+                } elseif ($isFormSubmission) {
+                    $values[$toggleKey] = '0';
+                }
             }
         }
 

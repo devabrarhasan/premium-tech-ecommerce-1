@@ -1,166 +1,869 @@
-<div style="max-width: 1400px; margin: 0 auto; padding-bottom: 40px;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="/admin/inventory" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px;">
-                &larr;
+<?php
+/**
+ * Admin Inventory Audit Logs View
+ * Minimal, Clean, & Premium Interface.
+ * 
+ * @var array $logs
+ * @var int $total
+ * @var array $filters
+ * @var int $currentPage
+ * @var int $totalPages
+ * @var string $pageTitle
+ */
+
+use App\Core\View;
+
+$hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']);
+?>
+
+<div class="inventory-logs-page">
+
+    <!-- 1. Header Section -->
+    <div class="logs-header">
+        <div class="header-left">
+            <a href="<?= url('/admin/inventory') ?>" class="btn-back" data-tooltip="Back to Inventory Overview">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
             </a>
             <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                    <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Inventory Audit Trail</h1>
-                    <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                        <?= (int) ($total ?? count($logs)) ?> Logged Events
+                <div class="title-row">
+                    <h1 class="page-title">Inventory Audit Trail</h1>
+                    <span class="count-pill">
+                        <?= number_format((int) ($total ?? count($logs))) ?> Logged Events
                     </span>
                 </div>
-                <p style="font-size: 13px; color: var(--admin-muted);">Immutable audit logs of all inbound shipments, outbound sales, corrections, and write-offs</p>
+                <p class="page-subtitle">Immutable chronological trail of inbound shipments, sales deductions, physical corrections, and write-offs.</p>
             </div>
         </div>
-        <div>
-            <a href="/admin/inventory" style="background: var(--admin-accent); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                <span>📦</span> Inventory Overview
+
+        <div class="header-actions">
+            <a href="<?= url('/admin/inventory') ?>" class="btn-secondary" data-tooltip="Go to Inventory Management">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span>Inventory Overview</span>
             </a>
         </div>
     </div>
 
-    <!-- Filter Bar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/inventory/logs" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 2; min-width: 240px;">
+    <!-- 2. Clean & Minimal Filter Row -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/inventory/logs') ?>" class="filter-form" id="logs-filter-form" data-no-auto-submit="true">
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input 
                     type="text" 
                     name="search" 
-                    value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
+                    id="log-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>" 
                     placeholder="Search by product name, SKU, or adjustment reason..." 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    autocomplete="off"
+                    data-no-auto-submit="true"
                 >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <div style="width: 170px;">
-                <select name="change_type" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Change Types</option>
-                    <option value="restock" <?= ($filters['change_type'] ?? '') === 'restock' ? 'selected' : '' ?>>Restock (Inbound)</option>
-                    <option value="adjustment" <?= ($filters['change_type'] ?? '') === 'adjustment' ? 'selected' : '' ?>>Adjustment (Manual)</option>
-                    <option value="sale" <?= ($filters['change_type'] ?? '') === 'sale' ? 'selected' : '' ?>>Customer Order (Sale)</option>
-                    <option value="return" <?= ($filters['change_type'] ?? '') === 'return' ? 'selected' : '' ?>>Customer Return</option>
-                    <option value="refund" <?= ($filters['change_type'] ?? '') === 'refund' ? 'selected' : '' ?>>Refund Restock</option>
-                </select>
-            </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Filter
-            </button>
-            <?php if (!empty($filters['search']) || !empty($filters['change_type'])): ?>
-                <a href="/admin/inventory/logs" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 6px;">Reset</a>
-            <?php endif; ?>
+
+            <select name="change_type" id="log-type-select" class="filter-select select-narrow">
+                <option value="">All Change Types</option>
+                <option value="restock" <?= ($filters['change_type'] ?? '') === 'restock' ? 'selected' : '' ?>>Restock (Inbound)</option>
+                <option value="adjustment" <?= ($filters['change_type'] ?? '') === 'adjustment' ? 'selected' : '' ?>>Adjustment (Manual)</option>
+                <option value="sale" <?= ($filters['change_type'] ?? '') === 'sale' ? 'selected' : '' ?>>Customer Order (Sale)</option>
+                <option value="return" <?= ($filters['change_type'] ?? '') === 'return' ? 'selected' : '' ?>>Customer Return</option>
+                <option value="refund" <?= ($filters['change_type'] ?? '') === 'refund' ? 'selected' : '' ?>>Refund Restock</option>
+            </select>
+
+            <a href="<?= url('/admin/inventory/logs') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
-    <!-- Logs Table -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-            <thead>
-                <tr style="background: #0E1117; border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
-                    <th style="padding: 14px 20px;">Timestamp</th>
-                    <th style="padding: 14px 16px;">Product / SKU</th>
-                    <th style="padding: 14px 16px; text-align: center;">Event Type</th>
-                    <th style="padding: 14px 16px; text-align: center;">Shift</th>
-                    <th style="padding: 14px 16px; text-align: center;">Stock Transition</th>
-                    <th style="padding: 14px 20px;">Reason &amp; Source</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($logs)): ?>
+    <!-- 3. Logs Data Table Card -->
+    <div class="table-card" id="logs-table-container">
+        <div class="table-wrap">
+            <table class="logs-table">
+                <thead>
                     <tr>
-                        <td colspan="6" style="padding: 48px; text-align: center; color: var(--admin-muted);">
-                            <div style="font-size: 36px; margin-bottom: 8px;">📑</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 4px;">No Inventory Logs Recorded</div>
-                            <div style="font-size: 12px;">Stock changes and shipments will automatically be logged here.</div>
-                        </td>
+                        <th style="padding-left: 20px;">Timestamp</th>
+                        <th>Product &amp; SKU</th>
+                        <th style="text-align: center;">Event Type</th>
+                        <th style="text-align: center;">Quantity Shift</th>
+                        <th style="text-align: center;">Stock Transition</th>
+                        <th style="padding-right: 20px;">Reason &amp; Operator</th>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($logs as $log): ?>
-                        <?php
-                            $diff = (int) $log->quantity_change;
-                            $diffStr = $diff > 0 ? "+{$diff}" : (string) $diff;
-                            $diffColor = $diff > 0 ? '#10B981' : ($diff < 0 ? '#EF4444' : '#9CA3AF');
-
-                            $typeBadge = match ($log->change_type) {
-                                'restock' => ['bg' => 'rgba(16, 185, 129, 0.15)', 'color' => '#34D399', 'border' => 'rgba(16, 185, 129, 0.3)', 'label' => 'Restock'],
-                                'sale' => ['bg' => 'rgba(168, 85, 247, 0.15)', 'color' => '#C084FC', 'border' => 'rgba(168, 85, 247, 0.3)', 'label' => 'Sale'],
-                                'return' => ['bg' => 'rgba(245, 158, 11, 0.15)', 'color' => '#FBBF24', 'border' => 'rgba(245, 158, 11, 0.3)', 'label' => 'Return'],
-                                default => ['bg' => 'rgba(37, 99, 235, 0.15)', 'color' => '#60A5FA', 'border' => 'rgba(37, 99, 235, 0.3)', 'label' => ucfirst($log->change_type)],
-                            };
-                        ?>
-                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: background 0.1s;" onmouseover="this.style.background='rgba(255, 255, 255, 0.02)'" onmouseout="this.style.background='transparent'">
-                            <!-- Timestamp -->
-                            <td style="padding: 14px 20px; color: var(--admin-muted); font-size: 12px; font-family: monospace;">
-                                <?= date('Y-m-d H:i:s', strtotime($log->created_at)) ?>
-                            </td>
-
-                            <!-- Product & SKU -->
-                            <td style="padding: 14px 16px;">
-                                <div style="font-weight: 600; color: #FFF; font-size: 13px;">
-                                    <?= \App\Core\View::e($log->product_name ?? 'Product #' . $log->product_id) ?>
-                                    <?php if (!empty($log->variant_name)): ?>
-                                        <span style="font-size: 11px; color: #60A5FA;">(<?= \App\Core\View::e($log->variant_name) ?>)</span>
+                </thead>
+                <tbody>
+                    <?php if (empty($logs)): ?>
+                        <tr>
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="empty-title">No Audit Records Found</div>
+                                    <div class="empty-subtitle">All warehouse stock changes, sales, and shipments are recorded here automatically.</div>
+                                    <?php if ($hasActiveFilters): ?>
+                                        <button type="button" class="btn-clear-empty" id="btn-clear-filters-empty">Clear Active Filters</button>
                                     <?php endif; ?>
-                                </div>
-                                <div style="font-size: 11px; color: var(--admin-muted); font-family: monospace;">
-                                    SKU: <?= \App\Core\View::e($log->sku ?? '—') ?>
-                                </div>
-                            </td>
-
-                            <!-- Type Badge -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <span style="background: <?= $typeBadge['bg'] ?>; color: <?= $typeBadge['color'] ?>; border: 1px solid <?= $typeBadge['border'] ?>; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                                    <?= $typeBadge['label'] ?>
-                                </span>
-                            </td>
-
-                            <!-- Shift (+ / -) -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <span style="font-size: 13px; font-weight: 700; color: <?= $diffColor ?>; font-family: monospace;">
-                                    <?= $diffStr ?>
-                                </span>
-                            </td>
-
-                            <!-- Transition -->
-                            <td style="padding: 14px 16px; text-align: center; color: var(--admin-muted); font-size: 12px; font-family: monospace;">
-                                <?= (int) $log->previous_stock ?> &rarr; <strong style="color: #FFF;"><?= (int) $log->current_stock ?></strong>
-                            </td>
-
-                            <!-- Reason & Triggered By -->
-                            <td style="padding: 14px 20px;">
-                                <div style="color: #FFF; font-size: 12px;">
-                                    <?= \App\Core\View::e($log->reason) ?>
-                                </div>
-                                <div style="font-size: 11px; color: var(--admin-muted); margin-top: 2px;">
-                                    By: <?= \App\Core\View::e($log->admin_name ?? 'Automated System') ?>
                                 </div>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    <?php else: ?>
+                        <?php foreach ($logs as $log): ?>
+                            <?php
+                                $diff = (int) $log->quantity_change;
+                                $diffStr = $diff > 0 ? "+{$diff}" : (string) $diff;
+                                $diffClass = $diff > 0 ? 'shift-plus' : ($diff < 0 ? 'shift-minus' : 'shift-zero');
+
+                                $badgeClass = match ($log->change_type) {
+                                    'restock' => 'badge-restock',
+                                    'sale' => 'badge-sale',
+                                    'return' => 'badge-return',
+                                    'refund' => 'badge-refund',
+                                    default => 'badge-adjust',
+                                };
+                                $typeLabel = match ($log->change_type) {
+                                    'restock' => 'Restock',
+                                    'sale' => 'Customer Sale',
+                                    'return' => 'Return',
+                                    'refund' => 'Refund',
+                                    default => ucfirst($log->change_type),
+                                };
+
+                                $timestamp = strtotime($log->created_at);
+                                $dateStr = date('M j, Y', $timestamp);
+                                $timeStr = date('h:i A', $timestamp);
+                            ?>
+                            <tr class="table-row">
+                                <!-- Timestamp -->
+                                <td style="padding-left: 20px;">
+                                    <div class="time-col">
+                                        <span class="time-date"><?= $dateStr ?></span>
+                                        <span class="time-hour"><?= $timeStr ?></span>
+                                    </div>
+                                </td>
+
+                                <!-- Product & SKU -->
+                                <td>
+                                    <div class="product-info-col">
+                                        <div class="product-title-row">
+                                            <a href="<?= url('/admin/products/' . (int) $log->product_id . '/edit') ?>" class="product-name" data-tooltip="View product in catalog">
+                                                <?= View::e($log->product_name ?? 'Product #' . $log->product_id) ?>
+                                            </a>
+                                            <?php if (!empty($log->variant_name)): ?>
+                                                <span class="variant-pill"><?= View::e($log->variant_name) ?></span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="product-sku">
+                                            <span>SKU:</span> <code><?= View::e($log->sku ?? '—') ?></code>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Event Type Badge -->
+                                <td style="text-align: center;">
+                                    <span class="type-badge <?= $badgeClass ?>">
+                                        <?= $typeLabel ?>
+                                    </span>
+                                </td>
+
+                                <!-- Quantity Shift -->
+                                <td style="text-align: center;">
+                                    <span class="shift-value <?= $diffClass ?>">
+                                        <?= $diffStr ?>
+                                    </span>
+                                </td>
+
+                                <!-- Transition -->
+                                <td style="text-align: center;">
+                                    <div class="transition-cell">
+                                        <span class="prev-stock"><?= (int) $log->previous_stock ?></span>
+                                        <span class="arrow">&rarr;</span>
+                                        <span class="curr-stock"><?= (int) $log->current_stock ?></span>
+                                        <span class="unit-tag">units</span>
+                                    </div>
+                                </td>
+
+                                <!-- Reason & Operator -->
+                                <td style="padding-right: 20px;">
+                                    <div class="reason-col">
+                                        <div class="reason-text"><?= View::e($log->reason) ?></div>
+                                        <div class="operator-tag">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                                <circle cx="12" cy="7" r="4"></circle>
+                                            </svg>
+                                            <span><?= View::e($log->admin_name ?? 'Automated System') ?></span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 4. Clean Pagination -->
+        <?php if (!empty($logs) && ($totalPages ?? 1) > 1): ?>
+            <div class="pagination-footer">
+                <div class="pagination-text">
+                    Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?> (<?= (int) $total ?> logged events)
+                </div>
+                <div class="pagination-links">
+                    <?php 
+                        $queryArgs = $filters;
+                        unset($queryArgs['page']);
+                        $queryString = http_build_query(array_filter($queryArgs));
+                        $basePageUrl = url('/admin/inventory/logs') . '?' . ($queryString ? $queryString . '&' : '');
+                    ?>
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage - 1 ?>" class="pg-link" data-ajax-page="true">&laquo; Prev</a>
+                    <?php endif; ?>
+
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <?php if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
+                            <a href="<?= $basePageUrl ?>page=<?= $p ?>" class="pg-num <?= $p == $currentPage ? 'pg-active' : '' ?>" data-ajax-page="true">
+                                <?= $p ?>
+                            </a>
+                        <?php elseif (abs($p - $currentPage) == 3): ?>
+                            <span class="pg-dots">...</span>
+                        <?php endif; ?>
+                    <?php endfor; ?>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage + 1 ?>" class="pg-link" data-ajax-page="true">Next &raquo;</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
-    <!-- Pagination -->
-    <?php if (($totalPages ?? 1) > 1): ?>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <div style="font-size: 12px; color: var(--admin-muted);">
-                Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?>
-            </div>
-            <div style="display: flex; gap: 6px;">
-                <?php if ($currentPage > 1): ?>
-                    <a href="?page=<?= $currentPage - 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&change_type=<?= urlencode($filters['change_type'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        &laquo; Previous
-                    </a>
-                <?php endif; ?>
-                <?php if ($currentPage < $totalPages): ?>
-                    <a href="?page=<?= $currentPage + 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&change_type=<?= urlencode($filters['change_type'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        Next &raquo;
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
 </div>
+
+<!-- CSS (Minimal, Clean, Professional) -->
+<style>
+.inventory-logs-page {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 4px 0 32px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Header */
+.logs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.btn-back:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.count-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 9999px;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.btn-secondary:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+
+/* Filter Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 260px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: liveSpin 0.6s linear infinite;
+}
+@keyframes liveSpin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    flex: 1;
+    min-width: 150px;
+    padding: 7.5px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.filter-select:focus {
+    border-color: #2563EB;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 6px 4px;
+}
+.btn-reset:hover {
+    color: #0F172A;
+    text-decoration: underline;
+}
+
+/* Data Table */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+}
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+.logs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+.logs-table thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.logs-table th {
+    padding: 12px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+.logs-table tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.12s ease;
+}
+.logs-table tbody tr:hover {
+    background: #F8FAFC;
+}
+.logs-table tbody tr:last-child {
+    border-bottom: none;
+}
+.logs-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+
+/* Timestamp Column */
+.time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.time-date {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0F172A;
+}
+.time-hour {
+    font-size: 11px;
+    color: #64748B;
+}
+
+/* Product Info Column */
+.product-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.product-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.product-name {
+    font-weight: 600;
+    color: #0F172A;
+    font-size: 13px;
+    text-decoration: none;
+    line-height: 1.3;
+    transition: color 0.15s;
+}
+.product-name:hover {
+    color: #2563EB;
+}
+.variant-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+.product-sku {
+    font-size: 11px;
+    color: #64748B;
+}
+.product-sku code {
+    font-family: monospace;
+    color: #475569;
+}
+
+/* Type Badges */
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2.5px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.badge-restock { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.badge-sale    { background: #F3E8FF; color: #7E22CE; border: 1px solid #DDD6FE; }
+.badge-return  { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.badge-refund  { background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC; }
+.badge-adjust  { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+
+/* Shift Column */
+.shift-value {
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: monospace;
+}
+.shift-plus  { color: #059669; }
+.shift-minus { color: #DC2626; }
+.shift-zero  { color: #64748B; }
+
+/* Transition Column */
+.transition-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    font-family: monospace;
+    font-size: 12.5px;
+}
+.prev-stock { color: #64748B; }
+.arrow { color: #94A3B8; font-family: sans-serif; font-size: 11px; }
+.curr-stock { color: #0F172A; font-weight: 700; }
+.unit-tag { font-size: 10.5px; color: #94A3B8; font-family: sans-serif; }
+
+/* Reason Column */
+.reason-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.reason-text {
+    font-size: 12.5px;
+    color: #1E293B;
+    line-height: 1.35;
+}
+.operator-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #64748B;
+}
+
+/* Empty State */
+.empty-state-cell {
+    padding: 48px 20px;
+    text-align: center;
+}
+.empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 320px;
+    margin: 0 auto;
+}
+.empty-icon-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.empty-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.empty-subtitle {
+    font-size: 12.5px;
+    color: #64748B;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+.btn-clear-empty {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-clear-empty:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+}
+
+/* Pagination */
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.pagination-text {
+    font-size: 12.5px;
+    color: #64748B;
+}
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.pg-link, .pg-num {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    transition: all 0.12s ease;
+}
+.pg-link:hover, .pg-num:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+.pg-active {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+}
+.pg-dots {
+    padding: 0 4px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+</style>
+
+<script>
+// Live AJAX Filtering and Search (Matching Products Catalog Engine)
+(function() {
+    var form = document.getElementById('logs-filter-form');
+    var input = document.getElementById('log-search-input');
+    var typeSelect = document.getElementById('log-type-select');
+    var clearBtn = document.getElementById('search-clear-btn');
+    var resetBtn = document.getElementById('btn-reset-filters');
+    var liveIndicator = document.getElementById('search-live-indicator');
+    var tableContainer = document.getElementById('logs-table-container');
+    var countPill = document.querySelector('.count-pill');
+
+    if (!form || !tableContainer) return;
+
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    function updateClearButton() {
+        if (!clearBtn || !input) return;
+        clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(form));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            var newTable = doc.getElementById('logs-table-container') || doc.querySelector('.table-card');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Logged Events Count Pill
+            var newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Reset button visibility
+            var hasFilters = false;
+            var formData = new FormData(form);
+            for (var val of formData.values()) {
+                if (val && val.trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 4. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') {
+                console.error('Filter error:', err);
+            }
+        })
+        .finally(function() {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener with debounce (typing never reloads the page, cursor never lost)
+    if (input) {
+        input.addEventListener('input', function() {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performLiveFilter();
+            }, 280);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (typeSelect) {
+        typeSelect.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (input) {
+                input.value = '';
+                input.focus();
+                updateClearButton();
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            form.reset();
+            if (input) input.value = '';
+            if (typeSelect) typeSelect.selectedIndex = 0;
+            updateClearButton();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept pagination clicks and empty state reset button
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var link = e.target.closest('a.pg-link, a.pg-num, #btn-clear-filters-empty');
+            if (link) {
+                e.preventDefault();
+                if (link.id === 'btn-clear-filters-empty') {
+                    form.reset();
+                    if (input) input.value = '';
+                    if (typeSelect) typeSelect.selectedIndex = 0;
+                    updateClearButton();
+                    performLiveFilter(window.location.pathname);
+                } else if (link.href) {
+                    performLiveFilter(link.href);
+                }
+            }
+        });
+    }
+})();
+</script>

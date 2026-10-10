@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 Internal Server Error - <?= htmlspecialchars((string) config('app.name', 'TechStore'), ENT_QUOTES, 'UTF-8') ?></title>
+    <title>500 Internal Server Error - <?= htmlspecialchars((string) config('app.name', 'Nexora'), ENT_QUOTES, 'UTF-8') ?></title>
     <style>
         :root {
-            --bg-color: #0B0D10;
-            --surface-color: #111318;
-            --border-color: #1F242D;
-            --text-primary: #F6F7F9;
-            --text-secondary: #8B919C;
+            --bg-color: #FFFFFF;
+            --surface-color: #F8FAFC;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
             --accent: #2563EB;
             --warning: #F59E0B;
         }

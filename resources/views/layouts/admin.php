@@ -6,15 +6,19 @@
     <title><?= \App\Core\View::e($pageTitle ?? 'Admin Console') ?></title>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
     <meta name="base-url" content="<?= base_path_url() ?>">
-    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>;</script>
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl;</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --admin-bg: #090B0E;
-            --admin-sidebar: #0E1117;
-            --admin-surface: #141820;
-            --admin-border: #1E232F;
-            --admin-text: #E6EDF3;
-            --admin-muted: #7D8590;
+            --admin-bg: #F8FAFC;
+            --admin-sidebar: #FFFFFF;
+            --admin-surface: #FFFFFF;
+            --admin-border: #E2E8F0;
+            --admin-border-light: #F1F5F9;
+            --admin-text: #0F172A;
+            --admin-muted: #64748B;
             --admin-accent: #2563EB;
             --admin-accent-hover: #1D4ED8;
             --admin-danger: #EF4444;
@@ -23,12 +27,14 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--admin-bg);
             color: var(--admin-text);
             display: flex;
             min-height: 100vh;
-            font-size: 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
         .sidebar {
             width: 260px;
@@ -37,30 +43,53 @@
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
+            box-shadow: 1px 0 4px rgba(15, 23, 42, 0.03);
+            z-index: 50;
         }
         .sidebar-header {
-            height: 60px;
+            height: 68px;
             display: flex;
             align-items: center;
             padding: 0 20px;
             border-bottom: 1px solid var(--admin-border);
-            gap: 10px;
+            gap: 12px;
+            background-color: #FFFFFF;
         }
-        .sidebar-header strong {
-            font-size: 16px;
-            font-weight: 700;
+        .sidebar-brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-brand-title {
+            font-size: 15px;
+            font-weight: 800;
             letter-spacing: -0.02em;
-            color: #FFF;
+            color: #0F172A;
+            line-height: 1.2;
         }
         .sidebar-badge {
             font-size: 10px;
-            background: rgba(37, 99, 235, 0.2);
-            color: #60A5FA;
-            border: 1px solid rgba(37, 99, 235, 0.4);
-            padding: 2px 6px;
+            background: #EFF6FF;
+            color: #2563EB;
+            border: 1px solid #BFDBFE;
+            padding: 1px 6px;
             border-radius: 4px;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.05em;
+            align-self: flex-start;
+            margin-top: 2px;
         }
         .sidebar-nav {
             padding: 16px 12px;
@@ -68,66 +97,404 @@
             flex: 1;
         }
         .nav-group-title {
-            font-size: 11px;
+            font-size: 10.5px;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--admin-muted);
-            padding: 12px 12px 6px;
-            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #94A3B8;
+            padding: 14px 12px 6px;
+            font-weight: 700;
         }
         .nav-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            color: #C9D1D9;
+            gap: 12px;
+            padding: 9.5px 12px;
+            color: #475569;
             text-decoration: none;
             border-radius: 8px;
             font-weight: 500;
-            transition: background 0.15s, color 0.15s;
+            font-size: 13.5px;
+            border: 1px solid transparent;
+            border-left: 3.5px solid transparent;
+            transition: all 0.15s ease;
             margin-bottom: 2px;
         }
+        .nav-item svg {
+            color: #64748B;
+            transition: color 0.15s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
         .nav-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: #FFF;
+            background: #F8FAFC;
+            color: #0F172A;
+            border-color: #E2E8F0;
+            border-left-color: #CBD5E1;
+            transform: translateX(2px);
+        }
+        .nav-item:hover svg {
+            color: #2563EB;
         }
         .nav-item.active {
-            background: var(--admin-accent);
-            color: #FFF;
+            background: #EFF6FF !important;
+            color: #2563EB !important;
+            border: 1px solid #BFDBFE !important;
+            border-left: 3.5px solid #2563EB !important;
+            font-weight: 600 !important;
+            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08) !important;
         }
+        .nav-item.active svg {
+            color: #2563EB !important;
+            stroke: #2563EB !important;
+            transform: none !important;
+        }
+
+        /* Sidebar User Footer Card */
+        .sidebar-footer {
+            padding: 14px 16px;
+            border-top: 1px solid var(--admin-border);
+            background: #FAFAFC;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #EFF6FF;
+            border: 1.5px solid #BFDBFE;
+            color: #2563EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sidebar-user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .sidebar-user-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0F172A;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+        .sidebar-user-role {
+            font-size: 11px;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+        .sidebar-user-role .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 6px #10B981;
+        }
+
         .main-wrapper {
             flex: 1;
             display: flex;
             flex-direction: column;
             min-width: 0;
+            background-color: var(--admin-bg);
         }
         .topbar {
-            height: 60px;
-            background: var(--admin-sidebar);
+            height: 68px;
+            background: #FFFFFF;
             border-bottom: 1px solid var(--admin-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 28px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            position: sticky;
+            top: 0;
+            z-index: 40;
         }
-        .admin-user {
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            max-width: 500px;
+        }
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 7px 14px;
+            width: 100%;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .topbar-search:focus-within {
+            background: #FFFFFF;
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .topbar-search svg {
+            color: #94A3B8;
+            flex-shrink: 0;
+        }
+        .topbar-search input {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            font-size: 13px;
+            color: #0F172A;
+            width: 100%;
+            outline: none !important;
+        }
+        .topbar-search input::placeholder {
+            color: #94A3B8;
+        }
+        .admin-search-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            min-width: 380px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+            padding: 6px;
+            z-index: 1000;
+            max-height: 440px;
+            overflow-y: auto;
+        }
+        .search-drop-header {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94A3B8;
+            padding: 7px 10px 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .search-drop-item {
             display: flex;
             align-items: center;
             gap: 12px;
+            padding: 8.5px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid transparent;
+            transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+            cursor: pointer;
+            margin-bottom: 2px;
         }
-        .admin-role {
-            font-size: 11px;
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--admin-success);
-            padding: 2px 8px;
-            border-radius: 9999px;
+        .search-drop-item:hover,
+        .search-drop-item.selected {
+            background: #EFF6FF !important;
+            color: #2563EB !important;
+            border-color: #BFDBFE !important;
+        }
+        .search-drop-item.selected .search-drop-title,
+        .search-drop-item:hover .search-drop-title {
+            color: #2563EB !important;
+        }
+        .search-drop-item.selected .search-drop-icon,
+        .search-drop-item:hover .search-drop-icon {
+            background: #2563EB !important;
+            color: #FFFFFF !important;
+        }
+        .search-drop-item.selected .search-drop-icon svg,
+        .search-drop-item:hover .search-drop-icon svg {
+            color: #FFFFFF !important;
+            stroke: #FFFFFF !important;
+        }
+        .search-drop-item.selected .search-drop-arrow,
+        .search-drop-item:hover .search-drop-arrow {
+            color: #2563EB !important;
+            transform: translateX(2px);
+        }
+        .search-drop-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #F1F5F9;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .search-drop-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .search-drop-title {
+            font-size: 13px;
             font-weight: 600;
+            color: #0F172A;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .search-drop-subtitle {
+            font-size: 11px;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .search-drop-badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .search-drop-arrow {
+            font-size: 13px;
+            color: #94A3B8;
+            transition: transform 0.15s ease, color 0.15s ease;
+            flex-shrink: 0;
+        }
+        .search-drop-hint-bar {
+            padding: 7px 10px 4px;
+            border-top: 1px solid #F1F5F9;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: #94A3B8;
+        }
+        .search-drop-hint-bar kbd {
+            font-family: inherit;
+            font-size: 10px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: #64748B;
+            font-weight: 600;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .btn-storefront {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #334155;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .btn-storefront:hover {
+            background: #EFF6FF;
+            color: #2563EB;
+            border-color: #BFDBFE;
+        }
+        .topbar-notif-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748B;
+            cursor: pointer;
+            position: relative;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .topbar-notif-btn:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+            border-color: #CBD5E1;
+        }
+        .topbar-notif-badge {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            width: 8px;
+            height: 8px;
+            background: #EF4444;
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+        }
+        .topbar-user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px 4px 6px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 9999px;
+        }
+        .topbar-user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #EFF6FF;
+            color: #2563EB;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #BFDBFE;
+        }
+        .topbar-role-tag {
+            font-size: 10.5px;
+            background: #ECFDF5;
+            color: #059669;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
         .content {
             padding: 28px;
             flex: 1;
             overflow-y: auto;
+            background-color: var(--admin-bg);
         }
         /* Responsive table utility */
         .table-responsive {
@@ -139,20 +506,20 @@
         /* Sidebar toggle button (hidden on desktop) */
         .admin-sidebar-toggle {
             display: none;
-            background: none;
+            background: #FFFFFF;
             border: 1px solid var(--admin-border);
             color: var(--admin-text);
-            padding: 6px 10px;
-            border-radius: 6px;
+            padding: 7px 10px;
+            border-radius: 8px;
             cursor: pointer;
             align-items: center;
             justify-content: center;
             font-size: 16px;
-            margin-right: 12px;
-            transition: background 0.15s;
+            transition: background 0.15s, border-color 0.15s;
         }
         .admin-sidebar-toggle:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: #F1F5F9;
+            border-color: #CBD5E1;
         }
 
         /* Mobile Backdrop Overlay */
@@ -160,10 +527,287 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.75);
+            background: rgba(15, 23, 42, 0.4);
             z-index: 999;
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
+        }
+
+        /* Global White Theme Overrides for Child Content Views */
+        .content h1, .content h2, .content h3, .content h4, .content h5, .content h6,
+        .content .admin-page-title,
+        .content .kpi-value {
+            color: #0F172A !important;
+        }
+
+        /* Catch hardcoded white / bright grey text in content views */
+        .content [style*="color: #FFF"],
+        .content [style*="color:#FFF"],
+        .content [style*="color: #fff"],
+        .content [style*="color:#fff"],
+        .content [style*="color: #FFFFFF"],
+        .content [style*="color:#FFFFFF"],
+        .content [style*="color: #ffffff"],
+        .content [style*="color:#ffffff"],
+        .content [style*="color: #E6EDF3"],
+        .content [style*="color:#E6EDF3"],
+        .content [style*="color: #C9D1D9"],
+        .content [style*="color:#C9D1D9"] {
+            color: #0F172A !important;
+        }
+
+        /* Safeguard: keep text white on colored buttons, active tabs & pills */
+        .content .admin-btn-primary,
+        .content .admin-btn-primary *,
+        .content .btn-primary,
+        .content .btn-primary *,
+        .content a[style*="background: var(--admin-accent)"],
+        .content a[style*="background: var(--admin-accent)"] *,
+        .content button[style*="background: var(--admin-accent)"],
+        .content button[style*="background: var(--admin-accent)"] *,
+        .content [style*="background: linear-gradient"],
+        .content [style*="background: linear-gradient"] *,
+        .content [style*="background:linear-gradient"],
+        .content [style*="background:linear-gradient"] *,
+        .content [style*="background: #2563EB"],
+        .content [style*="background: #2563EB"] *,
+        .content [style*="background:#2563EB"],
+        .content [style*="background:#2563EB"] *,
+        .content [style*="background: #1D4ED8"],
+        .content [style*="background: #1D4ED8"] *,
+        .content [style*="background:#1D4ED8"],
+        .content [style*="background:#1D4ED8"] *,
+        .content [style*="background: #EF4444"],
+        .content [style*="background: #EF4444"] *,
+        .content [style*="background:#EF4444"],
+        .content [style*="background:#EF4444"] *,
+        .content [style*="background: #10B981"],
+        .content [style*="background: #10B981"] *,
+        .content [style*="background:#10B981"],
+        .content [style*="background:#10B981"] *,
+        .content .admin-tab-pill.active,
+        .content .admin-tab-pill.active * {
+            color: #FFFFFF !important;
+        }
+
+        /* Card surfaces and containers */
+        .content .admin-card,
+        .content .admin-kpi-card,
+        .content [style*="background: var(--admin-surface)"] {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+
+        /* Replace dark surface backgrounds (#0E1117, #141820, #090B0E) */
+        .content [style*="background: #0E1117"],
+        .content [style*="background:#0E1117"],
+        .content [style*="background: #141820"],
+        .content [style*="background:#141820"],
+        .content [style*="background: #090B0E"],
+        .content [style*="background:#090B0E"] {
+            background-color: #F8FAFC !important;
+            border-color: #E2E8F0 !important;
+            color: #0F172A !important;
+        }
+
+        /* Translucent white layers from dark mode */
+        .content [style*="background: rgba(255, 255, 255, 0.04)"],
+        .content [style*="background: rgba(255, 255, 255, 0.05)"],
+        .content [style*="background: rgba(255, 255, 255, 0.06)"],
+        .content [style*="background: rgba(255, 255, 255, 0.08)"] {
+            background-color: #F1F5F9 !important;
+            border-color: #E2E8F0 !important;
+            color: #334155 !important;
+        }
+
+        /* Inputs, selects and textareas */
+        .content input[type="text"],
+        .content input[type="email"],
+        .content input[type="password"],
+        .content input[type="number"],
+        .content input[type="date"],
+        .content input[type="search"],
+        .content input[type="url"],
+        .content input[type="tel"],
+        .content select,
+        .content textarea,
+        .content .input-with-icon input,
+        .content .filter-field select,
+        .content .filter-field input,
+        .content [style*="background: #0E1117"] input,
+        .content [style*="background: #0E1117"] select {
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        }
+        .content input::placeholder,
+        .content textarea::placeholder {
+            color: #94A3B8 !important;
+        }
+        .content input:focus,
+        .content select:focus,
+        .content textarea:focus {
+            border-color: #2563EB !important;
+            outline: 2px solid rgba(37, 99, 235, 0.15) !important;
+            background-color: #FFFFFF !important;
+        }
+
+        /* Tables */
+        .content table,
+        .content .admin-table {
+            background: #FFFFFF !important;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 10px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .content table th,
+        .content .admin-table th,
+        .content [style*="background: #0E1117"] th,
+        .content tr[style*="background: #0E1117"] th {
+            background-color: #F8FAFC !important;
+            color: #475569 !important;
+            font-weight: 600 !important;
+            font-size: 11px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+            border-top: none !important;
+            padding: 12px 16px !important;
+        }
+        .content table td,
+        .content .admin-table td {
+            background-color: #FFFFFF !important;
+            border-bottom: 1px solid #F1F5F9 !important;
+            color: #334155 !important;
+            padding: 14px 16px !important;
+        }
+        .content table tr:hover td,
+        .content .admin-table tr:hover td {
+            background-color: #F8FAFC !important;
+        }
+
+        /* Secondary and Action Buttons */
+        .content .admin-btn-secondary,
+        .content a[style*="background: #0E1117"],
+        .content button[style*="background: #0E1117"],
+        .content [style*="background: rgba(255, 255, 255, 0.06)"][style*="border: 1px solid"] {
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #334155 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        }
+        .content .admin-btn-secondary:hover,
+        .content a[style*="background: #0E1117"]:hover,
+        .content button[style*="background: #0E1117"]:hover,
+        .content [style*="background: rgba(255, 255, 255, 0.06)"][style*="border: 1px solid"]:hover {
+            background-color: #F1F5F9 !important;
+            border-color: #94A3B8 !important;
+            color: #0F172A !important;
+        }
+
+        /* Pills and Tab navigation */
+        .content .admin-tab-pill {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #64748B !important;
+        }
+        .content .admin-tab-pill:hover {
+            background-color: #F1F5F9 !important;
+            color: #0F172A !important;
+        }
+        .content .admin-tab-pill.active {
+            background-color: #2563EB !important;
+            border-color: #2563EB !important;
+            color: #FFFFFF !important;
+        }
+        .content .admin-tab-pill .tab-count {
+            background-color: #EFF6FF !important;
+            color: #2563EB !important;
+        }
+        .content .admin-tab-pill.active .tab-count {
+            background-color: rgba(255, 255, 255, 0.25) !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Light alert / status boxes */
+        .content [style*="background: rgba(16, 185, 129, 0.12)"],
+        .content [style*="background: rgba(16, 185, 129, 0.15)"],
+        .content .admin-alert-success {
+            background-color: #ECFDF5 !important;
+            border: 1px solid #A7F3D0 !important;
+            color: #065F46 !important;
+        }
+        .content [style*="background: rgba(239, 68, 68, 0.12)"],
+        .content [style*="background: rgba(239, 68, 68, 0.15)"],
+        .content .admin-alert-danger {
+            background-color: #FEF2F2 !important;
+            border: 1px solid #FECACA !important;
+            color: #991B1B !important;
+        }
+        .content [style*="background: rgba(245, 158, 11, 0.12)"],
+        .content [style*="background: rgba(245, 158, 11, 0.15)"] {
+            background-color: #FFFBEB !important;
+            border: 1px solid #FDE68A !important;
+            color: #92400E !important;
+        }
+        .content [style*="background: rgba(37, 99, 235, 0.12)"],
+        .content [style*="background: rgba(37, 99, 235, 0.15)"] {
+            background-color: #EFF6FF !important;
+            border: 1px solid #BFDBFE !important;
+            color: #1E40AF !important;
+        }
+
+        /* Code snippets and inline tags */
+        .content code[style*="background: #0E1117"],
+        .content code {
+            background-color: #F1F5F9 !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #0F172A !important;
+        }
+
+        /* Progress bars track */
+        .content [style*="background: rgba(255, 255, 255, 0.08)"][style*="border-radius: 9999px"],
+        .content [style*="height: 8px; background: #0E1117"] {
+            background-color: #E2E8F0 !important;
+            border-color: #CBD5E1 !important;
+        }
+
+        /* Image & icon placeholders */
+        .content .prod-thumb-placeholder,
+        .content [style*="background: #0E1117"][style*="border-radius: 8px"],
+        .content [style*="background: #0E1117"][style*="border-radius: 6px"] {
+            background-color: #F8FAFC !important;
+            border-color: #E2E8F0 !important;
+            color: #64748B !important;
+        }
+
+        /* Borders normalization */
+        .content [style*="border-top: 1px solid rgba(255, 255, 255"],
+        .content [style*="border-bottom: 1px solid rgba(255, 255, 255"],
+        .content [style*="border: 1px solid rgba(255, 255, 255"] {
+            border-color: #E2E8F0 !important;
+        }
+
+        /* Clean scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
         }
 
         /* Responsive Breakpoints */
@@ -177,7 +821,7 @@
                 bottom: 0;
                 left: -270px;
                 z-index: 1000;
-                box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
                 transition: left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             }
             .sidebar.open {
@@ -189,81 +833,225 @@
             .topbar {
                 padding: 0 16px;
             }
+            .topbar-left {
+                max-width: none;
+            }
             .content {
                 padding: 18px 16px;
             }
         }
 
-        @media (max-width: 640px) {
-            .topbar-date {
+        @media (max-width: 768px) {
+            .topbar-search {
                 display: none;
             }
-            .admin-user strong {
+            .btn-storefront span {
                 display: none;
             }
+            .topbar-user-badge strong {
+                display: none;
+            }
+        }
+
+        /* ─── Global Admin Floating Tooltip System ─── */
+        /* Disable CSS pseudo-elements to completely eliminate double tooltips and container overflow clipping */
+        [data-tooltip]::after,
+        [data-tooltip]::before {
+            display: none !important;
+        }
+
+        #admin-floating-tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: linear-gradient(135deg, #1E40AF 0%, #2563EB 55%, #1D4ED8 100%);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.35;
+            padding: 5px 11px;
+            border-radius: 6px;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4), 0 1px 3px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            z-index: 99999999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(3px);
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+            width: max-content;
+            max-width: min(300px, calc(100vw - 24px));
+            white-space: normal;
+            word-break: normal;
+            box-sizing: border-box;
+            text-align: center;
+            letter-spacing: 0.01em;
+        }
+        #admin-floating-tooltip.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
     <aside class="sidebar">
         <div class="sidebar-header">
-            <strong><?= \App\Core\View::e(config('app.name', 'TechStore')) ?></strong>
-            <span class="sidebar-badge">Admin</span>
+            <div class="sidebar-brand-logo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+            </div>
+            <div class="sidebar-brand-text">
+                <span class="sidebar-brand-title"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?></span>
+                <span class="sidebar-badge">Admin Console</span>
+            </div>
         </div>
+
         <?php
-            $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/admin/dashboard', PHP_URL_PATH) ?: '/admin/dashboard';
+            $rawUri = parse_url($_SERVER['REQUEST_URI'] ?? '/admin/dashboard', PHP_URL_PATH) ?: '/admin/dashboard';
+            $basePath = base_path_url();
+            if ($basePath && str_starts_with($rawUri, $basePath)) {
+                $currentUri = substr($rawUri, strlen($basePath)) ?: '/';
+            } else {
+                $currentUri = $rawUri;
+            }
         ?>
         <nav class="sidebar-nav">
             <a href="<?= url('/admin/dashboard') ?>" class="nav-item <?= $currentUri === '/admin/dashboard' || $currentUri === '/admin' ? 'active' : '' ?>">
-                <span>📊</span> Dashboard
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Dashboard</span>
             </a>
 
             <div class="nav-group-title">Catalog</div>
-            <a href="<?= url('/admin/products') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/products') ? 'active' : '' ?>"><span>📦</span> Products</a>
-            <a href="<?= url('/admin/categories') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/categories') ? 'active' : '' ?>"><span>📁</span> Categories</a>
-            <a href="<?= url('/admin/brands') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/brands') ? 'active' : '' ?>"><span>🏷️</span> Brands</a>
-            <a href="<?= url('/admin/specifications') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/specifications') ? 'active' : '' ?>"><span>⚙️</span> Specifications</a>
+            <a href="<?= url('/admin/products') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/products') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <span>Products</span>
+            </a>
+            <a href="<?= url('/admin/categories') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/categories') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>Categories</span>
+            </a>
 
             <div class="nav-group-title">Commerce</div>
-            <a href="<?= url('/admin/orders') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>"><span>🛒</span> Orders</a>
-            <a href="<?= url('/admin/inventory') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/inventory') ? 'active' : '' ?>"><span>📈</span> Inventory</a>
-            <a href="<?= url('/admin/coupons') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/coupons') ? 'active' : '' ?>"><span>🎟️</span> Coupons</a>
-            <a href="<?= url('/admin/promotions') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/promotions') ? 'active' : '' ?>"><span>⚡</span> Promotions</a>
+            <a href="<?= url('/admin/orders') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span>Orders</span>
+            </a>
+            <a href="<?= url('/admin/inventory') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/inventory') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Inventory</span>
+            </a>
+            <a href="<?= url('/admin/coupons') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/coupons') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                <span>Coupons</span>
+            </a>
+            <a href="<?= url('/admin/promotions') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/promotions') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>Promotions</span>
+            </a>
 
             <div class="nav-group-title">Customers</div>
-            <a href="<?= url('/admin/customers') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/customers') ? 'active' : '' ?>"><span>👥</span> Customers</a>
-            <a href="<?= url('/admin/reviews') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reviews') ? 'active' : '' ?>"><span>⭐</span> Reviews</a>
-            <a href="<?= url('/admin/notifications') ?>" class="nav-item"><span>🔔</span> Notifications</a>
+            <a href="<?= url('/admin/customers') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/customers') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>Customers</span>
+            </a>
+            <a href="<?= url('/admin/reviews') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reviews') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span>Reviews</span>
+            </a>
+            <a href="<?= url('/admin/notifications') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/notifications') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <span>Notifications</span>
+            </a>
 
             <div class="nav-group-title">Content &amp; SEO</div>
-            <a href="<?= url('/admin/homepage') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/homepage') ? 'active' : '' ?>"><span>🏠</span> Homepage CMS</a>
-            <a href="<?= url('/admin/banners') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>"><span>🖼️</span> Banners</a>
+            <a href="<?= url('/admin/banners') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>Banners</span>
+            </a>
 
             <div class="nav-group-title">System</div>
-            <a href="<?= url('/admin/email-logs') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>"><span>✉️</span> Email Logs</a>
-            <a href="<?= url('/admin/analytics') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>"><span>📈</span> Analytics</a>
-            <a href="<?= url('/admin/reports') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>"><span>📑</span> Reports</a>
-            <a href="<?= url('/admin/settings') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>"><span>⚙️</span> Settings</a>
+            <a href="<?= url('/admin/email-logs') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span>Email Logs</span>
+            </a>
+            <a href="<?= url('/admin/analytics') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Analytics</span>
+            </a>
+            <a href="<?= url('/admin/reports') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <span>Reports</span>
+            </a>
+            <a href="<?= url('/admin/settings') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Settings</span>
+            </a>
         </nav>
+
+        <!-- Sidebar User Footer -->
+        <div class="sidebar-footer">
+            <div class="sidebar-user-avatar">
+                <?= strtoupper(substr(\App\Core\Session::get('admin_name', 'Admin'), 0, 2)) ?>
+            </div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name"><?= \App\Core\View::e(\App\Core\Session::get('admin_name', 'System Administrator')) ?></div>
+                <div class="sidebar-user-role">
+                    <span class="status-dot"></span>
+                    <span><?= ucfirst(\App\Core\View::e(\App\Core\Session::get('admin_role', 'Superadmin'))) ?></span>
+                </div>
+            </div>
+        </div>
     </aside>
 
     <div class="main-wrapper">
         <header class="topbar">
-            <div style="display: flex; align-items: center;">
+            <div class="topbar-left">
                 <button type="button" class="admin-sidebar-toggle" id="admin-sidebar-toggle" aria-label="Toggle Navigation Menu">
-                    <span>☰</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                 </button>
-                <div class="topbar-date" style="font-size: 13px; color: var(--admin-muted);">
-                    <?= date('l, d F Y') ?>
-                </div>
+                <form action="<?= url('/admin/products') ?>" method="GET" class="topbar-search" id="admin-topbar-search-form" data-no-auto-submit="true" onsubmit="return false;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="admin-global-search" name="search" data-no-auto-submit="true" placeholder="Search menu, services, routes, products, orders..." autocomplete="off" value="<?= \App\Core\View::e($_GET['search'] ?? '') ?>">
+
+                    <!-- Interactive Search Dropdown Popover -->
+                    <div id="admin-search-dropdown" class="admin-search-dropdown" style="display: none;">
+                        <div id="admin-search-results-container"></div>
+                        <div class="search-drop-hint-bar">
+                            <span>Navigation: <kbd>↑</kbd> <kbd>↓</kbd></span>
+                            <span>Select: <kbd>↵ Enter</kbd></span>
+                            <span>Close: <kbd>Esc</kbd></span>
+                        </div>
+                    </div>
+                </form>
             </div>
-            <div class="admin-user">
-                <span class="admin-role"><?= \App\Core\View::e(\App\Core\Session::get('admin_role', 'admin')) ?></span>
-                <strong style="color: var(--admin-text);"><?= \App\Core\View::e(\App\Core\Session::get('admin_name', 'Admin')) ?></strong>
+
+            <div class="topbar-right">
+                <a href="<?= url('/') ?>" target="_blank" rel="noopener" class="btn-storefront" title="Open Customer Storefront">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    <span>Storefront</span>
+                </a>
+
+                <a href="<?= url('/admin/notifications') ?>" class="topbar-notif-btn" title="Notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="topbar-notif-badge"></span>
+                </a>
+
+                <div class="topbar-user-badge">
+                    <div class="topbar-user-avatar">
+                        <?= strtoupper(substr(\App\Core\Session::get('admin_name', 'A'), 0, 2)) ?>
+                    </div>
+                    <strong style="color: var(--admin-text); font-size: 13px; font-weight: 600;"><?= \App\Core\View::e(\App\Core\Session::get('admin_name', 'Admin')) ?></strong>
+                    <span class="topbar-role-tag"><?= \App\Core\View::e(\App\Core\Session::get('admin_role', 'admin')) ?></span>
+                </div>
+
                 <form action="<?= url('/admin/logout') ?>" method="POST" style="margin: 0;">
                     <?= csrf_field() ?>
-                    <button type="submit" style="background: none; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='var(--admin-muted)'">
-                        Sign Out
+                    <button type="submit" style="background: #FFFFFF; border: 1px solid var(--admin-border); color: #64748B; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.color='#EF4444'; this.style.borderColor='#FCA5A5'; this.style.background='#FEF2F2';" onmouseout="this.style.color='#64748B'; this.style.borderColor='var(--admin-border)'; this.style.background='#FFFFFF';">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>Sign Out</span>
                     </button>
                 </form>
             </div>
@@ -315,7 +1103,7 @@
             });
 
             // Auto rewrite links and form actions if in subdirectory
-            const base = window.TechStoreBaseUrl;
+            const base = window.TechStoreBaseUrl || '';
             if (base) {
                 document.addEventListener('click', function(e) {
                     const link = e.target.closest('a[href^="/"]');
@@ -337,6 +1125,516 @@
                     }
                 }, true);
             }
+
+            // Global Admin Service & Route Search Controller
+            const searchForm = document.getElementById('admin-topbar-search-form');
+            const searchInput = document.getElementById('admin-global-search');
+            const searchDropdown = document.getElementById('admin-search-dropdown');
+            const resultsContainer = document.getElementById('admin-search-results-container');
+
+            const adminNavRoutes = [
+                {
+                    title: 'Dashboard',
+                    section: 'Overview',
+                    route: '/admin/dashboard',
+                    keywords: 'dashboard overview home analytics kpi stats summary ড্যাশবোর্ড হোম',
+                    badge: 'Main',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>'
+                },
+                {
+                    title: 'Products',
+                    section: 'Catalog › Products',
+                    route: '/admin/products',
+                    keywords: 'products items catalog stock inventory price pricing add edit goods পণ্য প্রোডাক্ট',
+                    badge: 'Catalog',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Add New Product',
+                    section: 'Catalog › Products › New',
+                    route: '/admin/products/create',
+                    keywords: 'create add new product item upload publish নতুন পণ্য',
+                    badge: 'Action',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Categories',
+                    section: 'Catalog › Categories',
+                    route: '/admin/categories',
+                    keywords: 'categories category subcategory taxonomy hierarchy tree group ক্যাটাগরি',
+                    badge: 'Catalog',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>'
+                },
+                {
+                    title: 'Add Category',
+                    section: 'Catalog › Categories › New',
+                    route: '/admin/categories/create',
+                    keywords: 'create add new category subcategory নতুন ক্যাটাগরি',
+                    badge: 'Action',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Orders',
+                    section: 'Commerce › Orders',
+                    route: '/admin/orders',
+                    keywords: 'orders order sales checkout customer orders transactions pending processing completed shipping invoices billing অর্ডার',
+                    badge: 'Commerce',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>'
+                },
+                {
+                    title: 'Inventory',
+                    section: 'Commerce › Inventory',
+                    route: '/admin/inventory',
+                    keywords: 'inventory stock warehouse low stock alerts threshold quantity restock logs shortage ইনভেন্টরি স্টক',
+                    badge: 'Commerce',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
+                },
+                {
+                    title: 'Coupons',
+                    section: 'Commerce › Coupons',
+                    route: '/admin/coupons',
+                    keywords: 'coupons coupon discount vouchers promo codes percentage flat promo save কুপন ডিসকাউন্ট',
+                    badge: 'Commerce',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>'
+                },
+                {
+                    title: 'Add Coupon',
+                    section: 'Commerce › Coupons › New',
+                    route: '/admin/coupons/create',
+                    keywords: 'create add new coupon discount code নতুন কুপন',
+                    badge: 'Action',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Promotions',
+                    section: 'Commerce › Promotions',
+                    route: '/admin/promotions',
+                    keywords: 'promotions promo flash sale deals special offers campaigns banner deals discount প্রোমোশন',
+                    badge: 'Commerce',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>'
+                },
+                {
+                    title: 'Customers',
+                    section: 'Customers › Directory',
+                    route: '/admin/customers',
+                    keywords: 'customers customer users buyers accounts client list registered profile কাস্টমার ইউজার',
+                    badge: 'Customers',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'
+                },
+                {
+                    title: 'Reviews',
+                    section: 'Customers › Reviews',
+                    route: '/admin/reviews',
+                    keywords: 'reviews ratings moderation testimonials feedback comments star ratings approve reject রিভিউ রেটিং',
+                    badge: 'Customers',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
+                },
+                {
+                    title: 'Notifications',
+                    section: 'Customers › Notifications',
+                    route: '/admin/notifications',
+                    keywords: 'notifications alerts system notices messages email alerts নোটিফিকেশন',
+                    badge: 'Alerts',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>'
+                },
+                {
+                    title: 'Banners',
+                    section: 'Content & SEO › Banners',
+                    route: '/admin/banners',
+                    keywords: 'banners banner ads sliders hero slides promotional graphics image hero ব্যানার',
+                    badge: 'CMS',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'
+                },
+                {
+                    title: 'Add Banner',
+                    section: 'Content & SEO › Banners › New',
+                    route: '/admin/banners/create',
+                    keywords: 'create add new banner slider graphic নতুন ব্যানার',
+                    badge: 'Action',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Email Logs',
+                    section: 'System › Email Logs',
+                    route: '/admin/email-logs',
+                    keywords: 'email logs mail smtp test email outgoing history mailer mailgun smtp settings ইমেইল',
+                    badge: 'System',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>'
+                },
+                {
+                    title: 'Analytics',
+                    section: 'System › Analytics',
+                    route: '/admin/analytics',
+                    keywords: 'analytics charts traffic revenue graph performance metrics visits conversion অ্যানালিটিক্স',
+                    badge: 'System',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
+                },
+                {
+                    title: 'Reports',
+                    section: 'System › Reports',
+                    route: '/admin/reports',
+                    keywords: 'reports report sales report export csv excel financial accounting statement স্টেটমেন্ট রিপোর্ট',
+                    badge: 'System',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>'
+                },
+                {
+                    title: 'Settings',
+                    section: 'System › Settings',
+                    route: '/admin/settings',
+                    keywords: 'settings config configuration general payment gateway stripe sslcommerz smtp currency site info সেটিংস',
+                    badge: 'System',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'
+                }
+            ];
+
+            let selectedSuggestionIndex = -1;
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function escapeRegex(string) {
+                return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function highlightMatch(text, query) {
+                if (!query) return escapeHtml(text);
+                const safeQuery = escapeRegex(query);
+                const regex = new RegExp('(' + safeQuery + ')', 'gi');
+                return escapeHtml(text).replace(regex, '<span style="color: #2563EB; font-weight: 700; text-decoration: underline;">$1</span>');
+            }
+
+            function updateSelectedSuggestion() {
+                if (!resultsContainer) return;
+                const allItems = resultsContainer.querySelectorAll('.search-drop-item');
+                allItems.forEach((item, idx) => {
+                    if (idx === selectedSuggestionIndex) {
+                        item.classList.add('selected');
+                        item.scrollIntoView({ block: 'nearest' });
+                    } else {
+                        item.classList.remove('selected');
+                    }
+                });
+            }
+
+            function renderSearchResults() {
+                if (!searchInput || !resultsContainer || !searchDropdown) return;
+                const rawQuery = searchInput.value.trim();
+                const q = rawQuery.toLowerCase();
+                let html = '';
+
+                if (!q) {
+                    // Show Quick Navigation Shortcuts
+                    html += '<div class="search-drop-header"><span>Quick Navigation</span><span class="search-drop-badge">Sidebar</span></div>';
+                    const shortcuts = adminNavRoutes.slice(0, 8);
+                    shortcuts.forEach((item, index) => {
+                        const fullUrl = (base || '') + item.route;
+                        html += `
+                            <a href="${fullUrl}" class="search-drop-item" data-index="${index}">
+                                <span class="search-drop-icon">${item.icon}</span>
+                                <div class="search-drop-content">
+                                    <div class="search-drop-title">${escapeHtml(item.title)}</div>
+                                    <div class="search-drop-subtitle">
+                                        <span class="search-drop-badge">${escapeHtml(item.badge)}</span>
+                                        <span>${escapeHtml(item.section)}</span>
+                                        <span>&bull;</span>
+                                        <span>${escapeHtml(item.route)}</span>
+                                    </div>
+                                </div>
+                                <span class="search-drop-arrow">↵</span>
+                            </a>
+                        `;
+                    });
+                } else {
+                    // Filter options by query terms
+                    const matches = adminNavRoutes.filter(item => {
+                        return item.title.toLowerCase().includes(q) ||
+                               item.section.toLowerCase().includes(q) ||
+                               item.route.toLowerCase().includes(q) ||
+                               item.keywords.toLowerCase().includes(q);
+                    });
+
+                    let itemIndex = 0;
+                    if (matches.length > 0) {
+                        html += `<div class="search-drop-header"><span>Menu &amp; Services (${matches.length})</span><span class="search-drop-badge">Jump to Route</span></div>`;
+                        matches.forEach(item => {
+                            const fullUrl = (base || '') + item.route;
+                            html += `
+                                <a href="${fullUrl}" class="search-drop-item" data-index="${itemIndex++}">
+                                    <span class="search-drop-icon">${item.icon}</span>
+                                    <div class="search-drop-content">
+                                        <div class="search-drop-title">${highlightMatch(item.title, rawQuery)}</div>
+                                        <div class="search-drop-subtitle">
+                                            <span class="search-drop-badge">${escapeHtml(item.badge)}</span>
+                                            <span>${escapeHtml(item.section)}</span>
+                                            <span>&bull;</span>
+                                            <span>${escapeHtml(item.route)}</span>
+                                        </div>
+                                    </div>
+                                    <span class="search-drop-arrow">↵</span>
+                                </a>
+                            `;
+                        });
+                    }
+
+                    // Direct Search Actions
+                    const enc = encodeURIComponent(rawQuery);
+                    html += `<div class="search-drop-header"><span>Search in Data</span><span class="search-drop-badge">Query</span></div>`;
+                    html += `
+                        <a href="${(base || '')}/admin/products?search=${enc}" class="search-drop-item" data-index="${itemIndex++}">
+                            <span class="search-drop-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span>
+                            <div class="search-drop-content">
+                                <div class="search-drop-title">Search "<strong>${escapeHtml(rawQuery)}</strong>" in Products</div>
+                                <div class="search-drop-subtitle"><span>Catalog › Products Search &bull; /admin/products?search=...</span></div>
+                            </div>
+                            <span class="search-drop-arrow">↵</span>
+                        </a>
+                        <a href="${(base || '')}/admin/orders?search=${enc}" class="search-drop-item" data-index="${itemIndex++}">
+                            <span class="search-drop-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></span>
+                            <div class="search-drop-content">
+                                <div class="search-drop-title">Search "<strong>${escapeHtml(rawQuery)}</strong>" in Orders</div>
+                                <div class="search-drop-subtitle"><span>Commerce › Orders Search &bull; /admin/orders?search=...</span></div>
+                            </div>
+                            <span class="search-drop-arrow">↵</span>
+                        </a>
+                        <a href="${(base || '')}/admin/customers?search=${enc}" class="search-drop-item" data-index="${itemIndex++}">
+                            <span class="search-drop-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                            <div class="search-drop-content">
+                                <div class="search-drop-title">Search "<strong>${escapeHtml(rawQuery)}</strong>" in Customers</div>
+                                <div class="search-drop-subtitle"><span>Customers › Directory Search &bull; /admin/customers?search=...</span></div>
+                            </div>
+                            <span class="search-drop-arrow">↵</span>
+                        </a>
+                    `;
+                }
+
+                resultsContainer.innerHTML = html;
+                searchDropdown.style.display = 'block';
+
+                // Initial selection on the top suggestion
+                const allItems = resultsContainer.querySelectorAll('.search-drop-item');
+                if (allItems.length > 0) {
+                    selectedSuggestionIndex = 0;
+                    updateSelectedSuggestion();
+                } else {
+                    selectedSuggestionIndex = -1;
+                }
+
+                // Mouse hover synchronizes selection
+                allItems.forEach((el, idx) => {
+                    el.addEventListener('mouseenter', function() {
+                        selectedSuggestionIndex = idx;
+                        updateSelectedSuggestion();
+                    });
+                });
+            }
+
+            if (searchInput && searchDropdown) {
+                searchInput.addEventListener('focus', renderSearchResults);
+                searchInput.addEventListener('input', renderSearchResults);
+
+                // Keyboard Navigation in Search suggestions: ArrowDown, ArrowUp, Enter, Escape
+                searchInput.addEventListener('keydown', function(e) {
+                    const isDropdownVisible = searchDropdown.style.display === 'block';
+
+                    if (!isDropdownVisible) {
+                        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            renderSearchResults();
+                            return;
+                        }
+                    }
+
+                    const allItems = resultsContainer.querySelectorAll('.search-drop-item');
+                    if (allItems.length === 0) return;
+
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectedSuggestionIndex++;
+                        if (selectedSuggestionIndex >= allItems.length) {
+                            selectedSuggestionIndex = 0; // Wrap to top
+                        }
+                        updateSelectedSuggestion();
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectedSuggestionIndex--;
+                        if (selectedSuggestionIndex < 0) {
+                            selectedSuggestionIndex = allItems.length - 1; // Wrap to bottom
+                        }
+                        updateSelectedSuggestion();
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (selectedSuggestionIndex >= 0 && selectedSuggestionIndex < allItems.length) {
+                            const target = allItems[selectedSuggestionIndex];
+                            if (target && target.href) {
+                                window.location.href = target.href;
+                            }
+                        } else if (allItems.length > 0) {
+                            window.location.href = allItems[0].href;
+                        }
+                    } else if (e.key === 'Escape') {
+                        searchDropdown.style.display = 'none';
+                        selectedSuggestionIndex = -1;
+                        searchInput.blur();
+                    }
+                });
+
+                // Close dropdown on outside click
+                document.addEventListener('click', function(e) {
+                    if (searchForm && !searchForm.contains(e.target)) {
+                        searchDropdown.style.display = 'none';
+                        selectedSuggestionIndex = -1;
+                    }
+                });
+            }
+
+            // Keyboard shortcut: Ctrl+K / Cmd+K to focus search, Esc to blur
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.select();
+                        renderSearchResults();
+                    }
+                }
+                if (e.key === 'Escape') {
+                    if (searchDropdown) searchDropdown.style.display = 'none';
+                    if (searchInput) searchInput.blur();
+                }
+            });
+            // ─── Global Instant Auto-Filter across Admin Console ───
+            // Submits using window.location.pathname (not form.action) to work
+            // correctly when the app runs inside a subdirectory (e.g. /premium-tech-ecommerce-1/).
+
+            function adminAutoSubmit(form) {
+                // Collect all form field values into URLSearchParams
+                var params = new URLSearchParams();
+                var els = form.elements;
+                for (var i = 0; i < els.length; i++) {
+                    var el = els[i];
+                    if (!el.name || el.disabled) continue;
+                    if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) continue;
+                    params.append(el.name, el.value);
+                }
+                // Navigate to current pathname + new query string (avoids hardcoded action URL)
+                window.location.href = window.location.pathname + '?' + params.toString();
+            }
+
+            // 1. Dropdown (SELECT) + date inputs → immediate submit
+            document.addEventListener('change', function(e) {
+                var el = e.target;
+                if (!el) return;
+                var form = el.form;
+                if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
+                if (el.dataset.noAutoSubmit || form.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
+
+                if (el.tagName === 'SELECT' || el.type === 'date') {
+                    adminAutoSubmit(form);
+                }
+            });
+
+            // 2. Text search inputs → debounced auto-submit (400ms)
+            (function() {
+                var debounceTimers = {};
+                document.addEventListener('input', function(e) {
+                    var el = e.target;
+                    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+                    if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file' || el.type === 'hidden') return;
+                    var form = el.form;
+                    if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
+                    if (el.dataset.noAutoSubmit || form.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
+
+                    var key = el.name || el.id || 'default';
+                    if (debounceTimers[key]) clearTimeout(debounceTimers[key]);
+                    debounceTimers[key] = setTimeout(function() {
+                        adminAutoSubmit(form);
+                    }, 400);
+                });
+            })();
+
+            // ─── Global Admin Floating Tooltip Engine ───
+            (function() {
+                var tooltip = document.createElement('div');
+                tooltip.id = 'admin-floating-tooltip';
+                document.body.appendChild(tooltip);
+
+                var currentTarget = null;
+
+                function showTip(el) {
+                    var text = el.getAttribute('data-tooltip') || el.getAttribute('title');
+                    if (!text || !text.trim()) return;
+
+                    // Permanently remove native title to prevent OS-level double tooltip
+                    if (el.hasAttribute('title')) {
+                        el.setAttribute('data-tooltip', text.trim());
+                        el.removeAttribute('title');
+                    }
+
+                    currentTarget = el;
+                    tooltip.textContent = text.trim();
+                    tooltip.classList.add('active');
+
+                    var rect = el.getBoundingClientRect();
+                    var tipRect = tooltip.getBoundingClientRect();
+
+                    var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+                    var padding = 12;
+
+                    // Position vertically above the hovered element (or flip below if too close to top)
+                    var top = rect.top - tipRect.height - 7;
+                    if (top < 6) {
+                        top = rect.bottom + 7;
+                    }
+
+                    // Smart horizontal anchoring:
+                    // If target is towards the right side of the screen (e.g. table action buttons),
+                    // align tooltip to right edge so it expands inwards away from screen boundary
+                    var left;
+                    if (rect.right > viewportWidth * 0.65) {
+                        left = rect.right - tipRect.width;
+                    } else if (rect.left < 160) {
+                        left = rect.left;
+                    } else {
+                        left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+                    }
+
+                    // Strict boundary clamping within visible viewport
+                    if (left + tipRect.width > viewportWidth - padding) {
+                        left = viewportWidth - tipRect.width - padding;
+                    }
+                    if (left < padding) {
+                        left = padding;
+                    }
+
+                    tooltip.style.top = Math.round(top) + 'px';
+                    tooltip.style.left = Math.round(left) + 'px';
+                }
+
+                function hideTip() {
+                    currentTarget = null;
+                    tooltip.classList.remove('active');
+                }
+
+                document.addEventListener('mouseover', function(e) {
+                    var target = e.target.closest('[data-tooltip], [title]');
+                    if (target) {
+                        showTip(target);
+                    }
+                }, { passive: true });
+
+                document.addEventListener('mouseout', function(e) {
+                    var target = e.target.closest('[data-tooltip], [title]');
+                    if (target && target === currentTarget) {
+                        hideTip();
+                    }
+                }, { passive: true });
+
+                window.addEventListener('scroll', hideTip, { passive: true });
+            })();
         })();
     </script>
 </body>

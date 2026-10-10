@@ -31,7 +31,7 @@ class Category extends Model
 
     public function isSubcategory(): bool
     {
-        return !empty($this->parent_id);
+        return false;
     }
 
     public function isActive(): bool

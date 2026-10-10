@@ -199,7 +199,7 @@ $db->prepare("
         :num, :uid, 'Munir Chowdhury', :email, '01712998877',
         'House 21, Road 7, Block C', 'Dhaka', 'Banani', :subtotal, 60.00,
         0.00, :total, 'cod', 'pending', 'pending',
-        DATE_ADD(NOW(), INTERVAL 2 HOUR), NOW()
+        DATE_ADD(NOW(), INTERVAL 100 DAY), NOW()
     )
 ")->execute([
     'num' => $ordNum1,
@@ -239,7 +239,7 @@ $db->prepare("
         :num, :uid, 'Munir Chowdhury', :email, '01712998877',
         'House 21, Road 7, Block C', 'Dhaka', 'Banani', :subtotal, 60.00,
         500.00, :total, 'zinipay', 'completed', 'delivered',
-        DATE_ADD(NOW(), INTERVAL 1 HOUR), NOW()
+        DATE_ADD(NOW(), INTERVAL 99 DAY), NOW()
     )
 ")->execute([
     'num' => $ordNum2,

@@ -102,9 +102,21 @@ $dealsRes = $router->dispatch($dealsReq);
 assertCondition($dealsRes instanceof Response && $dealsRes->getStatusCode() === 200, "GET /deals returns HTTP 200 OK");
 
 // ----------------------------------------------------
-// Test 2: Category & Subcategory Page Resolution
+// Test 2: Category & Flat Architecture Resolution
 // ----------------------------------------------------
-echo "\nTest 2: Category & Subcategory Pages\n";
+echo "\nTest 2: Category & Flat Architecture Resolution\n";
+
+// Ensure a test category exists for testing
+$testCatRepo = new \App\Repositories\CategoryRepository();
+$existingTestCat = $testCatRepo->findBySlug('laptops-macbooks');
+if (!$existingTestCat) {
+    $testCatRepo->create([
+        'name' => 'Laptops & MacBooks',
+        'slug' => 'laptops-macbooks',
+        'status' => 'active',
+        'parent_id' => null,
+    ]);
+}
 
 // 1. Category page
 $catReq = makeTestRequest('GET', '/category/laptops-macbooks');
@@ -112,12 +124,11 @@ $catRes = $router->dispatch($catReq);
 assertCondition($catRes->getStatusCode() === 200, "GET /category/laptops-macbooks returns HTTP 200 OK");
 $catHtml = $catRes->getContent();
 assertCondition(str_contains($catHtml, 'Laptops &amp; MacBooks') || str_contains($catHtml, 'Laptops & MacBooks'), "Category banner displays category title");
-assertCondition(str_contains($catHtml, 'Subcategories:') && (str_contains($catHtml, 'Pro Workstations') || str_contains($catHtml, 'Gaming Laptops')), "Category banner renders subcategories chips");
 
-// 2. Subcategory page
+// 2. Legacy subcategory URL redirects to flat main category (301)
 $subReq = makeTestRequest('GET', '/category/laptops-macbooks/pro-workstations');
 $subRes = $router->dispatch($subReq);
-assertCondition($subRes->getStatusCode() === 200, "GET /category/laptops-macbooks/pro-workstations returns HTTP 200 OK");
+assertCondition($subRes->getStatusCode() === 301, "GET /category/{parent}/{sub} returns HTTP 301 Redirect to flat category");
 
 // 3. Non-existent category
 $missingCatReq = makeTestRequest('GET', '/category/non-existent-hardware-slug-12345');

@@ -27,6 +27,8 @@ class AdminPromotionController extends Controller
         $filters = [
             'search' => trim((string) $request->query('search', '')),
             'status' => trim((string) $request->query('status', 'all')),
+            'discount_type' => trim((string) $request->query('discount_type', '')),
+            'sort' => trim((string) $request->query('sort', 'newest')),
         ];
 
         $data = $this->promotionRepo->getAllWithStats($filters);
@@ -60,7 +62,7 @@ class AdminPromotionController extends Controller
      */
     public function store(Request $request): Response
     {
-        $data = $request->all();
+        $data = $request->post() ?? [];
         $name = trim((string) ($data['name'] ?? ''));
 
         if ($name === '') {
@@ -107,14 +109,8 @@ class AdminPromotionController extends Controller
             return $this->handleError($request, 'End date must be chronologically after the start date.', '/admin/promotions/create');
         }
 
-        // Handle Banner image upload or URL
-        $bannerUrl = trim((string) ($data['banner_image'] ?? ''));
-        if (!empty($_FILES['banner_file']['name']) && $_FILES['banner_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleBannerUpload($_FILES['banner_file']);
-            if ($uploaded) {
-                $bannerUrl = $uploaded;
-            }
-        }
+        // Optional banner image reference if provided via API
+        $bannerUrl = !empty($data['banner_image']) ? trim((string) $data['banner_image']) : null;
 
         // Selected product IDs
         $productIds = [];
@@ -185,7 +181,7 @@ class AdminPromotionController extends Controller
             return $this->handleError($request, 'Promotion campaign not found.', '/admin/promotions');
         }
 
-        $data = $request->all();
+        $data = $request->post() ?? [];
         $name = trim((string) ($data['name'] ?? ''));
 
         if ($name === '') {
@@ -229,14 +225,8 @@ class AdminPromotionController extends Controller
             return $this->handleError($request, 'End date must be chronologically after the start date.', "/admin/promotions/{$promoId}/edit");
         }
 
-        // Handle Banner image
-        $bannerUrl = trim((string) ($data['banner_image'] ?? $promotion['banner_image']));
-        if (!empty($_FILES['banner_file']['name']) && $_FILES['banner_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleBannerUpload($_FILES['banner_file']);
-            if ($uploaded) {
-                $bannerUrl = $uploaded;
-            }
-        }
+        // Retain existing banner or update if explicitly provided via API
+        $bannerUrl = !empty($data['banner_image']) ? trim((string) $data['banner_image']) : ($promotion['banner_image'] ?? null);
 
         // Selected products
         $productIds = [];

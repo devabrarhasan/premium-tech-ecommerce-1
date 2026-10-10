@@ -1,486 +1,1628 @@
-<div style="max-width: 1400px; margin: 0 auto; padding-bottom: 40px;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<?php
+/**
+ * Admin Inventory Management View
+ * Minimal, Clean, & Premium Interface.
+ * 
+ * @var array $items
+ * @var int $total
+ * @var array $stats
+ * @var array $categories
+ * @var array $filters
+ * @var int $currentPage
+ * @var int $totalPages
+ * @var string $pageTitle
+ */
+
+use App\Core\View;
+use App\Core\Session;
+
+$hasActiveFilters = !empty($filters['search']) 
+    || !empty($filters['status']) 
+    || !empty($filters['category_id']) 
+    || ($filters['sort'] ?? 'priority') !== 'priority';
+?>
+
+<div class="inventory-page">
+
+    <!-- 1. Header Section -->
+    <div class="inventory-header">
         <div>
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Inventory Management</h1>
-                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                    <?= (int) ($stats['total_units'] ?? 0) ?> Total Units In Hand
+            <div class="title-row">
+                <h1 class="page-title">Inventory Management</h1>
+                <span class="count-pill">
+                    <?= number_format((int) ($stats['total_units'] ?? 0)) ?> Units On Hand
                 </span>
             </div>
-            <p style="font-size: 13px; color: var(--admin-muted);">Monitor real-time warehouse stock levels, configure low stock thresholds, and record stock adjustments</p>
+            <p class="page-subtitle">Real-time warehouse stock tracking, threshold alert rules, and physical adjustments.</p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/inventory/logs" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='var(--admin-surface)'">
-                <span>📑</span> Audit Logs
+
+        <div class="header-buttons">
+            <a href="<?= url('/admin/inventory/logs') ?>" class="btn-secondary" data-tooltip="View stock audit trail and history logs">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Audit Trail</span>
             </a>
-            <a href="/admin/products" style="background: #0E1117; border: 1px solid var(--admin-border); color: var(--admin-muted); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none;">
-                Catalog
+
+            <a href="<?= url('/admin/products') ?>" class="btn-secondary" data-tooltip="Manage catalog products">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span>Products Catalog</span>
             </a>
         </div>
     </div>
 
-    <!-- 4 KPI Overview Cards (PRD Section 88) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        <!-- Total Tracked Products -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 12px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em;">Tracked Items</span>
-                <span style="font-size: 18px;">📦</span>
+    <!-- 2. Flash Alerts -->
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><?= View::e($flashSuccess) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div class="alert alert-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span><?= View::e($flashError) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <!-- 3. Clean & Minimal KPI Summary Cards -->
+    <div class="stats-grid">
+        <!-- Tracked Items -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Tracked Items</span>
+                <div class="stat-icon-wrap icon-neutral">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
             </div>
-            <div style="font-size: 26px; font-weight: 700; color: #FFF; line-height: 1;">
-                <?= (int) ($stats['total_items'] ?? 0) ?>
-            </div>
-            <div style="font-size: 12px; color: var(--admin-muted); margin-top: 8px;">
-                <?= (int) ($stats['total_units'] ?? 0) ?> total units recorded
-            </div>
+            <div class="stat-value"><?= (int) ($stats['total_items'] ?? 0) ?></div>
+            <div class="stat-foot"><?= number_format((int) ($stats['total_units'] ?? 0)) ?> total units recorded</div>
         </div>
 
         <!-- In Stock -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 12px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em;">In Stock</span>
-                <span style="font-size: 18px;">🟢</span>
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">In Stock</span>
+                <div class="stat-icon-wrap icon-success">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
             </div>
-            <div style="font-size: 26px; font-weight: 700; color: #10B981; line-height: 1;">
-                <?= (int) ($stats['in_stock_count'] ?? 0) ?>
-            </div>
-            <div style="font-size: 12px; color: #34D399; margin-top: 8px;">
-                Healthy inventory levels
-            </div>
+            <div class="stat-value text-success"><?= (int) ($stats['in_stock_count'] ?? 0) ?></div>
+            <div class="stat-foot text-success">Healthy inventory levels</div>
         </div>
 
         <!-- Low Stock Alert -->
-        <div style="background: var(--admin-surface); border: 1px solid <?= ($stats['low_stock_count'] ?? 0) > 0 ? 'rgba(245, 158, 11, 0.4)' : 'var(--admin-border)' ?>; border-radius: 12px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 12px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em;">Low Stock Alert</span>
-                <span style="font-size: 18px;">⚠️</span>
+        <div class="stat-card <?= ($stats['low_stock_count'] ?? 0) > 0 ? 'card-warning-active' : '' ?>">
+            <div class="stat-top">
+                <span class="stat-label">Low Stock Alert</span>
+                <div class="stat-icon-wrap icon-warning">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
             </div>
-            <div style="font-size: 26px; font-weight: 700; color: #F59E0B; line-height: 1;">
-                <?= (int) ($stats['low_stock_count'] ?? 0) ?>
-            </div>
-            <div style="font-size: 12px; color: #FBBF24; margin-top: 8px;">
-                At or below alert threshold
-            </div>
+            <div class="stat-value text-warning"><?= (int) ($stats['low_stock_count'] ?? 0) ?></div>
+            <div class="stat-foot text-warning">At or below alert threshold</div>
         </div>
 
         <!-- Out of Stock -->
-        <div style="background: var(--admin-surface); border: 1px solid <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? 'rgba(239, 68, 68, 0.4)' : 'var(--admin-border)' ?>; border-radius: 12px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 12px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em;">Out of Stock</span>
-                <span style="font-size: 18px;">🔴</span>
+        <div class="stat-card <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? 'card-danger-active' : '' ?>">
+            <div class="stat-top">
+                <span class="stat-label">Out of Stock</span>
+                <div class="stat-icon-wrap icon-danger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                </div>
             </div>
-            <div style="font-size: 26px; font-weight: 700; color: #EF4444; line-height: 1;">
-                <?= (int) ($stats['out_of_stock_count'] ?? 0) ?>
-            </div>
-            <div style="font-size: 12px; color: #F87171; margin-top: 8px;">
-                Restock required immediately
-            </div>
+            <div class="stat-value text-danger"><?= (int) ($stats['out_of_stock_count'] ?? 0) ?></div>
+            <div class="stat-foot text-danger">Immediate restock required</div>
         </div>
     </div>
 
-    <!-- Flash Alerts -->
-    <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>✓</span> <?= \App\Core\View::e($flashSuccess) ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
-        </div>
-    <?php endif; ?>
-
-    <!-- Filters Toolbar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/inventory" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 2; min-width: 220px;">
+    <!-- 4. Clean & Minimal Filter Row -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/inventory') ?>" class="filter-form" id="inventory-filter-form" data-no-auto-submit="true">
+            <!-- Search -->
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input 
                     type="text" 
                     name="search" 
-                    value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
+                    id="inv-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>" 
                     placeholder="Search by product name or SKU..." 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    autocomplete="off"
+                    data-no-auto-submit="true"
                 >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <div style="width: 150px;">
-                <select name="status" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Statuses</option>
-                    <option value="in_stock" <?= ($filters['status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
-                    <option value="low_stock" <?= ($filters['status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock</option>
-                    <option value="out_of_stock" <?= ($filters['status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
-                </select>
-            </div>
-            <div style="width: 180px;">
-                <select name="category_id" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Categories</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
-                            <?= \App\Core\View::e($cat->name) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div style="width: 160px;">
-                <select name="sort" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="priority" <?= ($filters['sort'] ?? '') === 'priority' ? 'selected' : '' ?>>Urgency (Low first)</option>
-                    <option value="stock_asc" <?= ($filters['sort'] ?? '') === 'stock_asc' ? 'selected' : '' ?>>Stock: Low to High</option>
-                    <option value="stock_desc" <?= ($filters['sort'] ?? '') === 'stock_desc' ? 'selected' : '' ?>>Stock: High to Low</option>
-                    <option value="name_asc" <?= ($filters['sort'] ?? '') === 'name_asc' ? 'selected' : '' ?>>Product Name (A-Z)</option>
-                    <option value="updated_desc" <?= ($filters['sort'] ?? '') === 'updated_desc' ? 'selected' : '' ?>>Recently Updated</option>
-                </select>
-            </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Filter
-            </button>
-            <?php if (!empty($filters['search']) || !empty($filters['status']) || !empty($filters['category_id']) || ($filters['sort'] ?? 'priority') !== 'priority'): ?>
-                <a href="/admin/inventory" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 6px;">Reset</a>
-            <?php endif; ?>
+
+            <!-- Status Filter -->
+            <select name="status" id="inv-status-select" class="filter-select select-narrow">
+                <option value="">All Statuses</option>
+                <option value="in_stock" <?= ($filters['status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
+                <option value="low_stock" <?= ($filters['status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock</option>
+                <option value="out_of_stock" <?= ($filters['status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
+            </select>
+
+            <!-- Category Filter -->
+            <select name="category_id" id="inv-category-select" class="filter-select">
+                <option value="">All Categories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
+                        <?= View::e($cat->name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <!-- Sort Filter -->
+            <select name="sort" id="inv-sort-select" class="filter-select select-narrow">
+                <option value="priority" <?= ($filters['sort'] ?? '') === 'priority' ? 'selected' : '' ?>>Urgency (Low first)</option>
+                <option value="stock_asc" <?= ($filters['sort'] ?? '') === 'stock_asc' ? 'selected' : '' ?>>Stock: Low to High</option>
+                <option value="stock_desc" <?= ($filters['sort'] ?? '') === 'stock_desc' ? 'selected' : '' ?>>Stock: High to Low</option>
+                <option value="name_asc" <?= ($filters['sort'] ?? '') === 'name_asc' ? 'selected' : '' ?>>Product Name (A-Z)</option>
+                <option value="updated_desc" <?= ($filters['sort'] ?? '') === 'updated_desc' ? 'selected' : '' ?>>Recently Updated</option>
+            </select>
+
+            <a href="<?= url('/admin/inventory') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
-    <!-- Inventory Data Table -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-            <thead>
-                <tr style="background: #0E1117; border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
-                    <th style="padding: 14px 20px;">Product &amp; SKU</th>
-                    <th style="padding: 14px 16px;">Category</th>
-                    <th style="padding: 14px 16px; text-align: center;">Current Stock</th>
-                    <th style="padding: 14px 16px; text-align: center;">Alert Threshold</th>
-                    <th style="padding: 14px 16px; text-align: center;">Status</th>
-                    <th style="padding: 14px 20px; text-align: right;">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($items)): ?>
+    <!-- 5. Inventory Data Table Card -->
+    <div class="table-card" id="inventory-table-container">
+        <div class="table-wrap">
+            <table class="inventory-table">
+                <thead>
                     <tr>
-                        <td colspan="6" style="padding: 48px; text-align: center; color: var(--admin-muted);">
-                            <div style="font-size: 36px; margin-bottom: 8px;">📦</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 4px;">No Inventory Items Found</div>
-                            <div style="font-size: 12px; margin-bottom: 16px;">Create products in the catalog or adjust filter criteria.</div>
-                            <a href="/admin/products/create" style="display: inline-block; background: var(--admin-accent); color: #FFF; padding: 8px 18px; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 600;">+ Add Product</a>
-                        </td>
+                        <th style="padding-left: 20px;">Product &amp; SKU</th>
+                        <th>Category</th>
+                        <th style="text-align: center;">Current Stock</th>
+                        <th style="text-align: center;">Alert Threshold</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="padding-right: 20px; text-align: right;">Action</th>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($items as $item): ?>
-                        <?php
-                            $qty = (int) $item->quantity;
-                            $threshold = (int) ($item->low_stock_threshold ?? 5);
-                            $isOut = $qty <= 0;
-                            $isLow = !$isOut && $qty <= $threshold;
-                            
-                            $statusPill = match ($item->status) {
-                                'out_of_stock' => ['bg' => 'rgba(239, 68, 68, 0.15)', 'color' => '#F87171', 'border' => 'rgba(239, 68, 68, 0.3)', 'label' => 'Out of Stock'],
-                                'low_stock' => ['bg' => 'rgba(245, 158, 11, 0.15)', 'color' => '#FBBF24', 'border' => 'rgba(245, 158, 11, 0.3)', 'label' => 'Low Stock Alert'],
-                                default => ['bg' => 'rgba(16, 185, 129, 0.15)', 'color' => '#34D399', 'border' => 'rgba(16, 185, 129, 0.2)', 'label' => 'In Stock'],
-                            };
-                        ?>
-                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: background 0.1s;" onmouseover="this.style.background='rgba(255, 255, 255, 0.02)'" onmouseout="this.style.background='transparent'">
-                            <!-- Product Name & Thumbnail -->
-                            <td style="padding: 14px 20px;">
-                                <div style="display: flex; align-items: center; gap: 14px;">
-                                    <div style="width: 42px; height: 42px; border-radius: 8px; background: #0E1117; border: 1px solid var(--admin-border); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                        <?php if (!empty($item->product_thumbnail)): ?>
-                                            <img src="<?= \App\Core\View::e($item->product_thumbnail) ?>" alt="" style="width: 100%; height: 100%; object-fit: cover;">
-                                        <?php else: ?>
-                                            <span style="font-size: 18px;">📦</span>
-                                        <?php endif; ?>
+                </thead>
+                <tbody>
+                    <?php if (empty($items)): ?>
+                        <tr>
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                        </svg>
                                     </div>
-                                    <div>
-                                        <div style="font-weight: 600; color: #FFF; font-size: 13px;">
-                                            <a href="/admin/products/<?= $item->product_id ?>/edit" style="color: #FFF; text-decoration: none;" onmouseover="this.style.color='var(--admin-accent)'" onmouseout="this.style.color='#FFF'">
-                                                <?= \App\Core\View::e($item->product_name ?? 'Product #' . $item->product_id) ?>
-                                            </a>
-                                            <?php if (!empty($item->variant_name)): ?>
-                                                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px;">
-                                                    <?= \App\Core\View::e($item->variant_name) ?>
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div style="font-size: 11px; color: var(--admin-muted); font-family: monospace; margin-top: 2px;">
-                                            SKU: <?= \App\Core\View::e($item->sku) ?>
-                                        </div>
-                                    </div>
+                                    <div class="empty-title">No Inventory Items Found</div>
+                                    <div class="empty-subtitle">Try adjusting your search criteria or add new items to your catalog.</div>
+                                    <?php if ($hasActiveFilters): ?>
+                                        <button type="button" class="btn-clear-empty" id="btn-clear-filters-empty">Clear Active Filters</button>
+                                    <?php else: ?>
+                                        <a href="<?= url('/admin/products/create') ?>" class="btn-create" style="margin-top: 10px; display: inline-flex;">+ Add Product</a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
-
-                            <!-- Category -->
-                            <td style="padding: 14px 16px; color: var(--admin-muted); font-size: 12px;">
-                                <?= \App\Core\View::e($item->category_name ?? '—') ?>
-                            </td>
-
-                            <!-- Current Stock Units -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <span style="font-size: 16px; font-weight: 700; color: <?= $isOut ? '#EF4444' : ($isLow ? '#F59E0B' : '#FFF') ?>;">
-                                    <?= $qty ?>
-                                </span>
-                                <span style="font-size: 11px; color: var(--admin-muted); margin-left: 2px;">units</span>
-                            </td>
-
-                            <!-- Alert Threshold -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <button 
-                                    type="button" 
-                                    onclick="openThresholdModal(<?= (int) $item->product_id ?>, '<?= \App\Core\View::e(addslashes($item->product_name ?? '')) ?>', <?= $threshold ?>, <?= $item->variant_id ? (int)$item->variant_id : 'null' ?>)"
-                                    style="background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;"
-                                    title="Click to change threshold"
-                                >
-                                    &le; <?= $threshold ?> units ✏️
-                                </button>
-                            </td>
-
-                            <!-- Status Pill -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <span style="background: <?= $statusPill['bg'] ?>; color: <?= $statusPill['color'] ?>; border: 1px solid <?= $statusPill['border'] ?>; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 9999px;">
-                                    <?= $statusPill['label'] ?>
-                                </span>
-                            </td>
-
-                            <!-- Action -->
-                            <td style="padding: 14px 20px; text-align: right;">
-                                <button 
-                                    type="button"
-                                    onclick="openAdjustModal(<?= (int) $item->product_id ?>, '<?= \App\Core\View::e(addslashes($item->product_name ?? '')) ?>', '<?= \App\Core\View::e(addslashes($item->sku)) ?>', <?= $qty ?>, <?= $item->variant_id ? (int)$item->variant_id : 'null' ?>)"
-                                    style="background: var(--admin-accent); color: #FFF; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s;"
-                                    onmouseover="this.style.background='var(--admin-accent-hover)'"
-                                    onmouseout="this.style.background='var(--admin-accent)'"
-                                >
-                                    <span>⚡</span> Adjust Stock
-                                </button>
-                            </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    <?php else: ?>
+                        <?php foreach ($items as $item): ?>
+                            <?php
+                                $qty = (int) $item->quantity;
+                                $threshold = (int) ($item->low_stock_threshold ?? 5);
+                                $isOut = $qty <= 0;
+                                $isLow = !$isOut && $qty <= $threshold;
+                                
+                                $statusClass = match ($item->status) {
+                                    'out_of_stock' => 'pill-out',
+                                    'low_stock' => 'pill-low',
+                                    default => 'pill-ok',
+                                };
+                                $statusLabel = match ($item->status) {
+                                    'out_of_stock' => 'Out of Stock',
+                                    'low_stock' => 'Low Stock',
+                                    default => 'In Stock',
+                                };
+                            ?>
+                            <tr class="table-row">
+                                <!-- Product & Thumbnail -->
+                                <td style="padding-left: 20px;">
+                                    <div class="product-col">
+                                        <div class="thumb-container">
+                                            <?php if (!empty($item->product_thumbnail)): ?>
+                                                <img src="<?= View::e($item->product_thumbnail) ?>" alt="" class="thumb-img" onerror="this.src='/assets/images/placeholder.svg';">
+                                            <?php else: ?>
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                                </svg>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="product-details">
+                                            <div class="product-title-row">
+                                                <a href="<?= url('/admin/products/' . $item->product_id . '/edit') ?>" class="product-name" data-tooltip="Edit product in catalog">
+                                                    <?= View::e($item->product_name ?? 'Product #' . $item->product_id) ?>
+                                                </a>
+                                                <?php if (!empty($item->variant_name)): ?>
+                                                    <span class="variant-pill">
+                                                        <?= View::e($item->variant_name) ?>
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="product-sku">
+                                                <span>SKU:</span> <code><?= View::e($item->sku) ?></code>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Category -->
+                                <td>
+                                    <span class="cat-label"><?= View::e($item->category_name ?? '—') ?></span>
+                                </td>
+
+                                <!-- Current Stock Units -->
+                                <td style="text-align: center;">
+                                    <div class="stock-cell">
+                                        <span class="stock-qty <?= $isOut ? 'qty-out' : ($isLow ? 'qty-low' : 'qty-ok') ?>">
+                                            <?= $qty ?>
+                                        </span>
+                                        <span class="stock-unit">units</span>
+                                    </div>
+                                </td>
+
+                                <!-- Alert Threshold -->
+                                <td style="text-align: center;">
+                                    <button 
+                                        type="button" 
+                                        class="btn-threshold-pill"
+                                        onclick="openThresholdModal(<?= (int) $item->product_id ?>, '<?= View::e(addslashes($item->product_name ?? '')) ?>', <?= $threshold ?>, <?= $item->variant_id ? (int)$item->variant_id : 'null' ?>)"
+                                        data-tooltip="Edit alert threshold"
+                                    >
+                                        <span>&le; <?= $threshold ?> units</span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                    </button>
+                                </td>
+
+                                <!-- Status Pill -->
+                                <td style="text-align: center;">
+                                    <span class="status-pill <?= $statusClass ?>">
+                                        <span class="status-dot"></span>
+                                        <span><?= $statusLabel ?></span>
+                                    </span>
+                                </td>
+
+                                <!-- Action -->
+                                <td style="padding-right: 20px; text-align: right;">
+                                    <button 
+                                        type="button"
+                                        class="btn-adjust"
+                                        onclick="openAdjustModal(<?= (int) $item->product_id ?>, '<?= View::e(addslashes($item->product_name ?? '')) ?>', '<?= View::e(addslashes($item->sku)) ?>', <?= $qty ?>, <?= $item->variant_id ? (int)$item->variant_id : 'null' ?>)"
+                                        data-tooltip="Adjust Stock"
+                                    >
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="4" y1="21" x2="4" y2="14"></line>
+                                            <line x1="4" y1="10" x2="4" y2="3"></line>
+                                            <line x1="12" y1="21" x2="12" y2="12"></line>
+                                            <line x1="12" y1="8" x2="12" y2="3"></line>
+                                            <line x1="20" y1="21" x2="20" y2="16"></line>
+                                            <line x1="20" y1="12" x2="20" y2="3"></line>
+                                            <line x1="1" y1="14" x2="7" y2="14"></line>
+                                            <line x1="9" y1="8" x2="15" y2="8"></line>
+                                            <line x1="17" y1="16" x2="23" y2="16"></line>
+                                        </svg>
+                                        <span>Adjust Stock</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 6. Clean Pagination -->
+        <?php if (!empty($items) && ($totalPages ?? 1) > 1): ?>
+            <div class="pagination-footer">
+                <div class="pagination-text">
+                    Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?> (<?= (int) $total ?> items)
+                </div>
+                <div class="pagination-links">
+                    <?php 
+                        $queryArgs = $filters;
+                        unset($queryArgs['page']);
+                        $queryString = http_build_query(array_filter($queryArgs));
+                        $basePageUrl = url('/admin/inventory') . '?' . ($queryString ? $queryString . '&' : '');
+                    ?>
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage - 1 ?>" class="pg-link" data-ajax-page="true">&laquo; Prev</a>
+                    <?php endif; ?>
+
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <?php if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
+                            <a href="<?= $basePageUrl ?>page=<?= $p ?>" class="pg-num <?= $p == $currentPage ? 'pg-active' : '' ?>" data-ajax-page="true">
+                                <?= $p ?>
+                            </a>
+                        <?php elseif (abs($p - $currentPage) == 3): ?>
+                            <span class="pg-dots">...</span>
+                        <?php endif; ?>
+                    <?php endfor; ?>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage + 1 ?>" class="pg-link" data-ajax-page="true">Next &raquo;</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
-    <!-- Pagination -->
-    <?php if (($totalPages ?? 1) > 1): ?>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <div style="font-size: 12px; color: var(--admin-muted);">
-                Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?>
-            </div>
-            <div style="display: flex; gap: 6px;">
-                <?php if ($currentPage > 1): ?>
-                    <a href="?page=<?= $currentPage - 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&status=<?= urlencode($filters['status'] ?? '') ?>&category_id=<?= urlencode((string)($filters['category_id'] ?? '')) ?>&sort=<?= urlencode($filters['sort'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        &laquo; Previous
-                    </a>
-                <?php endif; ?>
-                <?php if ($currentPage < $totalPages): ?>
-                    <a href="?page=<?= $currentPage + 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&status=<?= urlencode($filters['status'] ?? '') ?>&category_id=<?= urlencode((string)($filters['category_id'] ?? '')) ?>&sort=<?= urlencode($filters['sort'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        Next &raquo;
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
 </div>
 
-<!-- Stock Adjustment Modal (PRD Section 89) -->
-<div id="adjust-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 14px; width: 100%; max-width: 480px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);">
-        <div style="padding: 20px 24px; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: center;">
+<!-- Stock Adjustment Modal -->
+<div id="adjust-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog">
+        <!-- Header -->
+        <div class="modal-header">
             <div>
-                <h3 style="font-size: 16px; font-weight: 700; color: #FFF; margin: 0;">Stock Adjustment</h3>
-                <div id="modal-sku" style="font-size: 11px; color: var(--admin-muted); font-family: monospace; margin-top: 2px;"></div>
+                <h3 class="modal-title">Adjust Warehouse Stock</h3>
+                <div id="modal-sku" class="modal-sku-tag"></div>
             </div>
-            <button type="button" onclick="closeAdjustModal()" style="background: none; border: none; color: var(--admin-muted); font-size: 18px; cursor: pointer;">✕</button>
+            <button type="button" class="btn-modal-close" onclick="closeAdjustModal()" aria-label="Close modal">&times;</button>
         </div>
 
-        <form id="adjust-form" method="POST" action="" style="padding: 24px;">
+        <!-- Form -->
+        <form id="adjust-form" method="POST" action="">
             <?= csrf_field() ?>
             <input type="hidden" id="modal-variant-id" name="variant_id" value="">
 
-            <div style="margin-bottom: 18px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-size: 11px; color: var(--admin-muted); text-transform: uppercase;">Product</div>
-                    <div id="modal-prod-name" style="font-size: 13px; font-weight: 600; color: #FFF; margin-top: 2px;"></div>
+            <div class="modal-body">
+                <!-- Product Overview Strip -->
+                <div class="modal-product-strip">
+                    <div>
+                        <div class="strip-label">Target Item</div>
+                        <div id="modal-prod-name" class="strip-value"></div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="strip-label">Current Stock</div>
+                        <div class="strip-count"><span id="modal-curr-stock">0</span> <span style="font-size: 11px; font-weight: normal; color: #64748B;">units</span></div>
+                    </div>
                 </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 11px; color: var(--admin-muted); text-transform: uppercase;">Current Stock</div>
-                    <div id="modal-curr-stock" style="font-size: 18px; font-weight: 700; color: #60A5FA; margin-top: 2px;">0</div>
+
+                <!-- Operation Type Segmented Cards -->
+                <div class="modal-field">
+                    <label class="modal-label">Adjustment Operation</label>
+                    <div class="op-grid">
+                        <label class="op-card">
+                            <input type="radio" name="adjustment_type" value="add" checked onchange="updatePreview()">
+                            <div class="op-content op-add">
+                                <span class="op-title">+ Add Stock</span>
+                                <span class="op-desc">Inbound / Restock</span>
+                            </div>
+                        </label>
+
+                        <label class="op-card">
+                            <input type="radio" name="adjustment_type" value="subtract" onchange="updatePreview()">
+                            <div class="op-content op-sub">
+                                <span class="op-title">- Remove</span>
+                                <span class="op-desc">Damage / Loss</span>
+                            </div>
+                        </label>
+
+                        <label class="op-card">
+                            <input type="radio" name="adjustment_type" value="set" onchange="updatePreview()">
+                            <div class="op-content op-set">
+                                <span class="op-title">= Set Exact</span>
+                                <span class="op-desc">Physical Recount</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Quantity Amount -->
+                <div class="modal-field">
+                    <label class="modal-label" for="modal-amount">Quantity / Units <span style="color: #EF4444;">*</span></label>
+                    <input 
+                        type="number" 
+                        min="0" 
+                        id="modal-amount" 
+                        name="amount" 
+                        value="10" 
+                        required 
+                        oninput="updatePreview()"
+                        class="modal-input modal-input-lg"
+                    >
+                </div>
+
+                <!-- Adjustment Reason -->
+                <div class="modal-field">
+                    <label class="modal-label" for="modal-reason">Adjustment Reason <span style="color: #EF4444;">*</span></label>
+                    <select 
+                        id="reason-presets" 
+                        class="modal-select"
+                        onchange="if(this.value !== 'other') document.getElementById('modal-reason').value = this.value;"
+                    >
+                        <option value="Supplier Shipment / Restock">Supplier Shipment / Restock</option>
+                        <option value="Physical Warehouse Inventory Audit">Physical Warehouse Inventory Audit</option>
+                        <option value="Damaged / Defective Stock Written Off">Damaged / Defective Stock Written Off</option>
+                        <option value="Customer Return Stocked In">Customer Return Stocked In</option>
+                        <option value="Display / Demonstration Unit Allocated">Display / Demonstration Unit Allocated</option>
+                        <option value="other">Custom Reason...</option>
+                    </select>
+                    <input 
+                        type="text" 
+                        id="modal-reason" 
+                        name="reason" 
+                        value="Supplier Shipment / Restock" 
+                        placeholder="Enter adjustment note or purchase order reference..." 
+                        required 
+                        class="modal-input"
+                        style="margin-top: 8px;"
+                    >
+                </div>
+
+                <!-- Live Projected Stock Preview -->
+                <div class="preview-strip">
+                    <span class="preview-label">Projected Stock Level:</span>
+                    <span id="modal-projected" class="preview-value">0 &rarr; 10 units</span>
                 </div>
             </div>
 
-            <!-- Operation Type Selector -->
-            <div style="margin-bottom: 18px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 8px;">
-                    Adjustment Operation
-                </label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-                    <label style="display: flex; flex-direction: column; align-items: center; padding: 10px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; cursor: pointer; text-align: center;">
-                        <input type="radio" name="adjustment_type" value="add" checked onchange="updatePreview()" style="margin-bottom: 4px; accent-color: var(--admin-accent);">
-                        <span style="font-size: 12px; font-weight: 600; color: #10B981;">+ Add Stock</span>
-                        <span style="font-size: 10px; color: var(--admin-muted);">Restock / Inbound</span>
-                    </label>
-
-                    <label style="display: flex; flex-direction: column; align-items: center; padding: 10px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; cursor: pointer; text-align: center;">
-                        <input type="radio" name="adjustment_type" value="subtract" onchange="updatePreview()" style="margin-bottom: 4px; accent-color: var(--admin-accent);">
-                        <span style="font-size: 12px; font-weight: 600; color: #EF4444;">- Remove</span>
-                        <span style="font-size: 10px; color: var(--admin-muted);">Damage / Loss</span>
-                    </label>
-
-                    <label style="display: flex; flex-direction: column; align-items: center; padding: 10px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; cursor: pointer; text-align: center;">
-                        <input type="radio" name="adjustment_type" value="set" onchange="updatePreview()" style="margin-bottom: 4px; accent-color: var(--admin-accent);">
-                        <span style="font-size: 12px; font-weight: 600; color: #60A5FA;">= Set Exact</span>
-                        <span style="font-size: 10px; color: var(--admin-muted);">Physical Recount</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Amount Input -->
-            <div style="margin-bottom: 18px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                    Quantity / Amount <span style="color: #EF4444;">*</span>
-                </label>
-                <input 
-                    type="number" 
-                    min="0" 
-                    id="modal-amount" 
-                    name="amount" 
-                    value="10" 
-                    required 
-                    oninput="updatePreview()"
-                    style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 15px; font-weight: 700;"
-                >
-            </div>
-
-            <!-- Reason Selector & Input -->
-            <div style="margin-bottom: 22px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                    Adjustment Reason <span style="color: #EF4444;">*</span>
-                </label>
-                <select 
-                    id="reason-presets" 
-                    onchange="if(this.value !== 'other') document.getElementById('modal-reason').value = this.value;" 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; margin-bottom: 8px;"
-                >
-                    <option value="Supplier Shipment / Restock">Supplier Shipment / Restock</option>
-                    <option value="Physical Warehouse Inventory Audit">Physical Warehouse Inventory Audit</option>
-                    <option value="Damaged / Defective Stock Written Off">Damaged / Defective Stock Written Off</option>
-                    <option value="Customer Return Stocked In">Customer Return Stocked In</option>
-                    <option value="Retail Store Display Unit Allocated">Retail Store Display Unit Allocated</option>
-                    <option value="other">Custom Reason...</option>
-                </select>
-                <input 
-                    type="text" 
-                    id="modal-reason" 
-                    name="reason" 
-                    value="Supplier Shipment / Restock" 
-                    placeholder="Enter specific adjustment details..." 
-                    required 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                >
-            </div>
-
-            <!-- Preview Card -->
-            <div style="background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 12px; color: var(--admin-muted);">Projected Stock:</span>
-                <span id="modal-projected" style="font-size: 14px; font-weight: 700; color: #10B981;">0 &rarr; 10 units</span>
-            </div>
-
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                <button type="button" onclick="closeAdjustModal()" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;">
-                    Cancel
-                </button>
-                <button type="submit" style="background: var(--admin-accent); color: #FFF; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
-                    Confirm &amp; Log Adjustment
-                </button>
+            <!-- Footer Actions -->
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeAdjustModal()">Cancel</button>
+                <button type="submit" class="btn-modal-submit">Confirm &amp; Log Adjustment</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- Threshold Edit Modal -->
-<div id="threshold-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 14px; width: 100%; max-width: 400px; overflow: hidden;">
-        <div style="padding: 18px 20px; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin: 0;">Alert Threshold</h3>
-            <button type="button" onclick="closeThresholdModal()" style="background: none; border: none; color: var(--admin-muted); font-size: 16px; cursor: pointer;">✕</button>
+<div id="threshold-modal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+            <div>
+                <h3 class="modal-title">Low Stock Threshold</h3>
+                <div id="thresh-prod-name" class="modal-sku-tag"></div>
+            </div>
+            <button type="button" class="btn-modal-close" onclick="closeThresholdModal()" aria-label="Close modal">&times;</button>
         </div>
-        <form id="threshold-form" method="POST" action="" style="padding: 20px;">
+
+        <form id="threshold-form" method="POST" action="">
             <?= csrf_field() ?>
             <input type="hidden" id="thresh-variant-id" name="variant_id" value="">
-            <div style="font-size: 12px; color: var(--admin-muted); margin-bottom: 12px;" id="thresh-prod-name"></div>
 
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                    Low Stock Threshold (Units)
-                </label>
-                <input 
-                    type="number" 
-                    min="1" 
-                    id="thresh-input" 
-                    name="threshold" 
-                    required 
-                    style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
-                >
-                <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
-                    The system will display a warning badge when stock reaches or falls below this number.
-                </span>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label class="modal-label" for="thresh-input">Alert Trigger Units <span style="color: #EF4444;">*</span></label>
+                    <input 
+                        type="number" 
+                        min="1" 
+                        id="thresh-input" 
+                        name="threshold" 
+                        required 
+                        class="modal-input modal-input-lg"
+                    >
+                    <span class="modal-hint">
+                        When available warehouse stock drops to or below this number, the item triggers a Low Stock alert badge.
+                    </span>
+                </div>
             </div>
 
-            <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                <button type="button" onclick="closeThresholdModal()" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">Cancel</button>
-                <button type="submit" style="background: var(--admin-accent); color: #FFF; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Save Threshold</button>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeThresholdModal()">Cancel</button>
+                <button type="submit" class="btn-modal-submit">Save Threshold</button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- CSS (Minimal, Clean, Professional) -->
+<style>
+.inventory-page {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 4px 0 32px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Header */
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.count-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 9999px;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.btn-secondary:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+
+/* Alerts */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+.alert-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+.alert-error {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+/* KPI Summary Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.card-warning-active {
+    border-color: #FDE68A;
+    background: #FFFDF5;
+}
+.card-danger-active {
+    border-color: #FECACA;
+    background: #FFFAF9;
+}
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.stat-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-neutral { background: #F1F5F9; color: #475569; }
+.icon-success { background: #ECFDF5; color: #059669; }
+.icon-warning { background: #FFFBEB; color: #D97706; }
+.icon-danger  { background: #FEF2F2; color: #DC2626; }
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+.text-success { color: #059669; }
+.text-warning { color: #D97706; }
+.text-danger  { color: #DC2626; }
+
+.stat-foot {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 6px;
+}
+
+/* Filters Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 220px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: liveSpin 0.6s linear infinite;
+}
+@keyframes liveSpin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    flex: 1;
+    min-width: 130px;
+    padding: 7.5px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.filter-select:focus {
+    border-color: #2563EB;
+}
+.select-narrow {
+    min-width: 120px;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 6px 4px;
+}
+.btn-reset:hover {
+    color: #0F172A;
+    text-decoration: underline;
+}
+
+/* Data Table */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+}
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+.inventory-table thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.inventory-table th {
+    padding: 12px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+.inventory-table tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.12s ease;
+}
+.inventory-table tbody tr:hover {
+    background: #F8FAFC;
+}
+.inventory-table tbody tr:last-child {
+    border-bottom: none;
+}
+.inventory-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+
+/* Product Column */
+.product-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.thumb-container {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.product-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.product-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.product-name {
+    font-weight: 600;
+    color: #0F172A;
+    font-size: 13.5px;
+    text-decoration: none;
+    line-height: 1.3;
+    transition: color 0.15s;
+}
+.product-name:hover {
+    color: #2563EB;
+}
+.variant-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+.product-sku {
+    font-size: 11px;
+    color: #64748B;
+}
+.product-sku code {
+    font-family: monospace;
+    color: #475569;
+}
+.cat-label {
+    color: #64748B;
+    font-size: 12.5px;
+}
+
+/* Stock Cell */
+.stock-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 3px;
+}
+.stock-qty {
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+}
+.stock-unit {
+    font-size: 11px;
+    color: #64748B;
+}
+.qty-ok { color: #0F172A; }
+.qty-low { color: #D97706; }
+.qty-out { color: #DC2626; }
+
+/* Threshold Button Pill */
+.btn-threshold-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-threshold-pill:hover {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #2563EB;
+}
+
+/* Status Pill */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2.5px 9px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.pill-ok {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+.pill-ok .status-dot { background: #10B981; }
+
+.pill-low {
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+}
+.pill-low .status-dot { background: #F59E0B; }
+
+.pill-out {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+.pill-out .status-dot { background: #EF4444; }
+
+/* Action Button */
+.btn-adjust {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #2563EB;
+    color: #FFFFFF;
+    border: none;
+    padding: 6.5px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.btn-adjust:hover {
+    background: #1D4ED8;
+}
+
+/* Empty State */
+.empty-state-cell {
+    padding: 48px 20px;
+    text-align: center;
+}
+.empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 320px;
+    margin: 0 auto;
+}
+.empty-icon-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.empty-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.empty-subtitle {
+    font-size: 12.5px;
+    color: #64748B;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+.btn-clear-empty {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-clear-empty:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+}
+
+/* Pagination */
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.pagination-text {
+    font-size: 12.5px;
+    color: #64748B;
+}
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.pg-link, .pg-num {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    transition: all 0.12s ease;
+}
+.pg-link:hover, .pg-num:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+.pg-active {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+}
+.pg-dots {
+    padding: 0 4px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+/* Modal Dialogs */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.modal-dialog {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.modal-dialog-sm {
+    max-width: 400px;
+}
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+}
+.modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+.modal-sku-tag {
+    font-size: 11px;
+    color: #64748B;
+    font-family: monospace;
+    margin-top: 2px;
+}
+.btn-modal-close {
+    background: none;
+    border: none;
+    color: #94A3B8;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px;
+    transition: color 0.15s;
+}
+.btn-modal-close:hover {
+    color: #0F172A;
+}
+.modal-body {
+    padding: 20px;
+}
+.modal-product-strip {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.strip-label {
+    font-size: 10.5px;
+    color: #64748B;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+.strip-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-top: 1px;
+}
+.strip-count {
+    font-size: 16px;
+    font-weight: 800;
+    color: #2563EB;
+}
+.modal-field {
+    margin-bottom: 16px;
+}
+.modal-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+.modal-hint {
+    font-size: 11.5px;
+    color: #64748B;
+    margin-top: 5px;
+    display: block;
+    line-height: 1.4;
+}
+.modal-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+}
+.modal-input:focus {
+    border-color: #2563EB;
+}
+.modal-input-lg {
+    font-size: 16px;
+    font-weight: 700;
+    padding: 9px 12px;
+}
+.modal-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+.modal-select:focus {
+    border-color: #2563EB;
+}
+
+/* Operation Grid */
+.op-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.op-card {
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+}
+.op-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.op-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 8px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+    transition: all 0.15s ease;
+}
+.op-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+.op-desc {
+    font-size: 10px;
+    color: #64748B;
+}
+.op-card input[type="radio"]:checked + .op-add {
+    background: #ECFDF5;
+    border-color: #10B981;
+    color: #065F46;
+}
+.op-card input[type="radio"]:checked + .op-add .op-desc { color: #059669; }
+
+.op-card input[type="radio"]:checked + .op-sub {
+    background: #FEF2F2;
+    border-color: #EF4444;
+    color: #991B1B;
+}
+.op-card input[type="radio"]:checked + .op-sub .op-desc { color: #DC2626; }
+
+.op-card input[type="radio"]:checked + .op-set {
+    background: #EFF6FF;
+    border-color: #3B82F6;
+    color: #1E40AF;
+}
+.op-card input[type="radio"]:checked + .op-set .op-desc { color: #2563EB; }
+
+/* Preview Strip */
+.preview-strip {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.preview-label {
+    font-size: 12px;
+    color: #64748B;
+    font-weight: 500;
+}
+.preview-value {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+/* Modal Footer */
+.modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.btn-modal-cancel {
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-modal-cancel:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+.btn-modal-submit {
+    padding: 8px 16px;
+    background: #2563EB;
+    border: none;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.btn-modal-submit:hover {
+    background: #1D4ED8;
+}
+</style>
+
 <script>
-    let currentStockForModal = 0;
+let currentStockForModal = 0;
 
-    function openAdjustModal(productId, prodName, sku, currentStock, variantId) {
-        currentStockForModal = currentStock;
-        document.getElementById('modal-prod-name').innerText = prodName;
-        document.getElementById('modal-sku').innerText = 'SKU: ' + sku;
-        document.getElementById('modal-curr-stock').innerText = currentStock;
-        document.getElementById('modal-variant-id').value = variantId || '';
-        document.getElementById('modal-amount').value = 10;
-        document.getElementById('adjust-form').action = '/admin/inventory/' + productId + '/adjust';
-        
-        updatePreview();
-        const modal = document.getElementById('adjust-modal');
-        modal.style.display = 'flex';
+function openAdjustModal(productId, prodName, sku, currentStock, variantId) {
+    currentStockForModal = currentStock;
+    document.getElementById('modal-prod-name').innerText = prodName;
+    document.getElementById('modal-sku').innerText = 'SKU: ' + sku;
+    document.getElementById('modal-curr-stock').innerText = currentStock;
+    document.getElementById('modal-variant-id').value = variantId || '';
+    document.getElementById('modal-amount').value = 10;
+    document.getElementById('adjust-form').action = '/admin/inventory/' + productId + '/adjust';
+    
+    // Default radio back to 'add'
+    const addRadio = document.querySelector('input[name="adjustment_type"][value="add"]');
+    if (addRadio) addRadio.checked = true;
+
+    updatePreview();
+    const modal = document.getElementById('adjust-modal');
+    modal.style.display = 'flex';
+}
+
+function closeAdjustModal() {
+    document.getElementById('adjust-modal').style.display = 'none';
+}
+
+function updatePreview() {
+    const amount = parseInt(document.getElementById('modal-amount').value) || 0;
+    const op = document.querySelector('input[name="adjustment_type"]:checked')?.value || 'add';
+    const projEl = document.getElementById('modal-projected');
+
+    let newStock = currentStockForModal;
+    let color = '#059669';
+
+    if (op === 'add') {
+        newStock = currentStockForModal + amount;
+        color = '#059669';
+    } else if (op === 'subtract') {
+        newStock = Math.max(0, currentStockForModal - amount);
+        color = newStock <= 0 ? '#DC2626' : '#D97706';
+    } else if (op === 'set') {
+        newStock = amount;
+        color = '#2563EB';
     }
 
-    function closeAdjustModal() {
-        document.getElementById('adjust-modal').style.display = 'none';
+    projEl.style.color = color;
+    projEl.innerText = currentStockForModal + ' → ' + newStock + ' units';
+}
+
+function openThresholdModal(productId, prodName, threshold, variantId) {
+    document.getElementById('thresh-prod-name').innerText = prodName;
+    document.getElementById('thresh-input').value = threshold;
+    document.getElementById('thresh-variant-id').value = variantId || '';
+    document.getElementById('threshold-form').action = '/admin/inventory/' + productId + '/threshold';
+    document.getElementById('threshold-modal').style.display = 'flex';
+}
+
+function closeThresholdModal() {
+    document.getElementById('threshold-modal').style.display = 'none';
+}
+
+// Close modals on escape key or backdrop click
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAdjustModal();
+        closeThresholdModal();
+    }
+});
+
+['adjust-modal', 'threshold-modal'].forEach(function(modalId) {
+    const el = document.getElementById(modalId);
+    if (el) {
+        el.addEventListener('click', function(e) {
+            if (e.target === el) {
+                el.style.display = 'none';
+            }
+        });
+    }
+});
+
+// Live AJAX Filtering and Search (Matching Products Catalog Engine)
+(function() {
+    var form = document.getElementById('inventory-filter-form');
+    var input = document.getElementById('inv-search-input');
+    var clearBtn = document.getElementById('search-clear-btn');
+    var resetBtn = document.getElementById('btn-reset-filters');
+    var liveIndicator = document.getElementById('search-live-indicator');
+    var tableContainer = document.getElementById('inventory-table-container');
+    var countPill = document.querySelector('.count-pill');
+    var statsGrid = document.querySelector('.stats-grid');
+
+    if (!form || !tableContainer) return;
+
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    function updateClearButton() {
+        if (!clearBtn || !input) return;
+        clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
     }
 
-    function updatePreview() {
-        const amount = parseInt(document.getElementById('modal-amount').value) || 0;
-        const op = document.querySelector('input[name="adjustment_type"]:checked').value;
-        const projEl = document.getElementById('modal-projected');
-
-        let newStock = currentStockForModal;
-        if (op === 'add') {
-            newStock = currentStockForModal + amount;
-            projEl.style.color = '#10B981';
-        } else if (op === 'subtract') {
-            newStock = Math.max(0, currentStockForModal - amount);
-            projEl.style.color = '#EF4444';
-        } else if (op === 'set') {
-            newStock = amount;
-            projEl.style.color = '#60A5FA';
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(form));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
         }
 
-        projEl.innerText = currentStockForModal + ' → ' + newStock + ' units';
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            var newTable = doc.getElementById('inventory-table-container') || doc.querySelector('.table-card');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Units Count Pill
+            var newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Stats Grid
+            var newStats = doc.querySelector('.stats-grid');
+            if (newStats && statsGrid) {
+                statsGrid.innerHTML = newStats.innerHTML;
+            }
+
+            // 4. Update Reset button visibility
+            var hasFilters = false;
+            var formData = new FormData(form);
+            for (var val of formData.values()) {
+                if (val && val.trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 5. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') {
+                console.error('Filter error:', err);
+            }
+        })
+        .finally(function() {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
     }
 
-    function openThresholdModal(productId, prodName, threshold, variantId) {
-        document.getElementById('thresh-prod-name').innerText = prodName;
-        document.getElementById('thresh-input').value = threshold;
-        document.getElementById('thresh-variant-id').value = variantId || '';
-        document.getElementById('threshold-form').action = '/admin/inventory/' + productId + '/threshold';
-        document.getElementById('threshold-modal').style.display = 'flex';
+    // Input listener with debounce (typing never reloads the page, cursor never lost)
+    if (input) {
+        input.addEventListener('input', function() {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performLiveFilter();
+            }, 280);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
     }
 
-    function closeThresholdModal() {
-        document.getElementById('threshold-modal').style.display = 'none';
+    // Dropdown filters (Status, Category, Sort)
+    var selects = form.querySelectorAll('select');
+    selects.forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    });
+
+    // Clear search button
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (input) {
+                input.value = '';
+                input.focus();
+                updateClearButton();
+                performLiveFilter();
+            }
+        });
     }
+
+    // Reset all filters button
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            form.reset();
+            if (input) input.value = '';
+            selects.forEach(function(s) { s.selectedIndex = 0; });
+            updateClearButton();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept clicks inside table (pagination links & empty state clear filter button)
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var link = e.target.closest('a.pg-link, a.pg-num, #btn-clear-filters-empty');
+            if (link) {
+                e.preventDefault();
+                if (link.id === 'btn-clear-filters-empty') {
+                    form.reset();
+                    if (input) input.value = '';
+                    selects.forEach(function(s) { s.selectedIndex = 0; });
+                    updateClearButton();
+                    performLiveFilter(window.location.pathname);
+                } else if (link.href) {
+                    performLiveFilter(link.href);
+                }
+            }
+        });
+    }
+})();
 </script>

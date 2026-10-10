@@ -1,9 +1,9 @@
 <?php
     /**
-     * Customer Dashboard View (PRD Section 64 & 66 & Worklog Step 28)
+     * Customer Dashboard Overview (Specification Section 5 & 6)
      * 
      * @var object|array $user
-     * @var array $stats ['total_orders' => int, 'pending_orders' => int, 'delivered_orders' => int, 'wishlist_count' => int, 'total_spent' => float]
+     * @var array $stats ['total_orders' => int, 'pending_orders' => int, 'processing_orders' => int, 'delivered_orders' => int, 'wishlist_count' => int, 'total_spent' => float]
      * @var array $recentOrders
      * @var int $wishlistCount
      * @var string $activeTab
@@ -13,13 +13,21 @@
     use App\Core\View;
 
     $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
-    $firstName = explode(' ', trim($userName))[0] ?: 'Customer';
+
+    // Time-of-day greeting (Section 5)
+    $hour = (int) date('H');
+    if ($hour < 12) {
+        $greetingTime = 'Good Morning';
+    } elseif ($hour < 18) {
+        $greetingTime = 'Good Afternoon';
+    } else {
+        $greetingTime = 'Good Evening';
+    }
 
     $totalOrders = (int) ($stats['total_orders'] ?? 0);
-    $pendingOrders = (int) ($stats['pending_orders'] ?? 0);
+    $processingOrders = (int) ($stats['processing_orders'] ?? $stats['pending_orders'] ?? 0);
     $deliveredOrders = (int) ($stats['delivered_orders'] ?? 0);
     $wlCount = (int) ($stats['wishlist_count'] ?? $wishlistCount ?? 0);
-    $totalSpent = (float) ($stats['total_spent'] ?? 0.0);
 ?>
 
 <div class="account-page-container">
@@ -42,36 +50,36 @@
 
         <div class="account-layout-grid">
 
-            <!-- Sidebar Partial (PRD Section 65) -->
+            <!-- Sidebar Partial (PRD Section 4) -->
             <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
-            <!-- Main Dashboard Area (PRD Section 64 & 66) -->
+            <!-- Main Dashboard Area (Section 5 & 6) -->
             <main class="account-main-content">
                 
-                <!-- Welcome Banner Card -->
+                <!-- Welcome Banner Card (Section 5) -->
                 <section class="account-welcome-banner">
                     <div class="welcome-banner-text">
-                        <span class="welcome-subtitle">Overview & Account Activity</span>
-                        <h1 class="welcome-title">Welcome back, <?= View::e($userName) ?></h1>
-                        <p class="welcome-desc">Monitor your recent orders, manage shipments, track wishlist items, and update your personal settings.</p>
+                        <span class="welcome-subtitle">Account Overview</span>
+                        <h1 class="welcome-title"><?= $greetingTime ?>, <?= View::e($userName) ?> 👋</h1>
+                        <p class="welcome-desc">Here's what's happening with your account today.</p>
                     </div>
                     <div class="welcome-banner-cta">
-                        <a href="/shop" class="btn btn-primary btn-sm">
+                        <a href="<?= url('/products') ?>" class="btn btn-primary btn-sm">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="9" cy="21" r="1"/>
                                 <circle cx="20" cy="21" r="1"/>
                                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
                             </svg>
-                            <span>Shop Tech Deals</span>
+                            <span>Explore Tech</span>
                         </a>
                     </div>
                 </section>
 
-                <!-- 4 Summary Statistics Cards (PRD Section 66 & Worklog Step 28) -->
-                <section class="account-stats-grid" aria-label="Order & Account Statistics">
+                <!-- 4 Summary Clickable Cards (Section 5) -->
+                <section class="account-stats-grid" aria-label="Account Summary">
                     
-                    <!-- Card 1: Total Orders -->
-                    <div class="account-stat-card card-stat-orders" id="stat-total-orders">
+                    <!-- Card 1: Total Orders -> My Orders (All) -->
+                    <a href="<?= url('/account/orders') ?>" class="account-stat-card card-stat-orders" id="stat-total-orders">
                         <div class="stat-card-header">
                             <span class="stat-label">Total Orders</span>
                             <div class="stat-icon-wrap stat-icon-blue">
@@ -86,16 +94,16 @@
                             <span class="stat-number"><?= $totalOrders ?></span>
                             <span class="stat-desc">Lifetime orders placed</span>
                         </div>
-                        <a href="/account/orders" class="stat-card-footer">
-                            <span>View all orders</span>
+                        <div class="stat-card-footer">
+                            <span>Show all orders</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </a>
-                    </div>
+                        </div>
+                    </a>
 
-                    <!-- Card 2: Pending Orders -->
-                    <div class="account-stat-card card-stat-pending" id="stat-pending-orders">
+                    <!-- Card 2: Processing -> My Orders (Processing Filter) -->
+                    <a href="<?= url('/account/orders?status=processing') ?>" class="account-stat-card card-stat-pending" id="stat-processing-orders">
                         <div class="stat-card-header">
-                            <span class="stat-label">Pending</span>
+                            <span class="stat-label">Processing</span>
                             <div class="stat-icon-wrap stat-icon-amber">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="12" cy="12" r="10"/>
@@ -104,35 +112,38 @@
                             </div>
                         </div>
                         <div class="stat-card-body">
-                            <span class="stat-number"><?= $pendingOrders ?></span>
-                            <span class="stat-desc">Processing & dispatching</span>
+                            <span class="stat-number"><?= $processingOrders ?></span>
+                            <span class="stat-desc">In preparation &amp; transit</span>
                         </div>
-                        <div class="stat-card-footer stat-info-sub">
-                            <span><?= $pendingOrders > 0 ? 'Awaiting delivery' : 'All clear' ?></span>
+                        <div class="stat-card-footer">
+                            <span>Filter processing</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                         </div>
-                    </div>
+                    </a>
 
-                    <!-- Card 3: Delivered Orders -->
-                    <div class="account-stat-card card-stat-delivered" id="stat-delivered-orders">
+                    <!-- Card 3: Delivered -> My Orders (Delivered Filter) -->
+                    <a href="<?= url('/account/orders?status=delivered') ?>" class="account-stat-card card-stat-delivered" id="stat-delivered-orders">
                         <div class="stat-card-header">
                             <span class="stat-label">Delivered</span>
-                            <div class="stat-icon-wrap stat-icon-green">
+                            <div class="stat-icon-wrap stat-icon-emerald">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="20 6 9 17 4 12"/>
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
                                 </svg>
                             </div>
                         </div>
                         <div class="stat-card-body">
                             <span class="stat-number"><?= $deliveredOrders ?></span>
-                            <span class="stat-desc">Successfully completed</span>
+                            <span class="stat-desc">Completed shipments</span>
                         </div>
-                        <div class="stat-card-footer stat-info-sub">
-                            <span>Delivered to destination</span>
+                        <div class="stat-card-footer">
+                            <span>Filter delivered</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                         </div>
-                    </div>
+                    </a>
 
-                    <!-- Card 4: Wishlist Items -->
-                    <div class="account-stat-card card-stat-wishlist" id="stat-wishlist-count">
+                    <!-- Card 4: Wishlist -> Wishlist Page -->
+                    <a href="<?= url('/wishlist') ?>" class="account-stat-card card-stat-wishlist" id="stat-wishlist-items">
                         <div class="stat-card-header">
                             <span class="stat-label">Wishlist</span>
                             <div class="stat-icon-wrap stat-icon-rose">
@@ -143,25 +154,51 @@
                         </div>
                         <div class="stat-card-body">
                             <span class="stat-number"><?= $wlCount ?></span>
-                            <span class="stat-desc">Saved favorite items</span>
+                            <span class="stat-desc">Saved items</span>
                         </div>
-                        <a href="/wishlist" class="stat-card-footer">
-                            <span>Manage wishlist</span>
+                        <div class="stat-card-footer">
+                            <span>Go to wishlist</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </a>
-                    </div>
+                        </div>
+                    </a>
 
                 </section>
 
-                <!-- Recent Orders Table Section (PRD Section 66 & 67) -->
-                <section class="recent-orders-section">
-                    <div class="recent-orders-header">
-                        <div class="section-title-wrap">
-                            <h2 class="section-title">Recent Orders</h2>
-                            <span class="section-desc">Showing your latest purchase history</span>
+                <!-- Quick Action Shortcuts Bar -->
+                <section class="account-shortcuts-bar" style="margin-bottom: 32px;">
+                    <div class="shortcuts-track">
+                        <a href="<?= url('/account/track-order') ?>" class="shortcut-pill">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>Track Order</span>
+                        </a>
+                        <a href="<?= url('/account/coupons') ?>" class="shortcut-pill">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                            <span>Coupons &amp; Offers</span>
+                        </a>
+                        <a href="<?= url('/account/addresses') ?>" class="shortcut-pill">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>Saved Addresses</span>
+                        </a>
+                        <a href="<?= url('/account/returns') ?>" class="shortcut-pill">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 9a3 3 0 1 1 5 2l-3 3h3"/></svg>
+                            <span>Returns &amp; Refunds</span>
+                        </a>
+                        <a href="<?= url('/account/support') ?>" class="shortcut-pill">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                            <span>Get Support</span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Recent Orders Section (Section 6) -->
+                <section class="account-card" aria-labelledby="heading-recent-orders">
+                    <div class="account-card-header">
+                        <div>
+                            <h2 id="heading-recent-orders" class="account-card-title">Recent Orders</h2>
+                            <p class="account-card-subtitle">Your latest orders and live status updates.</p>
                         </div>
                         <?php if (!empty($recentOrders)): ?>
-                            <a href="/account/orders" class="btn btn-secondary btn-sm">
+                            <a href="<?= url('/account/orders') ?>" class="btn btn-secondary btn-sm">
                                 <span>View All Orders</span>
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                             </a>
@@ -169,80 +206,80 @@
                     </div>
 
                     <?php if (empty($recentOrders)): ?>
-                        <!-- Empty State -->
-                        <div class="account-empty-card">
-                            <div class="empty-card-icon">
+                        <!-- Meaningful Empty State (Section 25) -->
+                        <div class="account-empty-state">
+                            <div class="empty-state-icon">
                                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                                     <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                                     <line x1="3" y1="6" x2="21" y2="6"/>
                                     <path d="M16 10a4 4 0 0 1-8 0"/>
                                 </svg>
                             </div>
-                            <h3 class="empty-card-title">No orders placed yet</h3>
-                            <p class="empty-card-desc">When you purchase high-performance gadgets, laptops, or accessories, your order tracking and receipts will appear here.</p>
-                            <a href="/shop" class="btn btn-primary btn-md">
-                                Start Shopping
+                            <h3 class="empty-state-title">You haven't placed any orders yet</h3>
+                            <p class="empty-state-desc">Explore our premium catalog of laptops, flagship phones, and hardware accessories.</p>
+                            <a href="<?= url('/products') ?>" class="btn btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                <span>Start Shopping</span>
                             </a>
                         </div>
                     <?php else: ?>
-                        <!-- Desktop / Tablet Table View (PRD Section 67) -->
-                        <div class="recent-orders-table-wrap">
-                            <table class="recent-orders-table" id="table-recent-orders">
+                        <!-- Desktop Order Table (Section 6) -->
+                        <div class="account-table-responsive hide-mobile">
+                            <table class="account-table" aria-label="Recent Orders Table">
                                 <thead>
                                     <tr>
-                                        <th>Order ID</th>
-                                        <th>Date</th>
-                                        <th>Total</th>
-                                        <th>Payment</th>
-                                        <th>Status</th>
-                                        <th style="text-align: right;">Action</th>
+                                        <th scope="col">Order ID</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Products</th>
+                                        <th scope="col">Total</th>
+                                        <th scope="col">Payment</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col" style="text-align: right;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($recentOrders as $ord): ?>
-                                        <?php
-                                            $ordNum = $ord['order_number'] ?? '';
-                                            $displayNum = str_starts_with($ordNum, 'ORD-') ? substr($ordNum, 4) : $ordNum;
-                                            $placedDate = !empty($ord['placed_at']) ? date('d M Y', strtotime($ord['placed_at'])) : date('d M Y');
-                                            $totAmt = (float) ($ord['total_amount'] ?? 0);
-                                            $payMethod = $ord['payment_method'] ?? 'zinipay';
-                                            $payStatus = $ord['payment_status'] ?? 'pending';
-                                            $ordStatus = $ord['order_status'] ?? 'pending';
+                                    <?php foreach ($recentOrders as $order): ?>
+                                        <?php 
+                                            $orderNum = $order['order_number'] ?? ('#' . $order['id']);
+                                            $status = strtolower((string) ($order['order_status'] ?? 'pending'));
+                                            $payStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
+                                            $date = !empty($order['placed_at']) ? date('d M Y', strtotime((string)$order['placed_at'])) : date('d M Y');
+                                            $total = number_format((float) ($order['total_amount'] ?? 0), 0);
+                                            $itemCount = (int) ($order['item_count'] ?? 1);
                                         ?>
-                                        <tr class="order-row">
-                                            <td class="col-order-id">
-                                                <span class="order-id-pill" data-order-number="<?= View::e($ordNum) ?>">
-                                                    Order #<?= View::e($displayNum) ?>
-                                                </span>
+                                        <tr>
+                                            <td>
+                                                <a href="<?= url('/account/orders/' . $orderNum) ?>" class="order-id-link font-mono">
+                                                    #<?= View::e($orderNum) ?>
+                                                </a>
                                             </td>
-                                            <td class="col-date">
-                                                <span class="date-text"><?= View::e($placedDate) ?></span>
-                                            </td>
-                                            <td class="col-total">
-                                                <strong class="total-text">৳<?= number_format($totAmt, 0) ?></strong>
-                                            </td>
-                                            <td class="col-payment">
-                                                <div class="payment-cell-wrap">
-                                                    <span class="payment-method-name"><?= $payMethod === 'cod' ? 'COD' : 'ZiniPay' ?></span>
-                                                    <?php if ($payStatus === 'completed'): ?>
-                                                        <span class="status-badge badge-success">Paid</span>
-                                                    <?php elseif ($payStatus === 'failed'): ?>
-                                                        <span class="status-badge badge-danger">Failed</span>
-                                                    <?php else: ?>
-                                                        <span class="status-badge badge-warning">Pending</span>
-                                                    <?php endif; ?>
+                                            <td><span class="order-date-text"><?= $date ?></span></td>
+                                            <td>
+                                                <div class="order-item-summary">
+                                                    <span class="order-item-count"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
                                                 </div>
                                             </td>
-                                            <td class="col-status">
-                                                <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
-                                                    <?= ucfirst(View::e($ordStatus)) ?>
+                                            <td><span class="order-amount-text">৳<?= $total ?></span></td>
+                                            <td>
+                                                <span class="account-badge badge-payment-<?= $payStatus ?>">
+                                                    <?= ucfirst($payStatus) ?>
                                                 </span>
                                             </td>
-                                            <td class="col-action" style="text-align: right;">
-                                                <a href="/order-success/<?= urlencode($ordNum) ?>" class="btn-table-action" title="View Order Details">
-                                                    <span>View Details</span>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                                                </a>
+                                            <td>
+                                                <span class="account-badge badge-<?= $status ?>">
+                                                    <?= ucfirst($status) ?>
+                                                </span>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <div style="display: inline-flex; gap: 6px;">
+                                                    <a href="<?= url('/account/track-order?order=' . $orderNum) ?>" class="btn btn-ghost btn-sm" title="Track Order">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                                        <span>Track</span>
+                                                    </a>
+                                                    <a href="<?= url('/account/orders/' . $orderNum) ?>" class="btn btn-secondary btn-sm">
+                                                        <span>Details</span>
+                                                    </a>
+                                                </div>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -250,57 +287,44 @@
                             </table>
                         </div>
 
-                        <!-- Mobile Cards Layout (PRD Section 67: Mobile cards instead of table) -->
-                        <div class="recent-orders-mobile-list">
-                            <?php foreach ($recentOrders as $ord): ?>
-                                <?php
-                                    $ordNum = $ord['order_number'] ?? '';
-                                    $displayNum = str_starts_with($ordNum, 'ORD-') ? substr($ordNum, 4) : $ordNum;
-                                    $placedDate = !empty($ord['placed_at']) ? date('d M Y', strtotime($ord['placed_at'])) : date('d M Y');
-                                    $totAmt = (float) ($ord['total_amount'] ?? 0);
-                                    $payMethod = $ord['payment_method'] ?? 'zinipay';
-                                    $payStatus = $ord['payment_status'] ?? 'pending';
-                                    $ordStatus = $ord['order_status'] ?? 'pending';
+                        <!-- Mobile Order Cards (Section 23) -->
+                        <div class="account-mobile-cards show-mobile">
+                            <?php foreach ($recentOrders as $order): ?>
+                                <?php 
+                                    $orderNum = $order['order_number'] ?? ('#' . $order['id']);
+                                    $status = strtolower((string) ($order['order_status'] ?? 'pending'));
+                                    $payStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
+                                    $date = !empty($order['placed_at']) ? date('d M Y', strtotime((string)$order['placed_at'])) : date('d M Y');
+                                    $total = number_format((float) ($order['total_amount'] ?? 0), 0);
+                                    $itemCount = (int) ($order['item_count'] ?? 1);
                                 ?>
-                                <div class="order-mobile-card">
-                                    <div class="mobile-card-top">
-                                        <span class="order-id-pill">Order #<?= View::e($displayNum) ?></span>
-                                        <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
-                                            <?= ucfirst(View::e($ordStatus)) ?>
-                                        </span>
+                                <div class="account-order-card">
+                                    <div class="order-card-header">
+                                        <div class="order-card-id font-mono">#<?= View::e($orderNum) ?></div>
+                                        <span class="account-badge badge-<?= $status ?>"><?= ucfirst($status) ?></span>
                                     </div>
-                                    <div class="mobile-card-row">
-                                        <span class="m-label">Placed On</span>
-                                        <span class="m-val"><?= View::e($placedDate) ?></span>
+                                    <div class="order-card-meta">
+                                        <span class="meta-date"><?= $date ?></span>
+                                        <span class="meta-dot">•</span>
+                                        <span class="meta-items"><?= $itemCount ?> <?= $itemCount === 1 ? 'item' : 'items' ?></span>
+                                        <span class="meta-dot">•</span>
+                                        <span class="meta-pay badge-payment-<?= $payStatus ?>"><?= ucfirst($payStatus) ?></span>
                                     </div>
-                                    <div class="mobile-card-row">
-                                        <span class="m-label">Grand Total</span>
-                                        <span class="m-val total-highlight">৳<?= number_format($totAmt, 0) ?></span>
-                                    </div>
-                                    <div class="mobile-card-row">
-                                        <span class="m-label">Payment</span>
-                                        <span class="m-val">
-                                            <?= $payMethod === 'cod' ? 'COD' : 'ZiniPay' ?> &bull; 
-                                            <span class="badge-mini badge-<?= $payStatus === 'completed' ? 'success' : ($payStatus === 'failed' ? 'danger' : 'warning') ?>">
-                                                <?= ucfirst($payStatus) ?>
-                                            </span>
-                                        </span>
-                                    </div>
-                                    <div class="mobile-card-actions">
-                                        <a href="/order-success/<?= urlencode($ordNum) ?>" class="btn btn-secondary btn-sm btn-block">
-                                            View Order Receipt
-                                        </a>
+                                    <div class="order-card-footer">
+                                        <div class="order-card-total">৳<?= $total ?></div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <a href="<?= url('/account/track-order?order=' . $orderNum) ?>" class="btn btn-ghost btn-sm">Track</a>
+                                            <a href="<?= url('/account/orders/' . $orderNum) ?>" class="btn btn-secondary btn-sm">Details</a>
+                                        </div>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-
                 </section>
 
             </main>
 
         </div>
-
     </div>
 </div>

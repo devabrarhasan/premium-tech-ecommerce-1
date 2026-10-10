@@ -6,25 +6,25 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 ?>
 
 <style>
-.returns-hero { padding: 52px 0 36px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.08) 0%, transparent 55%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.returns-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 10px; }
+.returns-hero { padding: 52px 0 36px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.returns-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 10px; }
 .returns-hero p { color: var(--text-secondary); font-size: 14px; max-width: 520px; margin: 0 auto; line-height: 1.6; }
 .returns-page { padding: 48px 0 80px; }
 .returns-content { max-width: 820px; margin: 0 auto; padding: 0 16px; }
-.returns-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; }
-.returns-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #FFF; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
+.returns-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.returns-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
 .returns-card h2 svg { color: var(--accent-primary); }
 .returns-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
 .returns-card p:last-child { margin-bottom: 0; }
 .eligibility-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
-.eligibility-col { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-md); padding: 16px 18px; }
+.eligibility-col { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px 18px; }
 .eligibility-col h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-.eligible h4 { color: #6EE7B7; }
-.ineligible h4 { color: #FCA5A5; }
+.eligible h4 { color: #065F46; }
+.ineligible h4 { color: #991B1B; }
 .eligibility-col ul { list-style: none; padding: 0; margin: 0; }
 .eligibility-col ul li { font-size: 13px; color: var(--text-secondary); padding: 3px 0; display: flex; align-items: flex-start; gap: 7px; line-height: 1.5; }
 .eligibility-col ul li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }

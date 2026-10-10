@@ -53,7 +53,7 @@ class HomeController extends Controller
         // 1. Categories
         $categoriesLimit = !empty($activeSections['categories']['content_data']['max_display']) 
             ? (int) $activeSections['categories']['content_data']['max_display'] 
-            : 6;
+            : 12;
         $selectedCatIds = $activeSections['categories']['content_data']['selected_category_ids'] ?? [];
         if (!empty($selectedCatIds)) {
             $categories = [];
@@ -67,25 +67,9 @@ class HomeController extends Controller
             $categories = $this->categoryRepository->getFeatured($categoriesLimit);
         }
 
-        // 2. Featured Products
-        $featuredLimit = !empty($activeSections['featured']['content_data']['max_display']) 
-            ? (int) $activeSections['featured']['content_data']['max_display'] 
-            : 8;
-        $selectedProdIds = $activeSections['featured']['content_data']['selected_product_ids'] ?? [];
-        if (!empty($selectedProdIds)) {
-            $featuredProducts = [];
-            foreach ($selectedProdIds as $pId) {
-                $p = $this->productRepository->find((int) $pId);
-                if ($p && $p->status === 'published') {
-                    $featuredProducts[] = $p;
-                }
-            }
-        } else {
-            $featuredProducts = $this->productRepository->getFeatured($featuredLimit);
-            if (empty($featuredProducts)) {
-                $featuredProducts = $this->productRepository->getLatest($featuredLimit);
-            }
-        }
+        // 2. Featured Products (Always top 6 most sold products dynamically from DB)
+        $featuredLimit = 6;
+        $featuredProducts = $this->productRepository->getMostSold($featuredLimit);
 
         // 3. Best Sellers
         $bestSellersLimit = !empty($activeSections['bestsellers']['content_data']['max_display']) 

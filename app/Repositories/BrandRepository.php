@@ -24,8 +24,11 @@ class BrandRepository extends BaseRepository
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (b.name LIKE :search OR b.slug LIKE :search OR b.description LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
+            $sql .= " AND (b.name LIKE :search_name OR b.slug LIKE :search_slug OR b.description LIKE :search_desc)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_name'] = $term;
+            $params['search_slug'] = $term;
+            $params['search_desc'] = $term;
         }
 
         if (!empty($filters['status']) && in_array($filters['status'], ['active', 'inactive'], true)) {
@@ -137,4 +140,71 @@ class BrandRepository extends BaseRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Find a brand by name (case-insensitive).
+     */
+    public function findByName(string $name): ?Brand
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT * FROM `{$this->table}` WHERE LOWER(`name`) = LOWER(:name) LIMIT 1"
+        );
+        $stmt->execute(['name' => trim($name)]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ? new Brand($row) : null;
+    }
+
+    /**
+     * Find existing brand or create a new one by name.
+     */
+    public function findOrCreateByName(string $name): ?Brand
+    {
+        $cleanName = trim($name);
+        if ($cleanName === '') {
+            return null;
+        }
+
+        $existing = $this->findByName($cleanName);
+        if ($existing) {
+            return $existing;
+        }
+
+        // Generate clean unique slug
+        $baseSlug = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', $cleanName));
+        $baseSlug = trim($baseSlug, '-') ?: 'brand';
+        $slug = $baseSlug;
+        $counter = 1;
+        while ($this->slugExists($slug)) {
+            $slug = $baseSlug . '-' . (++$counter);
+        }
+
+        $id = $this->create([
+            'name' => $cleanName,
+            'slug' => $slug,
+            'status' => 'active',
+            'is_featured' => 0,
+            'sort_order' => 99,
+        ]);
+
+        return $this->find((int) $id);
+    }
+
+    /**
+     * Get distinct brands that are currently assigned to at least one product in the catalog.
+     * Guaranteed no duplicates and sorted alphabetically by name.
+     */
+    public function getBrandsWithProducts(): array
+    {
+        $sql = "SELECT DISTINCT b.id, b.name, b.slug
+                FROM `{$this->table}` b
+                INNER JOIN `products` p ON p.brand_id = b.id
+                ORDER BY b.name ASC";
+
+        $stmt = $this->getConnection()->query($sql);
+        $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+        return array_map(fn($row) => new Brand($row), $rows);
+    }
 }
+
+

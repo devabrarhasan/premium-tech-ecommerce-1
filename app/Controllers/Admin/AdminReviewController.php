@@ -56,6 +56,63 @@ class AdminReviewController extends Controller
     }
 
     /**
+     * Update review status between pending and approved.
+     */
+    public function updateStatus(Request $request, int|string|null $id = null): Response
+    {
+        $reviewId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('id', 0)));
+        $status = strtolower(trim((string) $request->input('status', '')));
+
+        if (!in_array($status, ['pending', 'approved'], true)) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => 'Invalid status option.'], 400);
+            }
+            Session::flash('error', 'Invalid review status selected.');
+            return $this->redirect('/admin/reviews');
+        }
+
+        $review = $this->reviewRepo->findReviewForAdmin($reviewId);
+        if (!$review) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => 'Review not found.'], 404);
+            }
+            Session::flash('error', "Review #{$reviewId} could not be found.");
+            return $this->redirect('/admin/reviews');
+        }
+
+        $success = $this->reviewRepo->updateStatus($reviewId, $status);
+
+        if ($success) {
+            if ($status === 'approved' && !empty($review['user_id'])) {
+                $this->notifRepo->createNotification(
+                    (int) $review['user_id'],
+                    'system',
+                    'Review Published',
+                    "Your review for '{$review['product_name']}' has been approved and is now live on our store.",
+                    "/product/" . ($review['product_slug'] ?? '')
+                );
+            }
+
+            if ($request->isAjax()) {
+                return Response::json([
+                    'success' => true,
+                    'message' => "Review #{$reviewId} status updated to " . ucfirst($status) . ".",
+                    'status' => $status
+                ]);
+            }
+
+            Session::flash('success', "Review #{$reviewId} status updated to " . ucfirst($status) . ".");
+        } else {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => 'Failed to update review status.'], 500);
+            }
+            Session::flash('error', "Failed to update review #{$reviewId} status.");
+        }
+
+        return $this->redirect('/admin/reviews');
+    }
+
+    /**
      * Approve a customer review (PRD Section 93).
      */
     public function approve(Request $request, int|string|null $id = null): Response

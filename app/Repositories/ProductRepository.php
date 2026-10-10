@@ -50,29 +50,20 @@ class ProductRepository extends BaseRepository
 
         // Category Filter (by ID, slug, or array)
         if (!empty($filters['category_id']) && is_numeric($filters['category_id'])) {
-            $sql .= " AND (p.category_id = :category_id OR p.category_id IN (SELECT id FROM categories WHERE parent_id = :category_parent_id))";
+            $sql .= " AND p.category_id = :category_id";
             $params['category_id'] = (int) $filters['category_id'];
-            $params['category_parent_id'] = (int) $filters['category_id'];
         } elseif (!empty($filters['category_slug'])) {
-            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug = :cat_slug OR c.slug LIKE :cat_slug_pre OR cp.slug = :cat_parent_slug OR cp.slug LIKE :cat_parent_slug_pre)";
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c WHERE c.slug = :cat_slug)";
             $params['cat_slug'] = (string) $filters['category_slug'];
-            $params['cat_slug_pre'] = (string) $filters['category_slug'] . '%';
-            $params['cat_parent_slug'] = (string) $filters['category_slug'];
-            $params['cat_parent_slug_pre'] = (string) $filters['category_slug'] . '%';
         } elseif (!empty($filters['categories']) && is_array($filters['categories'])) {
-            $inCats1 = [];
-            $inCats2 = [];
+            $inCats = [];
             foreach ($filters['categories'] as $idx => $cSlug) {
-                $k1 = 'cat_in1_' . $idx;
-                $k2 = 'cat_in2_' . $idx;
-                $inCats1[] = ":" . $k1;
-                $inCats2[] = ":" . $k2;
-                $params[$k1] = $cSlug;
-                $params[$k2] = $cSlug;
+                $k = 'cat_in_' . $idx;
+                $inCats[] = ":" . $k;
+                $params[$k] = $cSlug;
             }
-            $inStr1 = implode(',', $inCats1);
-            $inStr2 = implode(',', $inCats2);
-            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug IN ({$inStr1}) OR cp.slug IN ({$inStr2}))";
+            $inStr = implode(',', $inCats);
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c WHERE c.slug IN ({$inStr}))";
         }
 
         // Brand Filter (by ID, slug, or array)
@@ -252,13 +243,11 @@ class ProductRepository extends BaseRepository
         $params = [];
 
         if ($categoryId !== null) {
-            $sql .= " AND (p.category_id = :cid OR p.category_id IN (SELECT id FROM categories WHERE parent_id = :cid_parent))";
+            $sql .= " AND p.category_id = :cid";
             $params['cid'] = $categoryId;
-            $params['cid_parent'] = $categoryId;
         } elseif ($categorySlug !== null) {
-            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c LEFT JOIN categories cp ON c.parent_id = cp.id WHERE c.slug = :cslug OR cp.slug = :cslug_parent)";
+            $sql .= " AND p.category_id IN (SELECT c.id FROM categories c WHERE c.slug = :cslug)";
             $params['cslug'] = $categorySlug;
-            $params['cslug_parent'] = $categorySlug;
         }
 
         $stmt = $this->getConnection()->prepare($sql);
@@ -415,18 +404,20 @@ class ProductRepository extends BaseRepository
         }
 
         $insertStmt = $this->getConnection()->prepare(
-            "INSERT INTO `product_images` (`product_id`, `image_path`, `alt_text`, `sort_order`)
-             VALUES (:pid, :path, :alt, :sort)"
+            "INSERT INTO `product_images` (`product_id`, `image_path`, `alt_text`, `sort_order`, `is_primary`)
+             VALUES (:pid, :path, :alt, :sort, :is_primary)"
         );
 
         $sort = 0;
         foreach ($images as $img) {
+            $isPrimary = ($sort === 0 ? 1 : 0);
             if (is_string($img) && trim($img) !== '') {
                 $insertStmt->execute([
                     'pid' => $productId,
                     'path' => trim($img),
                     'alt' => null,
                     'sort' => $sort++,
+                    'is_primary' => $isPrimary,
                 ]);
             } elseif (is_array($img) && !empty($img['image_path'])) {
                 $insertStmt->execute([
@@ -434,6 +425,7 @@ class ProductRepository extends BaseRepository
                     'path' => trim((string) $img['image_path']),
                     'alt' => $img['alt_text'] ?? null,
                     'sort' => isset($img['sort_order']) ? (int) $img['sort_order'] : $sort++,
+                    'is_primary' => $isPrimary,
                 ]);
             }
         }
@@ -612,6 +604,28 @@ class ProductRepository extends BaseRepository
              LEFT JOIN `brands` b ON p.brand_id = b.id
              WHERE p.status = 'published' AND p.is_featured = 1
              ORDER BY p.id DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($row) => new Product($row), $rows);
+    }
+
+    /**
+     * Get top most sold products dynamically from DB for featured section displays.
+     * Orders strictly by sales_count DESC, views_count DESC, id DESC.
+     */
+    public function getMostSold(int $limit = 6): array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+             FROM `{$this->table}` p
+             LEFT JOIN `categories` c ON p.category_id = c.id
+             LEFT JOIN `brands` b ON p.brand_id = b.id
+             WHERE p.status = 'published'
+             ORDER BY p.sales_count DESC, p.views_count DESC, p.id DESC
              LIMIT :limit"
         );
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
@@ -912,5 +926,40 @@ class ProductRepository extends BaseRepository
 
         return array_map(fn($r) => new Product($r), $rows);
     }
+
+    /**
+     * Get published products matching specific category IDs (excluding wishlisted/cart IDs).
+     */
+    public function getProductsByCategories(array $categoryIds, int $limit = 4, array $excludeIds = []): array
+    {
+        $categoryIds = array_unique(array_filter(array_map('intval', $categoryIds)));
+        if (empty($categoryIds)) {
+            return [];
+        }
+
+        $catClause = implode(',', $categoryIds);
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE p.status = 'published' AND p.category_id IN ({$catClause})";
+
+        if (!empty($excludeIds)) {
+            $inClause = implode(',', array_unique(array_filter(array_map('intval', $excludeIds))));
+            if (!empty($inClause)) {
+                $sql .= " AND p.id NOT IN ({$inClause})";
+            }
+        }
+
+        $sql .= " ORDER BY p.is_featured DESC, p.rating DESC, p.sales_count DESC, p.id DESC LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        return array_map(fn($r) => new Product($r), $rows);
+    }
 }
+
 

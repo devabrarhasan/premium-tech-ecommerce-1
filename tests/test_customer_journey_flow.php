@@ -414,11 +414,16 @@ assertFlow(empty($invalidCouponData['success']), "3.3 Coupon: Non-existent coupo
 
 // 4. Out-of-Stock Handling
 // Create temporary out-of-stock product
+$validCatId = (int) ($db->query("SELECT id FROM `categories` WHERE `status` = 'active' ORDER BY id ASC LIMIT 1")->fetchColumn() ?: 10);
+$validBrandId = (int) ($db->query("SELECT id FROM `brands` WHERE `status` = 'active' ORDER BY id ASC LIMIT 1")->fetchColumn() ?: 2);
+$resolvedCatId = is_array($product) ? ($product['category_id'] ?? $validCatId) : ($product->category_id ?? $validCatId);
+$resolvedBrandId = is_array($product) ? ($product['brand_id'] ?? $validBrandId) : ($product->brand_id ?? $validBrandId);
+
 $outStockProductId = $productRepo->create([
     'name' => 'Sold Out Retro Tech Device ' . time(),
     'slug' => 'sold-out-device-' . time(),
-    'category_id' => $product->category_id ?? 1,
-    'brand_id' => $product->brand_id ?? 1,
+    'category_id' => $resolvedCatId ?: $validCatId,
+    'brand_id' => $resolvedBrandId ?: $validBrandId,
     'sku' => 'OOS-' . time(),
     'price' => 25000.00,
     'stock' => 0,

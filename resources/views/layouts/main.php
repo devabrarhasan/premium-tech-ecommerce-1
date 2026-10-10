@@ -22,7 +22,7 @@
         ];
     }
     ?>
-    <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'TechStore')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
+    <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'Nexora')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
 
     <!-- JSON-LD Structured Data (PRD Section 105 & Step 41) -->
@@ -35,11 +35,12 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
 
     <!-- Global Design System Stylesheet -->
-    <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>">
+    <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>?v=<?= file_exists(ROOT_PATH . '/public/assets/css/main.css') ? filemtime(ROOT_PATH . '/public/assets/css/main.css') : '1.0' ?>">
+    <link rel="stylesheet" href="<?= asset('assets/css/account.css') ?>?v=<?= file_exists(ROOT_PATH . '/public/assets/css/account.css') ? filemtime(ROOT_PATH . '/public/assets/css/account.css') : '1.0' ?>">
     
     <!-- Base URL Configuration for Client Routing & Assets -->
     <meta name="base-url" content="<?= base_path_url() ?>">
-    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>;</script>
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl;</script>
 
     <!-- Optional Page Specific Styles -->
     <?php if (!empty($extraCss)): ?>
@@ -50,9 +51,6 @@
     <?= function_exists('analytics') ? analytics()->renderHeadScript() : '' ?>
 </head>
 <body>
-    <!-- Skip to Content Navigation Landmark (PRD Section 124 / Phase 18 - Step 48) -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
     <!-- Global Storefront Header -->
     <?php require ROOT_PATH . '/resources/views/partials/header.php'; ?>
 
@@ -63,6 +61,9 @@
 
     <!-- Global Storefront Footer -->
     <?php require ROOT_PATH . '/resources/views/partials/footer.php'; ?>
+
+    <!-- Mobile Bottom Navigation Bar (PRD Section 23) -->
+    <?php require ROOT_PATH . '/resources/views/partials/mobile_bottom_nav.php'; ?>
 
     <!-- Global Toast Container -->
     <div id="toast-container"></div>
@@ -191,10 +192,13 @@
     <?php endif; ?>
 
     <!-- Google Analytics Tracking Engine (Step 40) -->
-    <script src="<?= asset('assets/js/analytics.js') ?>" defer></script>
+    <script src="<?= asset('/assets/js/analytics.js') ?>" defer></script>
 
     <!-- Global Storefront JavaScript System -->
-    <script src="<?= asset('assets/js/main.js') ?>" defer></script>
+    <script src="<?= asset('assets/js/main.js') ?>?v=<?= file_exists(ROOT_PATH . '/public/assets/js/main.js') ? filemtime(ROOT_PATH . '/public/assets/js/main.js') : '1.0' ?>" defer></script>
+
+    <!-- Customer Dashboard Interactive System (Toasts, Modals, Dropdowns) -->
+    <script src="<?= asset('assets/js/account.js') ?>?v=<?= file_exists(ROOT_PATH . '/public/assets/js/account.js') ? filemtime(ROOT_PATH . '/public/assets/js/account.js') : '1.0' ?>" defer></script>
 
     <!-- Optional Page Specific Scripts -->
     <?php if (!empty($extraJs)): ?>

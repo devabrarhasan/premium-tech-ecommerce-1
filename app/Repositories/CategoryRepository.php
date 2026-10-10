@@ -13,35 +13,33 @@ class CategoryRepository extends BaseRepository
     protected ?string $modelClass = Category::class;
 
     /**
-     * Get all categories with parent names and product counts.
+     * Get all categories with product counts.
      */
     public function getAllWithParents(array $filters = []): array
     {
-        $sql = "SELECT c.*, p.name AS parent_name,
+        $sql = "SELECT c.*,
                 (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status != 'archived') AS product_count,
-                (SELECT COUNT(*) FROM `categories` sub WHERE sub.parent_id = c.id) AS subcategory_count
+                0 AS subcategory_count
                 FROM `{$this->table}` c
-                LEFT JOIN `{$this->table}` p ON c.parent_id = p.id
                 WHERE 1=1";
         $params = [];
 
         if (!empty($filters['search'])) {
-            $sql .= " AND (c.name LIKE :search OR c.slug LIKE :search OR c.description LIKE :search)";
-            $params['search'] = '%' . $filters['search'] . '%';
-        }
-
-        if (isset($filters['parent_id'])) {
-            if ($filters['parent_id'] === 'root' || $filters['parent_id'] === null) {
-                $sql .= " AND c.parent_id IS NULL";
-            } elseif (is_numeric($filters['parent_id'])) {
-                $sql .= " AND c.parent_id = :parent_id";
-                $params['parent_id'] = (int) $filters['parent_id'];
-            }
+            $sql .= " AND (c.name LIKE :search_name OR c.slug LIKE :search_slug OR c.description LIKE :search_desc)";
+            $term = '%' . $filters['search'] . '%';
+            $params['search_name'] = $term;
+            $params['search_slug'] = $term;
+            $params['search_desc'] = $term;
         }
 
         if (!empty($filters['status']) && in_array($filters['status'], ['active', 'inactive'], true)) {
             $sql .= " AND c.status = :status";
             $params['status'] = $filters['status'];
+        }
+
+        if (isset($filters['is_featured']) && $filters['is_featured'] !== null && $filters['is_featured'] !== '') {
+            $sql .= " AND c.is_featured = :is_featured";
+            $params['is_featured'] = (int) $filters['is_featured'];
         }
 
         $sql .= " ORDER BY c.sort_order ASC, c.name ASC";
@@ -54,11 +52,11 @@ class CategoryRepository extends BaseRepository
     }
 
     /**
-     * Get list of root/parent categories (where parent_id is NULL).
+     * Get list of categories (all are main categories).
      */
     public function getParents(?int $excludeId = null): array
     {
-        $sql = "SELECT * FROM `{$this->table}` WHERE `parent_id` IS NULL";
+        $sql = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
 
         if ($excludeId !== null) {
@@ -76,17 +74,11 @@ class CategoryRepository extends BaseRepository
     }
 
     /**
-     * Get child categories for a given parent category ID.
+     * Get child categories (empty in flat category system).
      */
     public function getChildren(int $parentId): array
     {
-        $stmt = $this->getConnection()->prepare(
-            "SELECT * FROM `{$this->table}` WHERE `parent_id` = :parent_id ORDER BY `sort_order` ASC, `name` ASC"
-        );
-        $stmt->execute(['parent_id' => $parentId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        return array_map(fn($row) => new Category($row), $rows);
+        return [];
     }
 
     /**
@@ -143,22 +135,19 @@ class CategoryRepository extends BaseRepository
      */
     public function countChildren(int $categoryId): int
     {
-        $stmt = $this->getConnection()->prepare(
-            "SELECT COUNT(*) FROM `{$this->table}` WHERE `parent_id` = :id"
-        );
-        $stmt->execute(['id' => $categoryId]);
-        return (int) $stmt->fetchColumn();
+        return 0;
     }
 
     /**
      * Get featured categories with active product count for storefront display.
      */
-    public function getFeatured(int $limit = 6): array
+    public function getFeatured(int $limit = 12): array
     {
+        // Strictly fetch categories explicitly enabled by admin (is_featured = 1)
         $sql = "SELECT c.*,
                 (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status = 'published') AS product_count
                 FROM `{$this->table}` c
-                WHERE c.status = 'active' AND (c.is_featured = 1 OR c.parent_id IS NULL)
+                WHERE c.status = 'active' AND c.is_featured = 1
                 ORDER BY c.sort_order ASC, c.name ASC
                 LIMIT :limit";
 
@@ -171,30 +160,26 @@ class CategoryRepository extends BaseRepository
     }
 
     /**
-     * Get nested category tree (parents with children and active product counts).
+     * Get category list with active product counts (flat tree).
      */
     public function getTree(): array
     {
-        $parents = $this->getParents();
-        foreach ($parents as $parent) {
-            $parent->children = $this->getChildren((int) $parent->id);
-            $parent->product_count = $this->countProducts((int) $parent->id);
-            foreach ($parent->children as $child) {
-                $child->product_count = $this->countProducts((int) $child->id);
-            }
+        $categories = $this->getParents();
+        foreach ($categories as $cat) {
+            $cat->children = [];
+            $cat->product_count = $this->countProducts((int) $cat->id);
         }
-        return $parents;
+        return $categories;
     }
 
     /**
-     * Find category by slug with joined parent info.
+     * Find category by slug.
      */
     public function findWithParentBySlug(string $slug): ?Category
     {
-        $sql = "SELECT c.*, p.name AS parent_name, p.slug AS parent_slug,
+        $sql = "SELECT c.*,
                 (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status = 'published') AS product_count
                 FROM `{$this->table}` c
-                LEFT JOIN `{$this->table}` p ON c.parent_id = p.id
                 WHERE c.slug = :slug LIMIT 1";
 
         $stmt = $this->getConnection()->prepare($sql);
@@ -216,7 +201,7 @@ class CategoryRepository extends BaseRepository
 
         $stmt = $this->getConnection()->prepare(
             "SELECT c.id, c.name, c.slug, c.image,
-                    (SELECT COUNT(*) FROM `products` p WHERE (p.category_id = c.id OR p.category_id IN (SELECT id FROM `categories` WHERE parent_id = c.id)) AND p.status = 'published') AS product_count
+                    (SELECT COUNT(*) FROM `products` p WHERE p.category_id = c.id AND p.status = 'published') AS product_count
              FROM `{$this->table}` c
              WHERE c.status = 'active' AND (c.name LIKE :search_name OR c.slug LIKE :search_slug)
              ORDER BY product_count DESC, c.sort_order ASC

@@ -1,240 +1,326 @@
-<div style="max-width: 1400px; margin: 0 auto;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<?php
+/**
+ * Admin Promotions & Flash Sales Listing View
+ * Minimal, Clean, & Premium Nexora Admin Interface.
+ * 
+ * @var array $promotions
+ * @var array $stats
+ * @var array $filters
+ * @var string $pageTitle
+ */
+
+use App\Core\View;
+
+$currStatus = strtolower($filters['status'] ?? 'all');
+$hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
+?>
+
+<div class="promotions-page">
+
+    <!-- 1. Header Section -->
+    <div class="page-header">
         <div>
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Promotions &amp; Flash Sales</h1>
-                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                    <?= (int) ($stats['total_promotions'] ?? count($promotions)) ?> total
+            <div class="title-row">
+                <h1 class="page-title">Promotions &amp; Flash Sales</h1>
+                <span class="count-pill">
+                    <?= (int) ($stats['total_promotions'] ?? count($promotions)) ?> Total Campaigns
                 </span>
             </div>
-            <p style="font-size: 13px; color: var(--admin-muted);">Manage marketing campaigns, campaign banners, multi-product discounts, and high-urgency flash sales (PRD Section 95 &amp; 96).</p>
+            <p class="page-subtitle">Schedule marketing campaigns, campaign banners, multi-product discounts, and flash sales.</p>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <a href="/admin/promotions/create" style="background: var(--admin-accent); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;">
-                <span>+</span> Create Promotion
+
+        <div class="header-actions">
+            <a href="<?= url('/admin/promotions/create') ?>" class="btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Create Promotion</span>
             </a>
         </div>
     </div>
 
-    <!-- Flash Alerts -->
+    <!-- 2. Flash Alerts -->
     <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>✓</span> <?= \App\Core\View::e($flashSuccess) ?>
+        <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span><?= View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
 
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
+        <div class="alert alert-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- KPI Metric Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        <!-- Card 1: Total -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px;">
-            <div style="font-size: 12px; color: var(--admin-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Total Campaigns</div>
-            <div style="font-size: 26px; font-weight: 700; color: #FFF;"><?= (int) ($stats['total_promotions'] ?? 0) ?></div>
-            <div style="font-size: 12px; color: var(--admin-muted); margin-top: 4px;">All scheduled &amp; active</div>
+    <!-- 3. Minimal KPI Metrics -->
+    <div class="stats-grid">
+        <!-- Active Now -->
+        <div class="stat-card <?= ($stats['active_promotions'] ?? 0) > 0 ? 'card-success-active' : '' ?>">
+            <div class="stat-top">
+                <span class="stat-label">Active Now</span>
+                <div class="stat-icon-wrap icon-success">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value text-success"><?= (int) ($stats['active_promotions'] ?? 0) ?></div>
+            <div class="stat-foot text-success">Currently live on storefront</div>
         </div>
 
-        <!-- Card 2: Active Now -->
-        <div style="background: var(--admin-surface); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 18px;">
-            <div style="font-size: 12px; color: #34D399; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Active Right Now</div>
-            <div style="font-size: 26px; font-weight: 700; color: #34D399;"><?= (int) ($stats['active_promotions'] ?? 0) ?></div>
-            <div style="font-size: 12px; color: rgba(52, 211, 153, 0.7); margin-top: 4px;">Currently live on storefront</div>
+        <!-- Scheduled -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Scheduled</span>
+                <div class="stat-icon-wrap icon-info">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value"><?= (int) ($stats['scheduled_promotions'] ?? 0) ?></div>
+            <div class="stat-foot">Starts in upcoming dates</div>
         </div>
 
-        <!-- Card 3: Scheduled -->
-        <div style="background: var(--admin-surface); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 18px;">
-            <div style="font-size: 12px; color: #38BDF8; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Upcoming / Scheduled</div>
-            <div style="font-size: 26px; font-weight: 700; color: #38BDF8;"><?= (int) ($stats['scheduled_promotions'] ?? 0) ?></div>
-            <div style="font-size: 12px; color: rgba(56, 189, 248, 0.7); margin-top: 4px;">Starts in future dates</div>
+        <!-- Flash Sales -->
+        <div class="stat-card <?= ($stats['flash_sales_count'] ?? 0) > 0 ? 'card-warning-active' : '' ?>">
+            <div class="stat-top">
+                <span class="stat-label">Flash Sales</span>
+                <div class="stat-icon-wrap icon-warning">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value text-warning"><?= (int) ($stats['flash_sales_count'] ?? 0) ?></div>
+            <div class="stat-foot text-warning">High urgency countdown deals</div>
         </div>
 
-        <!-- Card 4: Expired -->
-        <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px;">
-            <div style="font-size: 12px; color: var(--admin-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Ended / Expired</div>
-            <div style="font-size: 26px; font-weight: 700; color: #9CA3AF;"><?= (int) ($stats['expired_promotions'] ?? 0) ?></div>
-            <div style="font-size: 12px; color: var(--admin-muted); margin-top: 4px;">Completed campaigns</div>
-        </div>
-
-        <!-- Card 5: Flash Sales -->
-        <div style="background: var(--admin-surface); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 18px;">
-            <div style="font-size: 12px; color: #FBBF24; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">⚡ Flash Sales</div>
-            <div style="font-size: 26px; font-weight: 700; color: #FBBF24;"><?= (int) ($stats['flash_sales_count'] ?? 0) ?></div>
-            <div style="font-size: 12px; color: rgba(251, 191, 36, 0.7); margin-top: 4px;">Countdown deal events</div>
+        <!-- Expired / Inactive -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Ended / Inactive</span>
+                <div class="stat-icon-wrap icon-neutral">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value"><?= (int) (($stats['expired_promotions'] ?? 0) + ($stats['inactive_promotions'] ?? 0)) ?></div>
+            <div class="stat-foot">Completed or paused campaigns</div>
         </div>
     </div>
 
-    <!-- Status Tabs -->
-    <?php
-        $currStatus = strtolower($filters['status'] ?? 'all');
-    ?>
-    <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--admin-border); margin-bottom: 20px; overflow-x: auto; padding-bottom: 2px;">
-        <a href="/admin/promotions?status=all<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'all' ? 'var(--admin-accent)' : 'transparent' ?>; color: <?= $currStatus === 'all' ? '#FFF' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            All Campaigns (<?= (int) ($stats['total_promotions'] ?? 0) ?>)
-        </a>
-        <a href="/admin/promotions?status=active<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'active' ? '#10B981' : 'transparent' ?>; color: <?= $currStatus === 'active' ? '#34D399' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            Active Now (<?= (int) ($stats['active_promotions'] ?? 0) ?>)
-        </a>
-        <a href="/admin/promotions?status=scheduled<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'scheduled' ? '#38BDF8' : 'transparent' ?>; color: <?= $currStatus === 'scheduled' ? '#38BDF8' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            Scheduled (<?= (int) ($stats['scheduled_promotions'] ?? 0) ?>)
-        </a>
-        <a href="/admin/promotions?status=expired<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'expired' ? '#9CA3AF' : 'transparent' ?>; color: <?= $currStatus === 'expired' ? '#9CA3AF' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            Expired (<?= (int) ($stats['expired_promotions'] ?? 0) ?>)
-        </a>
-        <a href="/admin/promotions?status=flash_sales<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'flash_sales' ? '#F59E0B' : 'transparent' ?>; color: <?= $currStatus === 'flash_sales' ? '#FBBF24' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            ⚡ Flash Sales (<?= (int) ($stats['flash_sales_count'] ?? 0) ?>)
-        </a>
-        <a href="/admin/promotions?status=inactive<?= !empty($filters['search']) ? '&search=' . urlencode($filters['search']) : '' ?>" 
-           style="padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; border-bottom: 2px solid <?= $currStatus === 'inactive' ? '#EF4444' : 'transparent' ?>; color: <?= $currStatus === 'inactive' ? '#F87171' : 'var(--admin-muted)' ?>; white-space: nowrap;">
-            Inactive / Paused (<?= (int) ($stats['inactive_promotions'] ?? 0) ?>)
-        </a>
-    </div>
-
-    <!-- Search Toolbar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/promotions" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <input type="hidden" name="status" value="<?= \App\Core\View::e($filters['status'] ?? 'all') ?>">
-            <div style="flex: 1; min-width: 260px;">
+    <!-- 4. Clean Filter Row & Status Tabs -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/promotions') ?>" class="filter-form" id="promotions-filter-form" data-no-auto-submit="true">
+            <!-- Search -->
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input 
                     type="text" 
                     name="search" 
-                    value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
-                    placeholder="Search by campaign name or slug (e.g. Flash Summer, tech-mega)..." 
-                    style="width: 100%; padding: 8px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    id="promo-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>" 
+                    placeholder="Search campaigns by name or slug..." 
+                    autocomplete="off"
+                    data-no-auto-submit="true"
                 >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Search
-            </button>
-            <?php if (!empty($filters['search']) || ($filters['status'] ?? 'all') !== 'all'): ?>
-                <a href="/admin/promotions" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 8px;">Clear Filters</a>
-            <?php endif; ?>
+
+            <!-- Status Filter Dropdown -->
+            <select name="status" id="promo-status-select" class="filter-select select-narrow" data-no-auto-submit="true">
+                <option value="all" <?= $currStatus === 'all' ? 'selected' : '' ?>>All Statuses</option>
+                <option value="active" <?= $currStatus === 'active' ? 'selected' : '' ?>>Active Now (<?= (int) ($stats['active_promotions'] ?? 0) ?>)</option>
+                <option value="scheduled" <?= $currStatus === 'scheduled' ? 'selected' : '' ?>>Scheduled (<?= (int) ($stats['scheduled_promotions'] ?? 0) ?>)</option>
+                <option value="flash_sales" <?= $currStatus === 'flash_sales' ? 'selected' : '' ?>>⚡ Flash Sales (<?= (int) ($stats['flash_sales_count'] ?? 0) ?>)</option>
+                <option value="expired" <?= $currStatus === 'expired' ? 'selected' : '' ?>>Expired (<?= (int) ($stats['expired_promotions'] ?? 0) ?>)</option>
+                <option value="inactive" <?= $currStatus === 'inactive' ? 'selected' : '' ?>>Inactive (<?= (int) ($stats['inactive_promotions'] ?? 0) ?>)</option>
+            </select>
+
+            <!-- Discount Type Filter -->
+            <?php $currType = strtolower($filters['discount_type'] ?? ''); ?>
+            <select name="discount_type" id="promo-type-select" class="filter-select select-narrow" data-no-auto-submit="true">
+                <option value="">All Discount Types</option>
+                <option value="percentage" <?= $currType === 'percentage' ? 'selected' : '' ?>>Percentage (%)</option>
+                <option value="fixed" <?= $currType === 'fixed' ? 'selected' : '' ?>>Fixed Amount ($)</option>
+            </select>
+
+            <!-- Sort Dropdown -->
+            <?php $currSort = strtolower($filters['sort'] ?? 'newest'); ?>
+            <select name="sort" id="promo-sort-select" class="filter-select select-narrow" data-no-auto-submit="true">
+                <option value="newest" <?= $currSort === 'newest' ? 'selected' : '' ?>>Recently Created</option>
+                <option value="ending_soon" <?= $currSort === 'ending_soon' ? 'selected' : '' ?>>Ending Soonest</option>
+                <option value="starting_soon" <?= $currSort === 'starting_soon' ? 'selected' : '' ?>>Starting Soonest</option>
+                <option value="discount_high" <?= $currSort === 'discount_high' ? 'selected' : '' ?>>Highest Discount</option>
+                <option value="name_asc" <?= $currSort === 'name_asc' ? 'selected' : '' ?>>Campaign Name (A-Z)</option>
+                <option value="oldest" <?= $currSort === 'oldest' ? 'selected' : '' ?>>Oldest Created</option>
+            </select>
+
+            <a href="<?= url('/admin/promotions') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
-    <!-- Campaigns Table -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden;">
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+    <!-- 5. Minimal Promotions Table Card -->
+    <div class="table-card" id="promotions-table-container">
+        <div class="table-wrap">
+            <table class="promo-table">
                 <thead>
-                    <tr style="border-bottom: 1px solid var(--admin-border); background: rgba(255,255,255,0.02);">
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted); width: 280px;">Campaign Details</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Discount</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Assigned Products</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Active Dates</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted);">Status</th>
-                        <th style="padding: 14px 20px; font-weight: 600; color: var(--admin-muted); text-align: right;">Actions</th>
+                    <tr>
+                        <th style="padding-left: 20px;">Campaign Details</th>
+                        <th>Discount Rate</th>
+                        <th style="text-align: center;">Assigned Products</th>
+                        <th>Active Schedule</th>
+                        <th style="text-align: center;">Status</th>
+                        <th style="padding-right: 20px; text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($promotions)): ?>
                         <tr>
-                            <td colspan="6" style="padding: 56px 20px; text-align: center; color: var(--admin-muted);">
-                                <div style="font-size: 36px; margin-bottom: 12px;">⚡</div>
-                                <div style="font-size: 16px; font-weight: 600; color: #FFF; margin-bottom: 6px;">No promotion campaigns found</div>
-                                <p style="font-size: 13px; max-width: 400px; margin: 0 auto 16px;">Create a promotional event, seasonal sale, or flash sale campaign to highlight discounted tech products.</p>
-                                <a href="/admin/promotions/create" style="background: var(--admin-accent); color: #FFF; padding: 8px 18px; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 500; display: inline-block;">+ Create Promotion</a>
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                        </svg>
+                                    </div>
+                                    <div class="empty-title">No Promotion Campaigns Found</div>
+                                    <div class="empty-subtitle">Launch a seasonal marketing event, category clearance, or high-urgency flash sale.</div>
+                                    <?php if ($hasActiveFilters): ?>
+                                        <button type="button" class="btn-clear-empty" id="btn-clear-filters-empty">Clear Active Filters</button>
+                                    <?php else: ?>
+                                        <a href="<?= url('/admin/promotions/create') ?>" class="btn-create" style="margin-top: 10px; display: inline-flex;">+ Create Promotion</a>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($promotions as $p): ?>
                             <?php
                                 $lifecycle = $p['lifecycle_status'] ?? 'inactive';
-                                $badgeBg = '#1E232F';
-                                $badgeColor = '#9CA3AF';
-                                $badgeLabel = 'Inactive';
-
-                                if ($lifecycle === 'active') {
-                                    $badgeBg = 'rgba(16, 185, 129, 0.15)';
-                                    $badgeColor = '#34D399';
-                                    $badgeLabel = 'Active Now';
-                                } elseif ($lifecycle === 'scheduled') {
-                                    $badgeBg = 'rgba(56, 189, 248, 0.15)';
-                                    $badgeColor = '#38BDF8';
-                                    $badgeLabel = 'Scheduled';
-                                } elseif ($lifecycle === 'expired') {
-                                    $badgeBg = 'rgba(156, 163, 175, 0.12)';
-                                    $badgeColor = '#9CA3AF';
-                                    $badgeLabel = 'Expired';
-                                }
+                                $badgeClass = match ($lifecycle) {
+                                    'active' => 'pill-active',
+                                    'scheduled' => 'pill-scheduled',
+                                    'expired' => 'pill-expired',
+                                    default => 'pill-inactive',
+                                };
+                                $badgeLabel = match ($lifecycle) {
+                                    'active' => 'Active Now',
+                                    'scheduled' => 'Scheduled',
+                                    'expired' => 'Expired',
+                                    default => 'Paused',
+                                };
+                                $isFlash = !empty($p['is_flash_sale']);
                             ?>
-                            <tr style="border-bottom: 1px solid var(--admin-border); transition: background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.015)'" onmouseout="this.style.background='transparent'">
+                            <tr class="table-row">
                                 <!-- Campaign Details -->
-                                <td style="padding: 16px 20px; vertical-align: middle;">
-                                    <div style="display: flex; align-items: center; gap: 14px;">
-                                        <?php if (!empty($p['banner_image'])): ?>
-                                            <div style="width: 54px; height: 38px; border-radius: 6px; overflow: hidden; background: #0E1117; border: 1px solid var(--admin-border); flex-shrink: 0;">
-                                                <img src="<?= \App\Core\View::e($p['banner_image']) ?>" alt="Banner" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
-                                            </div>
-                                        <?php else: ?>
-                                            <div style="width: 54px; height: 38px; border-radius: 6px; background: #141820; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; color: var(--admin-muted); font-size: 16px; flex-shrink: 0;">
-                                                ⚡
-                                            </div>
-                                        <?php endif; ?>
-                                        <div>
-                                            <div style="display: flex; align-items: center; gap: 8px;">
-                                                <strong style="color: #FFF; font-size: 14px;"><?= \App\Core\View::e($p['name']) ?></strong>
-                                                <?php if (!empty($p['is_flash_sale'])): ?>
-                                                    <span style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; text-transform: uppercase;">⚡ Flash Sale</span>
+                                <td style="padding-left: 20px;">
+                                    <div class="campaign-col">
+                                        <div class="campaign-icon-box">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                            </svg>
+                                        </div>
+                                        <div class="campaign-details">
+                                            <div class="campaign-title-row">
+                                                <a href="<?= url('/admin/promotions/' . (int) $p['id'] . '/edit') ?>" class="campaign-name" data-tooltip="Edit campaign details">
+                                                    <?= View::e($p['name']) ?>
+                                                </a>
+                                                <?php if ($isFlash): ?>
+                                                    <span class="flash-pill">
+                                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                                                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                                        </svg>
+                                                        <span>Flash Sale</span>
+                                                    </span>
                                                 <?php endif; ?>
                                             </div>
-                                            <div style="font-size: 11px; color: var(--admin-muted); margin-top: 2px;">
-                                                slug: <code><?= \App\Core\View::e($p['slug']) ?></code>
+                                            <div class="campaign-slug">
+                                                <span>slug:</span> <code><?= View::e($p['slug']) ?></code>
                                             </div>
                                             <?php if (!empty($p['description'])): ?>
-                                                <div style="font-size: 12px; color: #9CA3AF; margin-top: 4px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                    <?= \App\Core\View::e($p['description']) ?>
+                                                <div class="campaign-desc">
+                                                    <?= View::e($p['description']) ?>
                                                 </div>
                                             <?php endif; ?>
                                         </div>
                                     </div>
                                 </td>
 
-                                <!-- Discount -->
-                                <td style="padding: 16px 20px; vertical-align: middle;">
-                                    <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(37, 99, 235, 0.12); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.25); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px;">
-                                        <?= \App\Core\View::e($p['display_discount']) ?>
+                                <!-- Discount Rate -->
+                                <td>
+                                    <div class="discount-badge">
+                                        <?= View::e($p['display_discount']) ?>
                                     </div>
-                                    <div style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; text-transform: capitalize;">
-                                        <?= \App\Core\View::e($p['discount_type']) ?> discount
+                                    <div class="discount-type-sub">
+                                        <?= ucfirst(View::e($p['discount_type'])) ?> discount
                                     </div>
                                 </td>
 
                                 <!-- Assigned Products -->
-                                <td style="padding: 16px 20px; vertical-align: middle;">
-                                    <div style="display: inline-flex; align-items: center; gap: 6px; background: #0E1117; border: 1px solid var(--admin-border); padding: 4px 10px; border-radius: 6px; font-size: 12px; color: #FFF; font-weight: 500;">
-                                        <span>📦</span> <?= (int) $p['products_count'] ?> products
+                                <td style="text-align: center;">
+                                    <span class="product-count-pill">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                        </svg>
+                                        <span><?= (int) $p['products_count'] ?> items</span>
+                                    </span>
+                                </td>
+
+                                <!-- Schedule Dates -->
+                                <td>
+                                    <div class="schedule-col">
+                                        <div class="schedule-start">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            </svg>
+                                            <span><?= date('M j, Y h:i A', strtotime($p['start_date'])) ?></span>
+                                        </div>
+                                        <div class="schedule-end">
+                                            <span>to <?= date('M j, Y h:i A', strtotime($p['end_date'])) ?></span>
+                                        </div>
                                     </div>
                                 </td>
 
-                                <!-- Active Dates -->
-                                <td style="padding: 16px 20px; vertical-align: middle;">
-                                    <div style="font-size: 12px; color: #FFF; font-weight: 500;">
-                                        <?= date('M d, Y H:i', strtotime($p['start_date'])) ?>
-                                    </div>
-                                    <div style="font-size: 11px; color: var(--admin-muted); margin-top: 2px;">
-                                        to <?= date('M d, Y H:i', strtotime($p['end_date'])) ?>
-                                    </div>
-                                </td>
-
-                                <!-- Status Badge & Toggle -->
-                                <td style="padding: 16px 20px; vertical-align: middle;">
-                                    <div style="display: flex; flex-direction: column; gap: 6px;">
-                                        <span style="background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; display: inline-block; width: fit-content;">
-                                            <?= $badgeLabel ?>
+                                <!-- Status Badge & Quick Toggle -->
+                                <td style="text-align: center;">
+                                    <div class="status-wrap">
+                                        <span class="status-pill <?= $badgeClass ?>">
+                                            <span class="status-dot"></span>
+                                            <span><?= $badgeLabel ?></span>
                                         </span>
-                                        <form action="/admin/promotions/<?= (int) $p['id'] ?>/toggle-status" method="POST" style="margin: 0;">
+                                        <form action="<?= url('/admin/promotions/' . (int) $p['id'] . '/toggle-status') ?>" method="POST" style="margin: 0;">
                                             <?= csrf_field() ?>
-                                            <button type="submit" style="background: none; border: none; padding: 0; color: var(--admin-muted); font-size: 11px; cursor: pointer; text-decoration: underline;" onmouseover="this.style.color='#FFF'" onmouseout="this.style.color='var(--admin-muted)'">
+                                            <button type="submit" class="btn-toggle-status" data-tooltip="<?= $p['status'] === 'active' ? 'Pause this campaign' : 'Resume this campaign' ?>">
                                                 <?= $p['status'] === 'active' ? 'Pause Campaign' : 'Resume Campaign' ?>
                                             </button>
                                         </form>
@@ -242,15 +328,23 @@
                                 </td>
 
                                 <!-- Actions -->
-                                <td style="padding: 16px 20px; vertical-align: middle; text-align: right;">
-                                    <div style="display: inline-flex; align-items: center; gap: 8px;">
-                                        <a href="/admin/promotions/<?= (int) $p['id'] ?>/edit" style="background: rgba(255,255,255,0.06); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; text-decoration: none; border: 1px solid var(--admin-border); transition: background 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.06)'">
-                                            Edit
+                                <td style="padding-right: 20px; text-align: right;">
+                                    <div class="actions-group">
+                                        <a href="<?= url('/admin/promotions/' . (int) $p['id'] . '/edit') ?>" class="btn-action-edit" data-tooltip="Edit Promotion">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                            <span>Edit</span>
                                         </a>
-                                        <form action="/admin/promotions/<?= (int) $p['id'] ?>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to permanently delete this promotion campaign?');">
+
+                                        <form action="<?= url('/admin/promotions/' . (int) $p['id'] . '/delete') ?>" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to permanently delete this promotion campaign?');">
                                             <?= csrf_field() ?>
-                                            <button type="submit" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); color: #F87171; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.2)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.1)'">
-                                                Delete
+                                            <button type="submit" class="btn-action-delete" data-tooltip="Delete Promotion">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>
@@ -263,3 +357,761 @@
         </div>
     </div>
 </div>
+
+<style>
+/* Modern Nexora Admin Promotions Styles */
+.promotions-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0F172A;
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.count-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    letter-spacing: 0.02em;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+.btn-primary {
+    background: #2563EB;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+    border: none;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.12);
+}
+.btn-primary:hover {
+    background: #1D4ED8;
+}
+
+/* Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.alert-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+.alert-danger {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+/* KPI Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: box-shadow 0.15s;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+.card-success-active {
+    border-color: #A7F3D0;
+    background: #F0FDF4;
+}
+.card-warning-active {
+    border-color: #FDE68A;
+    background: #FFFDF5;
+}
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.stat-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-neutral { background: #F1F5F9; color: #475569; }
+.icon-info    { background: #F0F9FF; color: #0284C7; }
+.icon-success { background: #ECFDF5; color: #059669; }
+.icon-warning { background: #FFFBEB; color: #D97706; }
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+.text-success { color: #059669; }
+.text-warning { color: #D97706; }
+
+.stat-foot {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 6px;
+}
+
+/* Filters Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 240px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    line-height: 1;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #E2E8F0;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    padding: 7.5px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+}
+.select-narrow {
+    min-width: 180px;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    font-weight: 500;
+    transition: background 0.15s;
+}
+.btn-reset:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+/* Table Card */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: opacity 0.15s ease;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+.promo-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+.promo-table thead tr {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.promo-table th {
+    padding: 12px 16px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.table-row {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.15s;
+}
+.table-row:hover {
+    background: #F8FAFC;
+}
+.promo-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+}
+
+/* Campaign Col */
+.campaign-col {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.campaign-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.campaign-details {
+    min-width: 0;
+}
+.campaign-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.campaign-name {
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.campaign-name:hover {
+    color: #2563EB;
+}
+.flash-pill {
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0.02em;
+}
+.campaign-slug {
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 2px;
+}
+.campaign-slug code {
+    background: #F1F5F9;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #475569;
+}
+.campaign-desc {
+    font-size: 11.5px;
+    color: #64748B;
+    margin-top: 3px;
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Discount Badge */
+.discount-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12.5px;
+}
+.discount-type-sub {
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 3px;
+}
+
+/* Product Count Pill */
+.product-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #334155;
+    font-weight: 600;
+}
+
+/* Schedule */
+.schedule-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.schedule-start {
+    font-size: 12px;
+    color: #0F172A;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.schedule-end {
+    font-size: 11.5px;
+    color: #64748B;
+    padding-left: 18px;
+}
+
+/* Status Pill */
+.status-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.pill-active {
+    background: #ECFDF5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+}
+.pill-active .status-dot { background: #059669; }
+
+.pill-scheduled {
+    background: #F0F9FF;
+    color: #0369A1;
+    border: 1px solid #BAE6FD;
+}
+.pill-scheduled .status-dot { background: #0284C7; }
+
+.pill-expired {
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+}
+.pill-expired .status-dot { background: #94A3B8; }
+
+.pill-inactive {
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+.pill-inactive .status-dot { background: #DC2626; }
+
+.btn-toggle-status {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #64748B;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: color 0.15s;
+}
+.btn-toggle-status:hover {
+    color: #0F172A;
+}
+
+/* Actions Group */
+.actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-action-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #F8FAFC;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    transition: all 0.15s;
+}
+.btn-action-edit:hover {
+    background: #EFF6FF;
+    color: #2563EB;
+    border-color: #BFDBFE;
+}
+.btn-action-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FEE2E2;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-action-delete:hover {
+    background: #FEE2E2;
+    border-color: #FECACA;
+}
+
+/* Empty State */
+.empty-state-cell {
+    padding: 56px 20px;
+    text-align: center;
+}
+.empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.empty-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.empty-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+.btn-clear-empty {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-clear-empty:hover {
+    background: #E2E8F0;
+}
+.btn-create {
+    background: #2563EB;
+    color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.btn-create:hover {
+    background: #1D4ED8;
+}
+</style>
+
+<script>
+// Live AJAX Filtering and Search (Matching Products & Inventory Catalog Engine)
+(function() {
+    var form = document.getElementById('promotions-filter-form');
+    var input = document.getElementById('promo-search-input');
+    var statusSelect = document.getElementById('promo-status-select');
+    var clearBtn = document.getElementById('search-clear-btn');
+    var resetBtn = document.getElementById('btn-reset-filters');
+    var liveIndicator = document.getElementById('search-live-indicator');
+    var tableContainer = document.getElementById('promotions-table-container');
+    var countPill = document.querySelector('.count-pill');
+    var statsGrid = document.querySelector('.stats-grid');
+
+    if (!form || !tableContainer) return;
+
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    function updateClearButton() {
+        if (!clearBtn || !input) return;
+        clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(form));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[0] === 'status' && pair[1] === 'all') continue;
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            var newTable = doc.getElementById('promotions-table-container') || doc.querySelector('.table-card');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Count Pill
+            var newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Stats Grid
+            var newStats = doc.querySelector('.stats-grid');
+            if (newStats && statsGrid) {
+                statsGrid.innerHTML = newStats.innerHTML;
+            }
+
+            // 4. Update Reset button visibility
+            var hasFilters = false;
+            var formData = new FormData(form);
+            for (var pair of formData.entries()) {
+                if (pair[0] === 'status' && pair[1] === 'all') continue;
+                if (pair[1] && pair[1].trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 5. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') {
+                console.error('Filter error:', err);
+            }
+        })
+        .finally(function() {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener with debounce (typing never reloads the page, cursor never lost)
+    if (input) {
+        input.addEventListener('input', function() {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performLiveFilter();
+            }, 280);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    // Dropdown filters (Status, Discount Type, Sort)
+    var selects = form.querySelectorAll('select');
+    selects.forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (input) {
+                input.value = '';
+                input.focus();
+                updateClearButton();
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            form.reset();
+            if (input) input.value = '';
+            selects.forEach(function(s) { s.selectedIndex = 0; });
+            updateClearButton();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept clicks inside table (empty state reset button)
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var clearEmptyBtn = e.target.closest('#btn-clear-filters-empty');
+            if (clearEmptyBtn) {
+                e.preventDefault();
+                form.reset();
+                if (input) input.value = '';
+                selects.forEach(function(s) { s.selectedIndex = 0; });
+                updateClearButton();
+                performLiveFilter(window.location.pathname);
+            }
+        });
+    }
+})();
+</script>

@@ -289,6 +289,8 @@ class DashboardService
 
     /**
      * Get Top-Selling Hardware Products (PRD Section 80).
+     * Computes real-time dynamic sales and revenue from actual confirmed order items.
+     * Returns an empty array if no real product sales exist yet.
      */
     public function getTopProducts(int $limit = 5): array
     {
@@ -296,12 +298,21 @@ class DashboardService
 
         $sql = "SELECT p.id, p.name, p.slug, p.sku, p.thumbnail, p.price, p.sale_price, p.stock, 
                        c.name as category_name,
-                       COALESCE(p.sales_count, 0) as units_sold,
-                       (COALESCE(p.sales_count, 0) * COALESCE(p.sale_price, p.price)) as revenue
+                       sales.units_sold,
+                       sales.revenue
                 FROM `products` p
                 LEFT JOIN `categories` c ON p.category_id = c.id
-                WHERE p.status != 'archived'
-                ORDER BY units_sold DESC, p.id ASC
+                INNER JOIN (
+                    SELECT oi.product_id,
+                           SUM(oi.quantity) as units_sold,
+                           SUM(oi.subtotal) as revenue
+                    FROM `order_items` oi
+                    JOIN `orders` o ON oi.order_id = o.id
+                    WHERE o.order_status NOT IN ('cancelled', 'failed')
+                    GROUP BY oi.product_id
+                ) sales ON p.id = sales.product_id
+                WHERE p.status = 'published' AND sales.units_sold > 0
+                ORDER BY sales.units_sold DESC, sales.revenue DESC, p.id ASC
                 LIMIT :limit";
 
         $stmt = $db->prepare($sql);

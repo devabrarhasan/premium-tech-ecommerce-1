@@ -72,7 +72,7 @@ class WishlistRepository extends BaseRepository
                        p.stock AS product_stock, p.low_stock_threshold,
                        p.thumbnail AS product_thumbnail, p.rating AS product_rating, 
                        p.reviews_count AS product_reviews_count, p.status AS product_status,
-                       c.name AS category_name, c.slug AS category_slug,
+                       p.category_id, c.name AS category_name, c.slug AS category_slug,
                        b.name AS brand_name, b.slug AS brand_slug
                 FROM `wishlist_items` wi
                 JOIN `products` p ON wi.product_id = p.id

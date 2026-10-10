@@ -210,8 +210,8 @@ if (!function_exists('base_path_url')) {
      */
     function base_path_url(): string
     {
-        // In CLI tests, default to empty
-        if (PHP_SAPI === 'cli' || empty($_SERVER['HTTP_HOST'])) {
+        // In CLI tests without HTTP_HOST, default to empty
+        if (PHP_SAPI === 'cli' && empty($_SERVER['HTTP_HOST'])) {
             return '';
         }
 
@@ -219,16 +219,24 @@ if (!function_exists('base_path_url')) {
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         $dir = str_replace('\\', '/', dirname($scriptName));
 
-        if ($dir === '/' || $dir === '.' || $dir === '') {
-            return '';
+        if ($dir !== '/' && $dir !== '.' && $dir !== '') {
+            // If accessed via root without /public in REQUEST_URI
+            if (str_ends_with($dir, '/public') && !str_contains($requestUri, '/public')) {
+                return rtrim(substr($dir, 0, -7), '/');
+            }
+            return rtrim($dir, '/');
         }
 
-        // If accessed via root without /public in REQUEST_URI
-        if (str_ends_with($dir, '/public') && !str_contains($requestUri, '/public')) {
-            return rtrim(substr($dir, 0, -7), '/');
+        // Fallback to APP_URL from configuration or .env
+        $appUrl = env('APP_URL') ?: (function_exists('config') ? config('app.url', '') : '');
+        if (!empty($appUrl)) {
+            $parsedPath = parse_url((string)$appUrl, PHP_URL_PATH);
+            if (!empty($parsedPath) && $parsedPath !== '/') {
+                return rtrim($parsedPath, '/');
+            }
         }
 
-        return rtrim($dir, '/');
+        return '';
     }
 }
 
@@ -271,6 +279,10 @@ if (!function_exists('url')) {
         $cleanPath = '/' . ltrim($path, '/');
         if ($cleanPath === '/') {
             return $base !== '' ? $base . '/' : '/';
+        }
+
+        if ($base !== '' && (str_starts_with($cleanPath, $base . '/') || $cleanPath === $base || str_starts_with($cleanPath, $base . '?') || str_starts_with($cleanPath, $base . '#'))) {
+            return $cleanPath;
         }
 
         return $base . $cleanPath;

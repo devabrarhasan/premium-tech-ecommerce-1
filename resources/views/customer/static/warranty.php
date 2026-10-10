@@ -6,26 +6,26 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 ?>
 
 <style>
-.warranty-hero { padding: 52px 0 36px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.08) 0%, transparent 55%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.warranty-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 10px; }
+.warranty-hero { padding: 52px 0 36px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.warranty-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 10px; }
 .warranty-hero p { color: var(--text-secondary); font-size: 14px; max-width: 520px; margin: 0 auto; line-height: 1.6; }
 .warranty-page { padding: 48px 0 80px; }
 .warranty-content { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-.warranty-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; }
-.warranty-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #FFF; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
+.warranty-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.warranty-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
 .warranty-card h2 svg { color: var(--accent-primary); }
 .warranty-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
 .warranty-card p:last-child { margin-bottom: 0; }
 .warranty-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-.warranty-table th { background: rgba(37,99,235,0.08); color: #93C5FD; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--color-border); }
-.warranty-table td { padding: 10px 14px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+.warranty-table th { background: var(--color-surface); color: var(--text-primary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--color-border); }
+.warranty-table td { padding: 10px 14px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
 .warranty-table tr:last-child td { border-bottom: none; }
-.warranty-table tr:hover td { background: rgba(255,255,255,0.02); }
-.warranty-badge { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; background: rgba(37,99,235,0.1); color: #93C5FD; border: 1px solid rgba(37,99,235,0.2); }
+.warranty-table tr:hover td { background: var(--color-surface); }
+.warranty-badge { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; background: rgba(26,26,46,0.06); color: var(--accent-primary); border: 1px solid rgba(26,26,46,0.15); }
 .claim-steps { list-style: none; padding: 0; margin: 8px 0 0; }
 .claim-steps li { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
 .claim-steps li:last-child { border-bottom: none; }

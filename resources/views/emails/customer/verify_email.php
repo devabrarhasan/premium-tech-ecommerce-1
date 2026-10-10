@@ -7,7 +7,7 @@
 </p>
 
 <p style="margin: 0 0 20px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    Thank you for choosing <?= htmlspecialchars($storeName ?? 'TechStore') ?>. Please verify your email address to ensure full account access, real-time dispatch tracking, and expedited checkout.
+    Thank you for choosing <?= htmlspecialchars($storeName ?? 'Nexora') ?>. Please verify your email address to ensure full account access, real-time dispatch tracking, and expedited checkout.
 </p>
 
 <div style="text-align: center; margin: 32px 0;">
@@ -17,7 +17,7 @@
 </div>
 
 <div class="info-box" style="font-size: 12px; color: #94A3B8;">
-    🔒 <strong>Security Notice:</strong> This verification link is valid for 24 hours. If you did not create an account on <?= htmlspecialchars($storeName ?? 'TechStore') ?>, please disregard this email.
+    🔒 <strong>Security Notice:</strong> This verification link is valid for 24 hours. If you did not create an account on <?= htmlspecialchars($storeName ?? 'Nexora') ?>, please disregard this email.
 </div>
 
 <p style="margin: 20px 0 0 0; font-size: 12px; color: #64748B; word-break: break-all;">

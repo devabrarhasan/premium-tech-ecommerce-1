@@ -6,28 +6,28 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'TechStore');
+$storeName = config('app.name', 'Nexora');
 ?>
 
 <style>
-.shipping-hero { padding: 52px 0 36px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.08) 0%, transparent 55%), #0B0D10; border-bottom: 1px solid var(--color-border); text-align: center; }
-.shipping-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: #FFF; margin-bottom: 10px; }
+.shipping-hero { padding: 52px 0 36px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
+.shipping-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 10px; }
 .shipping-hero p { color: var(--text-secondary); font-size: 14px; max-width: 500px; margin: 0 auto; line-height: 1.6; }
 .shipping-page { padding: 48px 0 80px; }
 .shipping-content { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-.shipping-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; scroll-margin-top: 90px; }
-.shipping-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: #FFF; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
+.shipping-card { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 24px; scroll-margin-top: 90px; box-shadow: var(--shadow-sm); }
+.shipping-card h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 10px; }
 .shipping-card h2 svg { color: var(--accent-primary); }
 .shipping-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
 .shipping-card p:last-child { margin-bottom: 0; }
 .zone-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-.zone-table th { background: rgba(37,99,235,0.08); color: #93C5FD; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--color-border); }
-.zone-table td { padding: 10px 14px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+.zone-table th { background: var(--color-surface); color: var(--text-primary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--color-border); }
+.zone-table td { padding: 10px 14px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
 .zone-table tr:last-child td { border-bottom: none; }
-.zone-table tr:hover td { background: rgba(255,255,255,0.02); }
+.zone-table tr:hover td { background: var(--color-surface); }
 .zone-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; }
-.badge-free { background: rgba(16,185,129,0.1); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.2); }
-.badge-std { background: rgba(37,99,235,0.1); color: #93C5FD; border: 1px solid rgba(37,99,235,0.2); }
+.badge-free { background: rgba(16,185,129,0.08); color: #059669; border: 1px solid rgba(16,185,129,0.25); }
+.badge-std { background: rgba(26,26,46,0.06); color: var(--accent-primary); border: 1px solid rgba(26,26,46,0.15); }
 .badge-express { background: rgba(245,158,11,0.1); color: #FCD34D; border: 1px solid rgba(245,158,11,0.2); }
 .step-list { list-style: none; padding: 0; margin: 8px 0 0; }
 .step-list li { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }

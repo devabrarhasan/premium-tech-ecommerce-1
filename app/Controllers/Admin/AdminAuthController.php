@@ -35,7 +35,7 @@ class AdminAuthController extends Controller
 
         return $this->view('admin/auth/login', [
             'pageTitle' => 'Admin Sign In - ' . config('app.name'),
-        ]);
+        ], 'none');
     }
 
     public function login(Request $request): Response

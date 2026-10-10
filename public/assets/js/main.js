@@ -61,6 +61,26 @@
         }
     });
 
+    // Helper to resolve application URLs taking subdirectory base path into account
+    function resolveAppUrl(path) {
+        if (!path) path = '/';
+        if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('//')) {
+            return path;
+        }
+        let base = window.TechStoreBaseUrl || (document.querySelector('meta[name="base-url"]')?.getAttribute('content') || '');
+        if (!base) {
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            if (pathParts.length > 0 && !['products', 'cart', 'checkout', 'wishlist', 'login', 'register', 'shop', 'deals', 'categories', 'compare', 'search', 'account', 'admin', 'api'].includes(pathParts[0])) {
+                base = '/' + pathParts[0];
+            }
+        }
+        if (base && !path.startsWith(base)) {
+            return base + (path.startsWith('/') ? path : '/' + path);
+        }
+        return path;
+    }
+    window.resolveAppUrl = resolveAppUrl;
+
     // Toast Notification System
     const Toast = {
         container: null,
@@ -275,7 +295,7 @@
 
             const updateClearBtn = () => {
                 if (clearBtn) {
-                    clearBtn.style.display = input.value.trim() !== '' ? 'block' : 'none';
+                    clearBtn.style.display = 'none';
                 }
             };
 
@@ -569,6 +589,7 @@
             const fullscreenBtn = document.getElementById('gallery-fullscreen-btn');
             const zoomLens = document.getElementById('gallery-zoom-lens');
             const zoomWindow = document.getElementById('gallery-zoom-window');
+            const mainVideo = document.getElementById('gallery-main-video');
 
             if (!mainImg || !viewport) return;
 
@@ -578,13 +599,33 @@
                     thumbs.forEach(t => t.classList.remove('active'));
                     thumb.classList.add('active');
                     this.currentImageIndex = idx;
-                    const newSrc = thumb.getAttribute('data-full-src');
-                    if (newSrc) {
-                        mainImg.style.opacity = '0';
-                        setTimeout(() => {
-                            mainImg.src = newSrc;
-                            mainImg.style.opacity = '1';
-                        }, 150);
+
+                    const type = thumb.getAttribute('data-type');
+                    if (type === 'video') {
+                        if (mainImg) mainImg.style.display = 'none';
+                        if (zoomLens) zoomLens.style.display = 'none';
+                        if (zoomWindow) zoomWindow.style.display = 'none';
+                        if (mainVideo) {
+                            mainVideo.style.display = 'block';
+                            mainVideo.play().catch(() => {});
+                        }
+                    } else {
+                        if (mainVideo) {
+                            mainVideo.pause();
+                            mainVideo.style.display = 'none';
+                        }
+                        if (mainImg) {
+                            mainImg.style.display = 'block';
+                            const newSrc = thumb.getAttribute('data-full-src');
+                            if (newSrc) {
+                                mainImg.style.opacity = '0';
+                                setTimeout(() => {
+                                    mainImg.src = newSrc;
+                                    mainImg.setAttribute('data-zoom-src', newSrc);
+                                    mainImg.style.opacity = '1';
+                                }, 120);
+                            }
+                        }
                     }
                 });
             });
@@ -592,6 +633,7 @@
             // Hover zoom lens
             if (zoomLens && zoomWindow) {
                 viewport.addEventListener('mouseenter', () => {
+                    if (mainVideo && mainVideo.style.display === 'block') return;
                     const currentSrc = mainImg.src;
                     zoomWindow.style.backgroundImage = `url("${currentSrc}")`;
                     zoomWindow.style.backgroundRepeat = 'no-repeat';
@@ -638,6 +680,7 @@
             const openLightbox = () => {
                 if (!modal) return;
                 modal.classList.remove('hidden');
+                modal.style.display = 'flex';
                 document.body.style.overflow = 'hidden';
                 updateLightboxImage();
             };
@@ -645,6 +688,7 @@
             const closeLightbox = () => {
                 if (!modal) return;
                 modal.classList.add('hidden');
+                modal.style.display = 'none';
                 document.body.style.overflow = '';
             };
 
@@ -659,9 +703,22 @@
             };
 
             if (fullscreenBtn) fullscreenBtn.addEventListener('click', openLightbox);
-            viewport.addEventListener('dblclick', openLightbox);
-            if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-            if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
+            if (lightboxClose) lightboxClose.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                closeLightbox();
+            });
+            if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                closeLightbox();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && modal.style.display !== 'none' && !modal.classList.contains('hidden')) {
+                    closeLightbox();
+                }
+            });
 
             if (prevBtn) {
                 prevBtn.addEventListener('click', (e) => {
@@ -845,10 +902,10 @@
                     if (window.Cart) {
                         const success = await window.Cart.add(pid, qty, buyNowBtn, variantId);
                         if (success) {
-                            window.location.href = '/checkout';
+                            window.location.href = resolveAppUrl('/checkout');
                         }
                     } else {
-                        window.location.href = '/checkout';
+                        window.location.href = resolveAppUrl('/checkout');
                     }
                 });
             }
@@ -1208,11 +1265,23 @@
                     body: JSON.stringify({ product_id: pid })
                 });
 
+                if (response.status === 401) {
+                    const data = await response.json().catch(() => ({}));
+                    window.location.href = resolveAppUrl(data.redirect || '/login');
+                    return;
+                }
+
                 if (!response.ok) {
                     throw new Error(`Server returned HTTP ${response.status}`);
                 }
 
                 const data = await response.json();
+
+                if (data.require_login || data.redirect) {
+                    window.location.href = resolveAppUrl(data.redirect || '/login');
+                    return;
+                }
+
                 if (data.success) {
                     // Update header badges
                     this.updateBadges(data.count);
@@ -1537,12 +1606,12 @@
                     this.saveIds(updatedIds);
 
                     // If on /compare page and removed, reload or redirect
-                    if (exists && window.location.pathname.startsWith('/compare')) {
+                    if (exists && window.location.pathname.includes('/compare')) {
                         setTimeout(() => {
                             if (updatedIds.length > 0) {
-                                window.location.href = `/compare?ids=${updatedIds.join(',')}`;
+                                window.location.href = resolveAppUrl(`/compare?ids=${updatedIds.join(',')}`);
                             } else {
-                                window.location.href = '/compare';
+                                window.location.href = resolveAppUrl('/compare');
                             }
                         }, 250);
                     }
@@ -1589,11 +1658,11 @@
                     if (window.Toast) window.Toast.info(data.message || 'Product removed from comparison');
 
                     // If on /compare page, navigate with updated list
-                    if (window.location.pathname.startsWith('/compare')) {
+                    if (window.location.pathname.includes('/compare')) {
                         if (currentIds.length > 0) {
-                            window.location.href = `/compare?ids=${currentIds.join(',')}`;
+                            window.location.href = resolveAppUrl(`/compare?ids=${currentIds.join(',')}`);
                         } else {
-                            window.location.href = '/compare';
+                            window.location.href = resolveAppUrl('/compare');
                         }
                     }
                 } else if (window.Toast) {
@@ -1628,8 +1697,8 @@
                     this.saveIds([]);
                     if (window.Toast) window.Toast.info('Comparison cleared.');
 
-                    if (window.location.pathname.startsWith('/compare')) {
-                        window.location.href = '/compare';
+                    if (window.location.pathname.includes('/compare')) {
+                        window.location.href = resolveAppUrl('/compare');
                     }
                 }
             } catch (err) {
@@ -1809,7 +1878,13 @@
                     })
                 });
 
-                const data = await response.json();
+                if (response.status === 401) {
+                    const data = await response.json().catch(() => ({}));
+                    window.location.href = resolveAppUrl(data.redirect || '/login');
+                    return false;
+                }
+
+                const data = await response.json().catch(() => ({}));
 
                 if (response.ok && data.success) {
                     this.updateBadges(data.items_count);
@@ -1840,6 +1915,11 @@
 
                     return true;
                 } else {
+                    if (response.status === 401 || data.require_login || data.redirect) {
+                        window.location.href = resolveAppUrl(data.redirect || '/login');
+                        return false;
+                    }
+
                     if (window.Toast) {
                         window.Toast.error(data.message || 'Could not add product to cart.');
                     }

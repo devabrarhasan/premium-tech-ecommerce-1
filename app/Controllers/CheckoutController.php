@@ -125,7 +125,7 @@ class CheckoutController extends Controller
                 ['name' => 'Cart', 'url' => '/cart'],
                 ['name' => 'Checkout', 'url' => null],
             ],
-        ]);
+        ], 'layouts/main');
     }
 
     /**
@@ -423,6 +423,6 @@ class CheckoutController extends Controller
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'Order Confirmed', 'url' => null],
             ],
-        ]);
+        ], 'layouts/main');
     }
 }

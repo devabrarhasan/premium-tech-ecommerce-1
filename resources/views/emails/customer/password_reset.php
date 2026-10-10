@@ -7,7 +7,7 @@
 </p>
 
 <p style="margin: 0 0 20px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    We received a request to reset your <?= htmlspecialchars($storeName ?? 'TechStore') ?> account password. Click the button below to choose a new secure password:
+    We received a request to reset your <?= htmlspecialchars($storeName ?? 'Nexora') ?> account password. Click the button below to choose a new secure password:
 </p>
 
 <div style="text-align: center; margin: 32px 0;">

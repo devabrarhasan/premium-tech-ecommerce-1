@@ -1,6 +1,7 @@
 <?php
 /**
- * Admin Customers Listing View (PRD Section 92 & Worklog Step 33)
+ * Admin Customers Listing View
+ * Minimal, Clean, & Premium Nexora Admin Interface.
  * 
  * @var array $customers
  * @var int $total
@@ -11,299 +12,311 @@
  * @var array $filters
  * @var string $pageTitle
  */
+
 use App\Core\View;
 use App\Core\Session;
 
-$currentStatus = $filters['status'] ?? 'all';
-$currentSort = $filters['sort'] ?? 'joined_desc';
+$currentStatus = strtolower($filters['status'] ?? 'all');
+$currentSort = strtolower($filters['sort'] ?? 'joined_desc');
+$searchTerm = trim($filters['search'] ?? '');
+$hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentSort !== 'joined_desc';
 ?>
 
-<style>
-.admin-customers-page { max-width: 1400px; margin: 0 auto; padding-bottom: 40px; }
-.admin-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
-.admin-page-title { font-size: 22px; font-weight: 700; color: #FFF; margin-bottom: 4px; }
-.admin-page-subtitle { font-size: 13px; color: var(--admin-muted); }
+<div class="customers-page">
 
-.admin-alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-.admin-alert-success { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; }
-.admin-alert-danger { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; }
-
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.admin-kpi-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; }
-.kpi-icon-wrap { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.kpi-info { display: flex; flex-direction: column; gap: 4px; }
-.kpi-label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-value { font-size: 22px; font-weight: 700; color: #FFF; line-height: 1.1; }
-
-.admin-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
-.filter-card { padding: 16px; }
-.customers-filter-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-.filter-field { display: flex; flex-direction: column; gap: 6px; }
-.search-field { flex: 1; min-width: 240px; }
-.filter-field label { font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase; }
-.input-with-icon { position: relative; }
-.input-with-icon svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--admin-muted); }
-.input-with-icon input { width: 100%; padding: 8px 12px 8px 32px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-field select { padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.filter-actions { display: flex; gap: 8px; align-items: center; }
-
-.admin-btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; border: none; }
-.admin-btn-primary { background: var(--admin-accent); color: #FFF; }
-.admin-btn-primary:hover { background: var(--admin-accent-hover); }
-.admin-btn-secondary { background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; }
-.admin-btn-secondary:hover { background: rgba(255,255,255,0.05); }
-.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 5px; }
-
-.table-responsive { overflow-x: auto; }
-.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.admin-table th { background: #0E1117; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--admin-muted); border-bottom: 1px solid var(--admin-border); }
-.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--admin-border); vertical-align: middle; }
-.admin-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
-
-.customer-cell { display: flex; align-items: center; gap: 12px; }
-.customer-avatar { width: 38px; height: 38px; border-radius: 50%; background: #1E232F; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; color: #60A5FA; flex-shrink: 0; }
-.customer-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.customer-name-wrap { display: flex; flex-direction: column; gap: 2px; }
-.customer-fullname { color: #FFF; font-weight: 600; font-size: 13px; text-decoration: none; }
-.customer-fullname:hover { color: #60A5FA; text-decoration: underline; }
-.customer-id-tag { color: var(--admin-muted); font-size: 11px; font-family: monospace; }
-
-.contact-cell { display: flex; flex-direction: column; gap: 3px; }
-.contact-email { color: #E2E8F0; font-size: 12px; }
-.contact-phone { color: var(--admin-muted); font-size: 12px; }
-
-.orders-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); }
-.spent-amount { color: #10B981; font-weight: 600; font-size: 13px; }
-
-.status-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 9999px; text-transform: capitalize; display: inline-block; }
-.status-pill.status-active { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.status-pill.status-inactive { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.status-pill.status-banned { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-.date-text { color: var(--admin-muted); font-size: 12px; }
-.table-empty-cell { padding: 48px 20px; text-align: center; color: var(--admin-muted); }
-.empty-state-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-
-.admin-pagination-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-top: 1px solid var(--admin-border); flex-wrap: wrap; gap: 12px; font-size: 13px; }
-.pagination-info { color: var(--admin-muted); }
-.pagination-links { display: flex; gap: 4px; align-items: center; }
-.page-link { padding: 5px 10px; border-radius: 5px; background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; text-decoration: none; font-size: 12px; }
-.page-link.active { background: var(--admin-accent); border-color: var(--admin-accent); }
-</style>
-
-<div class="admin-customers-page">
-    <!-- Header -->
-    <div class="admin-page-header">
+    <!-- 1. Header Section -->
+    <div class="page-header">
         <div>
-            <h1 class="admin-page-title">Customers Management</h1>
-            <p class="admin-page-subtitle">Track registered customer profiles, transaction history, and account activity.</p>
+            <div class="title-row">
+                <h1 class="page-title">Customers Management</h1>
+                <span class="count-pill">
+                    <?= number_format((int) ($kpis['total_customers'] ?? $total)) ?> Total Registered
+                </span>
+            </div>
+            <p class="page-subtitle">Track registered customer profiles, transaction history, lifetime spend, and account statuses.</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="<?= url('/admin/customers') ?>" class="btn-refresh" data-tooltip="Refresh customer directory">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span>Refresh</span>
+            </a>
         </div>
     </div>
 
-    <!-- Flash Messages -->
-    <?php if ($msg = Session::getFlash('success')): ?>
-        <div class="admin-alert admin-alert-success">
-            <span>✓</span> <?= View::e($msg) ?>
+    <!-- 2. Flash Alerts -->
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span><?= View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
-    <?php if ($msg = Session::getFlash('error')): ?>
-        <div class="admin-alert admin-alert-danger">
-            <span>⚠️</span> <?= View::e($msg) ?>
+
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div class="alert alert-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- KPI Metric Cards (PRD Section 92) -->
-    <div class="admin-kpi-grid">
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(37, 99, 235, 0.15); color: #60A5FA;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Total Customers</span>
-                <span class="kpi-value"><?= number_format($kpis['total_customers'] ?? 0) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #34D399;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Active Accounts</span>
-                <span class="kpi-value"><?= number_format($kpis['active_customers'] ?? 0) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(239, 68, 68, 0.15); color: #F87171;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Suspended / Banned</span>
-                <span class="kpi-value"><?= number_format(($kpis['banned_customers'] ?? 0) + ($kpis['inactive_customers'] ?? 0)) ?></span>
-            </div>
-        </div>
-
-        <div class="admin-kpi-card">
-            <div class="kpi-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            </div>
-            <div class="kpi-info">
-                <span class="kpi-label">Customer Lifetime Value</span>
-                <span class="kpi-value">৳<?= number_format($kpis['total_revenue'] ?? 0, 2) ?></span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Search & Filters Toolbar -->
-    <div class="admin-card filter-card">
-        <form method="GET" action="/admin/customers" class="customers-filter-form">
-            <!-- Search -->
-            <div class="filter-field search-field">
-                <label for="searchInput">Search Customer</label>
-                <div class="input-with-icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="searchInput" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Customer name, email address, phone...">
+    <!-- 3. Minimal KPI Cards -->
+    <div class="stats-grid">
+        <!-- Card 1: Total Customers -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Customers</span>
+                <div class="stat-icon-wrap icon-neutral">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
                 </div>
             </div>
+            <div class="stat-value"><?= number_format((int) ($kpis['total_customers'] ?? 0)) ?></div>
+            <div class="stat-foot">Registered customer profiles</div>
+        </div>
 
-            <!-- Status Filter -->
-            <div class="filter-field">
-                <label for="statusSelect">Account Status</label>
-                <select id="statusSelect" name="status">
-                    <option value="all" <?= $currentStatus === 'all' ? 'selected' : '' ?>>All Statuses</option>
-                    <option value="active" <?= $currentStatus === 'active' ? 'selected' : '' ?>>Active</option>
-                    <option value="inactive" <?= $currentStatus === 'inactive' ? 'selected' : '' ?>>Inactive</option>
-                    <option value="banned" <?= $currentStatus === 'banned' ? 'selected' : '' ?>>Banned / Suspended</option>
-                </select>
+        <!-- Card 2: Active Accounts -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Active Accounts</span>
+                <div class="stat-icon-wrap icon-success">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
             </div>
+            <div class="stat-value text-success"><?= number_format((int) ($kpis['active_customers'] ?? 0)) ?></div>
+            <div class="stat-foot text-success">Verified &amp; active buyers</div>
+        </div>
 
-            <!-- Sort By -->
-            <div class="filter-field">
-                <label for="sortSelect">Sort By</label>
-                <select id="sortSelect" name="sort">
-                    <option value="joined_desc" <?= $currentSort === 'joined_desc' ? 'selected' : '' ?>>Newest Joined</option>
-                    <option value="joined_asc" <?= $currentSort === 'joined_asc' ? 'selected' : '' ?>>Oldest Joined</option>
-                    <option value="orders_desc" <?= $currentSort === 'orders_desc' ? 'selected' : '' ?>>Highest Orders</option>
-                    <option value="spent_desc" <?= $currentSort === 'spent_desc' ? 'selected' : '' ?>>Highest Spent</option>
-                    <option value="name_asc" <?= $currentSort === 'name_asc' ? 'selected' : '' ?>>Name (A-Z)</option>
-                </select>
+        <!-- Card 3: Suspended / Inactive -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Suspended / Inactive</span>
+                <div class="stat-icon-wrap icon-danger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    </svg>
+                </div>
             </div>
+            <div class="stat-value text-danger"><?= number_format((int) (($kpis['banned_customers'] ?? 0) + ($kpis['inactive_customers'] ?? 0))) ?></div>
+            <div class="stat-foot text-danger">Restricted customer access</div>
+        </div>
 
-            <!-- Action Buttons -->
-            <div class="filter-actions">
-                <button type="submit" class="admin-btn admin-btn-primary">
-                    <span>🔍</span> Filter
+        <!-- Card 4: Lifetime Spend -->
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Customer Lifetime Value</span>
+                <div class="stat-icon-wrap icon-purple">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-value text-purple">$<?= number_format((float) ($kpis['total_revenue'] ?? 0), 2) ?></div>
+            <div class="stat-foot text-purple">Cumulative order volume</div>
+        </div>
+    </div>
+
+    <!-- 4. Clean Filter Row -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/customers') ?>" class="filter-form" id="customers-filter-form" data-no-auto-submit="true">
+            <!-- Search -->
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                    type="text" 
+                    name="search" 
+                    id="customer-search-input"
+                    value="<?= View::e($searchTerm) ?>" 
+                    placeholder="Search by customer name, email, or phone..." 
+                    autocomplete="off"
+                    data-no-auto-submit="true"
+                >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($searchTerm) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
                 </button>
-                <?php if (!empty($filters['search']) || ($filters['status'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'joined_desc') !== 'joined_desc'): ?>
-                    <a href="/admin/customers" class="admin-btn admin-btn-secondary">Reset</a>
-                <?php endif; ?>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
+
+            <!-- Status Dropdown -->
+            <select name="status" id="customer-status-select" class="filter-select select-narrow">
+                <option value="all" <?= $currentStatus === 'all' ? 'selected' : '' ?>>All Statuses</option>
+                <option value="active" <?= $currentStatus === 'active' ? 'selected' : '' ?>>Active Customers</option>
+                <option value="inactive" <?= $currentStatus === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                <option value="banned" <?= $currentStatus === 'banned' ? 'selected' : '' ?>>Suspended / Banned</option>
+            </select>
+
+            <!-- Sort Dropdown -->
+            <select name="sort" id="customer-sort-select" class="filter-select select-narrow">
+                <option value="joined_desc" <?= $currentSort === 'joined_desc' ? 'selected' : '' ?>>Newest Joined</option>
+                <option value="joined_asc" <?= $currentSort === 'joined_asc' ? 'selected' : '' ?>>Oldest Joined</option>
+                <option value="orders_desc" <?= $currentSort === 'orders_desc' ? 'selected' : '' ?>>Highest Orders</option>
+                <option value="spent_desc" <?= $currentSort === 'spent_desc' ? 'selected' : '' ?>>Highest Spent</option>
+                <option value="name_asc" <?= $currentSort === 'name_asc' ? 'selected' : '' ?>>Name (A-Z)</option>
+            </select>
+
+            <a href="<?= url('/admin/customers') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
-    <!-- Customers Data Table (PRD Section 92) -->
-    <div class="admin-card">
-        <div class="table-responsive">
-            <table class="admin-table">
+    <!-- 5. Minimal Customers Table Card -->
+    <div class="table-card" id="customers-table-container">
+        <div class="table-wrap">
+            <table class="cust-table">
                 <thead>
                     <tr>
-                        <th>Customer</th>
-                        <th>Contact Information</th>
-                        <th>Orders</th>
-                        <th>Spent</th>
-                        <th>Status</th>
-                        <th>Joined</th>
-                        <th style="text-align: right;">Action</th>
+                        <th style="padding-left: 20px;">Customer</th>
+                        <th style="text-align: center;">Account Status</th>
+                        <th style="text-align: center;">Total Orders</th>
+                        <th style="text-align: right;">Lifetime Spend</th>
+                        <th>Joined Date</th>
+                        <th style="padding-right: 20px; text-align: right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($customers)): ?>
                         <tr>
-                            <td colspan="7" class="table-empty-cell">
-                                <div class="empty-state-wrap">
-                                    <span style="font-size: 28px;">👥</span>
-                                    <strong style="color: #FFF;">No customers found</strong>
-                                    <p style="font-size: 12px; margin: 0;">Try adjusting your search criteria or status filter.</p>
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div class="empty-title">No Customers Found</div>
+                                    <div class="empty-subtitle">No registered customer accounts match your current search query or status filter.</div>
+                                    <?php if ($hasActiveFilters): ?>
+                                        <button type="button" class="btn-clear-empty" id="btn-clear-filters-empty">Clear Active Filters</button>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($customers as $c): ?>
                             <?php
-                            $initials = '';
-                            $words = explode(' ', trim((string) $c['name']));
-                            foreach (array_slice($words, 0, 2) as $w) {
-                                $initials .= strtoupper(mb_substr($w, 0, 1));
-                            }
-                            $initials = $initials ?: 'U';
-                            $statusClass = match (strtolower((string) $c['status'])) {
-                                'active' => 'status-active',
-                                'inactive' => 'status-inactive',
-                                'banned' => 'status-banned',
-                                default => 'status-inactive',
-                            };
+                                $status = strtolower($c['status'] ?? 'inactive');
+                                $badgeClass = match ($status) {
+                                    'active' => 'pill-active',
+                                    'banned' => 'pill-banned',
+                                    default => 'pill-inactive',
+                                };
+                                $statusLabel = match ($status) {
+                                    'active' => 'Active',
+                                    'banned' => 'Suspended',
+                                    default => 'Inactive',
+                                };
+
+                                // Initials for Avatar
+                                $words = explode(' ', trim((string) $c['name']));
+                                $initials = '';
+                                foreach (array_slice($words, 0, 2) as $w) {
+                                    $initials .= strtoupper(mb_substr($w, 0, 1));
+                                }
+                                $initials = $initials ?: 'C';
                             ?>
-                            <tr>
-                                <!-- Customer Avatar + Name -->
-                                <td>
-                                    <div class="customer-cell">
+                            <tr class="table-row">
+                                <!-- Customer Info -->
+                                <td style="padding-left: 20px;">
+                                    <div class="customer-col">
                                         <div class="customer-avatar">
                                             <?php if (!empty($c['avatar'])): ?>
-                                                <img src="<?= View::e($c['avatar']) ?>" alt="<?= View::e($c['name']) ?>">
+                                                <img src="<?= View::e($c['avatar']) ?>" alt="" class="avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <span class="avatar-text" style="display: none;"><?= $initials ?></span>
                                             <?php else: ?>
-                                                <span><?= View::e($initials) ?></span>
+                                                <span class="avatar-text"><?= $initials ?></span>
                                             <?php endif; ?>
                                         </div>
-                                        <div class="customer-name-wrap">
-                                            <a href="/admin/customers/<?= (int) $c['id'] ?>" class="customer-fullname">
-                                                <?= View::e($c['name']) ?>
-                                            </a>
-                                            <span class="customer-id-tag">#CUST-<?= str_pad((string) $c['id'], 5, '0', STR_PAD_LEFT) ?></span>
+                                        <div class="customer-info">
+                                            <div class="customer-name-row">
+                                                <a href="<?= url('/admin/customers/' . (int) $c['id']) ?>" class="customer-name" data-tooltip="View customer profile">
+                                                    <?= View::e($c['name']) ?>
+                                                </a>
+                                                <?php if (!empty($c['email_verified_at'])): ?>
+                                                    <span class="verified-icon" data-tooltip="Email Verified">
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                                        </svg>
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="customer-email">
+                                                <span><?= View::e($c['email']) ?></span>
+                                                <?php if (!empty($c['phone'])): ?>
+                                                    <span class="sep">&bull;</span>
+                                                    <span><?= View::e($c['phone']) ?></span>
+                                                <?php endif; ?>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
 
-                                <!-- Contact Information -->
-                                <td>
-                                    <div class="contact-cell">
-                                        <span class="contact-email"><?= View::e($c['email']) ?></span>
-                                        <span class="contact-phone"><?= View::e($c['phone'] ?: 'No phone recorded') ?></span>
-                                    </div>
+                                <!-- Status Badge -->
+                                <td style="text-align: center;">
+                                    <span class="status-pill <?= $badgeClass ?>">
+                                        <span class="status-dot"></span>
+                                        <span><?= $statusLabel ?></span>
+                                    </span>
                                 </td>
 
                                 <!-- Total Orders -->
-                                <td>
-                                    <span class="orders-badge">
-                                        <?= number_format((int) ($c['total_orders'] ?? 0)) ?> orders
+                                <td style="text-align: center;">
+                                    <span class="order-count-pill">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                        </svg>
+                                        <span><?= (int) ($c['total_orders'] ?? 0) ?> orders</span>
                                     </span>
                                 </td>
 
-                                <!-- Total Spent -->
-                                <td>
-                                    <span class="spent-amount">
-                                        ৳<?= number_format((float) ($c['total_spent'] ?? 0), 2) ?>
-                                    </span>
-                                </td>
-
-                                <!-- Account Status -->
-                                <td>
-                                    <span class="status-pill <?= $statusClass ?>">
-                                        <?= View::e(ucfirst((string) $c['status'])) ?>
-                                    </span>
+                                <!-- Lifetime Spend -->
+                                <td style="text-align: right;">
+                                    <div class="spend-value">
+                                        $<?= number_format((float) ($c['total_spent'] ?? 0), 2) ?>
+                                    </div>
                                 </td>
 
                                 <!-- Joined Date -->
                                 <td>
-                                    <span class="date-text">
-                                        <?= date('M d, Y', strtotime((string) $c['created_at'])) ?>
-                                    </span>
+                                    <div class="date-col">
+                                        <span class="date-main"><?= date('M j, Y', strtotime($c['created_at'])) ?></span>
+                                        <span class="date-sub"><?= date('h:i A', strtotime($c['created_at'])) ?></span>
+                                    </div>
                                 </td>
 
                                 <!-- Actions -->
-                                <td style="text-align: right;">
-                                    <a href="/admin/customers/<?= (int) $c['id'] ?>" class="admin-btn admin-btn-secondary btn-sm">
-                                        <span>View Profile</span> →
+                                <td style="padding-right: 20px; text-align: right;">
+                                    <a href="<?= url('/admin/customers/' . (int) $c['id']) ?>" class="btn-action-view" data-tooltip="View detailed customer dossier">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                        <span>View Profile</span>
                                     </a>
                                 </td>
                             </tr>
@@ -313,39 +326,763 @@ $currentSort = $filters['sort'] ?? 'joined_desc';
             </table>
         </div>
 
-        <!-- Pagination Bar -->
-        <?php if ($totalPages > 1): ?>
-            <div class="admin-pagination-bar">
-                <div class="pagination-info">
-                    Showing <strong><?= count($customers) ?></strong> of <strong><?= number_format($total) ?></strong> customers
+        <!-- 6. Pagination Footer -->
+        <?php if (!empty($customers) && ($totalPages ?? 1) > 1): ?>
+            <div class="pagination-footer">
+                <div class="pagination-text">
+                    Showing <strong><?= count($customers) ?></strong> of <strong><?= number_format((int) $total) ?></strong> registered customers
                 </div>
                 <div class="pagination-links">
-                    <?php
-                    $queryParams = $_GET;
-                    if ($currentPage > 1):
-                        $queryParams['page'] = $currentPage - 1;
+                    <?php 
+                        $queryArgs = $filters;
+                        unset($queryArgs['page']);
+                        $queryString = http_build_query(array_filter($queryArgs));
+                        $basePageUrl = url('/admin/customers') . '?' . ($queryString ? $queryString . '&' : '');
                     ?>
-                        <a href="/admin/customers?<?= http_build_query($queryParams) ?>" class="page-link">‹ Prev</a>
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage - 1 ?>" class="pg-link" data-ajax-page="true">&laquo; Prev</a>
                     <?php endif; ?>
 
-                    <?php for ($p = 1; $p <= $totalPages; $p++): 
-                        if ($p === 1 || $p === $totalPages || abs($p - $currentPage) <= 2):
-                            $queryParams['page'] = $p;
-                    ?>
-                        <a href="/admin/customers?<?= http_build_query($queryParams) ?>" class="page-link <?= $p === $currentPage ? 'active' : '' ?>">
-                            <?= $p ?>
-                        </a>
-                    <?php elseif ($p === 2 || $p === $totalPages - 1): ?>
-                        <span style="color: var(--admin-muted); padding: 0 4px;">…</span>
-                    <?php endif; endfor; ?>
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <?php if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
+                            <a href="<?= $basePageUrl ?>page=<?= $p ?>" class="pg-num <?= $p == $currentPage ? 'pg-active' : '' ?>" data-ajax-page="true">
+                                <?= $p ?>
+                            </a>
+                        <?php elseif (abs($p - $currentPage) == 3): ?>
+                            <span class="pg-dots">...</span>
+                        <?php endif; ?>
+                    <?php endfor; ?>
 
-                    <?php if ($currentPage < $totalPages): 
-                        $queryParams['page'] = $currentPage + 1;
-                    ?>
-                        <a href="/admin/customers?<?= http_build_query($queryParams) ?>" class="page-link">Next ›</a>
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage + 1 ?>" class="pg-link" data-ajax-page="true">Next &raquo;</a>
                     <?php endif; ?>
                 </div>
             </div>
         <?php endif; ?>
     </div>
 </div>
+
+<style>
+/* Modern Nexora Admin Customers Styles */
+.customers-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0F172A;
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.count-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    letter-spacing: 0.02em;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+.btn-refresh {
+    background: #FFFFFF;
+    color: #334155;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #E2E8F0;
+    transition: all 0.15s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.btn-refresh:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+}
+
+/* Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.alert-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+.alert-danger {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+/* KPI Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: box-shadow 0.15s;
+}
+.stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.stat-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-neutral { background: #F1F5F9; color: #475569; }
+.icon-success { background: #ECFDF5; color: #059669; }
+.icon-danger  { background: #FEF2F2; color: #DC2626; }
+.icon-purple  { background: #F5F3FF; color: #7C3AED; }
+
+.stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+.text-success { color: #059669; }
+.text-danger  { color: #DC2626; }
+.text-purple  { color: #7C3AED; }
+
+.stat-foot {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 6px;
+}
+
+/* Filters Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 240px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    line-height: 1;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #E2E8F0;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.filter-select {
+    padding: 7.5px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+}
+.select-narrow {
+    min-width: 180px;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    font-weight: 500;
+    transition: background 0.15s;
+}
+.btn-reset:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+/* Table Card */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: opacity 0.15s ease;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+.cust-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+.cust-table thead tr {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.cust-table th {
+    padding: 12px 16px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.table-row {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.15s;
+}
+.table-row:hover {
+    background: #F8FAFC;
+}
+.cust-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+}
+
+/* Customer Column */
+.customer-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.customer-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    color: #2563EB;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.avatar-text {
+    line-height: 1;
+}
+.customer-info {
+    min-width: 0;
+}
+.customer-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.customer-name {
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.customer-name:hover {
+    color: #2563EB;
+}
+.verified-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.customer-email {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 2px;
+}
+.customer-email .sep {
+    margin: 0 4px;
+    color: #CBD5E1;
+}
+
+/* Status Pill */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+.pill-active {
+    background: #ECFDF5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+}
+.pill-active .status-dot { background: #059669; }
+
+.pill-inactive {
+    background: #FFFBEB;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+}
+.pill-inactive .status-dot { background: #D97706; }
+
+.pill-banned {
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+.pill-banned .status-dot { background: #DC2626; }
+
+/* Orders Pill */
+.order-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Spend Value */
+.spend-value {
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 13.5px;
+}
+
+/* Date Col */
+.date-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.date-main {
+    font-size: 12.5px;
+    color: #0F172A;
+    font-weight: 600;
+}
+.date-sub {
+    font-size: 11px;
+    color: #64748B;
+}
+
+/* Actions */
+.btn-action-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #F8FAFC;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    transition: all 0.15s;
+}
+.btn-action-view:hover {
+    background: #EFF6FF;
+    color: #2563EB;
+    border-color: #BFDBFE;
+}
+
+/* Empty State */
+.empty-state-cell {
+    padding: 56px 20px;
+    text-align: center;
+}
+.empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 400px;
+    margin: 0 auto;
+}
+.empty-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.empty-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+.btn-clear-empty {
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-clear-empty:hover {
+    background: #E2E8F0;
+}
+
+/* Pagination Footer */
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-top: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+}
+.pagination-text {
+    color: #64748B;
+    font-size: 12.5px;
+}
+.pagination-text strong {
+    color: #0F172A;
+}
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.pg-link, .pg-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #334155;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    transition: all 0.15s;
+}
+.pg-link:hover, .pg-num:hover {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #0F172A;
+}
+.pg-active {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+}
+.pg-dots {
+    color: #94A3B8;
+    padding: 0 4px;
+}
+</style>
+
+<script>
+// Live AJAX Filtering and Search (Matching Products, Inventory & Promotions Catalog Engine)
+(function() {
+    var form = document.getElementById('customers-filter-form');
+    var input = document.getElementById('customer-search-input');
+    var clearBtn = document.getElementById('search-clear-btn');
+    var resetBtn = document.getElementById('btn-reset-filters');
+    var liveIndicator = document.getElementById('search-live-indicator');
+    var tableContainer = document.getElementById('customers-table-container');
+    var countPill = document.querySelector('.count-pill');
+    var statsGrid = document.querySelector('.stats-grid');
+
+    if (!form || !tableContainer) return;
+
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    function updateClearButton() {
+        if (!clearBtn || !input) return;
+        clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(form));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[0] === 'status' && pair[1] === 'all') continue;
+                if (pair[0] === 'sort' && pair[1] === 'joined_desc') continue;
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error: ' + res.status);
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            var newTable = doc.getElementById('customers-table-container') || doc.querySelector('.table-card');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Count Pill
+            var newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Stats Grid
+            var newStats = doc.querySelector('.stats-grid');
+            if (newStats && statsGrid) {
+                statsGrid.innerHTML = newStats.innerHTML;
+            }
+
+            // 4. Update Reset button visibility
+            var hasFilters = false;
+            var formData = new FormData(form);
+            for (var pair of formData.entries()) {
+                if (pair[0] === 'status' && pair[1] === 'all') continue;
+                if (pair[0] === 'sort' && pair[1] === 'joined_desc') continue;
+                if (pair[1] && pair[1].trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 5. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') {
+                console.error('Filter error:', err);
+            }
+        })
+        .finally(function() {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener with debounce (typing never reloads the page, cursor never lost)
+    if (input) {
+        input.addEventListener('input', function() {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performLiveFilter();
+            }, 280);
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    // Dropdown filters (Status, Sort)
+    var selects = form.querySelectorAll('select');
+    selects.forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (input) {
+                input.value = '';
+                input.focus();
+                updateClearButton();
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            form.reset();
+            if (input) input.value = '';
+            selects.forEach(function(s) { s.selectedIndex = 0; });
+            updateClearButton();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept clicks inside table (pagination links & empty state reset button)
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var link = e.target.closest('a.pg-link, a.pg-num, #btn-clear-filters-empty');
+            if (link) {
+                e.preventDefault();
+                if (link.id === 'btn-clear-filters-empty') {
+                    form.reset();
+                    if (input) input.value = '';
+                    selects.forEach(function(s) { s.selectedIndex = 0; });
+                    updateClearButton();
+                    performLiveFilter(window.location.pathname);
+                } else if (link.href) {
+                    performLiveFilter(link.href);
+                }
+            }
+        });
+    }
+})();
+</script>

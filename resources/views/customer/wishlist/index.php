@@ -198,7 +198,7 @@
             <div class="wishlist-empty-state" id="wishlist-empty-state" style="<?= $count > 0 ? 'display: none;' : '' ?>">
                 <div class="wishlist-empty-icon-wrap">
                     <div class="wishlist-empty-icon-glow"></div>
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.75">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="rgba(37, 99, 235, 0.08)" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                     </svg>
                 </div>
@@ -219,22 +219,22 @@
 
         </div>
 
-        <!-- Recommended Hardware Catalog Carousel / Grid -->
-        <?php if (!empty($recommended)): ?>
-            <div class="wishlist-recommended-section">
+        <!-- Suggested Products from Wishlisted Categories (Requirement 3) -->
+        <?php if (!empty($suggestedProducts)): ?>
+            <div class="wishlist-recommended-section" style="margin-top: 48px;">
                 <div class="section-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end;">
                     <div>
-                        <span class="section-tag">Curated Flagships</span>
-                        <h2 class="section-title" style="font-size: 22px; margin-top: 4px;">Recommended For You</h2>
+                        <span class="section-tag">Category Recommendations</span>
+                        <h2 class="section-title" style="font-size: 22px; margin-top: 4px;">More from Your Wishlisted Categories</h2>
                     </div>
                     <a href="/shop" class="btn btn-ghost btn-sm" style="color: var(--accent-primary);">
-                        <span>View Catalog</span>
+                        <span>Explore Full Catalog</span>
                         <span style="font-size: 14px;">→</span>
                     </a>
                 </div>
 
-                <div class="grid grid-cols-4 gap-6 recommended-grid">
-                    <?php foreach ($recommended as $product): ?>
+                <div class="wishlist-suggestions-grid">
+                    <?php foreach ($suggestedProducts as $product): ?>
                         <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
                     <?php endforeach; ?>
                 </div>
@@ -243,3 +243,116 @@
 
     </div>
 </div>
+
+<style>
+/* Scoped Wishlist Design Fixes */
+.wishlist-page-container {
+    padding: 28px 0 80px;
+    background: transparent;
+}
+.wishlist-page-title {
+    color: #0F172A !important;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+.wishlist-count-badge {
+    background: #EFF6FF !important;
+    color: #2563EB !important;
+    border: 1px solid #BFDBFE !important;
+    font-weight: 700 !important;
+}
+
+/* Empty State Card */
+.wishlist-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 76px 24px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03) !important;
+    margin-top: 8px;
+}
+.wishlist-empty-icon-wrap {
+    width: 88px !important;
+    height: 88px !important;
+    border-radius: 50% !important;
+    background: #EFF6FF !important;
+    border: 1px solid #BFDBFE !important;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-bottom: 22px !important;
+    position: relative !important;
+}
+.wishlist-empty-title {
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    margin: 0 0 8px !important;
+    letter-spacing: -0.02em !important;
+}
+.wishlist-empty-subtitle {
+    font-size: 15px !important;
+    color: #64748B !important;
+    margin: 0 0 28px !important;
+    max-width: 440px !important;
+    line-height: 1.6 !important;
+}
+
+/* Items Table */
+.wishlist-items-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+.wishlist-table th {
+    background: #F8FAFC !important;
+    color: #64748B !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+}
+.wishlist-table td {
+    border-bottom: 1px solid #F1F5F9 !important;
+    color: #0F172A !important;
+}
+.wishlist-row:hover {
+    background: #F8FAFC !important;
+}
+.wishlist-item-title a {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.wishlist-item-title a:hover {
+    color: #2563EB !important;
+}
+.wishlist-current-price {
+    color: #0F172A !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+}
+.btn-wishlist-cart {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    transition: all 0.15s ease !important;
+}
+.btn-wishlist-cart:hover {
+    background: #1D4ED8 !important;
+    border-color: #1D4ED8 !important;
+}
+</style>

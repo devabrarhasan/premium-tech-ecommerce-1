@@ -25,7 +25,15 @@ class RecentlyViewedController extends Controller
 
     private function getUserId(): ?int
     {
-        $userId = Session::get('user_id');
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        if (!$userId) {
+            try {
+                $authUser = (new \App\Services\AuthService())->user();
+                if ($authUser) {
+                    $userId = is_array($authUser) ? ($authUser['id'] ?? null) : ($authUser->id ?? null);
+                }
+            } catch (\Throwable $e) {}
+        }
         return $userId ? (int) $userId : null;
     }
 

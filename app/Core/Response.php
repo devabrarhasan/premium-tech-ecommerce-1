@@ -32,6 +32,9 @@ class Response
 
     public static function redirect(string $url, int $statusCode = 302): self
     {
+        if (function_exists('url') && !str_starts_with($url, 'http://') && !str_starts_with($url, 'https://') && !str_starts_with($url, '//')) {
+            $url = url($url);
+        }
         return new self('', $statusCode, ['Location' => $url]);
     }
 

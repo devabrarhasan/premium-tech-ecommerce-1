@@ -181,4 +181,15 @@ class BrandService extends BaseService
             // Non-critical logging failure
         }
     }
+
+    /**
+     * Get list of distinct brands that currently have products in the catalog.
+     *
+     * @return array<\App\Models\Brand>
+     */
+    public function getBrandsWithProducts(): array
+    {
+        return $this->brandRepository->getBrandsWithProducts();
+    }
 }
+

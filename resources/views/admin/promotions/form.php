@@ -1,24 +1,27 @@
 <?php
 /**
- * Admin Promotion Create/Edit Form View (PRD Section 95 & 96, Worklog Step 35)
+ * Admin Promotion Create/Edit Form View
+ * Minimal, Clean, & Premium Nexora Admin Interface.
  * 
  * @var ?array $promotion
  * @var array $products
  * @var int[] $selectedProductIds
  * @var string $mode
  */
+
+use App\Core\View;
+
 $isEdit = ($mode === 'edit') && !empty($promotion);
 $promoId = $isEdit ? (int) $promotion['id'] : 0;
-$actionUrl = $isEdit ? "/admin/promotions/{$promoId}" : "/admin/promotions";
+$actionUrl = $isEdit ? url("/admin/promotions/{$promoId}") : url("/admin/promotions");
 $heading = $isEdit ? "Edit Campaign: " . ($promotion['name'] ?? '') : "Create Promotional Campaign";
 $subheading = $isEdit 
-    ? "Update campaign schedule, banners, discount percentages, and assigned products." 
-    : "Launch a new marketing campaign, promotional banner event, or flash sale.";
+    ? "Update campaign schedule, discount percentages, and assigned products." 
+    : "Launch a seasonal marketing event, promotional discount, or high-urgency flash sale.";
 
 $nameVal = $promotion['name'] ?? '';
 $slugVal = $promotion['slug'] ?? '';
 $descVal = $promotion['description'] ?? '';
-$bannerVal = $promotion['banner_image'] ?? '';
 $discountTypeVal = $promotion['discount_type'] ?? 'percentage';
 $discountVal = isset($promotion['discount_value']) ? (float) $promotion['discount_value'] : '';
 $startDateVal = !empty($promotion['start_date']) ? date('Y-m-d\TH:i', strtotime((string) $promotion['start_date'])) : date('Y-m-d\TH:i');
@@ -29,40 +32,52 @@ $statusVal = $promotion['status'] ?? 'active';
 $selectedSet = array_flip($selectedProductIds ?? []);
 ?>
 
-<div style="max-width: 1100px; margin: 0 auto;">
+<div class="promo-form-page">
+
     <!-- Top Navigation Header -->
-    <div style="margin-bottom: 24px;">
-        <a href="/admin/promotions" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-            ← Back to Promotions
+    <div class="form-header">
+        <a href="<?= url('/admin/promotions') ?>" class="btn-back" data-tooltip="Back to Promotions Overview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to Promotions</span>
         </a>
-        <h1 style="font-size: 22px; font-weight: 700; color: #FFF;"><?= \App\Core\View::e($heading) ?></h1>
-        <p style="font-size: 13px; color: var(--admin-muted);"><?= \App\Core\View::e($subheading) ?></p>
+        <h1 class="page-title"><?= View::e($heading) ?></h1>
+        <p class="page-subtitle"><?= View::e($subheading) ?></p>
     </div>
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px;">
-            ⚠️ <?= \App\Core\View::e($flashError) ?>
+        <div class="alert alert-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
     <!-- Form Container -->
-    <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
+    <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data" class="promo-form-grid">
         <?= csrf_field() ?>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
-            <!-- Left Column: Core Campaign Settings -->
-            <div style="display: flex; flex-direction: column; gap: 20px;">
-                <!-- Card 1: Basic Information -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>🏷️</span> Campaign Details
-                    </h2>
+        <!-- Left Column: Core Settings -->
+        <div class="form-main-col">
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label for="name" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Campaign Name <span style="color: #EF4444;">*</span>
+            <!-- Card 1: Campaign Details -->
+            <div class="form-card">
+                <div class="card-head">
+                    <h2 class="card-title">Campaign Details</h2>
+                    <span class="card-desc">Basic information and search engine slug.</span>
+                </div>
+
+                <div class="card-body">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                Campaign Name <span class="req">*</span>
                             </label>
                             <input 
                                 type="text" 
@@ -70,15 +85,15 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                                 name="name" 
                                 required 
                                 placeholder="e.g. Ultra Tech Flash Sale, Summer Savings" 
-                                value="<?= \App\Core\View::e($nameVal) ?>"
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                value="<?= View::e($nameVal) ?>"
+                                class="form-input"
                                 oninput="generateSlug(this.value)"
                             >
                         </div>
 
-                        <div>
-                            <label for="slug" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Campaign Slug <span style="color: #EF4444;">*</span>
+                        <div class="form-group">
+                            <label for="slug" class="form-label">
+                                Campaign Slug <span class="req">*</span>
                             </label>
                             <input 
                                 type="text" 
@@ -86,14 +101,14 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                                 name="slug" 
                                 required 
                                 placeholder="e.g. ultra-tech-flash-sale" 
-                                value="<?= \App\Core\View::e($slugVal) ?>"
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; font-family: monospace;"
+                                value="<?= View::e($slugVal) ?>"
+                                class="form-input font-mono"
                             >
                         </div>
                     </div>
 
-                    <div>
-                        <label for="description" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                    <div class="form-group" style="margin-top: 14px;">
+                        <label for="description" class="form-label">
                             Campaign Description / Terms
                         </label>
                         <textarea 
@@ -101,26 +116,29 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                             name="description" 
                             rows="3" 
                             placeholder="Optional marketing description, campaign highlights, or customer disclaimer..." 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical;"
-                        ><?= \App\Core\View::e($descVal) ?></textarea>
+                            class="form-textarea"
+                        ><?= View::e($descVal) ?></textarea>
                     </div>
                 </div>
+            </div>
 
-                <!-- Card 2: Discount & Timing -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>💰</span> Discount &amp; Schedule
-                    </h2>
+            <!-- Card 2: Discount & Schedule -->
+            <div class="form-card">
+                <div class="card-head">
+                    <h2 class="card-title">Discount &amp; Schedule</h2>
+                    <span class="card-desc">Configure the promotion rate and exact campaign duration.</span>
+                </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                        <div>
-                            <label for="discount_type" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Discount Type <span style="color: #EF4444;">*</span>
+                <div class="card-body">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="discount_type" class="form-label">
+                                Discount Type <span class="req">*</span>
                             </label>
                             <select 
                                 id="discount_type" 
                                 name="discount_type" 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                class="form-select"
                                 onchange="updateDiscountLabel(this.value)"
                             >
                                 <option value="percentage" <?= $discountTypeVal === 'percentage' ? 'selected' : '' ?>>Percentage (%)</option>
@@ -128,9 +146,9 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                             </select>
                         </div>
 
-                        <div>
-                            <label for="discount_value" id="discount_val_label" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Discount Value <?= $discountTypeVal === 'percentage' ? '(%)' : '($)' ?> <span style="color: #EF4444;">*</span>
+                        <div class="form-group">
+                            <label for="discount_value" id="discount_val_label" class="form-label">
+                                Discount Value <?= $discountTypeVal === 'percentage' ? '(%)' : '($)' ?> <span class="req">*</span>
                             </label>
                             <input 
                                 type="number" 
@@ -140,78 +158,82 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                                 name="discount_value" 
                                 required 
                                 placeholder="e.g. 15.00" 
-                                value="<?= \App\Core\View::e((string) $discountVal) ?>"
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                value="<?= View::e((string) $discountVal) ?>"
+                                class="form-input"
                             >
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                        <div>
-                            <label for="start_date" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Start Date &amp; Time <span style="color: #EF4444;">*</span>
+                    <div class="form-row-2" style="margin-top: 14px;">
+                        <div class="form-group">
+                            <label for="start_date" class="form-label">
+                                Start Date &amp; Time <span class="req">*</span>
                             </label>
                             <input 
                                 type="datetime-local" 
                                 id="start_date" 
                                 name="start_date" 
                                 required 
-                                value="<?= \App\Core\View::e($startDateVal) ?>"
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                value="<?= View::e($startDateVal) ?>"
+                                class="form-input"
                             >
                         </div>
 
-                        <div>
-                            <label for="end_date" style="display: block; font-size: 13px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                End Date &amp; Time <span style="color: #EF4444;">*</span>
+                        <div class="form-group">
+                            <label for="end_date" class="form-label">
+                                End Date &amp; Time <span class="req">*</span>
                             </label>
                             <input 
                                 type="datetime-local" 
                                 id="end_date" 
                                 name="end_date" 
                                 required 
-                                value="<?= \App\Core\View::e($endDateVal) ?>"
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                value="<?= View::e($endDateVal) ?>"
+                                class="form-input"
                             >
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Card 3: Assigned Products -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                        <div>
-                            <h2 style="font-size: 15px; font-weight: 600; color: #FFF; margin: 0; display: flex; align-items: center; gap: 8px;">
-                                <span>📦</span> Assigned Products
-                            </h2>
-                            <p style="font-size: 12px; color: var(--admin-muted); margin: 2px 0 0 0;">Select which catalog products participate in this campaign discount.</p>
-                        </div>
-                        <div style="display: flex; gap: 8px;">
-                            <button type="button" onclick="selectAllProducts(true)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--admin-border); color: #FFF; padding: 5px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;">
-                                Select All
-                            </button>
-                            <button type="button" onclick="selectAllProducts(false)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--admin-border); color: #FFF; padding: 5px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;">
-                                Deselect All
-                            </button>
-                        </div>
+            <!-- Card 3: Assigned Products -->
+            <div class="form-card">
+                <div class="card-head between">
+                    <div>
+                        <h2 class="card-title">Assigned Products</h2>
+                        <span class="card-desc">Select which catalog products participate in this campaign discount.</span>
                     </div>
+                    <div class="btn-group-sm">
+                        <button type="button" onclick="selectAllProducts(true)" class="btn-outline-sm">
+                            Select All
+                        </button>
+                        <button type="button" onclick="selectAllProducts(false)" class="btn-outline-sm">
+                            Deselect All
+                        </button>
+                    </div>
+                </div>
 
+                <div class="card-body">
                     <!-- Search within products -->
-                    <div style="margin-bottom: 12px;">
+                    <div class="product-filter-box">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
                         <input 
                             type="text" 
                             id="productSearchInput" 
                             placeholder="Filter product list by name, SKU..." 
                             oninput="filterProductCards(this.value)"
-                            style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 12px;"
+                            class="filter-input"
                         >
                     </div>
 
                     <!-- Product Checklist Grid -->
-                    <div style="max-height: 380px; overflow-y: auto; border: 1px solid var(--admin-border); border-radius: 8px; background: #0A0D12; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px;">
+                    <div class="products-checklist-grid">
                         <?php if (empty($products)): ?>
-                            <div style="padding: 24px; text-align: center; color: var(--admin-muted); font-size: 12px;">
-                                No active products in catalog.
+                            <div class="no-products-box">
+                                No active products found in catalog.
                             </div>
                         <?php else: ?>
                             <?php foreach ($products as $prod): ?>
@@ -219,26 +241,34 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                                     $pId = (int) $prod['id'];
                                     $isChecked = isset($selectedSet[$pId]);
                                 ?>
-                                <label class="product-item-card" data-search="<?= strtolower(\App\Core\View::e($prod['name'] . ' ' . $prod['sku'])) ?>" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; cursor: pointer; transition: border-color 0.15s;">
+                                <label class="product-check-card" data-search="<?= strtolower(View::e($prod['name'] . ' ' . $prod['sku'])) ?>">
                                     <input 
                                         type="checkbox" 
                                         name="product_ids[]" 
                                         value="<?= $pId ?>" 
                                         <?= $isChecked ? 'checked' : '' ?>
-                                        style="accent-color: var(--admin-accent); cursor: pointer;"
+                                        class="prod-checkbox"
                                     >
-                                    <?php if (!empty($prod['thumbnail'])): ?>
-                                        <div style="width: 32px; height: 32px; border-radius: 4px; overflow: hidden; background: #000; flex-shrink: 0;">
-                                            <img src="<?= \App\Core\View::e($prod['thumbnail']) ?>" alt="" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+                                    <div class="prod-thumb">
+                                        <?php if (!empty($prod['thumbnail'])): ?>
+                                            <img src="<?= View::e(asset($prod['thumbnail'])) ?>" alt="" class="thumb-img" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            </svg>
+                                        <?php else: ?>
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            </svg>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="prod-info">
+                                        <div class="prod-name">
+                                            <?= View::e($prod['name']) ?>
                                         </div>
-                                    <?php endif; ?>
-                                    <div style="flex: 1; min-width: 0;">
-                                        <div style="font-size: 12px; font-weight: 600; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                            <?= \App\Core\View::e($prod['name']) ?>
-                                        </div>
-                                        <div style="font-size: 11px; color: var(--admin-muted); display: flex; gap: 8px;">
-                                            <span>SKU: <?= \App\Core\View::e($prod['sku']) ?></span>
-                                            <span>$<?= number_format((float) $prod['price'], 2) ?></span>
+                                        <div class="prod-meta">
+                                            <span>SKU: <?= View::e($prod['sku']) ?></span>
+                                            <span>&bull;</span>
+                                            <span class="prod-price">$<?= number_format((float) $prod['price'], 2) ?></span>
                                         </div>
                                     </div>
                                 </label>
@@ -247,113 +277,474 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Right Column: Sidebar Media & Campaign Toggles -->
-            <div style="display: flex; flex-direction: column; gap: 20px;">
-                <!-- Card: Status & Flash Sale Settings -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 600; color: #FFF; margin-bottom: 14px;">
-                        Campaign Status
-                    </h3>
+        <!-- Right Column: Sidebar Toggles & Media -->
+        <div class="form-side-col">
 
-                    <div style="margin-bottom: 16px;">
-                        <label for="status" style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                            Active Switch
+            <!-- Card: Status & Flash Sale Mode -->
+            <div class="form-card">
+                <div class="card-head">
+                    <h3 class="card-title">Campaign Status</h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="status" class="form-label">
+                            Status Switch
                         </label>
-                        <select 
-                            id="status" 
-                            name="status" 
-                            style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
-                        >
+                        <select id="status" name="status" class="form-select">
                             <option value="active" <?= $statusVal === 'active' ? 'selected' : '' ?>>Active (Follows Schedule)</option>
                             <option value="inactive" <?= $statusVal === 'inactive' ? 'selected' : '' ?>>Inactive (Paused / Disabled)</option>
                         </select>
                     </div>
 
-                    <!-- Flash Sale Checkbox (PRD Section 96) -->
-                    <div style="padding: 14px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px;">
-                        <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                    <!-- Flash Sale Mode Box -->
+                    <div class="flash-sale-box">
+                        <label class="flash-sale-label">
                             <input 
                                 type="checkbox" 
                                 name="is_flash_sale" 
                                 value="1" 
                                 <?= $isFlashSaleVal ? 'checked' : '' ?>
-                                style="accent-color: #F59E0B; margin-top: 3px; cursor: pointer;"
+                                class="flash-checkbox"
                             >
                             <div>
-                                <strong style="font-size: 13px; color: #FBBF24; display: block;">⚡ Flash Sale Mode</strong>
-                                <span style="font-size: 11px; color: var(--admin-muted); display: block; margin-top: 2px;">
-                                    Enables urgency countdown timer badge and featured banner placement on storefront.
+                                <strong class="flash-title">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                    </svg>
+                                    <span>Flash Sale Mode</span>
+                                </strong>
+                                <span class="flash-sub">
+                                    Enables countdown urgency timers and top flash sale placements on storefront.
                                 </span>
                             </div>
                         </label>
                     </div>
                 </div>
-
-                <!-- Card: Campaign Banner Media -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 600; color: #FFF; margin-bottom: 14px;">
-                        Campaign Banner
-                    </h3>
-
-                    <div style="margin-bottom: 16px;">
-                        <label for="banner_image" style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                            Banner Image URL
-                        </label>
-                        <input 
-                            type="text" 
-                            id="banner_image" 
-                            name="banner_image" 
-                            placeholder="https://... or /assets/images/..." 
-                            value="<?= \App\Core\View::e($bannerVal) ?>"
-                            style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 12px;"
-                            onchange="previewBanner(this.value)"
-                        >
-                    </div>
-
-                    <div style="margin-bottom: 16px;">
-                        <label for="banner_file" style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                            Or Upload Banner Image
-                        </label>
-                        <input 
-                            type="file" 
-                            id="banner_file" 
-                            name="banner_file" 
-                            accept="image/*"
-                            style="width: 100%; font-size: 12px; color: var(--admin-muted);"
-                            onchange="previewUploadedBanner(this)"
-                        >
-                    </div>
-
-                    <!-- Banner Preview Box -->
-                    <div id="bannerPreviewContainer" style="width: 100%; height: 120px; border-radius: 8px; border: 1px dashed var(--admin-border); background: #0E1117; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                        <?php if (!empty($bannerVal)): ?>
-                            <img id="bannerImg" src="<?= \App\Core\View::e($bannerVal) ?>" alt="Banner Preview" style="width: 100%; height: 100%; object-fit: cover;">
-                        <?php else: ?>
-                            <span id="bannerPlaceholder" style="font-size: 12px; color: var(--admin-muted);">No banner specified</span>
-                            <img id="bannerImg" src="" alt="Banner Preview" style="display: none; width: 100%; height: 100%; object-fit: cover;">
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <button type="submit" style="width: 100%; background: var(--admin-accent); color: #FFF; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s;">
-                        <?= $isEdit ? 'Update Promotion' : 'Publish Promotion' ?>
-                    </button>
-                    <a href="/admin/promotions" style="width: 100%; text-align: center; background: rgba(255, 255, 255, 0.05); color: var(--admin-muted); padding: 10px; border-radius: 8px; font-size: 13px; text-decoration: none; border: 1px solid var(--admin-border);">
-                        Cancel
-                    </a>
-                </div>
             </div>
+
+            <!-- Submit Action Card -->
+            <div class="submit-card">
+                <button type="submit" class="btn-submit">
+                    <?= $isEdit ? 'Update Promotion' : 'Publish Promotion' ?>
+                </button>
+                <a href="<?= url('/admin/promotions') ?>" class="btn-cancel">
+                    Cancel
+                </a>
+            </div>
+
         </div>
     </form>
 </div>
 
+<style>
+/* Modern Nexora Admin Promotion Form Styles */
+.promo-form-page {
+    max-width: 1160px;
+    margin: 0 auto;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0F172A;
+}
+
+/* Header */
+.form-header {
+    margin-bottom: 22px;
+}
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: color 0.15s;
+}
+.btn-back:hover {
+    color: #2563EB;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+
+/* Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.alert-danger {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+/* Form Layout Grid */
+.promo-form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .promo-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.form-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.form-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Cards */
+.form-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.card-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid #F1F5F9;
+    background: #FAFAFA;
+}
+.card-head.between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+.card-desc {
+    font-size: 12px;
+    color: #64748B;
+    display: block;
+    margin-top: 2px;
+}
+.card-body {
+    padding: 20px;
+}
+
+/* Form Inputs */
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+@media (max-width: 600px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+.req {
+    color: #DC2626;
+}
+.form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 8.5px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+.font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: #F8FAFC;
+}
+.text-xs {
+    font-size: 12px;
+}
+.form-textarea {
+    resize: vertical;
+}
+.form-file-input {
+    font-size: 12px;
+    color: #64748B;
+}
+
+/* Button Group SM */
+.btn-group-sm {
+    display: flex;
+    gap: 6px;
+}
+.btn-outline-sm {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-outline-sm:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+/* Product Filter Box */
+.product-filter-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.product-filter-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+}
+.filter-input:focus {
+    border-color: #2563EB;
+}
+
+/* Products Checklist Grid */
+.products-checklist-grid {
+    max-height: 380px;
+    overflow-y: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+}
+.product-check-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.product-check-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.prod-checkbox {
+    accent-color: #2563EB;
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
+}
+.prod-thumb {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.prod-info {
+    flex: 1;
+    min-width: 0;
+}
+.prod-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.prod-meta {
+    font-size: 11px;
+    color: #64748B;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 1px;
+}
+.prod-price {
+    font-weight: 600;
+    color: #0F172A;
+}
+.no-products-box {
+    grid-column: 1 / -1;
+    padding: 24px;
+    text-align: center;
+    color: #64748B;
+    font-size: 12px;
+}
+
+/* Flash Sale Mode Box */
+.flash-sale-box {
+    padding: 12px 14px;
+    background: #FFFDF5;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+}
+.flash-sale-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+.flash-checkbox {
+    accent-color: #D97706;
+    margin-top: 3px;
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
+}
+.flash-title {
+    font-size: 12.5px;
+    color: #B45309;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.flash-sub {
+    font-size: 11px;
+    color: #64748B;
+    display: block;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+/* Banner Preview */
+.banner-preview-box {
+    width: 100%;
+    height: 110px;
+    border-radius: 8px;
+    border: 1px dashed #CBD5E1;
+    background: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.preview-ph {
+    font-size: 11.5px;
+    color: #94A3B8;
+}
+
+/* Submit Actions */
+.submit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.btn-submit {
+    width: 100%;
+    background: #2563EB;
+    color: #FFFFFF;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.15);
+}
+.btn-submit:hover {
+    background: #1D4ED8;
+}
+.btn-cancel {
+    width: 100%;
+    text-align: center;
+    background: #FFFFFF;
+    color: #64748B;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #E2E8F0;
+    box-sizing: border-box;
+    transition: all 0.15s;
+}
+.btn-cancel:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+}
+</style>
+
 <script>
 function generateSlug(text) {
     <?php if (!$isEdit): ?>
-    const slugInput = document.getElementById('slug');
+    var slugInput = document.getElementById('slug');
     if (slugInput) {
         slugInput.value = text.toLowerCase()
             .trim()
@@ -365,52 +756,25 @@ function generateSlug(text) {
 }
 
 function updateDiscountLabel(type) {
-    const label = document.getElementById('discount_val_label');
+    var label = document.getElementById('discount_val_label');
     if (label) {
         label.innerHTML = type === 'percentage' 
-            ? 'Discount Value (%) <span style="color: #EF4444;">*</span>' 
-            : 'Discount Value ($) <span style="color: #EF4444;">*</span>';
+            ? 'Discount Value (%) <span class="req">*</span>' 
+            : 'Discount Value ($) <span class="req">*</span>';
     }
 }
 
 function selectAllProducts(checked) {
-    const checkboxes = document.querySelectorAll('input[name="product_ids[]"]');
-    checkboxes.forEach(cb => cb.checked = checked);
+    var checkboxes = document.querySelectorAll('input[name="product_ids[]"]');
+    checkboxes.forEach(function(cb) { cb.checked = checked; });
 }
 
 function filterProductCards(query) {
-    const q = query.toLowerCase().trim();
-    const cards = document.querySelectorAll('.product-item-card');
-    cards.forEach(card => {
-        const search = card.getAttribute('data-search') || '';
+    var q = query.toLowerCase().trim();
+    var cards = document.querySelectorAll('.product-check-card');
+    cards.forEach(function(card) {
+        var search = card.getAttribute('data-search') || '';
         card.style.display = search.includes(q) ? 'flex' : 'none';
     });
-}
-
-function previewBanner(url) {
-    const img = document.getElementById('bannerImg');
-    const ph = document.getElementById('bannerPlaceholder');
-    if (url && url.trim() !== '') {
-        img.src = url;
-        img.style.display = 'block';
-        if (ph) ph.style.display = 'none';
-    } else {
-        img.style.display = 'none';
-        if (ph) ph.style.display = 'inline';
-    }
-}
-
-function previewUploadedBanner(input) {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = document.getElementById('bannerImg');
-            const ph = document.getElementById('bannerPlaceholder');
-            img.src = e.target.result;
-            img.style.display = 'block';
-            if (ph) ph.style.display = 'none';
-        }
-        reader.readAsDataURL(input.files[0]);
-    }
 }
 </script>

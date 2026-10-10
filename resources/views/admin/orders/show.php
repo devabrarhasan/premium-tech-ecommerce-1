@@ -1,269 +1,199 @@
 <?php
 /**
- * Admin Order Details View (PRD Section 91 & Worklog Pages 19-20)
- * 
+ * Admin Order Details View
+ * Minimal, Clean & Premium Nexora Admin Interface.
+ *
  * @var array $order
  * @var string $pageTitle
  */
 use App\Core\View;
 use App\Core\Session;
 
-$oid = (int) $order['id'];
-$orderNumber = $order['order_number'] ?? (string) $oid;
-$orderStatus = strtolower((string) ($order['order_status'] ?? 'pending'));
+$oid           = (int) $order['id'];
+$orderNumber   = $order['order_number'] ?? (string) $oid;
+$orderStatus   = strtolower((string) ($order['order_status'] ?? 'pending'));
 $paymentStatus = strtolower((string) ($order['payment_status'] ?? 'pending'));
 $paymentMethod = strtolower((string) ($order['payment_method'] ?? 'zinipay'));
-$items = $order['items'] ?? [];
-$history = $order['history'] ?? [];
-$payment = $order['payment'] ?? null;
+$items         = $order['items'] ?? [];
+$history       = $order['history'] ?? [];
+$payment       = $order['payment'] ?? null;
 $customerProfile = $order['customer_profile'] ?? null;
-$placedAt = !empty($order['placed_at']) ? date('d M Y, h:i A', strtotime($order['placed_at'])) : date('d M Y, h:i A', strtotime($order['created_at']));
+$placedAt      = !empty($order['placed_at'])
+    ? date('d M Y, h:i A', strtotime($order['placed_at']))
+    : date('d M Y, h:i A', strtotime($order['created_at']));
 
 $allStatuses = [
-    'pending' => 'Pending',
-    'confirmed' => 'Confirmed',
+    'pending'    => 'Pending',
+    'confirmed'  => 'Confirmed',
     'processing' => 'Processing',
-    'packed' => 'Packed',
-    'shipped' => 'Shipped',
-    'delivered' => 'Delivered',
-    'cancelled' => 'Cancelled',
-    'failed' => 'Failed',
-    'returned' => 'Returned',
-    'refunded' => 'Refunded',
+    'packed'     => 'Packed',
+    'shipped'    => 'Shipped',
+    'delivered'  => 'Delivered',
+    'cancelled'  => 'Cancelled',
+    'failed'     => 'Failed',
+    'returned'   => 'Returned',
+    'refunded'   => 'Refunded',
 ];
+
+// Badge CSS class helper
+$statusBadgeMap = [
+    'pending'    => 'badge-pending',
+    'confirmed'  => 'badge-confirmed',
+    'processing' => 'badge-processing',
+    'packed'     => 'badge-packed',
+    'shipped'    => 'badge-shipped',
+    'delivered'  => 'badge-delivered',
+    'cancelled'  => 'badge-danger',
+    'failed'     => 'badge-danger',
+    'returned'   => 'badge-refund',
+    'refunded'   => 'badge-refund',
+];
+$orderBadgeCls = $statusBadgeMap[$orderStatus] ?? 'badge-neutral';
+
+// Timeline marker color
+$timelineColorMap = [
+    'pending'    => '#D97706',
+    'confirmed'  => '#2563EB',
+    'processing' => '#9333EA',
+    'packed'     => '#0284C7',
+    'shipped'    => '#7E22CE',
+    'delivered'  => '#059669',
+    'cancelled'  => '#DC2626',
+    'failed'     => '#DC2626',
+    'returned'   => '#BE123C',
+    'refunded'   => '#BE123C',
+];
+
+// Payment status badge
+$payBadgeMap = [
+    'completed'  => 'pay-completed',
+    'pending'    => 'pay-pending',
+    'failed'     => 'pay-failed',
+    'cancelled'  => 'pay-failed',
+    'refunded'   => 'pay-refunded',
+];
+$payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
 ?>
 
-<style>
-.admin-order-details-page { max-width: 1400px; margin: 0 auto; padding-bottom: 40px; }
-.admin-details-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-.breadcrumb-trail { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--admin-muted); }
-.breadcrumb-trail a { color: var(--admin-muted); text-decoration: none; }
-.breadcrumb-trail a:hover { color: #FFF; }
-.breadcrumb-trail .sep { color: rgba(255,255,255,0.2); }
-.breadcrumb-trail .current { color: #FFF; font-weight: 600; }
-.topbar-actions { display: flex; gap: 10px; align-items: center; }
-.order-header-card { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; }
-.order-title-line { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
-.order-main-number { font-size: 22px; font-weight: 700; color: #FFF; }
-.order-meta-subline { font-size: 13px; color: var(--admin-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.order-meta-subline strong { color: #FFF; }
-.order-meta-subline .dot { color: rgba(255,255,255,0.2); }
-.quick-status-form { display: flex; align-items: center; gap: 10px; }
-.status-label { font-size: 12px; font-weight: 600; color: var(--admin-muted); }
-.status-input-wrap { display: flex; gap: 8px; align-items: center; }
-.admin-select { padding: 7px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.admin-input { width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; }
-.admin-textarea { width: 100%; padding: 10px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; font-family: inherit; resize: vertical; }
-.admin-btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: none; transition: background 0.15s; }
-.admin-btn-primary { background: var(--admin-accent); color: #FFF; }
-.admin-btn-primary:hover { background: var(--admin-accent-hover); }
-.admin-btn-secondary { background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; }
-.admin-btn-secondary:hover { background: rgba(255,255,255,0.05); }
-.admin-btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #F87171; justify-content: center; }
-.admin-btn-danger:hover { background: rgba(239, 68, 68, 0.25); color: #FFF; }
-.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 5px; }
-.admin-card { background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
-.card-header-bar { padding: 16px 20px; border-bottom: 1px solid var(--admin-border); display: flex; justify-content: space-between; align-items: center; }
-.card-section-title { font-size: 15px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0; }
-.admin-details-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
-.line-items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.line-items-table th { background: #0E1117; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--admin-muted); border-bottom: 1px solid var(--admin-border); }
-.line-items-table td { padding: 14px 16px; border-bottom: 1px solid var(--admin-border); vertical-align: middle; }
-.line-item-prod { display: flex; align-items: center; gap: 12px; }
-.line-item-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--admin-border); flex-shrink: 0; }
-.line-item-thumb-placeholder { width: 44px; height: 44px; border-radius: 8px; background: #0E1117; border: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-.line-item-name { font-weight: 600; color: #FFF; display: block; margin-bottom: 2px; }
-.line-item-variant { font-size: 11px; color: var(--admin-muted); display: block; }
-.sku-code { font-family: monospace; font-size: 11px; background: #0E1117; border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 4px; color: #C9D1D9; }
-.financial-summary-wrap { padding: 20px; background: rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
-.summary-line { display: flex; justify-content: space-between; width: 300px; font-size: 13px; color: var(--admin-muted); }
-.summary-line span:last-child { color: #FFF; font-weight: 500; }
-.discount-line span:last-child { color: #34D399; }
-.coupon-tag { font-size: 10px; background: rgba(37, 99, 235, 0.2); color: #60A5FA; padding: 1px 5px; border-radius: 3px; font-family: monospace; font-weight: 600; }
-.grand-total-line { border-top: 1px solid var(--admin-border); padding-top: 12px; margin-top: 4px; font-size: 15px; color: #FFF; }
-.grand-total-val { color: var(--admin-success); font-size: 18px; font-weight: 700; }
-.timeline-container { padding: 20px; }
-.admin-timeline { list-style: none; padding: 0; margin: 0; position: relative; }
-.timeline-step { display: flex; gap: 14px; position: relative; padding-bottom: 22px; }
-.timeline-step:last-child { padding-bottom: 0; }
-.timeline-step:not(:last-child)::before { content: ''; position: absolute; left: 7px; top: 16px; bottom: 0; width: 2px; background: var(--admin-border); }
-.timeline-marker { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; z-index: 1; border: 2px solid var(--admin-surface); margin-top: 2px; }
-.timeline-content { flex: 1; min-width: 0; }
-.timeline-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.timeline-status-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; }
-.timeline-time { font-size: 11px; color: var(--admin-muted); }
-.timeline-notes { font-size: 12px; color: var(--admin-text); line-height: 1.4; margin: 4px 0 0; }
-.internal-notes-card { padding: 0; }
-.internal-notes-card form { padding: 20px; }
-.confidential-badge { font-size: 10px; background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; margin-top: 2px; display: inline-block; }
-.alert-box-info { background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.25); color: #93C5FD; padding: 10px 14px; border-radius: 6px; display: flex; align-items: center; gap: 8px; }
-.form-actions-right { display: flex; justify-content: flex-end; margin-top: 10px; }
-.customer-info-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-.info-row { display: flex; justify-content: space-between; font-size: 13px; gap: 12px; }
-.info-label { color: var(--admin-muted); flex-shrink: 0; }
-.info-value { color: #FFF; text-align: right; word-break: break-word; }
-.info-link { color: #60A5FA; text-decoration: none; }
-.info-link:hover { text-decoration: underline; }
-.customer-type-pill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 9999px; text-transform: uppercase; }
-.pill-registered { background: rgba(16, 185, 129, 0.15); color: #34D399; }
-.pill-guest { background: rgba(255,255,255,0.1); color: var(--admin-muted); }
-.notes-row { flex-direction: column; gap: 6px; }
-.customer-notes-bubble { background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #FFF; margin: 0; line-height: 1.4; }
-.order-status-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: capitalize; display: inline-block; }
-.order-status-badge.status-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.order-status-badge.status-confirmed { background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); }
-.order-status-badge.status-processing { background: rgba(139, 92, 246, 0.15); color: #A78BFA; border: 1px solid rgba(139, 92, 246, 0.3); }
-.order-status-badge.status-packed { background: rgba(14, 165, 233, 0.15); color: #38BDF8; border: 1px solid rgba(14, 165, 233, 0.3); }
-.order-status-badge.status-shipped { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
-.order-status-badge.status-delivered { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.order-status-badge.status-cancelled, .order-status-badge.status-failed { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-.order-status-badge.status-returned, .order-status-badge.status-refunded { background: rgba(244, 63, 94, 0.15); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.3); }
-.payment-status-pill { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; text-transform: capitalize; display: inline-block; }
-.status-completed { background: rgba(16, 185, 129, 0.15); color: #34D399; }
-.status-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
-.status-failed, .status-cancelled { background: rgba(239, 68, 68, 0.15); color: #F87171; }
-.status-refunded { background: rgba(244, 63, 94, 0.15); color: #FB7185; }
-.method-pill { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; display: inline-block; }
-.method-zinipay { background: rgba(37, 99, 235, 0.15); color: #60A5FA; }
-.method-cod { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
-.status-bg-pending { background: #F59E0B; }
-.status-bg-confirmed { background: #2563EB; }
-.status-bg-processing { background: #8B5CF6; }
-.status-bg-packed { background: #0EA5E9; }
-.status-bg-shipped { background: #A855F7; }
-.status-bg-delivered { background: #10B981; }
-.status-bg-cancelled, .status-bg-failed { background: #EF4444; }
-.status-bg-returned, .status-bg-refunded { background: #F43F5E; }
-.danger-action-card { border-color: rgba(239, 68, 68, 0.3); padding: 20px; }
-.danger-action-card .card-header-bar { padding: 0 0 12px; margin-bottom: 8px; }
-@media (max-width: 1024px) {
-    .admin-details-grid { grid-template-columns: 1fr; }
-}
-</style>
+<div class="order-details-page">
 
-<div class="admin-order-details-page">
-
-    <!-- Top Navigation & Breadcrumb -->
-    <div class="admin-details-topbar">
-        <div class="breadcrumb-trail">
-            <a href="/admin/dashboard">Dashboard</a>
-            <span class="sep">/</span>
-            <a href="/admin/orders">Orders</a>
-            <span class="sep">/</span>
-            <span class="current">#<?= View::e($orderNumber) ?></span>
+    <!-- Top Navigation Bar -->
+    <div class="details-topbar">
+        <div class="breadcrumb">
+            <a href="<?= url('/admin/dashboard') ?>" class="bc-link">Dashboard</a>
+            <span class="bc-sep">/</span>
+            <a href="<?= url('/admin/orders') ?>" class="bc-link">Orders</a>
+            <span class="bc-sep">/</span>
+            <span class="bc-current">#<?= View::e($orderNumber) ?></span>
         </div>
         <div class="topbar-actions">
-            <a href="/admin/orders" class="admin-btn admin-btn-secondary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>Back to Orders</span>
+            <a href="<?= url('/admin/orders') ?>" class="btn-back-orders">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to Orders
             </a>
-            <button type="button" onclick="window.print()" class="admin-btn admin-btn-secondary btn-sm">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>Print Invoice</span>
+            <button type="button" onclick="window.print()" class="btn-print-order" data-tooltip="Print Invoice">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print Invoice
             </button>
         </div>
     </div>
 
     <!-- Flash Messages -->
     <?php if ($flashSuccess = Session::getFlash('success')): ?>
-        <div class="admin-alert admin-alert-success" role="alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div class="od-alert alert-success">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             <span><?= View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
-
     <?php if ($flashError = Session::getFlash('error')): ?>
-        <div class="admin-alert admin-alert-danger" role="alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div class="od-alert alert-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span><?= View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- Header Section (PRD Section 91) -->
-    <div class="admin-card order-header-card">
-        <div class="order-header-left">
-            <div class="order-title-line">
-                <h1 class="order-main-number">Order #<?= View::e($orderNumber) ?></h1>
-                <span class="order-status-badge status-<?= $orderStatus ?>">
-                    <?= ucfirst($orderStatus) ?>
-                </span>
-                <span class="payment-status-pill status-<?= $paymentStatus ?>">
-                    <?= ucfirst($paymentStatus) ?> Payment
-                </span>
+    <!-- Order Summary Banner -->
+    <div class="order-banner">
+        <div class="order-banner-left">
+            <div class="order-banner-title-row">
+                <h1 class="order-banner-number">Order #<?= View::e($orderNumber) ?></h1>
+                <span class="order-status-badge <?= $orderBadgeCls ?>"><?= ucfirst($orderStatus) ?></span>
+                <span class="pay-status-pill <?= $payBadgeCls ?>"><?= ucfirst($paymentStatus) ?> Payment</span>
             </div>
-            <div class="order-meta-subline">
+            <div class="order-banner-meta">
                 <span>Placed on <strong><?= $placedAt ?></strong></span>
-                <span class="dot">•</span>
+                <span class="meta-dot">·</span>
                 <span>Payment via <strong><?= $paymentMethod === 'zinipay' ? 'ZiniPay Escrow' : 'Cash on Delivery' ?></strong></span>
+                <span class="meta-dot">·</span>
+                <span><?= count($items) ?> item<?= count($items) !== 1 ? 's' : '' ?></span>
             </div>
         </div>
-
-        <!-- Status Management Action (PRD Section 91) -->
-        <div class="order-header-right">
-            <form action="/admin/orders/<?= $oid ?>/status" method="POST" class="quick-status-form">
-                <?= csrf_field() ?>
-                <label for="statusSelect" class="status-label">Update Status:</label>
-                <div class="status-input-wrap">
-                    <select id="statusSelect" name="order_status" class="admin-select">
-                        <?php foreach ($allStatuses as $key => $label): ?>
-                            <option value="<?= $key ?>" <?= $orderStatus === $key ? 'selected' : '' ?>>
-                                <?= $label ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button type="submit" class="admin-btn admin-btn-primary btn-sm">Update</button>
-                </div>
-            </form>
-        </div>
+        <!-- Status Update Form -->
+        <form action="<?= url('/admin/orders/' . $oid . '/status') ?>" method="POST" class="status-update-form">
+            <?= csrf_field() ?>
+            <label class="status-update-label">Update Status</label>
+            <div class="status-update-row">
+                <select name="order_status" class="status-select" id="statusSelect">
+                    <?php foreach ($allStatuses as $key => $label): ?>
+                        <option value="<?= $key ?>" <?= $orderStatus === $key ? 'selected' : '' ?>>
+                            <?= $label ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="btn-update-status">Update</button>
+            </div>
+        </form>
     </div>
 
-    <!-- 2-Column Grid Layout -->
-    <div class="admin-details-grid">
+    <!-- 2-Column Layout -->
+    <div class="od-grid">
 
-        <!-- Main Column (Products, Financials, Timeline, Internal Notes) -->
-        <div class="details-main-column">
+        <!-- Left / Main Column -->
+        <div class="od-main">
 
-            <!-- 1. Order Items (PRD Section 91) -->
-            <div class="admin-card">
-                <div class="card-header-bar">
-                    <h2 class="card-section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                        Hardware Line Items (<?= count($items) ?>)
-                    </h2>
+            <!-- 1. Line Items Card -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        <h2 class="od-card-title">Hardware Line Items (<?= count($items) ?>)</h2>
+                    </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="admin-table line-items-table">
+                <div class="od-table-wrap">
+                    <table class="od-table">
                         <thead>
                             <tr>
-                                <th>Product</th>
+                                <th style="padding-left: 20px;">Product</th>
                                 <th>SKU</th>
-                                <th class="text-right">Unit Price</th>
-                                <th class="text-center">Qty</th>
-                                <th class="text-right">Total</th>
+                                <th style="text-align: right;">Unit Price</th>
+                                <th style="text-align: center;">Qty</th>
+                                <th style="text-align: right; padding-right: 20px;">Subtotal</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($items as $item): ?>
                                 <tr>
-                                    <td>
-                                        <div class="line-item-prod">
+                                    <td style="padding-left: 20px;">
+                                        <div class="li-product-col">
                                             <?php if (!empty($item['thumbnail'])): ?>
-                                                <img src="<?= View::e($item['thumbnail']) ?>" alt="<?= View::e($item['product_name']) ?>" class="line-item-thumb">
+                                                <img src="<?= View::e($item['thumbnail']) ?>" alt="<?= View::e($item['product_name']) ?>" class="li-thumb" onerror="this.src='/assets/images/placeholder.svg';">
                                             <?php else: ?>
-                                                <div class="line-item-thumb-placeholder">📦</div>
+                                                <div class="li-thumb-placeholder">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>
+                                                </div>
                                             <?php endif; ?>
-                                            <div class="line-item-info">
-                                                <span class="line-item-name"><?= View::e($item['product_name']) ?></span>
+                                            <div class="li-product-info">
+                                                <span class="li-product-name"><?= View::e($item['product_name']) ?></span>
                                                 <?php if (!empty($item['variant_info'])): ?>
-                                                    <span class="line-item-variant"><?= View::e($item['variant_info']) ?></span>
+                                                    <span class="li-variant"><?= View::e($item['variant_info']) ?></span>
                                                 <?php endif; ?>
                                             </div>
                                         </div>
                                     </td>
-                                    <td><code class="sku-code"><?= View::e($item['sku'] ?? 'N/A') ?></code></td>
-                                    <td class="text-right">৳<?= number_format((float) $item['price'], 2) ?></td>
-                                    <td class="text-center"><strong><?= (int) $item['quantity'] ?></strong></td>
-                                    <td class="text-right font-semibold">৳<?= number_format((float) $item['subtotal'], 2) ?></td>
+                                    <td><code class="od-code"><?= View::e($item['sku'] ?? 'N/A') ?></code></td>
+                                    <td style="text-align: right; color: #475569; font-size: 13px;">৳<?= number_format((float) $item['price'], 2) ?></td>
+                                    <td style="text-align: center;"><strong class="li-qty"><?= (int) $item['quantity'] ?></strong></td>
+                                    <td style="text-align: right; padding-right: 20px; font-weight: 700; color: #0F172A;">৳<?= number_format((float) $item['subtotal'], 2) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -271,66 +201,68 @@ $allStatuses = [
                 </div>
 
                 <!-- Financial Summary -->
-                <div class="financial-summary-wrap">
-                    <div class="summary-line">
-                        <span>Items Subtotal:</span>
-                        <span>৳<?= number_format((float) ($order['subtotal'] ?? 0), 2) ?></span>
+                <div class="od-financial-summary">
+                    <div class="summary-row">
+                        <span class="summary-label">Items Subtotal</span>
+                        <span class="summary-val">৳<?= number_format((float) ($order['subtotal'] ?? 0), 2) ?></span>
                     </div>
                     <?php if ((float) ($order['discount_amount'] ?? 0) > 0): ?>
-                        <div class="summary-line discount-line">
-                            <span>
+                        <div class="summary-row">
+                            <span class="summary-label">
                                 Coupon Discount
                                 <?php if (!empty($order['coupon_code'])): ?>
-                                    <span class="coupon-tag"><?= View::e($order['coupon_code']) ?></span>
-                                <?php endif; ?>:
+                                    <span class="coupon-code-tag"><?= View::e($order['coupon_code']) ?></span>
+                                <?php endif; ?>
                             </span>
-                            <span>-৳<?= number_format((float) $order['discount_amount'], 2) ?></span>
+                            <span class="summary-val discount-val">−৳<?= number_format((float) $order['discount_amount'], 2) ?></span>
                         </div>
                     <?php endif; ?>
-                    <div class="summary-line">
-                        <span>Delivery Fee:</span>
-                        <span>৳<?= number_format((float) ($order['shipping_cost'] ?? 0), 2) ?></span>
+                    <div class="summary-row">
+                        <span class="summary-label">Delivery Fee</span>
+                        <span class="summary-val">৳<?= number_format((float) ($order['shipping_cost'] ?? 0), 2) ?></span>
                     </div>
                     <?php if ((float) ($order['tax_amount'] ?? 0) > 0): ?>
-                        <div class="summary-line">
-                            <span>Tax (Included):</span>
-                            <span>৳<?= number_format((float) $order['tax_amount'], 2) ?></span>
+                        <div class="summary-row">
+                            <span class="summary-label">Tax (Included)</span>
+                            <span class="summary-val">৳<?= number_format((float) $order['tax_amount'], 2) ?></span>
                         </div>
                     <?php endif; ?>
-                    <div class="summary-line grand-total-line">
-                        <strong>Total Amount:</strong>
-                        <strong class="grand-total-val">৳<?= number_format((float) ($order['total_amount'] ?? 0), 2) ?></strong>
+                    <div class="summary-row summary-grand-total">
+                        <span>Grand Total</span>
+                        <span class="grand-total-amount">৳<?= number_format((float) ($order['total_amount'] ?? 0), 2) ?></span>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. Order Status Audit Timeline (PRD Section 91) -->
-            <div class="admin-card">
-                <div class="card-header-bar">
-                    <h2 class="card-section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        Fulfillment Audit Timeline
-                    </h2>
+            <!-- 2. Audit Timeline -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <h2 class="od-card-title">Fulfillment Audit Timeline</h2>
+                    </div>
                 </div>
-                <div class="timeline-container">
+                <div class="od-timeline-wrap">
                     <?php if (empty($history)): ?>
-                        <p class="text-muted" style="padding: 10px 0;">No status change records found.</p>
+                        <p class="od-empty-text">No status change records yet.</p>
                     <?php else: ?>
-                        <ul class="admin-timeline">
+                        <ul class="od-timeline">
                             <?php foreach ($history as $h): ?>
                                 <?php
                                 $hStatus = strtolower((string) ($h['status'] ?? 'pending'));
-                                $hTime = !empty($h['created_at']) ? date('d M Y, h:i A', strtotime($h['created_at'])) : 'Recently';
+                                $hColor  = $timelineColorMap[$hStatus] ?? '#64748B';
+                                $hTime   = !empty($h['created_at']) ? date('d M Y, h:i A', strtotime($h['created_at'])) : 'Recently';
+                                $hBadge  = $statusBadgeMap[$hStatus] ?? 'badge-neutral';
                                 ?>
-                                <li class="timeline-step">
-                                    <div class="timeline-marker status-bg-<?= $hStatus ?>"></div>
-                                    <div class="timeline-content">
-                                        <div class="timeline-top">
-                                            <span class="timeline-status-badge status-<?= $hStatus ?>"><?= ucfirst($hStatus) ?></span>
-                                            <span class="timeline-time"><?= $hTime ?></span>
+                                <li class="tl-step">
+                                    <div class="tl-marker" style="background: <?= $hColor ?>;"></div>
+                                    <div class="tl-body">
+                                        <div class="tl-top">
+                                            <span class="order-status-badge <?= $hBadge ?>"><?= ucfirst($hStatus) ?></span>
+                                            <span class="tl-time"><?= $hTime ?></span>
                                         </div>
                                         <?php if (!empty($h['notes'])): ?>
-                                            <p class="timeline-notes"><?= View::e($h['notes']) ?></p>
+                                            <p class="tl-notes"><?= View::e($h['notes']) ?></p>
                                         <?php endif; ?>
                                     </div>
                                 </li>
@@ -340,208 +272,735 @@ $allStatuses = [
                 </div>
             </div>
 
-            <!-- 3. Internal Notes (PRD Section 91) -->
-            <div class="admin-card internal-notes-card">
-                <div class="card-header-bar">
-                    <div>
-                        <h2 class="card-section-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                            Internal Staff Notes
-                        </h2>
-                        <span class="confidential-badge">Confidential (Admin Only)</span>
+            <!-- 3. Internal Notes -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <h2 class="od-card-title">Internal Staff Notes</h2>
+                        <span class="confidential-tag">Confidential</span>
                     </div>
                 </div>
-                <div class="alert-box-info" style="margin-bottom: 15px; font-size: 12px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    <span>PRD Policy: Internal notes are strictly isolated and never visible to the customer.</span>
+                <div class="od-card-body">
+                    <div class="notes-info-box">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <span>Internal notes are never visible to the customer. Admin-only.</span>
+                    </div>
+                    <form action="<?= url('/admin/orders/' . $oid . '/notes') ?>" method="POST">
+                        <?= csrf_field() ?>
+                        <textarea
+                            name="internal_notes"
+                            rows="4"
+                            class="od-textarea"
+                            placeholder="Record courier tracking references, inspection observations, customer verification notes..."
+                        ><?= View::e($order['internal_notes'] ?? '') ?></textarea>
+                        <div class="form-actions-right">
+                            <button type="submit" class="btn-save-notes">Save Notes</button>
+                        </div>
+                    </form>
                 </div>
-                <form action="/admin/orders/<?= $oid ?>/notes" method="POST">
-                    <?= csrf_field() ?>
-                    <div class="form-group">
-                        <textarea name="internal_notes" rows="4" class="admin-textarea" placeholder="Record courier tracking references, inspection observations, customer verification notes..."><?= View::e($order['internal_notes'] ?? '') ?></textarea>
-                    </div>
-                    <div class="form-actions-right">
-                        <button type="submit" class="admin-btn admin-btn-primary btn-sm">Save Internal Notes</button>
-                    </div>
-                </form>
             </div>
 
-        </div>
+        </div><!-- /od-main -->
 
-        <!-- Sidebar Column (Customer Info, Delivery, Payment, Actions) -->
-        <div class="details-sidebar-column">
+        <!-- Right / Sidebar Column -->
+        <div class="od-sidebar">
 
-            <!-- Customer Card -->
-            <div class="admin-card">
-                <div class="card-header-bar">
-                    <h2 class="card-section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Customer Information
-                    </h2>
+            <!-- Customer Info -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <h2 class="od-card-title">Customer Information</h2>
+                    </div>
                 </div>
-                <div class="customer-info-list">
-                    <div class="info-row">
-                        <span class="info-label">Full Name:</span>
-                        <strong class="info-value"><?= View::e($order['customer_name']) ?></strong>
+                <div class="od-info-list">
+                    <div class="od-info-row">
+                        <span class="od-info-label">Name</span>
+                        <strong class="od-info-val"><?= View::e($order['customer_name']) ?></strong>
                     </div>
-                    <div class="info-row">
-                        <span class="info-label">Phone:</span>
-                        <span class="info-value">
-                            <a href="tel:<?= View::e($order['customer_phone']) ?>" class="info-link"><?= View::e($order['customer_phone']) ?></a>
-                        </span>
+                    <div class="od-info-row">
+                        <span class="od-info-label">Phone</span>
+                        <a href="tel:<?= View::e($order['customer_phone']) ?>" class="od-info-link"><?= View::e($order['customer_phone']) ?></a>
                     </div>
-                    <div class="info-row">
-                        <span class="info-label">Email:</span>
-                        <span class="info-value">
-                            <a href="mailto:<?= View::e($order['customer_email']) ?>" class="info-link"><?= View::e($order['customer_email']) ?></a>
-                        </span>
+                    <div class="od-info-row">
+                        <span class="od-info-label">Email</span>
+                        <a href="mailto:<?= View::e($order['customer_email']) ?>" class="od-info-link od-email"><?= View::e($order['customer_email']) ?></a>
                     </div>
-                    <div class="info-row">
-                        <span class="info-label">Account Type:</span>
-                        <span class="info-value">
+                    <div class="od-info-row">
+                        <span class="od-info-label">Type</span>
+                        <span class="od-info-val">
                             <?php if (!empty($order['user_id'])): ?>
-                                <span class="customer-type-pill pill-registered">Registered Customer</span>
+                                <span class="customer-type-pill pill-registered">Registered</span>
                             <?php else: ?>
-                                <span class="customer-type-pill pill-guest">Guest Checkout</span>
+                                <span class="customer-type-pill pill-guest">Guest</span>
                             <?php endif; ?>
                         </span>
                     </div>
                     <?php if ($customerProfile): ?>
-                        <div class="info-row">
-                            <span class="info-label">Total Orders:</span>
-                            <span class="info-value"><?= (int) ($customerProfile['total_orders_count'] ?? 1) ?></span>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Total Orders</span>
+                            <span class="od-info-val"><?= (int) ($customerProfile['total_orders_count'] ?? 1) ?></span>
                         </div>
-                        <div class="info-row">
-                            <span class="info-label">Lifetime Spend:</span>
-                            <span class="info-value font-semibold">৳<?= number_format((float) ($customerProfile['total_spent'] ?? 0), 2) ?></span>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Lifetime Spend</span>
+                            <strong class="od-info-val">৳<?= number_format((float) ($customerProfile['total_spent'] ?? 0), 2) ?></strong>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <!-- Delivery & Shipping Card -->
-            <div class="admin-card">
-                <div class="card-header-bar">
-                    <h2 class="card-section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                        Shipping &amp; Delivery
-                    </h2>
+            <!-- Shipping & Delivery -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        <h2 class="od-card-title">Shipping</h2>
+                    </div>
                 </div>
-                <div class="customer-info-list">
-                    <div class="info-row">
-                        <span class="info-label">Street Address:</span>
-                        <span class="info-value"><?= nl2br(View::e($order['shipping_address'])) ?></span>
+                <div class="od-info-list">
+                    <div class="od-info-row">
+                        <span class="od-info-label">Address</span>
+                        <span class="od-info-val"><?= nl2br(View::e($order['shipping_address'])) ?></span>
                     </div>
                     <?php if (!empty($order['shipping_area'])): ?>
-                        <div class="info-row">
-                            <span class="info-label">Area / Thana:</span>
-                            <span class="info-value"><?= View::e($order['shipping_area']) ?></span>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Area</span>
+                            <span class="od-info-val"><?= View::e($order['shipping_area']) ?></span>
                         </div>
                     <?php endif; ?>
-                    <div class="info-row">
-                        <span class="info-label">District:</span>
-                        <span class="info-value"><?= View::e($order['shipping_district']) ?></span>
+                    <div class="od-info-row">
+                        <span class="od-info-label">District</span>
+                        <span class="od-info-val"><?= View::e($order['shipping_district']) ?></span>
                     </div>
                     <?php if (!empty($order['shipping_division'])): ?>
-                        <div class="info-row">
-                            <span class="info-label">Division:</span>
-                            <span class="info-value"><?= View::e($order['shipping_division']) ?></span>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Division</span>
+                            <span class="od-info-val"><?= View::e($order['shipping_division']) ?></span>
                         </div>
                     <?php endif; ?>
                     <?php if (!empty($order['customer_notes'])): ?>
-                        <div class="info-row notes-row">
-                            <span class="info-label">Customer Instructions:</span>
+                        <div class="od-info-row od-notes-row">
+                            <span class="od-info-label">Customer Note</span>
                             <p class="customer-notes-bubble"><?= nl2br(View::e($order['customer_notes'])) ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <!-- Payment Information Card -->
-            <div class="admin-card">
-                <div class="card-header-bar">
-                    <h2 class="card-section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                        Payment Details
-                    </h2>
+            <!-- Payment Details -->
+            <div class="od-card">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <h2 class="od-card-title">Payment</h2>
+                    </div>
                 </div>
-                <div class="customer-info-list">
-                    <div class="info-row">
-                        <span class="info-label">Method:</span>
-                        <span class="info-value">
-                            <span class="method-pill method-<?= $paymentMethod ?>">
-                                <?= $paymentMethod === 'zinipay' ? 'ZiniPay Escrow' : 'Cash on Delivery' ?>
-                            </span>
+                <div class="od-info-list">
+                    <div class="od-info-row">
+                        <span class="od-info-label">Method</span>
+                        <span class="method-pill method-<?= $paymentMethod ?>">
+                            <?= $paymentMethod === 'zinipay' ? 'ZiniPay Escrow' : 'Cash on Delivery' ?>
                         </span>
                     </div>
-                    <div class="info-row">
-                        <span class="info-label">Status:</span>
-                        <span class="info-value">
-                            <span class="payment-status-pill status-<?= $paymentStatus ?>">
-                                <?= ucfirst($paymentStatus) ?>
-                            </span>
-                        </span>
+                    <div class="od-info-row">
+                        <span class="od-info-label">Status</span>
+                        <span class="pay-status-pill <?= $payBadgeCls ?>"><?= ucfirst($paymentStatus) ?></span>
                     </div>
                     <?php if ($payment && !empty($payment['transaction_id'])): ?>
-                        <div class="info-row">
-                            <span class="info-label">Transaction ID:</span>
-                            <code class="sku-code"><?= View::e($payment['transaction_id']) ?></code>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Txn ID</span>
+                            <code class="od-code"><?= View::e($payment['transaction_id']) ?></code>
                         </div>
                     <?php endif; ?>
                     <?php if ($payment && !empty($payment['invoice_id'])): ?>
-                        <div class="info-row">
-                            <span class="info-label">Invoice ID:</span>
-                            <code class="sku-code"><?= View::e($payment['invoice_id']) ?></code>
+                        <div class="od-info-row">
+                            <span class="od-info-label">Invoice ID</span>
+                            <code class="od-code"><?= View::e($payment['invoice_id']) ?></code>
                         </div>
                     <?php endif; ?>
                 </div>
-
-                <!-- Update Payment Status Form -->
-                <form action="/admin/orders/<?= $oid ?>/payment" method="POST" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--admin-border);">
+                <!-- Update Payment Status -->
+                <form action="<?= url('/admin/orders/' . $oid . '/payment') ?>" method="POST" class="od-card-form">
                     <?= csrf_field() ?>
-                    <label for="paymentStatusSelect" style="font-size: 11px; color: var(--admin-muted); display: block; margin-bottom: 6px; text-transform: uppercase;">
-                        Update Payment Status
-                    </label>
-                    <div class="status-input-wrap">
-                        <select id="paymentStatusSelect" name="payment_status" class="admin-select">
-                            <option value="pending" <?= $paymentStatus === 'pending' ? 'selected' : '' ?>>Pending</option>
-                            <option value="processing" <?= $paymentStatus === 'processing' ? 'selected' : '' ?>>Processing</option>
-                            <option value="completed" <?= $paymentStatus === 'completed' ? 'selected' : '' ?>>Completed</option>
-                            <option value="failed" <?= $paymentStatus === 'failed' ? 'selected' : '' ?>>Failed</option>
-                            <option value="cancelled" <?= $paymentStatus === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
-                            <option value="refunded" <?= $paymentStatus === 'refunded' ? 'selected' : '' ?>>Refunded</option>
+                    <label class="od-form-label">Update Payment Status</label>
+                    <div class="od-form-row">
+                        <select name="payment_status" class="od-select" id="paymentStatusSelect">
+                            <?php foreach (['pending','processing','completed','failed','cancelled','refunded'] as $ps): ?>
+                                <option value="<?= $ps ?>" <?= $paymentStatus === $ps ? 'selected' : '' ?>><?= ucfirst($ps) ?></option>
+                            <?php endforeach; ?>
                         </select>
-                        <button type="submit" class="admin-btn admin-btn-secondary btn-sm">Set</button>
+                        <button type="submit" class="btn-set-payment">Set</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Order Cancellation Card (If not cancelled) -->
+            <!-- Cancel Order -->
             <?php if ($orderStatus !== 'cancelled'): ?>
-                <div class="admin-card danger-action-card">
-                    <div class="card-header-bar">
-                        <h2 class="card-section-title" style="color: var(--admin-danger);">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                            Cancel Order
-                        </h2>
-                    </div>
-                    <p style="font-size: 12px; color: var(--admin-muted); margin-bottom: 12px;">
-                        Cancelling will automatically restore product inventory stocks and notify the customer.
-                    </p>
-                    <form action="/admin/orders/<?= $oid ?>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? Stock will be restored.');">
-                        <?= csrf_field() ?>
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <input type="text" name="cancel_reason" class="admin-input" placeholder="Cancellation reason..." required>
+                <div class="od-card od-danger-card">
+                    <div class="od-card-header">
+                        <div class="od-card-title-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            <h2 class="od-card-title od-danger-title">Cancel Order</h2>
                         </div>
-                        <button type="submit" class="admin-btn admin-btn-danger btn-sm" style="width: 100%;">
-                            Cancel Order &amp; Restock
-                        </button>
-                    </form>
+                    </div>
+                    <div class="od-card-body">
+                        <p class="od-danger-desc">Cancelling will restore product inventory and notify the customer automatically.</p>
+                        <form action="<?= url('/admin/orders/' . $oid . '/cancel') ?>" method="POST" onsubmit="return confirm('Cancel this order? Stock will be restored.');">
+                            <?= csrf_field() ?>
+                            <input type="text" name="cancel_reason" class="od-input" placeholder="Cancellation reason..." required>
+                            <button type="submit" class="btn-cancel-order">Cancel Order & Restock</button>
+                        </form>
+                    </div>
                 </div>
             <?php endif; ?>
 
-        </div>
+        </div><!-- /od-sidebar -->
 
-    </div>
+    </div><!-- /od-grid -->
 
 </div>
+
+<style>
+/* ===========================
+   Order Details – Nexora Theme
+   =========================== */
+.order-details-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4px 0 36px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Top Navigation */
+.details-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #64748B; }
+.bc-link { color: #64748B; text-decoration: none; transition: color 0.15s; }
+.bc-link:hover { color: #2563EB; }
+.bc-sep { color: #CBD5E1; }
+.bc-current { color: #0F172A; font-weight: 600; }
+.topbar-actions { display: flex; gap: 8px; }
+.btn-back-orders,
+.btn-print-order {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-back-orders:hover,
+.btn-print-order:hover { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+
+/* Alerts */
+.od-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+.od-alert.alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+.od-alert.alert-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+
+/* Order Banner */
+.order-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.order-banner-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.order-banner-number {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+.order-banner-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #64748B;
+    flex-wrap: wrap;
+}
+.order-banner-meta strong { color: #0F172A; }
+.meta-dot { color: #CBD5E1; }
+
+/* Status Update Form (in banner) */
+.status-update-form {}
+.status-update-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+}
+.status-update-row { display: flex; gap: 8px; align-items: center; }
+.status-select {
+    padding: 7px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    min-width: 160px;
+}
+.status-select:focus { border-color: #2563EB; }
+.btn-update-status {
+    padding: 7px 16px;
+    background: #2563EB;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-update-status:hover { background: #1D4ED8; }
+
+/* Status Badges */
+.order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.badge-pending    { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.badge-confirmed  { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.badge-processing { background: #F3E8FF; color: #9333EA; border: 1px solid #E9D5FF; }
+.badge-packed     { background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; }
+.badge-shipped    { background: #FDF4FF; color: #7E22CE; border: 1px solid #DDD6FE; }
+.badge-delivered  { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.badge-danger     { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.badge-refund     { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+.badge-neutral    { background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+
+/* Payment badges */
+.pay-status-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.pay-completed { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.pay-pending   { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.pay-failed    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.pay-refunded  { background: #FDF4FF; color: #9333EA; border: 1px solid #E9D5FF; }
+.pay-neutral   { background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+
+/* Method pill */
+.method-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+.method-zinipay { background: #EFF6FF; color: #2563EB; border: 1px solid #DBEAFE; }
+.method-cod     { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+
+/* Two-column grid layout */
+.od-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 1024px) {
+    .od-grid { grid-template-columns: 1fr; }
+}
+
+/* Cards */
+.od-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+.od-card:last-child { margin-bottom: 0; }
+.od-card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #F1F5F9;
+    background: #FAFBFC;
+}
+.od-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.od-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+.od-card-body { padding: 18px 20px; }
+
+/* Confidential Tag */
+.confidential-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    margin-left: 4px;
+}
+
+/* Line Items Table */
+.od-table-wrap { overflow-x: auto; width: 100%; }
+.od-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+.od-table thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.od-table th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+.od-table tbody tr { border-bottom: 1px solid #F1F5F9; }
+.od-table tbody tr:last-child { border-bottom: none; }
+.od-table td { padding: 12px 14px; vertical-align: middle; }
+
+.li-product-col { display: flex; align-items: center; gap: 12px; }
+.li-thumb {
+    width: 44px; height: 44px; border-radius: 8px;
+    object-fit: cover; border: 1px solid #E2E8F0; flex-shrink: 0;
+}
+.li-thumb-placeholder {
+    width: 44px; height: 44px; border-radius: 8px;
+    background: #F1F5F9; border: 1px solid #E2E8F0;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.li-product-info { display: flex; flex-direction: column; gap: 2px; }
+.li-product-name { font-weight: 700; color: #0F172A; font-size: 13px; }
+.li-variant { font-size: 11px; color: #64748B; }
+.li-qty { font-size: 14px; font-weight: 700; color: #0F172A; }
+.od-code {
+    font-family: monospace;
+    font-size: 11px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #475569;
+}
+
+/* Financial Summary */
+.od-financial-summary {
+    background: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    width: 280px;
+    max-width: 100%;
+    font-size: 13px;
+}
+.summary-label { color: #64748B; display: flex; align-items: center; gap: 6px; }
+.summary-val { color: #0F172A; font-weight: 500; }
+.discount-val { color: #059669; font-weight: 700; }
+.coupon-code-tag {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 700;
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+.summary-grand-total {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 10px;
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+}
+.grand-total-amount { color: #059669; font-size: 17px; font-weight: 800; }
+
+/* Timeline */
+.od-timeline-wrap { padding: 18px 20px; }
+.od-empty-text { font-size: 13px; color: #64748B; }
+.od-timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+.tl-step {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 20px;
+}
+.tl-step:last-child { padding-bottom: 0; }
+.tl-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 16px;
+    bottom: 0;
+    width: 2px;
+    background: #E2E8F0;
+}
+.tl-marker {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    z-index: 1;
+    border: 2px solid #FFFFFF;
+    margin-top: 2px;
+    box-shadow: 0 0 0 2px #E2E8F0;
+}
+.tl-body { flex: 1; min-width: 0; }
+.tl-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 8px;
+}
+.tl-time { font-size: 11px; color: #64748B; white-space: nowrap; }
+.tl-notes { font-size: 12px; color: #64748B; margin: 4px 0 0; line-height: 1.4; }
+
+/* Notes Form */
+.notes-info-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #1D4ED8;
+    margin-bottom: 14px;
+}
+.od-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+}
+.od-textarea:focus { border-color: #2563EB; }
+.form-actions-right { display: flex; justify-content: flex-end; margin-top: 10px; }
+.btn-save-notes {
+    padding: 7px 16px;
+    background: #2563EB;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-save-notes:hover { background: #1D4ED8; }
+
+/* Sidebar Info Lists */
+.od-info-list {
+    padding: 4px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.od-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    gap: 12px;
+}
+.od-notes-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+.od-info-label { color: #64748B; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.od-info-val { color: #0F172A; text-align: right; word-break: break-word; font-size: 13px; }
+.od-info-link { color: #2563EB; text-decoration: none; font-size: 13px; text-align: right; word-break: break-all; }
+.od-info-link:hover { text-decoration: underline; }
+.od-email { font-size: 12px; }
+
+/* Customer type pills */
+.customer-type-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    text-transform: uppercase;
+}
+.pill-registered { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.pill-guest      { background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; }
+
+/* Customer notes bubble */
+.customer-notes-bubble {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: #334155;
+    margin: 0;
+    line-height: 1.5;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Payment form within card */
+.od-card-form {
+    padding: 14px 20px 16px;
+    border-top: 1px solid #F1F5F9;
+}
+.od-form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+}
+.od-form-row { display: flex; gap: 8px; }
+.od-select {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+}
+.od-select:focus { border-color: #2563EB; }
+.btn-set-payment {
+    padding: 7px 14px;
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-set-payment:hover { background: #E2E8F0; color: #0F172A; }
+
+/* Danger Cancel Card */
+.od-danger-card { border-color: #FECACA; }
+.od-danger-title { color: #DC2626; }
+.od-danger-desc {
+    font-size: 12.5px;
+    color: #64748B;
+    line-height: 1.4;
+    margin: 0 0 12px;
+}
+.od-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    transition: border-color 0.15s;
+}
+.od-input:focus { border-color: #DC2626; }
+.btn-cancel-order {
+    width: 100%;
+    padding: 8px 16px;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-cancel-order:hover { background: #FEE2E2; border-color: #FCA5A5; }
+
+/* Print styles */
+@media print {
+    .details-topbar,
+    .status-update-form,
+    .od-card-form,
+    .od-danger-card,
+    .btn-save-notes,
+    .od-textarea { display: none !important; }
+    .od-card { box-shadow: none; border: 1px solid #ccc; }
+}
+</style>

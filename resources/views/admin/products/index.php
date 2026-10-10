@@ -1,318 +1,1288 @@
-<div style="max-width: 1400px; margin: 0 auto;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<?php
+/**
+ * Admin Products Catalog View
+ * Minimal, Clean, & Professional Interface.
+ * 
+ * @var array $products
+ * @var int $total
+ * @var array $limitStatus
+ * @var array $categories
+ * @var array $brands
+ * @var array $filters
+ * @var int $currentPage
+ * @var int $totalPages
+ * @var string $pageTitle
+ */
+
+use App\Core\View;
+use App\Core\Session;
+
+$currencySymbol = config('app.currency.symbol', '৳');
+$activeCount = (int) ($limitStatus['active_count'] ?? 0);
+$limit = (int) ($limitStatus['limit'] ?? 50);
+$remaining = (int) ($limitStatus['remaining_slots'] ?? max(0, $limit - $activeCount));
+$percent = (int) ($limitStatus['percentage'] ?? round(($activeCount / max(1, $limit)) * 100));
+$isLimitReached = !empty($limitStatus['is_limit_reached']) || ($activeCount >= $limit);
+
+$barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
+
+// Active filter count
+$hasActiveFilters = !empty($filters['search']) 
+    || !empty($filters['category_id']) 
+    || !empty($filters['brand_id']) 
+    || !empty($filters['status']) 
+    || !empty($filters['stock_status']);
+?>
+
+<div class="catalog-page">
+
+    <!-- 1. Header Section -->
+    <div class="catalog-header">
         <div>
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                <h1 style="font-size: 22px; font-weight: 700; color: #FFF;">Products Catalog</h1>
-                <span style="background: rgba(37, 99, 235, 0.15); color: #60A5FA; border: 1px solid rgba(37, 99, 235, 0.3); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;">
-                    <?= (int) ($total ?? count($products)) ?> total
+            <div class="title-row">
+                <h1 class="page-title">Products Catalog</h1>
+                <span class="count-pill">
+                    <?= (int) ($total ?? count($products)) ?> <?= (int) ($total ?? count($products)) === 1 ? 'item' : 'items' ?>
                 </span>
             </div>
-            <p style="font-size: 13px; color: var(--admin-muted);">Manage your premium tech catalog, specifications, variants, and stock levels</p>
+            <p class="page-subtitle">Manage your tech product catalog, pricing, and inventory levels.</p>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/products/create" style="background: var(--admin-accent); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-accent-hover)'" onmouseout="this.style.background='var(--admin-accent)'">
-                <span>+</span> Add Product
+
+        <div class="header-buttons">
+            <a href="/products" target="_blank" class="btn-storefront" data-tooltip="Open public shop page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>Storefront</span>
             </a>
+
+            <?php if (empty($categories)): ?>
+                <a href="/admin/categories/create" class="btn-create btn-warning">
+                    + Add Category First
+                </a>
+            <?php else: ?>
+                <a href="/admin/products/create" class="btn-create">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Add Product</span>
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 
-    <!-- Commercial Limit Widget (PRD Section 05 & 77: Strict 50 Active Products Cap) -->
-    <?php
-        $activeCount = $limitStatus['active_count'] ?? 0;
-        $limit = $limitStatus['limit'] ?? 50;
-        $remaining = $limitStatus['remaining_slots'] ?? 50;
-        $percent = $limitStatus['percentage'] ?? 0;
-        $isLimitReached = $limitStatus['is_limit_reached'] ?? false;
-        
-        $barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
-        $badgeBg = $isLimitReached ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
-        $badgeColor = $isLimitReached ? '#F87171' : '#34D399';
-        $badgeBorder = $isLimitReached ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)';
-    ?>
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 24px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 16px;">⚡</span>
-                <span style="font-size: 13px; font-weight: 600; color: #FFF;">Commercial Catalog Capacity</span>
-                <span style="font-size: 12px; color: var(--admin-muted);">($299 High-Performance Tier)</span>
+    <!-- 2. Flash Alerts -->
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span><?= View::e($flashSuccess) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div class="alert alert-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span><?= View::e($flashError) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if (empty($categories)): ?>
+        <div class="alert alert-warning">
+            <span>⚠️ <strong>Category Required:</strong> You need to create at least one category before adding products.</span>
+            <a href="/admin/categories/create" style="color: #92400E; font-weight: 700; text-decoration: underline; margin-left: 8px;">Create Category</a>
+        </div>
+    <?php endif; ?>
+
+    <!-- 3. Minimal Commercial Capacity Banner -->
+    <div class="capacity-card">
+        <div class="capacity-header">
+            <div class="capacity-left">
+                <span class="capacity-icon">⚡</span>
+                <span class="capacity-title">Commercial Catalog Capacity</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 13px; font-weight: 700; color: #FFF;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
-                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; border: 1px solid <?= $badgeBorder ?>;">
+            <div class="capacity-right">
+                <span class="capacity-count"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
+                <span class="capacity-pill <?= $isLimitReached ? 'pill-danger' : 'pill-success' ?>">
                     <?= $isLimitReached ? 'CAPACITY REACHED' : "{$remaining} SLOTS AVAILABLE" ?>
                 </span>
             </div>
         </div>
-        <div style="width: 100%; height: 8px; background: #0E1117; border-radius: 9999px; overflow: hidden; border: 1px solid var(--admin-border);">
-            <div style="width: <?= min(100, $percent) ?>%; height: 100%; background: <?= $barColor ?>; border-radius: 9999px; transition: width 0.3s ease;"></div>
+        <div class="capacity-bar-track">
+            <div class="capacity-bar-fill" style="width: <?= min(100, $percent) ?>%; background: <?= $barColor ?>;"></div>
         </div>
-        <?php if ($isLimitReached): ?>
-            <div style="margin-top: 8px; font-size: 12px; color: #F87171;">
-                ⚠️ Maximum commercial limit of 50 active products reached. Archive inactive products to free up capacity or upgrade plan.
-            </div>
-        <?php endif; ?>
     </div>
 
-    <!-- Flash Alerts -->
-    <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34D399; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>✓</span> <?= \App\Core\View::e($flashSuccess) ?>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
-            <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
-        </div>
-    <?php endif; ?>
-
-    <!-- Search and Filter Bar -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-        <form method="GET" action="/admin/products" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-            <div style="flex: 2; min-width: 220px;">
+    <!-- 4. Clean & Minimal Filter Row -->
+    <div class="filter-card">
+        <form method="GET" action="<?= url('/admin/products') ?>" class="filter-form" id="products-filter-form" data-no-auto-submit="true">
+            <div class="filter-search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input 
                     type="text" 
                     name="search" 
-                    value="<?= \App\Core\View::e($filters['search'] ?? '') ?>" 
-                    placeholder="Search by name, SKU, or slug..." 
-                    style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    id="product-search-input"
+                    value="<?= View::e($filters['search'] ?? '') ?>" 
+                    placeholder="Search by name, SKU, or slug..."
+                    autocomplete="off"
+                    data-no-auto-submit="true"
                 >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
+                    &times;
+                </button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <div style="flex: 1; min-width: 150px;">
-                <select name="category_id" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Categories</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
-                            <?= \App\Core\View::e($cat->name) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div style="flex: 1; min-width: 140px;">
-                <select name="brand_id" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Brands</option>
-                    <?php foreach ($brands as $brand): ?>
-                        <option value="<?= $brand->id ?>" <?= ($filters['brand_id'] ?? '') == $brand->id ? 'selected' : '' ?>>
-                            <?= \App\Core\View::e($brand->name) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div style="width: 130px;">
-                <select name="status" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Status</option>
-                    <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Published</option>
-                    <option value="draft" <?= ($filters['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
-                    <option value="hidden" <?= ($filters['status'] ?? '') === 'hidden' ? 'selected' : '' ?>>Hidden</option>
-                    <option value="out_of_stock" <?= ($filters['status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
-                    <option value="archived" <?= ($filters['status'] ?? '') === 'archived' ? 'selected' : '' ?>>Archived</option>
-                </select>
-            </div>
-            <div style="width: 140px;">
-                <select name="stock_status" style="width: 100%; padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;">
-                    <option value="">All Stock</option>
-                    <option value="in_stock" <?= ($filters['stock_status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock (> 0)</option>
-                    <option value="low_stock" <?= ($filters['stock_status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock (<= 5)</option>
-                    <option value="out_of_stock" <?= ($filters['stock_status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock (0)</option>
-                </select>
-            </div>
-            <button type="submit" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;">
-                Filter
-            </button>
-            <?php if (!empty($filters['search']) || !empty($filters['category_id']) || !empty($filters['brand_id']) || !empty($filters['status']) || !empty($filters['stock_status'])): ?>
-                <a href="/admin/products" style="color: var(--admin-muted); font-size: 13px; text-decoration: none; padding: 8px 6px;">Reset</a>
-            <?php endif; ?>
+
+            <select name="category_id" class="filter-select">
+                <option value="">All Categories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
+                        <?= View::e($cat->name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <select name="brand_id" class="filter-select">
+                <option value="">All Brands</option>
+                <?php foreach ($brands as $brand): ?>
+                    <option value="<?= $brand->id ?>" <?= ($filters['brand_id'] ?? '') == $brand->id ? 'selected' : '' ?>>
+                        <?= View::e($brand->name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
+            <select name="status" class="filter-select select-narrow">
+                <option value="">All Status</option>
+                <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Published</option>
+                <option value="draft" <?= ($filters['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
+            </select>
+
+            <select name="stock_status" class="filter-select select-narrow">
+                <option value="">All Stock</option>
+                <option value="in_stock" <?= ($filters['stock_status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
+                <option value="low_stock" <?= ($filters['stock_status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock (&le; 5)</option>
+                <option value="out_of_stock" <?= ($filters['stock_status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
+            </select>
+
+            <a href="<?= url('/admin/products') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasActiveFilters ? '' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 
-    <!-- Products Data Table -->
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-            <thead>
-                <tr style="background: #0E1117; border-bottom: 1px solid var(--admin-border); color: var(--admin-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
-                    <th style="padding: 14px 20px;">Product</th>
-                    <th style="padding: 14px 16px;">Category &amp; Brand</th>
-                    <th style="padding: 14px 16px;">Price</th>
-                    <th style="padding: 14px 16px; text-align: center;">Stock</th>
-                    <th style="padding: 14px 16px; text-align: center;">Status</th>
-                    <th style="padding: 14px 20px; text-align: right;">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($products)): ?>
+    <!-- 5. Minimal Products Table -->
+    <div class="table-card" id="products-table-container">
+        <div class="table-wrap">
+            <table class="product-table">
+                <thead>
                     <tr>
-                        <td colspan="6" style="padding: 48px; text-align: center; color: var(--admin-muted);">
-                            <div style="font-size: 36px; margin-bottom: 8px;">📦</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #FFF; margin-bottom: 4px;">No Products Found</div>
-                            <div style="font-size: 12px; margin-bottom: 16px;">Add your first tech product or adjust your filters.</div>
-                            <a href="/admin/products/create" style="display: inline-block; background: var(--admin-accent); color: #FFF; padding: 8px 18px; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 600;">+ Add Product</a>
-                        </td>
+                        <th style="padding-left: 20px;">PRODUCT</th>
+                        <th>CATEGORY &amp; BRAND</th>
+                        <th>PRICE</th>
+                        <th style="text-align: center;">STOCK</th>
+                        <th style="text-align: center;">STATUS</th>
+                        <th style="padding-right: 20px; text-align: right;">ACTIONS</th>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($products as $prod): ?>
-                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: background 0.1s;" onmouseover="this.style.background='rgba(255, 255, 255, 0.02)'" onmouseout="this.style.background='transparent'">
-                            <!-- Product thumbnail & info -->
-                            <td style="padding: 14px 20px;">
-                                <div style="display: flex; align-items: center; gap: 14px;">
-                                    <div style="width: 44px; height: 44px; border-radius: 8px; background: #0E1117; border: 1px solid var(--admin-border); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                        <?php if (!empty($prod->thumbnail)): ?>
-                                            <img src="<?= \App\Core\View::e($prod->thumbnail) ?>" alt="" style="width: 100%; height: 100%; object-fit: cover;">
-                                        <?php else: ?>
-                                            <span style="font-size: 20px; color: var(--admin-muted);">💻</span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div>
-                                        <div style="font-weight: 600; color: #FFF; font-size: 13px; line-height: 1.3;">
-                                            <a href="/admin/products/<?= $prod->id ?>/edit" style="color: #FFF; text-decoration: none;" onmouseover="this.style.color='var(--admin-accent)'" onmouseout="this.style.color='#FFF'">
-                                                <?= \App\Core\View::e($prod->name) ?>
-                                            </a>
-                                            <?php if ($prod->isFeatured()): ?>
-                                                <span style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-left: 6px; font-weight: 600;">Featured</span>
-                                            <?php endif; ?>
-                                            <?php if ($prod->isBestseller()): ?>
-                                                <span style="background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-left: 4px; font-weight: 600;">Bestseller</span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div style="font-size: 11px; color: var(--admin-muted); font-family: monospace; margin-top: 2px;">
-                                            SKU: <?= \App\Core\View::e($prod->sku) ?>
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-
-                            <!-- Category & Brand -->
-                            <td style="padding: 14px 16px;">
-                                <div style="color: #FFF; font-size: 12px; font-weight: 500;">
-                                    <?= \App\Core\View::e($prod->category_name ?? 'Unassigned') ?>
-                                </div>
-                                <div style="color: var(--admin-muted); font-size: 11px;">
-                                    <?= \App\Core\View::e($prod->brand_name ?? '—') ?>
-                                </div>
-                            </td>
-
-                            <!-- Pricing -->
-                            <td style="padding: 14px 16px;">
-                                <?php if ($prod->hasDiscount()): ?>
-                                    <div style="font-weight: 700; color: #10B981; font-size: 13px;">
-                                        $<?= number_format((float) $prod->sale_price, 2) ?>
-                                        <span style="background: rgba(16, 185, 129, 0.15); color: #34D399; font-size: 10px; padding: 1px 4px; border-radius: 3px; margin-left: 2px;">
-                                            -<?= $prod->discountPercent() ?>%
-                                        </span>
-                                    </div>
-                                    <div style="font-size: 11px; color: var(--admin-muted); text-decoration: line-through;">
-                                        $<?= number_format((float) $prod->price, 2) ?>
-                                    </div>
-                                <?php else: ?>
-                                    <div style="font-weight: 600; color: #FFF; font-size: 13px;">
-                                        $<?= number_format((float) $prod->price, 2) ?>
-                                    </div>
-                                <?php endif; ?>
-                            </td>
-
-                            <!-- Stock -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <?php if ($prod->isOutOfStock()): ?>
-                                    <span style="background: rgba(239, 68, 68, 0.12); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;">
-                                        0 (Out)
-                                    </span>
-                                <?php elseif ($prod->isLowStock()): ?>
-                                    <span style="background: rgba(245, 158, 11, 0.12); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;">
-                                        <?= (int) $prod->stock ?> Low
-                                    </span>
-                                <?php else: ?>
-                                    <span style="background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.2); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;">
-                                        <?= (int) $prod->stock ?> in stock
-                                    </span>
-                                <?php endif; ?>
-                            </td>
-
-                            <!-- Status -->
-                            <td style="padding: 14px 16px; text-align: center;">
-                                <?php
-                                    $statusBadge = match ($prod->status) {
-                                        'published' => ['bg' => 'rgba(16, 185, 129, 0.15)', 'color' => '#34D399', 'border' => 'rgba(16, 185, 129, 0.3)', 'label' => 'Published'],
-                                        'draft' => ['bg' => 'rgba(255, 255, 255, 0.08)', 'color' => '#9CA3AF', 'border' => 'rgba(255, 255, 255, 0.15)', 'label' => 'Draft'],
-                                        'hidden' => ['bg' => 'rgba(245, 158, 11, 0.15)', 'color' => '#FBBF24', 'border' => 'rgba(245, 158, 11, 0.3)', 'label' => 'Hidden'],
-                                        'out_of_stock' => ['bg' => 'rgba(239, 68, 68, 0.15)', 'color' => '#F87171', 'border' => 'rgba(239, 68, 68, 0.3)', 'label' => 'Out of Stock'],
-                                        'archived' => ['bg' => 'rgba(107, 114, 128, 0.2)', 'color' => '#9CA3AF', 'border' => 'rgba(107, 114, 128, 0.3)', 'label' => 'Archived'],
-                                        default => ['bg' => 'rgba(255, 255, 255, 0.05)', 'color' => '#FFF', 'border' => 'var(--admin-border)', 'label' => $prod->status],
-                                    };
-                                ?>
-                                <span style="background: <?= $statusBadge['bg'] ?>; color: <?= $statusBadge['color'] ?>; border: 1px solid <?= $statusBadge['border'] ?>; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px;">
-                                    <?= $statusBadge['label'] ?>
-                                </span>
-                            </td>
-
-                            <!-- Actions -->
-                            <td style="padding: 14px 20px; text-align: right;">
-                                <div style="display: inline-flex; gap: 6px; align-items: center;">
-                                    <!-- Toggle publish / draft button -->
-                                    <form action="/admin/products/<?= $prod->id ?>/toggle-status" method="POST" style="margin: 0;">
-                                        <?= csrf_field() ?>
-                                        <button 
-                                            type="submit" 
-                                            title="<?= $prod->status === 'published' ? 'Unpublish to Draft' : 'Publish Product' ?>" 
-                                            style="background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; padding: 6px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: background 0.15s;"
-                                            onmouseover="this.style.background='rgba(255,255,255,0.06)'" 
-                                            onmouseout="this.style.background='#0E1117'"
-                                        >
-                                            <?= $prod->status === 'published' ? '⏸️' : '▶️' ?>
-                                        </button>
-                                    </form>
-
-                                    <!-- Edit button -->
-                                    <a 
-                                        href="/admin/products/<?= $prod->id ?>/edit" 
-                                        style="background: #0E1117; border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s;"
-                                        onmouseover="this.style.background='rgba(255,255,255,0.06)'" 
-                                        onmouseout="this.style.background='#0E1117'"
-                                    >
-                                        Edit
-                                    </a>
-
-                                    <!-- Archive / Delete button -->
-                                    <?php if ($prod->status !== 'archived'): ?>
-                                        <form action="/admin/products/<?= $prod->id ?>/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Archive product \'<?= \App\Core\View::e(addslashes($prod->name)) ?>\'? This frees up a commercial slot while preserving order history.');">
-                                            <?= csrf_field() ?>
-                                            <button 
-                                                type="submit" 
-                                                style="background: #0E1117; border: 1px solid var(--admin-border); color: #EF4444; padding: 6px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: background 0.15s;" 
-                                                onmouseover="this.style.background='rgba(239, 68, 68, 0.1)'" 
-                                                onmouseout="this.style.background='#0E1117'"
-                                                title="Archive Product"
-                                            >
-                                                🗑️
-                                            </button>
-                                        </form>
+                </thead>
+                <tbody>
+                    <?php if (empty($products)): ?>
+                        <tr>
+                            <td colspan="6" class="empty-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon">📦</div>
+                                    <div class="empty-title">No Products Found</div>
+                                    <p class="empty-desc">No products match your current filters or catalog is empty.</p>
+                                    <?php if ($hasActiveFilters): ?>
+                                        <a href="/admin/products" class="btn-clear-filter">Clear Filters</a>
                                     <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                    <?php else: ?>
+                        <?php foreach ($products as $prod): ?>
+                            <?php 
+                                $salePrice = !empty($prod->sale_price) && (float)$prod->sale_price < (float)$prod->price ? (float)$prod->sale_price : null;
+                                $regularPrice = (float)$prod->price;
+                                $hasDiscount = $salePrice !== null;
+                                $discountPct = $hasDiscount && $regularPrice > 0 ? (int) round((($regularPrice - $salePrice) / $regularPrice) * 100) : 0;
+                            ?>
+                            <tr class="table-row">
+                                <!-- Product & Thumbnail -->
+                                <td style="padding-left: 20px;">
+                                    <div class="product-col">
+                                        <div class="thumb-container">
+                                            <?php if (!empty($prod->thumbnail)): ?>
+                                                <img src="<?= View::e($prod->thumbnail) ?>" alt="" class="thumb-img" onerror="this.src='/assets/images/placeholder.svg';">
+                                            <?php else: ?>
+                                                <span class="thumb-fallback">💻</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="product-details">
+                                            <a href="/admin/products/<?= $prod->id ?>/edit" class="product-name">
+                                                <?= View::e($prod->name) ?>
+                                            </a>
+                                            <div class="product-sub">
+                                                <span class="sku-tag">SKU: <?= View::e($prod->sku) ?></span>
+                                                <?php if ($prod->isFeatured()): ?>
+                                                    <span class="tag-feat">Featured</span>
+                                                <?php endif; ?>
+                                                <?php if ($prod->isBestseller()): ?>
+                                                    <span class="tag-best">Bestseller</span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Category & Brand -->
+                                <td>
+                                    <div class="cat-brand-col">
+                                        <div class="cat-name"><?= View::e($prod->category_name ?? 'Unassigned') ?></div>
+                                        <div class="brand-name"><?= !empty($prod->brand_name) ? View::e($prod->brand_name) : '—' ?></div>
+                                    </div>
+                                </td>
+
+                                <!-- Price -->
+                                <td>
+                                    <div class="price-col">
+                                        <?php if ($hasDiscount): ?>
+                                            <div class="price-sale">
+                                                <span><?= $currencySymbol ?><?= number_format($salePrice, 2) ?></span>
+                                                <span class="discount-badge">-<?= $discountPct ?>%</span>
+                                            </div>
+                                            <div class="price-old"><?= $currencySymbol ?><?= number_format($regularPrice, 2) ?></div>
+                                        <?php else: ?>
+                                            <div class="price-regular"><?= $currencySymbol ?><?= number_format($regularPrice, 2) ?></div>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+
+                                <!-- Stock -->
+                                <td style="text-align: center;">
+                                    <?php if ($prod->isOutOfStock()): ?>
+                                        <span class="stock-pill stock-out">Out of stock</span>
+                                    <?php elseif ($prod->isLowStock()): ?>
+                                        <span class="stock-pill stock-low"><?= (int) $prod->stock ?> low</span>
+                                    <?php else: ?>
+                                        <span class="stock-pill stock-ok"><?= (int) $prod->stock ?> in stock</span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <!-- Status -->
+                                <td style="text-align: center;">
+                                    <?php
+                                        $pillClass = match ($prod->status) {
+                                            'published' => 'status-pub',
+                                            'draft' => 'status-draft',
+                                            'hidden' => 'status-hidden',
+                                            'out_of_stock' => 'status-out',
+                                            'archived' => 'status-archived',
+                                            default => 'status-draft',
+                                        };
+                                        $label = match ($prod->status) {
+                                            'published' => 'Published',
+                                            'draft' => 'Draft',
+                                            'hidden' => 'Hidden',
+                                            'out_of_stock' => 'Out of stock',
+                                            'archived' => 'Archived',
+                                            default => ucfirst($prod->status),
+                                        };
+                                    ?>
+                                    <span class="status-pill <?= $pillClass ?>"><?= $label ?></span>
+                                </td>
+
+                                <!-- Actions -->
+                                <td style="padding-right: 20px; text-align: right;">
+                                    <div class="actions-group">
+                                        <!-- Toggle Status -->
+                                        <form action="/admin/products/<?= $prod->id ?>/toggle-status" method="POST" style="margin: 0; display: inline-block;">
+                                            <?= csrf_field() ?>
+                                            <button 
+                                                type="submit" 
+                                                class="btn-act btn-act-toggle <?= $prod->status === 'published' ? 'is-published' : 'is-draft' ?>" 
+                                                data-tooltip="<?= $prod->status === 'published' ? 'Unpublish to Draft' : 'Publish Product' ?>"
+                                                aria-label="<?= $prod->status === 'published' ? 'Unpublish to Draft' : 'Publish Product' ?>"
+                                            >
+                                                <?php if ($prod->status === 'published'): ?>
+                                                    <!-- Pause Icon (Click to unpublish to draft) -->
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                                        <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                                                        <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+                                                    </svg>
+                                                <?php else: ?>
+                                                    <!-- Play Icon (Click to publish) -->
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                                        <polygon points="6 4 19 12 6 20"></polygon>
+                                                    </svg>
+                                                <?php endif; ?>
+                                            </button>
+                                        </form>
+
+                                        <!-- Edit -->
+                                        <a href="/admin/products/<?= $prod->id ?>/edit" class="btn-act btn-act-edit" data-tooltip="Edit Product" aria-label="Edit Product">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                        </a>
+
+                                        <!-- Delete / Archive -->
+                                        <?php if ($prod->status !== 'archived'): ?>
+                                            <form 
+                                                action="/admin/products/<?= $prod->id ?>/delete" 
+                                                method="POST" 
+                                                style="margin: 0; display: inline-block;"
+                                                onsubmit="return confirm('Archive \'<?= View::e(addslashes($prod->name)) ?>\'? This frees 1 slot in your 50 active capacity while preserving order history.');"
+                                            >
+                                                <?= csrf_field() ?>
+                                                <button type="submit" class="btn-act btn-act-del" data-tooltip="Archive Product" aria-label="Archive Product">
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 6. Clean Pagination -->
+        <?php if (!empty($products) && ($totalPages ?? 1) > 1): ?>
+            <div class="pagination-footer">
+                <div class="pagination-text">
+                    Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?> (Total <?= (int) ($total ?? count($products)) ?>)
+                </div>
+                <div class="pagination-links">
+                    <?php 
+                        $queryArgs = $filters;
+                        unset($queryArgs['page']);
+                        $queryString = http_build_query(array_filter($queryArgs));
+                        $basePageUrl = '/admin/products?' . ($queryString ? $queryString . '&' : '');
+                    ?>
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage - 1 ?>" class="pg-link">&laquo; Prev</a>
+                    <?php endif; ?>
+
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <?php if ($p == 1 || $p == $totalPages || abs($p - $currentPage) <= 2): ?>
+                            <a href="<?= $basePageUrl ?>page=<?= $p ?>" class="pg-num <?= $p == $currentPage ? 'pg-active' : '' ?>">
+                                <?= $p ?>
+                            </a>
+                        <?php elseif (abs($p - $currentPage) == 3): ?>
+                            <span class="pg-dots">...</span>
+                        <?php endif; ?>
+                    <?php endfor; ?>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= $basePageUrl ?>page=<?= $currentPage + 1 ?>" class="pg-link">Next &raquo;</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
-    <!-- Pagination -->
-    <?php if (($totalPages ?? 1) > 1): ?>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-            <div style="font-size: 12px; color: var(--admin-muted);">
-                Page <?= (int) $currentPage ?> of <?= (int) $totalPages ?>
-            </div>
-            <div style="display: flex; gap: 6px;">
-                <?php if ($currentPage > 1): ?>
-                    <a href="?page=<?= $currentPage - 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&category_id=<?= urlencode((string)($filters['category_id'] ?? '')) ?>&brand_id=<?= urlencode((string)($filters['brand_id'] ?? '')) ?>&status=<?= urlencode($filters['status'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        &laquo; Previous
-                    </a>
-                <?php endif; ?>
-                <?php if ($currentPage < $totalPages): ?>
-                    <a href="?page=<?= $currentPage + 1 ?>&search=<?= urlencode($filters['search'] ?? '') ?>&category_id=<?= urlencode((string)($filters['category_id'] ?? '')) ?>&brand_id=<?= urlencode((string)($filters['brand_id'] ?? '')) ?>&status=<?= urlencode($filters['status'] ?? '') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none;">
-                        Next &raquo;
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
 </div>
+
+<!-- CSS (Minimal, Clean, Professional) -->
+<style>
+.catalog-page {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 4px 0 32px;
+    font-family: inherit;
+    color: #0F172A;
+}
+
+/* Header */
+.catalog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+.page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.count-pill {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+}
+.page-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+}
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.btn-storefront {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.btn-storefront:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #CBD5E1;
+}
+.btn-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8.5px 16px;
+    background: #2563EB;
+    color: #FFFFFF;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+.btn-create:hover {
+    background: #1D4ED8;
+}
+.btn-warning {
+    background: #D97706 !important;
+}
+.btn-warning:hover {
+    background: #B45309 !important;
+}
+
+/* Alerts */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+.alert-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+.alert-error {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+.alert-warning {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+}
+
+/* Capacity Banner */
+.capacity-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+}
+.capacity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.capacity-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.capacity-icon {
+    font-size: 14px;
+}
+.capacity-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0F172A;
+}
+.capacity-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.capacity-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0F172A;
+}
+.capacity-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+}
+.pill-success {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+.pill-danger {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+.capacity-bar-track {
+    width: 100%;
+    height: 6px;
+    background: #F1F5F9;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+.capacity-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 0.3s ease;
+}
+
+/* Filter Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 200px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
+.filter-search-box input {
+    width: 100%;
+    padding: 7.5px 36px 7.5px 32px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.filter-search-box input:focus {
+    border-color: #2563EB;
+}
+.search-clear-btn {
+    position: absolute;
+    right: 9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+}
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
+.search-live-indicator {
+    position: absolute;
+    right: 32px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #BFDBFE;
+    border-top-color: #2563EB;
+    border-radius: 50%;
+    animation: liveSearchSpin 0.6s linear infinite;
+}
+@keyframes liveSearchSpin {
+    to { transform: rotate(360deg); }
+}
+#products-table-container {
+    transition: opacity 0.15s ease;
+}
+.filter-select {
+    flex: 1;
+    min-width: 125px;
+    padding: 7.5px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #FFFFFF;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.filter-select:focus {
+    border-color: #2563EB;
+}
+.select-narrow {
+    min-width: 110px;
+}
+.btn-filter {
+    padding: 7.5px 16px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-filter:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
+}
+.btn-reset {
+    font-size: 12.5px;
+    color: #64748B;
+    text-decoration: none;
+    padding: 6px 4px;
+}
+.btn-reset:hover {
+    color: #0F172A;
+    text-decoration: underline;
+}
+
+/* Products Table */
+.table-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+.product-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+.product-table thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+}
+.product-table th {
+    padding: 12px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+.product-table tbody tr {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.12s ease;
+}
+.product-table tbody tr:hover {
+    background: #F8FAFC;
+}
+.product-table tbody tr:last-child {
+    border-bottom: none;
+}
+.product-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+}
+
+/* Product Column */
+.product-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.thumb-container {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.thumb-fallback {
+    font-size: 18px;
+    opacity: 0.7;
+}
+.product-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.product-name {
+    font-weight: 600;
+    color: #0F172A;
+    font-size: 13.5px;
+    text-decoration: none;
+    line-height: 1.3;
+    transition: color 0.15s;
+}
+.product-name:hover {
+    color: #2563EB;
+}
+.product-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #64748B;
+}
+.sku-tag {
+    font-family: monospace;
+}
+.tag-feat {
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+.tag-best {
+    background: #F3E8FF;
+    color: #7E22CE;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* Category & Brand Column */
+.cat-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.cat-name {
+    font-weight: 500;
+    color: #0F172A;
+    font-size: 12.5px;
+}
+.brand-name {
+    font-size: 11.5px;
+    color: #64748B;
+}
+
+/* Price Column */
+.price-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.price-sale {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+    color: #059669;
+    font-size: 13.5px;
+}
+.discount-badge {
+    background: #ECFDF5;
+    color: #059669;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+.price-old {
+    font-size: 11px;
+    color: #94A3B8;
+    text-decoration: line-through;
+}
+.price-regular {
+    font-weight: 600;
+    color: #0F172A;
+    font-size: 13.5px;
+}
+
+/* Stock Pill */
+.stock-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+.stock-ok {
+    background: #ECFDF5;
+    color: #065F46;
+}
+.stock-low {
+    background: #FFFBEB;
+    color: #92400E;
+}
+.stock-out {
+    background: #FEF2F2;
+    color: #991B1B;
+}
+
+/* Status Pill */
+.status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 9999px;
+}
+.status-pub {
+    background: #ECFDF5;
+    color: #065F46;
+}
+.status-draft {
+    background: #F1F5F9;
+    color: #475569;
+}
+.status-hidden {
+    background: #FFFBEB;
+    color: #92400E;
+}
+.status-out {
+    background: #FEF2F2;
+    color: #991B1B;
+}
+.status-archived {
+    background: #F8FAFC;
+    color: #94A3B8;
+    border: 1px solid #E2E8F0;
+}
+
+/* Actions Group */
+.actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+
+/* Status Toggle Button */
+.btn-act-toggle.is-published {
+    color: #059669;
+    border-color: #D1FAE5;
+    background: #F0FDF4;
+}
+.btn-act-toggle.is-published:hover {
+    background: #FEF3C7;
+    border-color: #FDE68A;
+    color: #D97706;
+}
+.btn-act-toggle.is-draft {
+    color: #64748B;
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+}
+.btn-act-toggle.is-draft:hover {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #2563EB;
+}
+
+/* Edit Button */
+.btn-act-edit {
+    color: #2563EB;
+    border-color: #DBEAFE;
+    background: #EFF6FF;
+}
+.btn-act-edit:hover {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+/* Archive / Delete Button */
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FEE2E2;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+
+/* Empty State */
+.empty-cell {
+    padding: 50px 20px !important;
+    text-align: center;
+}
+.empty-box {
+    max-width: 320px;
+    margin: 0 auto;
+}
+.empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+.empty-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4px;
+}
+.empty-desc {
+    font-size: 12.5px;
+    color: #64748B;
+    margin-bottom: 14px;
+}
+.btn-clear-filter {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #F1F5F9;
+    color: #334155;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Pagination Footer */
+.pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    font-size: 12.5px;
+    color: #64748B;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.pg-link, .pg-num {
+    padding: 5px 9px;
+    border-radius: 5px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.12s;
+}
+.pg-link:hover, .pg-num:hover:not(.pg-active) {
+    background: #F8FAFC;
+    color: #0F172A;
+}
+.pg-active {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+}
+.pg-dots {
+    padding: 0 4px;
+    color: #94A3B8;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+    .catalog-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .header-buttons {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .btn-storefront, .btn-create {
+        flex: 1;
+        justify-content: center;
+        text-align: center;
+    }
+    .capacity-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .capacity-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-search-box {
+        width: 100%;
+        min-width: 100%;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 100%;
+    }
+    .pagination-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+(function() {
+    var filterForm = document.getElementById('products-filter-form');
+    if (!filterForm) return;
+
+    var searchInput = document.getElementById('product-search-input');
+    var clearBtn = document.getElementById('search-clear-btn');
+    var liveIndicator = document.getElementById('search-live-indicator');
+    var tableContainer = document.getElementById('products-table-container');
+    var countPill = document.querySelector('.count-pill');
+    var capacityRight = document.querySelector('.capacity-right');
+    var resetBtn = document.getElementById('btn-reset-filters');
+
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    function updateClearButton() {
+        if (clearBtn && searchInput) {
+            clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
+        }
+    }
+
+    function performLiveFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(filterForm));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
+
+        if (abortCtrl) {
+            abortCtrl.abort();
+        }
+        abortCtrl = new AbortController();
+
+        if (liveIndicator) liveIndicator.style.display = 'inline-block';
+        if (tableContainer) tableContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error');
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Table Container
+            var newTable = doc.getElementById('products-table-container') || doc.querySelector('.table-card');
+            if (newTable && tableContainer) {
+                tableContainer.innerHTML = newTable.innerHTML;
+            }
+
+            // 2. Update Count Pill
+            var newCount = doc.querySelector('.count-pill');
+            if (newCount && countPill) {
+                countPill.innerHTML = newCount.innerHTML;
+            }
+
+            // 3. Update Capacity Banner
+            var newCap = doc.querySelector('.capacity-right');
+            if (newCap && capacityRight) {
+                capacityRight.innerHTML = newCap.innerHTML;
+            }
+
+            // 4. Update Reset button visibility
+            var hasFilters = false;
+            var formData = new FormData(filterForm);
+            for (var val of formData.values()) {
+                if (val && val.trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
+            // 5. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') {
+                console.error('Filter error:', err);
+            }
+        })
+        .finally(function() {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (tableContainer) tableContainer.style.opacity = '1';
+        });
+    }
+
+    // Input listener with debounce (typing never reloads the page, cursor never lost)
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performLiveFilter();
+            }, 280);
+        });
+
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    // Dropdown filters (Category, Brand, Status, Stock)
+    var selects = filterForm.querySelectorAll('select');
+    selects.forEach(function(sel) {
+        sel.addEventListener('change', function() {
+            performLiveFilter();
+        });
+    });
+
+    // Clear search button
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+                updateClearButton();
+                performLiveFilter();
+            }
+        });
+    }
+
+    // Reset all filters button
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            filterForm.reset();
+            if (searchInput) searchInput.value = '';
+            selects.forEach(function(s) { s.selectedIndex = 0; });
+            updateClearButton();
+            performLiveFilter(window.location.pathname);
+        });
+    }
+
+    // Intercept clicks inside table (pagination links & clear filter button)
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function(e) {
+            var link = e.target.closest('a.pg-link, a.pg-num, a.btn-clear-filter');
+            if (link && link.href) {
+                e.preventDefault();
+                performLiveFilter(link.href);
+            }
+        });
+    }
+})();
+</script>

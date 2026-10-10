@@ -42,7 +42,6 @@ use App\Controllers\Admin\AdminCustomerController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\AdminPromotionController;
-use App\Controllers\Admin\AdminHomepageController;
 use App\Controllers\Admin\AdminBannerController;
 use App\Controllers\Admin\AdminReportController;
 use App\Controllers\Admin\AdminSettingController;
@@ -210,6 +209,8 @@ $newProductData = [
     'low_stock_threshold' => 3,
     'status' => 'published',
     'short_description' => 'High-end workstation engineered for intensive QA tasks.',
+    'description' => 'Comprehensive multi-core performance workstation with ECC memory, dual NVMe arrays, and liquid-cooled thermals.',
+    'external_image_urls' => ['https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'],
     '_csrf_token' => $csrfToken,
 ];
 $storeProductReq = new Request([], $newProductData, [], [
@@ -551,32 +552,11 @@ assertAdminFlow(in_array($togglePromoRes->getStatusCode(), [200, 302], true), "8
 
 
 // ============================================================================
-// PART 9: HOMEPAGE CMS & BANNERS
+// PART 9: BANNERS MANAGEMENT
 // ============================================================================
-echo "\n--- [PART 9] HOMEPAGE CMS & BANNERS ---\n";
+echo "\n--- [PART 9] BANNERS MANAGEMENT ---\n";
 
-$homepageController = new AdminHomepageController();
 $bannerController = new AdminBannerController();
-
-// 9.1 Homepage Sections CMS Listing
-$hpReq = new Request([], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/admin/homepage']);
-$hpRes = $homepageController->index($hpReq);
-assertAdminFlow($hpRes->getStatusCode() === 200, "9.1 Homepage CMS: Dynamic sections manager renders (HTTP 200)");
-
-// 9.2 Edit Homepage Section View
-$hpEditReq = new Request([], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/admin/homepage/hero/edit']);
-$hpEditRes = $homepageController->edit($hpEditReq, 'hero');
-assertAdminFlow($hpEditRes->getStatusCode() === 200, "9.2 Homepage CMS: Hero section editor renders (HTTP 200)");
-
-// 9.3 Toggle Section Visibility
-$hpToggleReq = new Request([], ['_csrf_token' => $csrfToken], [], [
-    'REQUEST_METHOD' => 'POST',
-    'REQUEST_URI' => '/admin/homepage/hero/toggle',
-    'HTTP_ACCEPT' => 'application/json',
-    'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'
-]);
-$hpToggleRes = $homepageController->toggleStatus($hpToggleReq, 'hero');
-assertAdminFlow(in_array($hpToggleRes->getStatusCode(), [200, 302], true), "9.3 Homepage CMS: Hero section visibility toggled");
 
 // 9.4 Banners Listing
 $bannersReq = new Request([], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/admin/banners']);
