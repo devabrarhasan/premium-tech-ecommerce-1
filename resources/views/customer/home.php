@@ -1935,7 +1935,7 @@
             </a>
 
             <!-- 2. Smartphones -->
-            <a href="<?= url('/category/smartphone') ?>" class="bestselling-cat-card">
+            <a href="<?= url('/products?category=smartphone') ?>" class="bestselling-cat-card">
                 <div class="bestselling-cat-info">
                     <div>
                         <h3 class="bestselling-cat-title">Smartphones</h3>

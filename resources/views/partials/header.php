@@ -126,7 +126,7 @@
                 <div class="header-dropdown-popover ubuyee-cat-dropdown" id="header-cat-dropdown" style="display: none;">
                     <div class="ubuyee-cat-menu">
                         <!-- 1. Smartphone -->
-                        <a href="<?= url('/category/smartphone') ?>" class="ubuyee-cat-item">
+                        <a href="<?= url('/products?category=smartphone') ?>" class="ubuyee-cat-item">
                             <div class="ubuyee-cat-icon icon-mobile">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
@@ -433,7 +433,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="7"/><rect x="15" y="3" width="7" height="7"/><rect x="15" y="14" width="7" height="7"/><rect x="2" y="14" width="7" height="7"/></svg>
             Shop
         </a>
-        <a href="<?= url('/category/smartphone') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+        <a href="<?= url('/products?category=smartphone') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             Smartphone
         </a>
