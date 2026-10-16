@@ -19,8 +19,6 @@ class BannerRepository extends BaseRepository
      */
     public function getAllWithFilters(array $filters = []): array
     {
-        $this->seedDefaultBannersIfEmpty();
-
         $db = $this->getConnection();
         $status = strtolower((string) ($filters['status'] ?? 'all'));
         $search = trim((string) ($filters['search'] ?? ''));
@@ -80,8 +78,6 @@ class BannerRepository extends BaseRepository
      */
     public function getStats(): array
     {
-        $this->seedDefaultBannersIfEmpty();
-
         $db = $this->getConnection();
 
         $sql = "SELECT 
@@ -116,8 +112,6 @@ class BannerRepository extends BaseRepository
      */
     public function getActiveBanners(?string $position = null, int $limit = 10): array
     {
-        $this->seedDefaultBannersIfEmpty();
-
         $db = $this->getConnection();
         $sql = "SELECT * FROM `banners` 
                 WHERE `status` = 'active' 
@@ -158,8 +152,6 @@ class BannerRepository extends BaseRepository
      */
     public function getBannersByPosition(string $position, int $limit = 10): array
     {
-        $this->seedDefaultBannersIfEmpty();
-
         $db = $this->getConnection();
         $stmt = $db->prepare("
             SELECT * FROM `banners` 
@@ -200,8 +192,6 @@ class BannerRepository extends BaseRepository
      */
     public function findById(int $id): ?array
     {
-        $this->seedDefaultBannersIfEmpty();
-
         $db = $this->getConnection();
         $stmt = $db->prepare("SELECT * FROM `banners` WHERE `id` = ? LIMIT 1");
         $stmt->execute([$id]);
@@ -347,79 +337,11 @@ class BannerRepository extends BaseRepository
 
     /**
      * Seed initial responsive flagship tech banners if table is empty.
+     * Note: Disabled to prevent auto-recreating banners after user/admin deletion.
      */
     public function seedDefaultBannersIfEmpty(): void
     {
-        $db = $this->getConnection();
-        $count = (int) $db->query("SELECT COUNT(*) FROM `banners`")->fetchColumn();
-        if ($count > 0) {
-            return;
-        }
-
-        $defaults = [
-            [
-                'title' => '2026 Flagship Silicon Workstations',
-                'subtitle' => 'Apple MacBook Pro M3 Max & ASUS ROG Zephyrus G16 with zero-throttling architecture.',
-                'desktop_image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80',
-                'mobile_image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-                'cta_text' => 'Explore Workstations',
-                'cta_link' => '/products/macbook-pro-16-m3-max',
-                'start_date' => null,
-                'end_date' => null,
-                'status' => 'active',
-                'sort_order' => 1,
-                'position' => 'homepage',
-            ],
-            [
-                'title' => 'Audiophile Fidelity & Active Noise Cancellation',
-                'subtitle' => 'Genuine distributor sealed Sony WH-1000XM5 and studio-grade reference acoustic monitors.',
-                'desktop_image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1600&q=80',
-                'mobile_image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
-                'cta_text' => 'Shop Acoustics',
-                'cta_link' => '/products?category=studio-acoustics',
-                'start_date' => null,
-                'end_date' => null,
-                'status' => 'active',
-                'sort_order' => 2,
-                'position' => 'homepage',
-            ],
-            [
-                'title' => 'ZiniPay Escrow 24-Hour Flash Allocation',
-                'subtitle' => 'Up to ৳5,000 instant discount on checkout with official distributor warranty.',
-                'desktop_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1600&q=80',
-                'mobile_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
-                'cta_text' => 'Claim Escrow Deal',
-                'cta_link' => '/products',
-                'start_date' => null,
-                'end_date' => null,
-                'status' => 'active',
-                'sort_order' => 3,
-                'position' => 'homepage',
-            ],
-        ];
-
-        $stmt = $db->prepare("
-            INSERT INTO `banners` (
-                `title`, `subtitle`, `desktop_image`, `mobile_image`,
-                `cta_text`, `cta_link`, `start_date`, `end_date`,
-                `status`, `sort_order`, `position`, `created_at`, `updated_at`
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-        ");
-
-        foreach ($defaults as $d) {
-            $stmt->execute([
-                $d['title'],
-                $d['subtitle'],
-                $d['desktop_image'],
-                $d['mobile_image'],
-                $d['cta_text'],
-                $d['cta_link'],
-                $d['start_date'],
-                $d['end_date'],
-                $d['status'],
-                $d['sort_order'],
-                $d['position'],
-            ]);
-        }
+        // Auto-seed disabled. Respect user and admin deletions.
+        return;
     }
 }

@@ -99,16 +99,28 @@ class AdminOrderController extends Controller
         if ($updated) {
             Session::flash('success', 'Order fulfillment status updated to ' . ucfirst($newStatus) . '.');
 
-            // Dispatch Lifecycle Status Email (PRD Section 103)
+            // Dispatch Lifecycle Status Email (PRD Section 103 & Email Engine)
             try {
                 $orderRecord = $this->orderRepo->findById($orderId);
                 if ($orderRecord) {
-                    if ($newStatus === 'processing') {
+                    $orderItems = $this->orderRepo->getOrderItems($orderId);
+                    if ($newStatus === 'confirmed') {
+                        $this->mailService->sendOrderConfirmed($orderRecord, $orderItems);
+                    } elseif ($newStatus === 'processing') {
                         $this->mailService->sendOrderProcessing($orderRecord);
                     } elseif ($newStatus === 'shipped') {
-                        $this->mailService->sendOrderShipped($orderRecord, $notes ?: null);
+                        $tracking = !empty($orderRecord['tracking_number']) ? $orderRecord['tracking_number'] : ($notes ?: null);
+                        $carrier = !empty($orderRecord['courier_name']) ? $orderRecord['courier_name'] : null;
+                        $this->mailService->sendOrderShipped($orderRecord, $tracking, $carrier);
                     } elseif ($newStatus === 'delivered') {
                         $this->mailService->sendOrderDelivered($orderRecord);
+                    } elseif ($newStatus === 'cancelled') {
+                        $cancelReason = !empty($notes) ? $notes : ($orderRecord['cancel_reason'] ?? null);
+                        $this->mailService->sendOrderCancelled($orderRecord, $cancelReason);
+                    } elseif ($newStatus === 'returned') {
+                        $this->mailService->sendReturnStatus($orderRecord, 'Returned / Inspection Approved', $notes ?: null);
+                    } elseif ($newStatus === 'refunded') {
+                        $this->mailService->sendRefundStatus($orderRecord, (float) ($orderRecord['total_amount'] ?? 0), $notes ?: null);
                     }
                 }
             } catch (\Throwable $mailErr) {
@@ -306,5 +318,135 @@ class AdminOrderController extends Controller
         }
 
         return $this->redirect('/admin/orders/' . $orderId);
+    }
+
+    /**
+     * Submit or Update Refund Proof for an Order (Admin Refunded Tab Modal).
+     */
+    public function saveRefundProof(Request $request): Response
+    {
+        $orderId = (int) ($request->post('order_id') ?? $request->input('order_id', 0));
+        $transactionId = trim((string) ($request->post('transaction_id') ?? $request->input('transaction_id', '')));
+        $amount = (float) ($request->post('amount') ?? $request->input('amount', 0));
+        $refundDate = trim((string) ($request->post('refund_date') ?? $request->input('refund_date', '')));
+
+        if ($orderId <= 0 || empty($transactionId) || $amount <= 0 || empty($refundDate)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Order ID, Transaction ID, Amount, and Refund Date are all required fields.',
+            ], 422);
+        }
+
+        $order = $this->orderRepo->findById($orderId);
+        if (!$order) {
+            return $this->json([
+                'success' => false,
+                'message' => 'The specified order could not be found.',
+            ], 404);
+        }
+
+        $existingProof = $this->orderRepo->getRefundProof($orderId);
+        $proofImagePath = $existingProof['proof_image'] ?? null;
+
+        // Handle optional screenshot upload
+        $file = $request->file('proof_image');
+        if ($file && !empty($file['tmp_name']) && $file['error'] === UPLOAD_ERR_OK) {
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+            if (!in_array($ext, $allowedExtensions, true)) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Invalid file format. Allowed file formats: JPG, PNG, WEBP, PDF.',
+                ], 422);
+            }
+
+            $uploadDir = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'refunds';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $fileName = 'refund_' . $orderId . '_' . time() . '.' . $ext;
+            $destination = $uploadDir . DIRECTORY_SEPARATOR . $fileName;
+
+            if (move_uploaded_file($file['tmp_name'], $destination)) {
+                $proofImagePath = '/uploads/refunds/' . $fileName;
+            }
+        }
+
+        $saved = $this->orderRepo->saveRefundProof(
+            $orderId,
+            $transactionId,
+            $amount,
+            $refundDate,
+            $proofImagePath
+        );
+
+        if ($saved) {
+            $proof = $this->orderRepo->getRefundProof($orderId);
+            return $this->json([
+                'success' => true,
+                'message' => 'Refund proof submitted successfully.',
+                'proof' => $proof,
+            ]);
+        }
+
+        return $this->json([
+            'success' => false,
+            'message' => 'Failed to record refund proof. Please try again.',
+        ], 500);
+    }
+
+    /**
+     * Retrieve Refund Proof Details for an Order (JSON for Admin Modal).
+     */
+    public function getRefundProof(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->query('order_id', 0)));
+        $order = $this->orderRepo->findById($orderId);
+
+        if (!$order) {
+            return $this->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        $proof = $this->orderRepo->getRefundProof($orderId);
+
+        return $this->json([
+            'success' => true,
+            'order' => [
+                'id' => $order['id'],
+                'order_number' => $order['order_number'],
+                'total_amount' => $order['total_amount'],
+                'payment_method' => $order['payment_method'],
+                'customer_name' => $order['customer_name'] ?? 'Customer',
+            ],
+            'proof' => $proof,
+        ]);
+    }
+
+    /**
+     * Retrieve Customer's Return Reason for an Order (Delivered Tab Extra Icon Modal).
+     */
+    public function getReturnReason(Request $request, int|string|null $id = null): Response
+    {
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->query('order_id', 0)));
+        $order = $this->orderRepo->findById($orderId);
+
+        if (!$order) {
+            return $this->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        return $this->json([
+            'success' => true,
+            'order' => [
+                'id' => $order['id'],
+                'order_number' => $order['order_number'],
+                'customer_name' => $order['customer_name'] ?? 'Customer',
+                'return_requested' => (int) ($order['return_requested'] ?? 0),
+                'return_reason' => $order['return_reason'] ?? '',
+                'return_requested_at' => $order['return_requested_at'] ?? null,
+                'delivered_at' => $order['delivered_at'] ?? null,
+            ],
+        ]);
     }
 }

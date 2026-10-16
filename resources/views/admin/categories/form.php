@@ -82,7 +82,7 @@
                             ✓ Flaticon URL automatically converted to direct image link!
                         </div>
                         <span style="font-size: 12px; color: #64748B; margin-top: 6px; display: block; line-height: 1.5;">
-                            💡 <strong>পদ্ধতি:</strong> যেকোনো অনলাইন আইকনের (যেমন Flaticon) ওপর <strong>Right Click &rarr; "Copy image address"</strong> দিয়ে পেস্ট করুন। এছাড়াও Flaticon এর পেজ লিংক পেস্ট করলেও সিস্টেম স্বয়ংক্রিয়ভাবে ডিরেক্ট ইমেজ লিংকে কনভার্ট করে নিবে।
+                            💡 <strong>Tip:</strong> Right-click on any online icon (such as Flaticon) &rarr; <strong>"Copy image address"</strong> and paste here. Pasting a standard Flaticon page link will also automatically convert into a direct image link.
                         </span>
                     </div>
                 </div>
@@ -95,10 +95,10 @@
                         <span style="width: 32px; height: 32px; border-radius: 8px; background: #FEF3C7; color: #D97706; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;">⭐</span>
                         <div>
                             <div style="font-size: 14.5px; font-weight: 700; color: #0F172A !important; margin-bottom: 3px;">
-                                Show on Homepage "Featured Categories" Section
+                                Show on Homepage "Shop by Category" Section
                             </div>
                             <p style="font-size: 12.5px; color: #475569 !important; margin: 0; line-height: 1.45;">
-                                When enabled, this category and its icon will appear directly in the Featured Categories showcase on the website's homepage.
+                                When enabled, this category and its icon will appear directly in the Shop by Category showcase on the website's homepage.
                             </p>
                         </div>
                     </div>

@@ -20,6 +20,10 @@ class User extends Model
         'remember_token',
         'reset_token',
         'reset_token_expires_at',
+        'original_email',
+        'google_id',
+        'facebook_id',
+        'auth_provider',
         'created_at',
         'updated_at',
     ];
@@ -37,5 +41,25 @@ class User extends Model
     public function isBanned(): bool
     {
         return ($this->attributes['status'] ?? '') === 'banned';
+    }
+
+    public function isGoogleUser(): bool
+    {
+        return !empty($this->attributes['google_id']) || ($this->attributes['auth_provider'] ?? '') === 'google';
+    }
+
+    public function isFacebookUser(): bool
+    {
+        return !empty($this->attributes['facebook_id']) || ($this->attributes['auth_provider'] ?? '') === 'facebook';
+    }
+
+    public function isSocialUser(): bool
+    {
+        return $this->isGoogleUser() || $this->isFacebookUser() || (($this->attributes['auth_provider'] ?? 'local') !== 'local');
+    }
+
+    public function getAuthProvider(): string
+    {
+        return (string) ($this->attributes['auth_provider'] ?? 'local');
     }
 }

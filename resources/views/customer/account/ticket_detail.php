@@ -139,7 +139,7 @@
                                     <div class="msg-bubble-container">
                                         <div class="msg-header">
                                             <span class="msg-author-name">
-                                                <?= $isAdmin ? 'Nexora Support Specialist' : View::e($userName) ?>
+                                                <?= $isAdmin ? 'ubuyee Support Specialist' : View::e($userName) ?>
                                             </span>
                                             <?php if ($isAdmin): ?>
                                                 <span class="verified-staff-badge">

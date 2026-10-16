@@ -613,8 +613,8 @@ foreach ($settingTabs as $tab) {
 // 11.2 Save/Update Settings Group
 $updateSettingReq = new Request([], [
     'group' => 'general',
-    'store_name' => 'TechStore Premium Flagship',
-    'store_email' => 'support@techstore.com',
+    'store_name' => 'Ubuyee',
+    'store_email' => 'contact@abrarhasan.dev',
     'store_phone' => '+880 1711-223344',
     '_csrf_token' => $csrfToken,
 ], [], ['REQUEST_METHOD' => 'POST', 'REQUEST_URI' => '/admin/settings']);

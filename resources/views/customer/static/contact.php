@@ -9,7 +9,7 @@
  * @var array $old  Previous form values on validation error
  */
 use App\Core\View;
-$storeName = config('app.name', 'Nexora');
+$storeName = config('app.name', 'ubuyee');
 $old = $old ?? [];
 ?>
 
@@ -98,7 +98,7 @@ $old = $old ?? [];
                     </div>
                     <div class="contact-method-text">
                         <label>Email Support</label>
-                        <a href="mailto:<?= View::e(setting('email.sender_email', 'support@techstore.com.bd')) ?>"><?= View::e(setting('email.sender_email', 'support@techstore.com.bd')) ?></a>
+                        <a href="mailto:<?= View::e(setting('store_email', setting('email.sender_email', 'contact@abrarhasan.dev'))) ?>"><?= View::e(setting('store_email', setting('email.sender_email', 'contact@abrarhasan.dev'))) ?></a>
                     </div>
                 </div>
 
@@ -107,8 +107,8 @@ $old = $old ?? [];
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     </div>
                     <div class="contact-method-text">
-                        <label>Location</label>
-                        <span><?= View::e(setting('general.address', 'Dhaka, Bangladesh')) ?></span>
+                        <label>Live Store Address</label>
+                        <span><?= View::e(setting('store_address', setting('general.address', 'Gulshan-2, Dhaka, Bangladesh'))) ?></span>
                     </div>
                 </div>
 

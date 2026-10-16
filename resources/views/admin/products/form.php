@@ -784,15 +784,26 @@ if (!is_array($existingColors)) {
                             <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
                                 Low Stock Alert Threshold <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
                             </label>
+                            <?php
+                            $fallbackStockThreshold = (int) (function_exists('setting') ? setting('default_stock_threshold', 5) : 5);
+                            if ($fallbackStockThreshold <= 0) {
+                                $fallbackStockThreshold = 5;
+                            }
+                            $currentStockThreshold = (isset($product->low_stock_threshold) && $product->low_stock_threshold !== '' && $product->low_stock_threshold !== null)
+                                ? (int) $product->low_stock_threshold
+                                : $fallbackStockThreshold;
+                            ?>
                             <input 
                                 type="number" 
                                 min="1" 
                                 name="low_stock_threshold" 
-                                value="<?= isset($product->low_stock_threshold) ? (int)$product->low_stock_threshold : 5 ?>" 
+                                id="product-low-stock-threshold"
+                                value="<?= $currentStockThreshold ?>" 
+                                placeholder="<?= $fallbackStockThreshold ?>"
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
                             >
                             <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
-                                Alerts trigger on dashboard when stock drops below this number
+                                Alerts trigger on dashboard when stock drops to or below this number (Default from Settings: <?= $fallbackStockThreshold ?>)
                             </span>
                         </div>
                     </div>

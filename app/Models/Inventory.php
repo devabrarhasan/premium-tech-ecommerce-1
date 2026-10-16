@@ -35,7 +35,8 @@ class Inventory extends Model
     public function isLowStock(): bool
     {
         $qty = (int) $this->quantity;
-        $threshold = (int) ($this->low_stock_threshold ?? 5);
+        $defaultThreshold = function_exists('setting') ? (int) setting('default_stock_threshold', 5) : 5;
+        $threshold = (int) ($this->low_stock_threshold ?? ($defaultThreshold > 0 ? $defaultThreshold : 5));
         return $qty > 0 && $qty <= $threshold;
     }
 

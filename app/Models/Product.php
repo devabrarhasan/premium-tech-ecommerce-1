@@ -87,7 +87,8 @@ class Product extends Model
 
     public function isLowStock(): bool
     {
-        $threshold = (int) ($this->low_stock_threshold ?? 5);
+        $defaultThreshold = function_exists('setting') ? (int) setting('default_stock_threshold', 5) : 5;
+        $threshold = (int) ($this->low_stock_threshold ?? ($defaultThreshold > 0 ? $defaultThreshold : 5));
         $currentStock = (int) $this->stock;
         return $currentStock > 0 && $currentStock <= $threshold;
     }

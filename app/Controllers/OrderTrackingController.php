@@ -89,6 +89,8 @@ class OrderTrackingController extends Controller
         }
 
         $timeline = $this->buildTrackingTimeline($order);
+        $returnRepo = new \App\Repositories\ReturnRequestRepository();
+        $refundAppeal = $order ? $returnRepo->getByOrderId((int) $order['id']) : null;
 
         return $this->view('storefront/track_order', [
             'pageTitle' => 'Tracking Order #' . View::e($order['order_number']) . ' — ' . config('app.name', 'TechStore'),
@@ -96,6 +98,7 @@ class OrderTrackingController extends Controller
             'phone' => $phoneOrEmail,
             'order' => $order,
             'timeline' => $timeline,
+            'refundAppeal' => $refundAppeal,
             'searched' => true,
             'error' => null,
             'breadcrumbs' => [
@@ -176,7 +179,9 @@ class OrderTrackingController extends Controller
 
         return [
             'stages' => $result,
-            'is_cancelled' => in_array($currentStatus, ['cancelled', 'failed', 'returned', 'refunded']),
+            'is_cancelled' => in_array($currentStatus, ['cancelled', 'failed']),
+            'is_returned' => $currentStatus === 'returned',
+            'is_refunded' => $currentStatus === 'refunded',
             'cancelled_status' => $currentStatus,
             'current_status_label' => ucfirst($currentStatus),
         ];

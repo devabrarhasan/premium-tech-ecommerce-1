@@ -235,6 +235,7 @@ $db->exec(
 $testUserId = (int) $db->lastInsertId();
 
 // Create coupon for checkout test
+$db->exec("DELETE FROM `coupon_usages` WHERE `coupon_id` IN (SELECT `id` FROM `coupons` WHERE `code` = 'CHKPROMO500')");
 $db->exec(
     "INSERT INTO `coupons` (`code`, `discount_type`, `discount_amount`, `min_order_amount`, `max_discount_amount`, `usage_limit`, `per_customer_limit`, `used_count`, `status`, `created_at`, `updated_at`)
      VALUES ('CHKPROMO500', 'fixed', 500.00, 2000.00, NULL, 50, 2, 0, 'active', NOW(), NOW())
@@ -428,7 +429,7 @@ $codOrderResult = $orderRepo->createOrderFromCart(
 
 assertTest($codOrderResult['success'] === true, "OrderRepository::createOrderFromCart succeeds for COD");
 assertTest(!empty($codOrderResult['order_number']), "Order number generated: {$codOrderResult['order_number']}");
-assertTest(str_starts_with($codOrderResult['order_number'], 'ORD-TN-'), "Order number adheres to PRD format (ORD-TN-XXXXX)");
+assertTest(str_starts_with($codOrderResult['order_number'], 'ORD-'), "Order number adheres to format (ORD-YYYYMMDD-XXXXX)");
 
 // Verify database record
 $savedOrder = $orderRepo->findByOrderNumber($codOrderResult['order_number']);

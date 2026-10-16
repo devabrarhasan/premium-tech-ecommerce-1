@@ -10,9 +10,7 @@ $groupIcons = [
     'commerce' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
     'payment'  => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
     'shipping' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-    'email'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
     'social'   => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
-    'seo'      => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
 ];
 
 // Helper to output a standard input field
@@ -20,13 +18,19 @@ if (!function_exists('settingsField')) {
     function settingsField(string $label, string $type, string $name, string $value, string $hint = '', bool $required = false, bool $readonly = false): void {
         $req   = $required ? ' required' : '';
         $ro    = $readonly ? ' readonly' : '';
+        $step  = ($type === 'number') ? ' step="any"' : '';
         $style = $readonly
-            ? 'background:#F8FAFC;color:#94A3B8;cursor:not-allowed;'
-            : 'background:var(--admin-bg);';
+            ? 'background:#F1F5F9;color:#475569;cursor:not-allowed;font-weight:600;'
+            : 'background:var(--admin-bg);color:var(--admin-text);';
         echo '<div style="display:flex;flex-direction:column;gap:5px;">';
+        echo '<div style="display:flex;justify-content:space-between;align-items:center;">';
         echo '<label style="font-size:12px;font-weight:600;color:var(--admin-text);">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . ($required ? ' <span style="color:#EF4444;">*</span>' : '') . '</label>';
-        echo '<input type="' . $type . '" name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . $req . $ro . ' style="' . $style . 'border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">';
-        if ($hint) echo '<span style="font-size:11px;color:var(--admin-muted);">' . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . '</span>';
+        if ($readonly) {
+            echo '<span style="font-size:10px;font-weight:700;color:#64748B;background:#E2E8F0;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.04em;">Read-Only</span>';
+        }
+        echo '</div>';
+        echo '<input type="' . $type . '" name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . $req . $ro . $step . ' style="' . $style . 'border:1px solid var(--admin-border);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">';
+        if ($hint) echo '<span style="font-size:11px;color:var(--admin-muted);line-height:1.4;">' . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . '</span>';
         echo '</div>';
     }
 }
@@ -82,83 +86,340 @@ if (!function_exists('settingsField')) {
 
     <!-- Form Card -->
     <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:12px;padding:28px;">
-        <form method="POST" action="/admin/settings" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:24px;">
+        <form method="POST" action="<?= url('/admin/settings') ?>" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:24px;">
             <?= csrf_field() ?>
             <input type="hidden" name="group" value="<?= \App\Core\View::e($active) ?>">
 
             <!-- ── GENERAL ── -->
             <?php if ($active === 'general'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
+                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:6px;">
                     <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Store Identity &amp; Branding</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Company name, contact info, logo, and favicon.</p>
+                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Store name, tagline, support contact, live address, logo, and favicon.</p>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <?php settingsField('Store Name', 'text', 'store_name', $currentGroupSettings['store_name'] ?? '', 'Appears on navbar, invoices, and title tags.', true); ?>
-                    <?php settingsField('Customer Support Email', 'email', 'store_email', $currentGroupSettings['store_email'] ?? '', 'Shown in footer and order support channels.', true); ?>
-                    <?php settingsField('Customer Support Phone', 'text', 'store_phone', $currentGroupSettings['store_phone'] ?? '', 'Displayed in top header and order tracking.'); ?>
-                    <?php settingsField('Corporate Address', 'text', 'store_address', $currentGroupSettings['store_address'] ?? '', 'Appears on invoices and structured data.'); ?>
 
-                    <div style="display:flex;flex-direction:column;gap:5px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Store Logo</label>
-                        <input type="text" name="site_logo" value="<?= \App\Core\View::e($currentGroupSettings['site_logo'] ?? '') ?>" placeholder="/assets/images/logo.png"
-                               style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;margin-bottom:6px;">
-                        <input type="file" name="site_logo_file" accept="image/*" style="font-size:12px;color:var(--admin-muted);">
+                <div style="display:flex;flex-direction:column;gap:20px;">
+                    <!-- Row 1: Store Name, Tagline, Customer Support Email (3 fields in one line) -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;">
+                        <!-- 1. Store Name -->
+                        <?php settingsField('Store Name', 'text', 'store_name', $currentGroupSettings['store_name'] ?? 'Ubuyee', 'Public store brand name across all storefront pages and invoices.', true, false); ?>
+
+                        <!-- 2. Tagline (Below logo in footer) -->
+                        <?php settingsField('Tagline', 'text', 'store_tagline', $currentGroupSettings['store_tagline'] ?? 'Next-Gen Premium Tech & Gadgets Flagship', 'Displayed below the logo in the storefront footer.', false, false); ?>
+
+                        <!-- 3. Customer Support Email -->
+                        <?php settingsField('Customer Support Email', 'email', 'store_email', $currentGroupSettings['store_email'] ?? 'contact@abrarhasan.dev', 'Direct support email shown across contact & order channels.', true, false); ?>
                     </div>
-                    <div style="display:flex;flex-direction:column;gap:5px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Favicon</label>
-                        <input type="text" name="site_favicon" value="<?= \App\Core\View::e($currentGroupSettings['site_favicon'] ?? '') ?>" placeholder="/assets/images/favicon.ico"
-                               style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;margin-bottom:6px;">
-                        <input type="file" name="site_favicon_file" accept="image/*,.ico" style="font-size:12px;color:var(--admin-muted);">
+
+                    <!-- Row 2: Customer Support Phone, Live Store Address (2 fields in one line) -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;">
+                        <!-- 4. Customer Support Phone -->
+                        <?php settingsField('Customer Support Phone', 'text', 'store_phone', $currentGroupSettings['store_phone'] ?? '+880 1711-223344', 'Displayed in top header and order support channels.', false, false); ?>
+
+                        <!-- 5. Live Store Address -->
+                        <?php settingsField('Live Store Address', 'text', 'store_address', $currentGroupSettings['store_address'] ?? 'House #12, Road #4, Dhanmondi, Dhaka - 1205, Bangladesh', 'Official physical store & fulfillment dispatch center.', false, false); ?>
+                    </div>
+
+                    <!-- Row 3: Store Logo & Favicon (2 fields in one line) -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;">
+                        <!-- 6. Store Logo -->
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label for="site_logo_file" style="font-size:12px;font-weight:600;color:var(--admin-text);">Store Logo</label>
+                            <?php if (!empty($currentGroupSettings['site_logo'])): ?>
+                                <div style="display:inline-flex;align-items:center;gap:10px;padding:8px 14px;background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:8px;margin-bottom:4px;width:fit-content;">
+                                    <span style="font-size:11px;color:var(--admin-muted);font-weight:600;">Active Logo:</span>
+                                    <img src="<?= asset($currentGroupSettings['site_logo']) ?>?v=<?= time() ?>" alt="Store Logo" style="height:40px;max-height:48px;max-width:190px;object-fit:contain;background:#fff;padding:4px 8px;border-radius:6px;border:1px solid #e2e8f0;" onerror="this.parentElement.style.display='none';">
+                                </div>
+                            <?php endif; ?>
+                            <input type="file" name="site_logo_file" id="site_logo_file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="font-size:12px;color:var(--admin-muted);background:var(--admin-bg);padding:8px 12px;border-radius:8px;border:1px solid var(--admin-border);width:100%;box-sizing:border-box;cursor:pointer;">
+                            <input type="hidden" name="site_logo" value="<?= \App\Core\View::e($currentGroupSettings['site_logo'] ?? '') ?>">
+                            <span style="font-size:11px;color:var(--admin-muted);">Replaces static brand mark across storefront navbar &amp; footer. Tip: Upload a horizontal PNG (e.g. 250×60px) without blank borders.</span>
+                        </div>
+
+                        <!-- 7. Favicon -->
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            <label for="site_favicon_file" style="font-size:12px;font-weight:600;color:var(--admin-text);">Favicon</label>
+                            <?php if (!empty($currentGroupSettings['site_favicon'])): ?>
+                                <div style="display:inline-flex;align-items:center;gap:12px;padding:8px 14px;background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:8px;margin-bottom:4px;width:fit-content;">
+                                    <span style="font-size:11px;color:var(--admin-muted);font-weight:600;">Active Icon:</span>
+                                    <img src="<?= asset($currentGroupSettings['site_favicon']) ?>?v=<?= time() ?>" alt="Favicon" style="width:48px;height:48px;object-fit:contain;background:#fff;padding:4px;border-radius:8px;border:1px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,0.06);" onerror="this.parentElement.style.display='none';">
+                                </div>
+                            <?php endif; ?>
+                            <input type="file" name="site_favicon_file" id="site_favicon_file" accept="image/x-icon,image/vnd.microsoft.icon,image/png,image/jpeg,image/webp,image/svg+xml,.ico" style="font-size:12px;color:var(--admin-muted);background:var(--admin-bg);padding:8px 12px;border-radius:8px;border:1px solid var(--admin-border);width:100%;box-sizing:border-box;cursor:pointer;">
+                            <input type="hidden" name="site_favicon" value="<?= \App\Core\View::e($currentGroupSettings['site_favicon'] ?? '') ?>">
+                            <span style="font-size:11px;color:var(--admin-muted);">Browser tab icon (standard 16×16 or 32×32 px square .ico or .png).</span>
+                        </div>
                     </div>
                 </div>
 
             <!-- ── COMMERCE ── -->
             <?php elseif ($active === 'commerce'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
+                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:10px;">
                     <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Commerce &amp; Catalog Policies</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Currency, taxation, stock thresholds, and package limits.</p>
+                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Currency specifications, taxation percentages, order thresholds, and inventory rules.</p>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <?php settingsField('Currency Code', 'text', 'currency_code', $currentGroupSettings['currency_code'] ?? 'BDT', 'Default: BDT', true); ?>
-                    <?php settingsField('Currency Symbol', 'text', 'currency_symbol', $currentGroupSettings['currency_symbol'] ?? '৳', 'Default: ৳ (Bangladeshi Taka)', true); ?>
-                    <?php settingsField('Tax Rate (%)', 'number', 'tax_rate', $currentGroupSettings['tax_rate'] ?? '0.00', '0.00% if product prices are tax-inclusive.'); ?>
-                    <?php settingsField('Minimum Order (৳)', 'number', 'min_order_amount', $currentGroupSettings['min_order_amount'] ?? '0.00', 'Cart total threshold required to checkout.'); ?>
-                    <?php settingsField('Product Cap', 'number', 'product_limit', $currentGroupSettings['product_limit'] ?? '50', 'Fixed at 50 active products per commercial contract.', false, true); ?>
-                    <?php settingsField('Low Stock Warning Level', 'number', 'default_stock_threshold', $currentGroupSettings['default_stock_threshold'] ?? '5', 'Triggers low-stock inventory alerts.'); ?>
-                </div>
-                <div>
-                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
-                        <input type="checkbox" name="prevent_out_of_stock_orders" value="1"
-                               <?= ($currentGroupSettings['prevent_out_of_stock_orders'] ?? '1') === '1' ? 'checked' : '' ?>
-                               style="width:15px;height:15px;accent-color:var(--admin-accent);">
-                        <span><strong>Prevent Out-of-Stock Purchases</strong> — Disallow checkout when inventory reaches 0.</span>
-                    </label>
+
+                <div style="display:flex;flex-direction:column;gap:24px;">
+                    <!-- Group 1: Currency & Tax -->
+                    <div>
+                        <h3 style="font-size:13px;font-weight:700;color:var(--admin-text);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 12px;display:flex;align-items:center;gap:6px;">
+                            <span>💱 Currency &amp; Taxation</span>
+                        </h3>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;">
+                            <?php settingsField('Currency Code', 'text', 'currency_code', $currentGroupSettings['currency_code'] ?? 'BDT', 'ISO-4217 Currency Code (e.g. BDT, USD).', true); ?>
+                            <?php settingsField('Currency Symbol', 'text', 'currency_symbol', $currentGroupSettings['currency_symbol'] ?? '৳', 'Display symbol used across prices and orders (e.g. ৳).', true); ?>
+                            <?php settingsField('Tax Rate (%)', 'number', 'tax_rate', $currentGroupSettings['tax_rate'] ?? '0.00', 'Applied during checkout. Leave 0.00% if prices are tax-inclusive.'); ?>
+                        </div>
+                    </div>
+
+                    <!-- Group 2: Order & Inventory Thresholds -->
+                    <div>
+                        <h3 style="font-size:13px;font-weight:700;color:var(--admin-text);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 12px;display:flex;align-items:center;gap:6px;">
+                            <span>📦 Order Thresholds &amp; Catalog Limits</span>
+                        </h3>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;">
+                            <?php settingsField('Minimum Order (৳)', 'number', 'min_order_amount', $currentGroupSettings['min_order_amount'] ?? '0.00', 'Cart subtotal required to checkout. Enter 0.00 for no minimum restriction.'); ?>
+                            <?php settingsField('Product Cap', 'number', 'product_limit', $currentGroupSettings['product_limit'] ?? '50', 'Fixed at 50 active products per commercial contract.', false, true); ?>
+                            <?php settingsField('Low Stock Warning Level', 'number', 'default_stock_threshold', $currentGroupSettings['default_stock_threshold'] ?? '5', 'Default threshold triggering low-stock alerts. Automatically pre-fills as default for newly created products.'); ?>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Out-of-Stock Policy & Info Banner -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
+                            <input type="checkbox" name="prevent_out_of_stock_orders" value="1"
+                                   <?= ($currentGroupSettings['prevent_out_of_stock_orders'] ?? '1') === '1' ? 'checked' : '' ?>
+                                   style="width:16px;height:16px;accent-color:var(--admin-accent);cursor:pointer;">
+                            <span><strong>Prevent Out-of-Stock Purchases</strong> — Disallow customer checkout when product inventory is 0.</span>
+                        </label>
+                        <div style="font-size:12px;color:var(--admin-muted);line-height:1.5;padding-left:26px;border-top:1px dashed var(--admin-border);padding-top:10px;">
+                            💡 <strong>Minimum Order (৳) Policy:</strong> When set to any amount greater than 0 (e.g. ৳500), customers cannot checkout unless their cart subtotal meets or exceeds this amount. The cart page will inform them of the exact remaining amount required.
+                        </div>
+                    </div>
                 </div>
 
             <!-- ── PAYMENT ── -->
-            <?php elseif ($active === 'payment'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
-                    <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Payment Gateways &amp; Processing</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Configure ZiniPay credentials and Cash on Delivery rules.</p>
+            <?php elseif ($active === 'payment'): 
+                $hasApiKey = !empty($currentGroupSettings['zinipay_api_key']);
+                $isSandbox = ($currentGroupSettings['zinipay_sandbox'] ?? '1') === '1';
+                $isCod = ($currentGroupSettings['cod_enabled'] ?? '1') === '1';
+                $appUrl = rtrim(config('app.url', 'http://localhost'), '/');
+                $webhookUrl = $appUrl . '/api/payment/zinipay/webhook';
+            ?>
+                <!-- Header with Live System Status Badges -->
+                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div>
+                        <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Payment Gateways &amp; Processing</h2>
+                        <p style="font-size:12px;color:var(--admin-muted);margin:0;">Configure ZiniPay credentials, instant webhook callbacks, and Cash on Delivery rules.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <?php if ($hasApiKey): ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#10B981;font-weight:600;">
+                                <span style="width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 6px #10B981;"></span>
+                                ZiniPay Connected
+                            </span>
+                        <?php else: ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#D97706;font-weight:600;">
+                                ⚠️ API Key Needed
+                            </span>
+                        <?php endif; ?>
+
+                        <?php if ($isSandbox): ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#D97706;font-weight:600;">
+                                🧪 Sandbox Mode
+                            </span>
+                        <?php else: ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#10B981;font-weight:600;">
+                                🚀 Live Production
+                            </span>
+                        <?php endif; ?>
+
+                        <?php if ($isCod): ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#2563EB;font-weight:600;">
+                                📦 COD Active
+                            </span>
+                        <?php else: ?>
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(100,116,139,0.1);border:1px solid rgba(100,116,139,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#64748B;font-weight:600;">
+                                🚫 COD Disabled
+                            </span>
+                        <?php endif; ?>
+                    </div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <?php settingsField('ZiniPay API Key', 'text', 'zinipay_api_key', $currentGroupSettings['zinipay_api_key'] ?? '', 'Provided in your ZiniPay Merchant Portal.'); ?>
-                    <?php settingsField('ZiniPay Webhook Secret', 'text', 'zinipay_webhook_secret', $currentGroupSettings['zinipay_webhook_secret'] ?? '', 'Used for SHA-256 HMAC webhook verification.'); ?>
+
+                <div style="display:flex;flex-direction:column;gap:20px;">
+                    <!-- Section 1: ZiniPay Merchant Credentials -->
+                    <div>
+                        <h3 style="font-size:13px;font-weight:700;color:var(--admin-text);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 12px;display:flex;align-items:center;gap:6px;">
+                            <span>🔐 ZiniPay Merchant Credentials</span>
+                        </h3>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;">
+                            <!-- ZiniPay API Key with Show/Hide -->
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <label style="font-size:12px;font-weight:600;color:var(--admin-text);">ZiniPay API Key</label>
+                                    <span style="font-size:10px;font-weight:700;color:var(--admin-muted);text-transform:uppercase;">Secret</span>
+                                </div>
+                                <div style="position:relative;display:flex;align-items:center;">
+                                    <input type="password" id="zinipay_api_key" name="zinipay_api_key"
+                                           value="<?= \App\Core\View::e($currentGroupSettings['zinipay_api_key'] ?? '') ?>"
+                                           placeholder="zini_live_... or zini_test_..."
+                                           style="border:1px solid var(--admin-border);padding:9px 40px 9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;background:var(--admin-bg);color:var(--admin-text);font-family:monospace;">
+                                    <button type="button" onclick="toggleSecretVisibility('zinipay_api_key', this)" title="Show / Hide"
+                                            style="position:absolute;right:8px;background:none;border:none;cursor:pointer;color:var(--admin-muted);padding:4px;display:flex;align-items:center;">
+                                        👁️
+                                    </button>
+                                </div>
+                                <span style="font-size:11px;color:var(--admin-muted);line-height:1.4;">Obtained from your ZiniPay Merchant Portal &gt; API Credentials.</span>
+                            </div>
+
+                            <!-- ZiniPay Webhook Secret with Show/Hide -->
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <label style="font-size:12px;font-weight:600;color:var(--admin-text);">ZiniPay Webhook Secret</label>
+                                    <span style="font-size:10px;font-weight:700;color:var(--admin-muted);text-transform:uppercase;">HMAC SHA-256</span>
+                                </div>
+                                <div style="position:relative;display:flex;align-items:center;">
+                                    <input type="password" id="zinipay_webhook_secret" name="zinipay_webhook_secret"
+                                           value="<?= \App\Core\View::e($currentGroupSettings['zinipay_webhook_secret'] ?? '') ?>"
+                                           placeholder="whsec_..."
+                                           style="border:1px solid var(--admin-border);padding:9px 40px 9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;background:var(--admin-bg);color:var(--admin-text);font-family:monospace;">
+                                    <button type="button" onclick="toggleSecretVisibility('zinipay_webhook_secret', this)" title="Show / Hide"
+                                            style="position:absolute;right:8px;background:none;border:none;cursor:pointer;color:var(--admin-muted);padding:4px;display:flex;align-items:center;">
+                                        👁️
+                                    </button>
+                                </div>
+                                <span style="font-size:11px;color:var(--admin-muted);line-height:1.4;">Used for cryptographic SHA-256 HMAC webhook signature verification (prevents fraudulent orders).</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Webhook IPN Callback URL Helper Box -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:10px;padding:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                            <div>
+                                <span style="font-size:12.5px;font-weight:700;color:var(--admin-text);display:flex;align-items:center;gap:6px;">
+                                    <span>🌐 Official Webhook (IPN) Notification URL</span>
+                                </span>
+                                <span style="font-size:11.5px;color:var(--admin-muted);display:block;margin-top:2px;">
+                                    Copy and paste this URL into your ZiniPay Merchant Dashboard under <em>Webhook / IPN Settings</em>.
+                                </span>
+                            </div>
+                            <button type="button" onclick="copyWebhookUrl()" id="btnCopyWebhook"
+                                    style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s;">
+                                📋 Copy URL
+                            </button>
+                        </div>
+                        <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:6px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--admin-accent);word-break:break-all;user-select:all;" id="webhookUrlText"><?= \App\Core\View::e($webhookUrl) ?></div>
+                    </div>
+
+                    <!-- Section 2: Gateways & Payment Modes (Toggles) -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+                        <!-- ZiniPay Sandbox Mode Card -->
+                        <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+                            <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+                                <input type="checkbox" name="zinipay_sandbox" value="1"
+                                       <?= $isSandbox ? 'checked' : '' ?>
+                                       style="width:18px;height:18px;accent-color:var(--admin-accent);margin-top:2px;cursor:pointer;">
+                                <div>
+                                    <span style="font-size:13.5px;font-weight:700;color:var(--admin-text);display:block;">ZiniPay Sandbox (Test Mode)</span>
+                                    <span style="font-size:12px;color:var(--admin-muted);line-height:1.5;display:block;margin-top:2px;">
+                                        When enabled, payments run through sandbox test gateway simulation without deducting real money. Uncheck when going live to collect real funds via bKash, Nagad &amp; Cards.
+                                    </span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Cash on Delivery Card -->
+                        <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+                            <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+                                <input type="checkbox" name="cod_enabled" value="1"
+                                       <?= $isCod ? 'checked' : '' ?>
+                                       style="width:18px;height:18px;accent-color:var(--admin-accent);margin-top:2px;cursor:pointer;">
+                                <div>
+                                    <span style="font-size:13.5px;font-weight:700;color:var(--admin-text);display:block;">Enable Cash on Delivery (COD)</span>
+                                    <span style="font-size:12px;color:var(--admin-muted);line-height:1.5;display:block;margin-top:2px;">
+                                        Allow customers to pay cash directly to the courier agent upon parcel delivery. If unchecked, customers must pay online via ZiniPay during checkout.
+                                    </span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Supported Channels Banner -->
+                    <div style="background:rgba(37,99,235,0.05);border:1px solid rgba(37,99,235,0.18);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="font-size:20px;">🛡️</span>
+                            <div>
+                                <strong style="font-size:12.5px;color:var(--admin-text);">Multi-Channel Buyer Escrow Protection</strong>
+                                <p style="font-size:11.5px;color:var(--admin-muted);margin:2px 0 0;">Customer payments are held in escrow and instantly reconciled via encrypted webhook payloads.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">bKash</span>
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Nagad</span>
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Rocket</span>
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Upay</span>
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Visa</span>
+                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Mastercard</span>
+                        </div>
+                    </div>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:12px;">
-                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
-                        <input type="checkbox" name="zinipay_sandbox" value="1"
-                               <?= ($currentGroupSettings['zinipay_sandbox'] ?? '1') === '1' ? 'checked' : '' ?>
-                               style="width:15px;height:15px;accent-color:var(--admin-accent);">
-                        <span><strong>ZiniPay Sandbox (Test Mode)</strong> — Use test gateway URLs and dummy accounts.</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
-                        <input type="checkbox" name="cod_enabled" value="1"
-                               <?= ($currentGroupSettings['cod_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                               style="width:15px;height:15px;accent-color:var(--admin-accent);">
-                        <span><strong>Enable Cash on Delivery (COD)</strong> — Allow customers to pay at doorstep.</span>
-                    </label>
-                </div>
+
+                <script>
+                    function toggleSecretVisibility(inputId, btn) {
+                        const input = document.getElementById(inputId);
+                        if (!input) return;
+                        if (input.type === 'password') {
+                            input.type = 'text';
+                            btn.textContent = '🙈';
+                        } else {
+                            input.type = 'password';
+                            btn.textContent = '👁️';
+                        }
+                    }
+
+                    function copyWebhookUrl() {
+                        const el = document.getElementById('webhookUrlText');
+                        const text = el ? el.textContent.trim() : '';
+                        if (!text) return;
+                        if (navigator.clipboard && window.isSecureContext) {
+                            navigator.clipboard.writeText(text).then(function() {
+                                showCopiedState();
+                            }).catch(function() {
+                                fallbackCopy(text);
+                            });
+                        } else {
+                            fallbackCopy(text);
+                        }
+                    }
+
+                    function showCopiedState() {
+                        const btn = document.getElementById('btnCopyWebhook');
+                        if (!btn) return;
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '✓ Copied!';
+                        btn.style.color = '#10B981';
+                        setTimeout(function() {
+                            btn.innerHTML = orig;
+                            btn.style.color = '';
+                        }, 2000);
+                    }
+
+                    function fallbackCopy(text) {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try {
+                            document.execCommand('copy');
+                            showCopiedState();
+                        } catch(e) {
+                            prompt('Copy Webhook URL:', text);
+                        }
+                        document.body.removeChild(ta);
+                    }
+                </script>
 
             <!-- ── SHIPPING ── -->
             <?php elseif ($active === 'shipping'): ?>
@@ -174,103 +435,227 @@ if (!function_exists('settingsField')) {
                     <?php settingsField('Est. Delivery – Outside Dhaka', 'text', 'estimated_delivery_outside', $currentGroupSettings['estimated_delivery_outside'] ?? '3 - 5 Business Days'); ?>
                 </div>
 
-            <!-- ── EMAIL ── -->
-            <?php elseif ($active === 'email'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
-                    <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Email Notifications &amp; SMTP</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Configure outgoing transactional mail and admin alerts.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <?php settingsField('From Display Name', 'text', 'email_sender_name', $currentGroupSettings['email_sender_name'] ?? '', '', true); ?>
-                    <?php settingsField('From Email Address', 'email', 'email_sender_address', $currentGroupSettings['email_sender_address'] ?? '', '', true); ?>
-                    <?php settingsField('Admin Alert Recipient', 'email', 'order_notification_email', $currentGroupSettings['order_notification_email'] ?? '', 'Receives new order and low-stock alerts.'); ?>
-                    <?php settingsField('SMTP Host', 'text', 'smtp_host', $currentGroupSettings['smtp_host'] ?? '', 'e.g. smtp.mailtrap.io'); ?>
-                    <?php settingsField('SMTP Port', 'text', 'smtp_port', $currentGroupSettings['smtp_port'] ?? '587'); ?>
-                    <div style="display:flex;flex-direction:column;gap:5px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Encryption</label>
-                        <select name="smtp_encryption"
-                                style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;">
-                            <option value="tls" <?= ($currentGroupSettings['smtp_encryption'] ?? '') === 'tls' ? 'selected' : '' ?>>TLS (Port 587)</option>
-                            <option value="ssl" <?= ($currentGroupSettings['smtp_encryption'] ?? '') === 'ssl' ? 'selected' : '' ?>>SSL (Port 465)</option>
-                            <option value="none" <?= ($currentGroupSettings['smtp_encryption'] ?? '') === 'none' ? 'selected' : '' ?>>None</option>
-                        </select>
-                    </div>
-                    <?php settingsField('SMTP Username', 'text', 'smtp_username', $currentGroupSettings['smtp_username'] ?? ''); ?>
-                    <div style="display:flex;flex-direction:column;gap:5px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">SMTP Password</label>
-                        <input type="password" name="smtp_password" placeholder="••••••••"
-                               style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                        <span style="font-size:11px;color:var(--admin-muted);">Leave empty to keep existing password.</span>
-                    </div>
-                </div>
-
-            <!-- ── SOCIAL ── -->
+            <!-- ── SOCIAL MEDIA & FOOTER LINKS ── -->
             <?php elseif ($active === 'social'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
-                    <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Social Channels &amp; WhatsApp Concierge</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Chat widget configuration and social profile links.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <?php settingsField('WhatsApp Number', 'text', 'whatsapp_number', $currentGroupSettings['whatsapp_number'] ?? '+880 1700-000000', 'With country code (e.g. +880 1700-000000).', true); ?>
-                    <?php settingsField('Concierge Display Name', 'text', 'whatsapp_support_name', $currentGroupSettings['whatsapp_support_name'] ?? 'Nexora Concierge'); ?>
-                    <div style="display:flex;flex-direction:column;gap:5px;grid-column:1/-1;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Default Inquiry Message</label>
-                        <input type="text" name="whatsapp_default_message" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_default_message'] ?? 'Hello, I have an inquiry regarding Nexora') ?>"
-                               style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                        <span style="font-size:11px;color:var(--admin-muted);">Prefilled greeting when customer clicks the floating WhatsApp widget.</span>
+                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <div>
+                            <h2 style="font-size:16px;font-weight:700;color:var(--admin-text);margin:0 0 4px;letter-spacing:-0.01em;">Social Media &amp; Footer Links</h2>
+                            <p style="font-size:12px;color:var(--admin-muted);margin:0;">Manage official brand profiles, footer channel links, and WhatsApp concierge integration.</p>
+                        </div>
+                        <div style="font-size:11px;font-weight:600;color:#2563EB;background:rgba(37,99,235,0.08);padding:5px 12px;border-radius:20px;border:1px solid rgba(37,99,235,0.2);">
+                            ✓ Checked logos appear automatically in storefront footer
+                        </div>
                     </div>
-                    <?php settingsField('Facebook Page URL', 'url', 'facebook_url', $currentGroupSettings['facebook_url'] ?? ''); ?>
-                    <?php settingsField('Instagram Profile URL', 'url', 'instagram_url', $currentGroupSettings['instagram_url'] ?? ''); ?>
-                </div>
-                <div>
-                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
-                        <input type="checkbox" name="whatsapp_enabled" value="1"
-                               <?= ($currentGroupSettings['whatsapp_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                               style="width:15px;height:15px;accent-color:var(--admin-accent);">
-                        <span><strong>Enable Floating WhatsApp Widget</strong> — Shows chat button on storefront pages.</span>
-                    </label>
                 </div>
 
-            <!-- ── SEO ── -->
-            <?php elseif ($active === 'seo'): ?>
-                <div style="border-bottom:1px solid var(--admin-border);padding-bottom:14px;margin-bottom:4px;">
-                    <h2 style="font-size:15px;font-weight:600;color:var(--admin-text);margin:0 0 3px;">Search Engine Optimization &amp; Analytics</h2>
-                    <p style="font-size:12px;color:var(--admin-muted);margin:0;">Default metadata, verification tokens, and analytics tracking.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
-                    <div style="display:flex;flex-direction:column;gap:5px;grid-column:1/-1;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Global Site Title <span style="color:#EF4444;">*</span></label>
-                        <input type="text" name="site_title" value="<?= \App\Core\View::e($currentGroupSettings['site_title'] ?? '') ?>" required
-                               style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                        <span style="font-size:11px;color:var(--admin-muted);">Fallback title for storefront header and Open Graph tags.</span>
+                <!-- 6 Platforms Grid — Exactly 2 fields per row, 3 rows total -->
+                <div class="admin-social-2col-grid" style="display:grid;grid-template-columns:repeat(2, 1fr);gap:22px;">
+
+                    <!-- 1. Facebook -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:#1877F2;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(24,119,242,0.35);flex-shrink:0;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                                        <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245H9.101z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">Facebook</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official Facebook Page</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="facebook_enabled" value="1"
+                                       <?= ($currentGroupSettings['facebook_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Facebook Page / Profile URL</label>
+                            <input type="url" name="facebook_url" value="<?= \App\Core\View::e($currentGroupSettings['facebook_url'] ?? '') ?>"
+                                   placeholder="https://facebook.com/yourbrand"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the Facebook logo in the footer.</span>
+                        </div>
                     </div>
-                    <div style="display:flex;flex-direction:column;gap:5px;grid-column:1/-1;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Global Meta Description <span style="color:#EF4444;">*</span></label>
-                        <textarea name="meta_description" rows="3" required
-                                  style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;resize:vertical;width:100%;box-sizing:border-box;"><?= \App\Core\View::e($currentGroupSettings['meta_description'] ?? '') ?></textarea>
-                        <span style="font-size:11px;color:var(--admin-muted);">Recommended: 140–160 characters for optimal SERP display.</span>
+
+                    <!-- 2. WhatsApp -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(37,211,102,0.35);flex-shrink:0;">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">WhatsApp</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Direct Chat &amp; Concierge</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="whatsapp_enabled" value="1"
+                                       <?= ($currentGroupSettings['whatsapp_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer &amp; Chat</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">WhatsApp Phone Number <span style="color:#EF4444;">*</span></label>
+                            <input type="text" name="whatsapp_number" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_number'] ?? '+880 1700-000000') ?>"
+                                   placeholder="+880 1700-000000" required
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Must include country code (e.g. +880 1700-000000). Automatically opens wa.me link.</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Concierge Name</label>
+                                <input type="text" name="whatsapp_support_name" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_support_name'] ?? 'ubuyee Concierge') ?>"
+                                       placeholder="ubuyee Concierge"
+                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Default Inquiry Greeting</label>
+                                <input type="text" name="whatsapp_default_message" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_default_message'] ?? 'Hello, I have an inquiry regarding ubuyee') ?>"
+                                       placeholder="Hello, I have an inquiry..."
+                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            </div>
+                        </div>
                     </div>
-                    <?php settingsField('Google Analytics 4 Measurement ID', 'text', 'analytics_id', $currentGroupSettings['analytics_id'] ?? 'G-PREMIUMTECH', ''); ?>
-                    <?php settingsField('Search Console Verification Token', 'text', 'google_verification_code', $currentGroupSettings['google_verification_code'] ?? ''); ?>
-                    <?php settingsField('Canonical Base URL', 'url', 'canonical_base_url', $currentGroupSettings['canonical_base_url'] ?? '', 'e.g. https://techstore.com.bd'); ?>
-                    <?php settingsField('Default OG Share Image', 'text', 'og_default_image', $currentGroupSettings['og_default_image'] ?? '', '/assets/images/og-default.jpg'); ?>
-                    <div style="display:flex;flex-direction:column;gap:5px;">
-                        <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Robots Indexing</label>
-                        <select name="robots_indexing"
-                                style="background:var(--admin-bg);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;">
-                            <option value="index, follow"   <?= ($currentGroupSettings['robots_indexing'] ?? '') === 'index, follow'   ? 'selected' : '' ?>>index, follow (Allow Search Engines)</option>
-                            <option value="noindex, nofollow" <?= ($currentGroupSettings['robots_indexing'] ?? '') === 'noindex, nofollow' ? 'selected' : '' ?>>noindex, nofollow (Staging / Disallow)</option>
-                        </select>
+
+                    <!-- 3. YouTube -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:#FF0000;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(255,0,0,0.35);flex-shrink:0;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">YouTube</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official Video Channel</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="youtube_enabled" value="1"
+                                       <?= ($currentGroupSettings['youtube_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">YouTube Channel URL</label>
+                            <input type="url" name="youtube_url" value="<?= \App\Core\View::e($currentGroupSettings['youtube_url'] ?? '') ?>"
+                                   placeholder="https://youtube.com/@yourchannel"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the YouTube logo in the footer.</span>
+                        </div>
                     </div>
+
+                    <!-- 4. Instagram -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(214,36,159,0.35);flex-shrink:0;">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+                                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">Instagram</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official Instagram Profile</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="instagram_enabled" value="1"
+                                       <?= ($currentGroupSettings['instagram_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Instagram Profile URL</label>
+                            <input type="url" name="instagram_url" value="<?= \App\Core\View::e($currentGroupSettings['instagram_url'] ?? '') ?>"
+                                   placeholder="https://instagram.com/yourbrand"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the Instagram logo in the footer.</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. TikTok -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:#000000;display:flex;align-items:center;justify-content:center;border:1px solid #334155;box-shadow:0 2px 8px rgba(0,0,0,0.5);flex-shrink:0;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24">
+                                        <path fill="#25F4EE" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0-4.86 4.86 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/>
+                                        <path fill="#FE2C55" d="M17.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-1.18v.98a4.54 4.54 0 0 0 1.08 2.52 4.49 4.49 0 0 0 2.92 1.3v2.18c-1.47-.05-2.82-.52-3.92-1.3v4.58a4.86 4.86 0 0 1-4.86 4.86c-.98 0-1.9-.3-2.66-.8a4.85 4.85 0 0 0 3.66 1.8 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V7.82z"/>
+                                        <path fill="#FFFFFF" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0-4.86 4.86 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">TikTok</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official TikTok Account</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="tiktok_enabled" value="1"
+                                       <?= ($currentGroupSettings['tiktok_enabled'] ?? '0') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">TikTok Profile URL</label>
+                            <input type="url" name="tiktok_url" value="<?= \App\Core\View::e($currentGroupSettings['tiktok_url'] ?? '') ?>"
+                                   placeholder="https://tiktok.com/@yourbrand"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the TikTok logo in the footer.</span>
+                        </div>
+                    </div>
+
+                    <!-- 6. X (Twitter) -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:38px;height:38px;border-radius:10px;background:#000000;display:flex;align-items:center;justify-content:center;border:1px solid #334155;flex-shrink:0;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">X (Twitter)</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official X Broadcasts</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="x_enabled" value="1"
+                                       <?= ($currentGroupSettings['x_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">X (Twitter) Profile URL</label>
+                            <input type="url" name="x_url" value="<?= \App\Core\View::e($currentGroupSettings['x_url'] ?? '') ?>"
+                                   placeholder="https://x.com/yourbrand"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the X logo in the footer.</span>
+                        </div>
+                    </div>
+
                 </div>
-                <div>
-                    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--admin-text);">
-                        <input type="checkbox" name="analytics_enabled" value="1"
-                               <?= ($currentGroupSettings['analytics_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                               style="width:15px;height:15px;accent-color:var(--admin-accent);">
-                        <span><strong>Enable Google Analytics 4 Script</strong> — Injects GA4 gtag snippet on storefront.</span>
-                    </label>
-                </div>
+                <style>
+                @media (max-width: 860px) {
+                    .admin-social-2col-grid {
+                        grid-template-columns: 1fr !important;
+                    }
+                }
+                </style>
             <?php endif; ?>
 
             <!-- Save Button -->
@@ -285,3 +670,5 @@ if (!function_exists('settingsField')) {
     </div>
 
 </div>
+
+

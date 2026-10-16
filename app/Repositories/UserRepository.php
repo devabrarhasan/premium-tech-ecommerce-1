@@ -27,6 +27,68 @@ class UserRepository extends BaseRepository
         return $row ? new User($row) : null;
     }
 
+    public function findByGoogleId(string $googleId): ?User
+    {
+        $stmt = $this->getConnection()->prepare("SELECT * FROM `{$this->table}` WHERE `google_id` = :id LIMIT 1");
+        $stmt->execute(['id' => trim($googleId)]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? new User($row) : null;
+    }
+
+    public function findByFacebookId(string $facebookId): ?User
+    {
+        $stmt = $this->getConnection()->prepare("SELECT * FROM `{$this->table}` WHERE `facebook_id` = :id LIMIT 1");
+        $stmt->execute(['id' => trim($facebookId)]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? new User($row) : null;
+    }
+
+    public function findByProvider(string $provider, string $providerId): ?User
+    {
+        $provider = strtolower(trim($provider));
+        if ($provider === 'google') {
+            return $this->findByGoogleId($providerId);
+        }
+        if ($provider === 'facebook') {
+            return $this->findByFacebookId($providerId);
+        }
+
+        return null;
+    }
+
+    public function linkSocialAccount(int $userId, string $provider, string $providerId, ?string $avatar = null): bool
+    {
+        $provider = strtolower(trim($provider));
+        $fields = [];
+        $params = ['id' => $userId];
+
+        if ($provider === 'google') {
+            $fields[] = "`google_id` = :google_id";
+            $params['google_id'] = trim($providerId);
+        } elseif ($provider === 'facebook') {
+            $fields[] = "`facebook_id` = :facebook_id";
+            $params['facebook_id'] = trim($providerId);
+        }
+
+        $fields[] = "`auth_provider` = :auth_provider";
+        $params['auth_provider'] = $provider;
+
+        // Auto verify email for social logins
+        $fields[] = "`email_verified_at` = COALESCE(`email_verified_at`, CURRENT_TIMESTAMP)";
+
+        if (!empty($avatar)) {
+            $fields[] = "`avatar` = COALESCE(NULLIF(`avatar`, ''), :avatar)";
+            $params['avatar'] = trim($avatar);
+        }
+
+        $fieldsSql = implode(', ', $fields);
+        $stmt = $this->getConnection()->prepare("UPDATE `{$this->table}` SET {$fieldsSql} WHERE `id` = :id");
+
+        return $stmt->execute($params);
+    }
+
     public function findByResetToken(string $token): ?User
     {
         $stmt = $this->getConnection()->prepare(
@@ -246,7 +308,8 @@ class UserRepository extends BaseRepository
             SELECT u.id, u.name, u.email, u.phone, u.avatar, u.status, u.email_verified_at, u.created_at, u.updated_at,
                    (SELECT COUNT(*) FROM `orders` o WHERE o.user_id = u.id) AS total_orders,
                    (SELECT COALESCE(SUM(o.total_amount), 0) FROM `orders` o WHERE o.user_id = u.id AND o.order_status != 'cancelled') AS total_spent,
-                   (SELECT MAX(o.placed_at) FROM `orders` o WHERE o.user_id = u.id) AS last_order_at
+                   (SELECT MAX(o.placed_at) FROM `orders` o WHERE o.user_id = u.id) AS last_order_at,
+                   (SELECT COUNT(*) FROM `newsletter_subscribers` ns WHERE ns.email = u.email AND ns.status = 'subscribed') AS is_vip
             FROM `{$this->table}` u
             WHERE {$whereSql}
             ORDER BY {$orderBy}
@@ -291,6 +354,11 @@ class UserRepository extends BaseRepository
         if (!$customer) {
             return null;
         }
+
+        // VIP Subscriber Status
+        $vipStmt = $db->prepare("SELECT COUNT(*) FROM `newsletter_subscribers` WHERE `email` = :email AND `status` = 'subscribed'");
+        $vipStmt->execute(['email' => $customer['email']]);
+        $customer['is_vip'] = ((int) $vipStmt->fetchColumn()) > 0;
 
         // Lifetime order statistics
         $statsStmt = $db->prepare("
@@ -460,12 +528,256 @@ class UserRepository extends BaseRepository
     }
 
     /**
-     * Permanently delete user account and clean up session association.
+     * Soft-delete user account: retains customer order/address data for admin inspection,
+     * sets status to inactive, scrambles password hash, frees original email for re-registration,
+     * and dispatches an admin activity notification.
      */
     public function deleteAccount(int $userId): bool
     {
         $db = $this->getConnection();
-        $stmt = $db->prepare("DELETE FROM `users` WHERE `id` = :id");
+
+        // 1. Fetch user data before archiving
+        $stmt = $db->prepare("SELECT id, name, email, phone FROM `users` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $userId]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user) {
+            return false;
+        }
+
+        $originalEmail = (string) $user['email'];
+        $archivedEmail = 'deleted_' . $userId . '_' . time() . '_' . $originalEmail;
+        $randomHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT);
+
+        // 2. Archive email, randomize password, mark status as inactive
+        $upStmt = $db->prepare("
+            UPDATE `users`
+            SET `status` = 'inactive',
+                `original_email` = :orig_email,
+                `email` = :archived_email,
+                `password` = :hash,
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $executed = $upStmt->execute([
+            'orig_email' => $originalEmail,
+            'archived_email' => $archivedEmail,
+            'hash' => $randomHash,
+            'id' => $userId,
+        ]);
+
+        if ($executed) {
+            // 3. Dispatch activity notification to Admin Notifications Center
+            try {
+                $notifRepo = new NotificationRepository($db);
+                $userName = (string) ($user['name'] ?? 'Customer');
+                $userPhone = !empty($user['phone']) ? $user['phone'] : $originalEmail;
+
+                $notifRepo->createNotification(
+                    null,
+                    'account',
+                    'Customer Account Deleted',
+                    "Account voluntarily deleted by user: {$userName} ({$originalEmail}). Status set to inactive.",
+                    "/admin/customers/{$userId}"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+        }
+
+        return $executed;
+    }
+
+    /**
+     * Store 6-digit verification code with TTL and reset attempt counter.
+     */
+    public function setVerificationCode(int $userId, string $code, int $ttlMinutes = 15): bool
+    {
+        $db = $this->getConnection();
+        $expiresAt = date('Y-m-d H:i:s', time() + ($ttlMinutes * 60));
+
+        $stmt = $db->prepare("
+            UPDATE `{$this->table}`
+            SET `verification_code` = :code,
+                `verification_code_expires_at` = :expires_at,
+                `verification_attempts` = 0,
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+
+        return $stmt->execute([
+            'code' => $code,
+            'expires_at' => $expiresAt,
+            'id' => $userId,
+        ]);
+    }
+
+    /**
+     * Verify 6-digit verification code submitted by customer.
+     * Returns array with 'success' => bool, 'message' => string.
+     */
+    public function verifyCode(int $userId, string $code): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT id, email_verified_at, verification_code, verification_code_expires_at, verification_attempts
+            FROM `{$this->table}`
+            WHERE `id` = :id
+            LIMIT 1
+        ");
+        $stmt->execute(['id' => $userId]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$user) {
+            return ['success' => false, 'message' => 'User profile not found.'];
+        }
+
+        if (!empty($user['email_verified_at'])) {
+            return ['success' => true, 'already_verified' => true, 'message' => 'Your account is already verified.'];
+        }
+
+        $attempts = (int) ($user['verification_attempts'] ?? 0);
+        if ($attempts >= 5) {
+            return [
+                'success' => false,
+                'message' => 'Too many failed verification attempts. Please request a new 6-digit code.',
+            ];
+        }
+
+        $storedCode = (string) ($user['verification_code'] ?? '');
+        $expiresAt = $user['verification_code_expires_at'] ? strtotime($user['verification_code_expires_at']) : 0;
+
+        if (empty($storedCode) || $expiresAt < time()) {
+            return [
+                'success' => false,
+                'message' => 'Verification code has expired or is invalid. Please request a new code.',
+            ];
+        }
+
+        if (trim($code) !== trim($storedCode)) {
+            // Increment failed attempts
+            $db->prepare("UPDATE `{$this->table}` SET `verification_attempts` = `verification_attempts` + 1 WHERE `id` = :id")
+               ->execute(['id' => $userId]);
+
+            $remaining = max(0, 5 - ($attempts + 1));
+            return [
+                'success' => false,
+                'message' => "Incorrect verification code. {$remaining} attempts remaining.",
+            ];
+        }
+
+        // Successfully verified: clear code and stamp email_verified_at
+        $up = $db->prepare("
+            UPDATE `{$this->table}`
+            SET `email_verified_at` = NOW(),
+                `verification_code` = NULL,
+                `verification_code_expires_at` = NULL,
+                `verification_attempts` = 0,
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $up->execute(['id' => $userId]);
+
+        return [
+            'success' => true,
+            'message' => 'Account successfully verified! Full VIP member privileges unlocked.',
+        ];
+    }
+
+    /**
+     * Mark customer account as verified directly.
+     */
+    public function markAccountVerified(int $userId): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            UPDATE `{$this->table}`
+            SET `email_verified_at` = NOW(),
+                `verification_code` = NULL,
+                `verification_code_expires_at` = NULL,
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        return $stmt->execute(['id' => $userId]);
+    }
+
+    /**
+     * Get unverified accounts eligible for inactivity warning or purge.
+     */
+    public function getUnverifiedUsersForInactivity(int $daysThreshold, string $warningColumn, int $limit = 50): array
+    {
+        $db = $this->getConnection();
+        $allowedCols = ['inactivity_warning_3d_at', 'inactivity_warning_7d_at'];
+        if (!in_array($warningColumn, $allowedCols, true)) {
+            return [];
+        }
+
+        $stmt = $db->prepare("
+            SELECT id, name, email, created_at
+            FROM `{$this->table}`
+            WHERE `email_verified_at` IS NULL
+              AND `status` = 'active'
+              AND `{$warningColumn}` IS NULL
+              AND `created_at` <= DATE_SUB(NOW(), INTERVAL :days DAY)
+            ORDER BY `created_at` ASC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':days', $daysThreshold, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Record timestamp when an inactivity warning email was sent.
+     */
+    public function recordInactivityWarningSent(int $userId, string $warningColumn): bool
+    {
+        $db = $this->getConnection();
+        $allowedCols = ['inactivity_warning_3d_at', 'inactivity_warning_7d_at'];
+        if (!in_array($warningColumn, $allowedCols, true)) {
+            return false;
+        }
+
+        $stmt = $db->prepare("UPDATE `{$this->table}` SET `{$warningColumn}` = NOW() WHERE `id` = :id");
+        return $stmt->execute(['id' => $userId]);
+    }
+
+    /**
+     * Get 14-day unverified accounts ready for automatic suspension / ban / purge.
+     */
+    public function getUnverifiedUsersForPurge(int $daysThreshold = 14, int $limit = 50): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT id, name, email, created_at
+            FROM `{$this->table}`
+            WHERE `email_verified_at` IS NULL
+              AND `status` != 'banned'
+              AND `created_at` <= DATE_SUB(NOW(), INTERVAL :days DAY)
+            ORDER BY `created_at` ASC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':days', $daysThreshold, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Suspend/Ban unverified customer account on Day 14.
+     */
+    public function banUnverifiedAccount(int $userId): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            UPDATE `{$this->table}`
+            SET `status` = 'banned',
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
         return $stmt->execute(['id' => $userId]);
     }
 }

@@ -4,9 +4,9 @@
  * Modern Executive Light UI System
  * 
  * Supports dedicated slot targeting for Top 3 Homepage Banners:
- * - 1st Banner: Homepage Big Banner (হোমপেজের বড় ব্যানার)
- * - 2nd Banner: Top Right Banner (ডানপাশের ওপরের ব্যানার)
- * - 3rd Banner: 2nd Top Right Banner (ডানপাশের ২য় ওপরের ব্যানার)
+ * - 1st Banner: Homepage Big Banner
+ * - 2nd Banner: Top Right Banner
+ * - 3rd Banner: 2nd Top Right Banner
  * 
  * @var ?array $banner
  * @var bool $isEdit
@@ -31,43 +31,14 @@ $statusVal = $banner['status'] ?? 'active';
 $sortOrderVal = isset($banner['sort_order']) ? (int) $banner['sort_order'] : 0;
 $positionVal = $banner['position'] ?? 'homepage';
 
-$detectedSlot = (int) ($targetSlot ?? 0);
-if ($detectedSlot === 0 && $positionVal === 'homepage' && in_array($sortOrderVal, [1, 2, 3], true)) {
-    $detectedSlot = $sortOrderVal;
+$slideNum = isset($banner['sort_order']) ? (int) $banner['sort_order'] : (int) ($slideOrder ?? 1);
+if ($slideNum < 1 || $slideNum > 3) {
+    $slideNum = 1;
 }
 
-$slotInfo = [
-    1 => [
-        'badge' => '🌟 1st Banner',
-        'title' => '1st Banner: Homepage Big Banner (হোমপেজের মূল বড় ব্যানার)',
-        'desc' => 'Displays as the left large flagship hero banner on the homepage. Recommended image size: 1600 × 800px (or 1920 × 900px).',
-        'color' => '#1D4ED8',
-        'bg' => '#EFF6FF',
-        'border' => '#BFDBFE',
-    ],
-    2 => [
-        'badge' => '⚡ 2nd Banner',
-        'title' => '2nd Banner: Top Right Banner (ডানপাশের ওপরের ব্যানার)',
-        'desc' => 'Displays as the top right row 1 banner next to the big banner. Recommended image size: 1200 × 600px.',
-        'color' => '#6D28D9',
-        'bg' => '#FAF5FF',
-        'border' => '#DDD6FE',
-    ],
-    3 => [
-        'badge' => '🎯 3rd Banner',
-        'title' => '3rd Banner: 2nd Top Right Banner (ডানপাশের ২য় ওপরের ব্যানার)',
-        'desc' => 'Displays as the bottom right row 2 banner below the 2nd banner. Recommended image size: 1200 × 600px.',
-        'color' => '#B45309',
-        'bg' => '#FFFBEB',
-        'border' => '#FDE68A',
-    ],
-];
-
-$activeSlotConfig = $slotInfo[$detectedSlot] ?? null;
-
 $heading = $isEdit 
-    ? ($activeSlotConfig ? "Edit {$activeSlotConfig['badge']}: " . ($banner['title'] ?? '') : "Edit Banner: " . ($banner['title'] ?? ''))
-    : ($activeSlotConfig ? "Create {$activeSlotConfig['badge']} — {$activeSlotConfig['title']}" : "Create New Banner");
+    ? ("Edit Hero BG Image: " . ($banner['title'] ?? 'BG Image #' . $slideNum))
+    : ("Upload Hero BG Image (BG Image #" . $slideNum . " of 3)");
 ?>
 
 <div style="max-width: 1100px; margin: 0 auto; padding-bottom: 60px;">
@@ -75,34 +46,32 @@ $heading = $isEdit
     <!-- Top Breadcrumb & Header -->
     <div style="margin-bottom: 24px;">
         <a href="/admin/banners" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-weight: 600;" onmouseover="this.style.color='#2563EB';" onmouseout="this.style.color='#64748B';">
-            ← Back to Banners Management
+            ← Back to Hero BG Images
         </a>
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.025em;">
                 <?= View::e($heading) ?>
             </h1>
-            <?php if ($activeSlotConfig): ?>
-                <span style="background: <?= $activeSlotConfig['bg'] ?>; color: <?= $activeSlotConfig['color'] ?>; border: 1.5px solid <?= $activeSlotConfig['border'] ?>; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">
-                    <?= $activeSlotConfig['badge'] ?>
-                </span>
-            <?php endif; ?>
+            <span style="background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #BFDBFE; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">
+                Hero BG #0<?= $slideNum ?> of 3
+            </span>
         </div>
         <p style="font-size: 13.5px; color: #64748B; margin: 4px 0 0 0;">
-            <?= $isEdit ? 'Update visual assets, headline copy, responsive media, and destination link.' : 'Design and publish a new storefront banner with optimized desktop and mobile layouts.' ?>
+            <?= $isEdit ? 'Update full-width hero background artwork, title metadata, and responsive media.' : 'Upload and publish a new full-width hero background image (covers 100% of the PC screen width).' ?>
         </p>
     </div>
 
-    <!-- Prominent Slot Notification Callout (If editing 1st, 2nd, or 3rd banner) -->
-    <div id="slotCalloutBox" style="background: <?= $activeSlotConfig ? $activeSlotConfig['bg'] : '#F8FAFC' ?>; border: 1.5px solid <?= $activeSlotConfig ? $activeSlotConfig['border'] : '#E2E8F0' ?>; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
-        <span style="font-size: 24px; line-height: 1;">💡</span>
+    <!-- Prominent Slot Notification Callout -->
+    <div id="slotCalloutBox" style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
+        <span style="font-size: 24px; line-height: 1;">🌟</span>
         <div style="flex: 1;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <strong id="calloutTitle" style="font-size: 14px; color: <?= $activeSlotConfig ? $activeSlotConfig['color'] : '#0F172A' ?>;">
-                    <?= $activeSlotConfig ? $activeSlotConfig['title'] : 'Homepage Banner Slot Configuration' ?>
+                <strong id="calloutTitle" style="font-size: 14px; color: #1D4ED8;">
+                    Storefront Hero Background Image (Maximum 3 Active Backgrounds)
                 </strong>
             </div>
             <p id="calloutDesc" style="font-size: 13px; color: #475569; margin: 0; line-height: 1.45;">
-                <?= $activeSlotConfig ? $activeSlotConfig['desc'] : 'Select a slot below to bind this banner directly to the Homepage 3-Banner Bento Showcase (1st, 2nd, or 3rd banner).' ?>
+                This image is displayed as a full-width background covering the entire monitor screen in the storefront hero section. Up to 3 hero background images can be uploaded. Recommended resolution: <strong>1920 &times; 700 px+</strong> (Full Width Cover).
             </p>
         </div>
     </div>
@@ -117,70 +86,30 @@ $heading = $isEdit
     <!-- Form Container -->
     <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
-        <input type="hidden" name="homepage_slot" id="inputHomepageSlot" value="<?= $detectedSlot ?>">
+        <input type="hidden" name="position" id="position" value="homepage_hero">
 
-        <!-- Slot Assignment Picker -->
+        <!-- Slide Sequence Choice (Slide 1, 2, or 3) -->
         <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);">
             <label style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em;">
-                Choose Homepage Slot (হোমপেজ ব্যানারের স্থান নির্ধারণ করুন):
+                Background Image Sequence Order (Max 3 Backgrounds):
             </label>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;">
-                <!-- Slot 1 -->
-                <label id="slotCard1" onclick="selectSlot(1)" style="border: <?= $detectedSlot === 1 ? '2px solid #2563EB' : '1px solid #E2E8F0' ?>; background: <?= $detectedSlot === 1 ? '#EFF6FF' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
-                    <input type="radio" name="slot_choice" value="1" <?= $detectedSlot === 1 ? 'checked' : '' ?> style="display: none;">
-                    <div style="font-weight: 800; font-size: 13.5px; color: #1D4ED8; margin-bottom: 2px;">
-                        🌟 1st Banner
-                    </div>
-                    <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
-                        Homepage Big Banner (বড় ব্যানার)
-                    </div>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
-                        Left Hero &bull; 1600 &times; 800px
-                    </div>
-                </label>
-
-                <!-- Slot 2 -->
-                <label id="slotCard2" onclick="selectSlot(2)" style="border: <?= $detectedSlot === 2 ? '2px solid #7C3AED' : '1px solid #E2E8F0' ?>; background: <?= $detectedSlot === 2 ? '#FAF5FF' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
-                    <input type="radio" name="slot_choice" value="2" <?= $detectedSlot === 2 ? 'checked' : '' ?> style="display: none;">
-                    <div style="font-weight: 800; font-size: 13.5px; color: #6D28D9; margin-bottom: 2px;">
-                        ⚡ 2nd Banner
-                    </div>
-                    <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
-                        Top Right Banner (ওপরের ব্যানার)
-                    </div>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
-                        Row 1 &bull; 1200 &times; 600px
-                    </div>
-                </label>
-
-                <!-- Slot 3 -->
-                <label id="slotCard3" onclick="selectSlot(3)" style="border: <?= $detectedSlot === 3 ? '2px solid #D97706' : '1px solid #E2E8F0' ?>; background: <?= $detectedSlot === 3 ? '#FFFBEB' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
-                    <input type="radio" name="slot_choice" value="3" <?= $detectedSlot === 3 ? 'checked' : '' ?> style="display: none;">
-                    <div style="font-weight: 800; font-size: 13.5px; color: #B45309; margin-bottom: 2px;">
-                        🎯 3rd Banner
-                    </div>
-                    <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
-                        2nd Top Right Banner (নিচের ব্যানার)
-                    </div>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
-                        Row 2 &bull; 1200 &times; 600px
-                    </div>
-                </label>
-
-                <!-- Custom / Other -->
-                <label id="slotCard0" onclick="selectSlot(0)" style="border: <?= $detectedSlot === 0 ? '2px solid #64748B' : '1px solid #E2E8F0' ?>; background: <?= $detectedSlot === 0 ? '#F8FAFC' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
-                    <input type="radio" name="slot_choice" value="0" <?= $detectedSlot === 0 ? 'checked' : '' ?> style="display: none;">
-                    <div style="font-weight: 800; font-size: 13.5px; color: #475569; margin-bottom: 2px;">
-                        ⚙️ Other Banner
-                    </div>
-                    <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
-                        Custom / General Slide
-                    </div>
-                    <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
-                        Custom placement
-                    </div>
-                </label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <?php for ($s = 1; $s <= 3; $s++): ?>
+                    <label id="slotCard<?= $s ?>" onclick="selectSlideOrder(<?= $s ?>)" style="border: <?= $slideNum === $s ? '2px solid #2563EB' : '1px solid #E2E8F0' ?>; background: <?= $slideNum === $s ? '#EFF6FF' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
+                        <input type="radio" name="sort_order" id="sortOrderRadio<?= $s ?>" value="<?= $s ?>" <?= $slideNum === $s ? 'checked' : '' ?> style="display: none;">
+                        <div style="font-weight: 800; font-size: 13.5px; color: #1D4ED8; margin-bottom: 2px;">
+                            BG Image #0<?= $s ?>
+                        </div>
+                        <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
+                            <?= $s === 1 ? '1st Hero Background' : ($s === 2 ? '2nd Hero Background' : '3rd Hero Background') ?>
+                        </div>
+                        <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
+                            Full Width Cover &bull; 1920 &times; 700px+
+                        </div>
+                    </label>
+                <?php endfor; ?>
             </div>
+            <input type="hidden" name="sort_order_fallback" id="sort_order" value="<?= $slideNum ?>">
         </div>
 
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
@@ -197,7 +126,7 @@ $heading = $isEdit
                     <!-- Title -->
                     <div style="margin-bottom: 16px;">
                         <label for="title" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
-                            Headline / Title (ব্যানার শিরোনাম) <span style="color: #EF4444;">*</span>
+                            Headline / Title <span style="color: #EF4444;">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -213,7 +142,7 @@ $heading = $isEdit
                     <!-- Subtitle -->
                     <div style="margin-bottom: 16px;">
                         <label for="subtitle" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
-                            Subtitle / Tagline (উপ-শিরোনাম)
+                            Subtitle / Tagline
                         </label>
                         <textarea 
                             id="subtitle" 
@@ -228,7 +157,7 @@ $heading = $isEdit
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                         <div>
                             <label for="cta_text" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
-                                Button CTA Text (বাটন টেক্সট)
+                                Button CTA Text
                             </label>
                             <input 
                                 type="text" 
@@ -242,7 +171,7 @@ $heading = $isEdit
 
                         <div>
                             <label for="cta_link" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
-                                Button CTA Link (বাটন লিংক)
+                                Button CTA Link
                             </label>
                             <input 
                                 type="text" 
@@ -259,20 +188,20 @@ $heading = $isEdit
                 <!-- Card 2: Visual Media Assets & Art Direction -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);">
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
-                        <span>🖼️</span> Visual Assets &amp; Responsive Media
+                        <span>🖼️</span> Full-Width Hero Background Artwork
                     </h2>
                     <p style="font-size: 12.5px; color: #64748B; margin: 0 0 20px 0;">
-                        Support art-directed responsive imagery. Desktop displays wide aspect ratios while mobile uses dedicated framing.
+                        Upload full-width background imagery that expands to fill 100% of the PC screen width behind your hero content.
                     </p>
 
                     <!-- Desktop Banner Image -->
                     <div style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #F1F5F9;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <label for="desktop_image" style="font-size: 13px; font-weight: 700; color: #0F172A;">
-                                Desktop Banner Image (ডেস্কটপ ছবি) <span style="color: #EF4444;">*</span>
+                                Desktop Hero BG Image (Full Width) <span style="color: #EF4444;">*</span>
                             </label>
                             <span id="formDimGuide" style="font-size: 11.5px; color: #2563EB; font-weight: 600;">
-                                <?= $detectedSlot === 1 ? 'Recommended: 1600 × 800px (Wide Hero)' : 'Recommended: 1200 × 600px' ?>
+                                Recommended: 1920 × 700 px+ (Full Width Cover)
                             </span>
                         </div>
                         
@@ -304,10 +233,10 @@ $heading = $isEdit
                         <div id="deskPreviewContainer" style="width: 100%; height: 160px; border-radius: 10px; overflow: hidden; background: #0B0E14; border: 1px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
                             <img id="deskPreviewImg" 
                                  src="<?= View::e($desktopVal) ?>" 
-                                 alt="Desktop Preview" 
+                                 alt="Desktop Hero BG Preview" 
                                  style="width: 100%; height: 100%; object-fit: cover; <?= empty($desktopVal) ? 'display: none;' : '' ?>">
                             <span id="deskPreviewPlaceholder" style="font-size: 12px; color: #94A3B8; <?= !empty($desktopVal) ? 'display: none;' : '' ?>">
-                                🖥️ Desktop Banner Image Preview
+                                🖥️ Desktop Hero BG Image Preview (Full Width Cover)
                             </span>
                         </div>
                     </div>
@@ -316,9 +245,9 @@ $heading = $isEdit
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <label for="mobile_image" style="font-size: 13px; font-weight: 700; color: #0F172A;">
-                                Mobile Banner Image (ঐচ্ছিক মোবাইল ছবি)
+                                Mobile Hero BG Image (Optional)
                             </label>
-                            <span style="font-size: 11px; color: #64748B;">Recommended: 768 &times; 500px (Optional fallback to desktop)</span>
+                            <span style="font-size: 11px; color: #64748B;">Recommended: 768 &times; 800px (Optional fallback to desktop)</span>
                         </div>
                         
                         <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">
@@ -348,10 +277,10 @@ $heading = $isEdit
                         <div id="mobPreviewContainer" style="width: 240px; height: 140px; border-radius: 8px; overflow: hidden; background: #0B0E14; border: 1px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
                             <img id="mobPreviewImg" 
                                  src="<?= View::e($mobileVal) ?>" 
-                                 alt="Mobile Preview" 
+                                 alt="Mobile Hero BG Preview" 
                                  style="width: 100%; height: 100%; object-fit: cover; <?= empty($mobileVal) ? 'display: none;' : '' ?>">
                             <span id="mobPreviewPlaceholder" style="font-size: 12px; color: #94A3B8; <?= !empty($mobileVal) ? 'display: none;' : '' ?>">
-                                📱 Mobile Preview (768x500)
+                                📱 Mobile Hero BG Preview
                             </span>
                         </div>
                     </div>
@@ -372,7 +301,7 @@ $heading = $isEdit
                     <!-- Status -->
                     <div style="margin-bottom: 16px;">
                         <label for="status" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
-                            Status (স্ট্যাটাস) <span style="color: #EF4444;">*</span>
+                            Status <span style="color: #EF4444;">*</span>
                         </label>
                         <select 
                             id="status" 
@@ -422,7 +351,7 @@ $heading = $isEdit
                 <!-- Card 4: Scheduling Window -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);">
                     <h2 style="font-size: 15px; font-weight: 700; color: #0F172A; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px;">
-                        <span>📅</span> Schedule Window (ঐচ্ছিক)
+                        <span>📅</span> Schedule Window (Optional)
                     </h2>
 
                     <!-- Start Date -->
@@ -461,7 +390,7 @@ $heading = $isEdit
                 <!-- Card 5: Action Buttons -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);">
                     <button type="submit" style="width: 100%; background: #2563EB; color: #FFFFFF; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
-                        <?= $isEdit ? 'Save Changes (সংরক্ষণ করুন)' : 'Create Banner (ব্যানার তৈরি করুন)' ?>
+                        <?= $isEdit ? 'Save Changes' : 'Upload Hero BG Image' ?>
                     </button>
                     <a href="/admin/banners" style="display: block; width: 100%; text-align: center; background: #F8FAFC; color: #475569; border: 1px solid #CBD5E1; padding: 10px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">
                         Cancel
@@ -474,55 +403,16 @@ $heading = $isEdit
 </div>
 
 <script>
-const slotConfigs = {
-    1: {
-        title: '1st Banner: Homepage Big Banner (হোমপেজের মূল বড় ব্যানার)',
-        desc: 'Displays as the left large flagship hero banner on the homepage. Recommended image size: 1600 × 800px (or 1920 × 900px).',
-        dim: 'Recommended: 1600 × 800px (Wide Hero)',
-        color: '#1D4ED8',
-        bg: '#EFF6FF',
-        border: '#BFDBFE'
-    },
-    2: {
-        title: '2nd Banner: Top Right Banner (ডানপাশের ওপরের ব্যানার)',
-        desc: 'Displays as the top right row 1 banner next to the big banner. Recommended image size: 1200 × 600px.',
-        dim: 'Recommended: 1200 × 600px (Top Right)',
-        color: '#6D28D9',
-        bg: '#FAF5FF',
-        border: '#DDD6FE'
-    },
-    3: {
-        title: '3rd Banner: 2nd Top Right Banner (ডানপাশের ২য় ওপরের ব্যানার)',
-        desc: 'Displays as the bottom right row 2 banner below the 2nd banner. Recommended image size: 1200 × 600px.',
-        dim: 'Recommended: 1200 × 600px (2nd Top Right)',
-        color: '#B45309',
-        bg: '#FFFBEB',
-        border: '#FDE68A'
-    },
-    0: {
-        title: 'Custom / General Promotional Banner',
-        desc: 'Custom slider or promotional graphic.',
-        dim: 'Recommended: 1920 × 600px',
-        color: '#0F172A',
-        bg: '#F8FAFC',
-        border: '#E2E8F0'
-    }
-};
-
-function selectSlot(slot) {
-    const s = parseInt(slot, 10);
-    document.getElementById('inputHomepageSlot').value = s;
-
-    // Update Radio cards
-    [0, 1, 2, 3].forEach(idx => {
+function selectSlideOrder(order) {
+    const s = parseInt(order, 10);
+    [1, 2, 3].forEach(idx => {
         const card = document.getElementById(`slotCard${idx}`);
-        const radio = document.querySelector(`input[name="slot_choice"][value="${idx}"]`);
+        const radio = document.getElementById(`sortOrderRadio${idx}`);
         if (card && radio) {
             if (idx === s) {
                 radio.checked = true;
-                const cfg = slotConfigs[idx];
-                card.style.border = `2px solid ${cfg.color}`;
-                card.style.background = cfg.bg;
+                card.style.border = '2px solid #2563EB';
+                card.style.background = '#EFF6FF';
             } else {
                 radio.checked = false;
                 card.style.border = '1px solid #E2E8F0';
@@ -531,28 +421,9 @@ function selectSlot(slot) {
         }
     });
 
-    const cfg = slotConfigs[s] || slotConfigs[0];
-    
-    // Update callout box
-    const callout = document.getElementById('slotCalloutBox');
-    if (callout) {
-        callout.style.background = cfg.bg;
-        callout.style.borderColor = cfg.border;
-        document.getElementById('calloutTitle').textContent = cfg.title;
-        document.getElementById('calloutTitle').style.color = cfg.color;
-        document.getElementById('calloutDesc').textContent = cfg.desc;
-    }
-
-    // Update dimension guide
-    const dimGuide = document.getElementById('formDimGuide');
-    if (dimGuide) {
-        dimGuide.textContent = cfg.dim;
-    }
-
-    // Auto-update sort order & position
-    if (s >= 1 && s <= 3) {
-        document.getElementById('sort_order').value = s;
-        document.getElementById('position').value = 'homepage';
+    const fallbackInput = document.getElementById('sort_order');
+    if (fallbackInput) {
+        fallbackInput.value = s;
     }
 }
 

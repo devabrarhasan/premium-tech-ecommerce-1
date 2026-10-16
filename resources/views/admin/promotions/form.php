@@ -26,6 +26,7 @@ $discountTypeVal = $promotion['discount_type'] ?? 'percentage';
 $discountVal = isset($promotion['discount_value']) ? (float) $promotion['discount_value'] : '';
 $startDateVal = !empty($promotion['start_date']) ? date('Y-m-d\TH:i', strtotime((string) $promotion['start_date'])) : date('Y-m-d\TH:i');
 $endDateVal = !empty($promotion['end_date']) ? date('Y-m-d\TH:i', strtotime((string) $promotion['end_date'])) : date('Y-m-d\TH:i', strtotime('+7 days'));
+$alertBeforeEndVal = !empty($promotion['alert_before_end_at']) ? date('Y-m-d\TH:i', strtotime((string) $promotion['alert_before_end_at'])) : date('Y-m-d\TH:i', strtotime('+6 days'));
 $isFlashSaleVal = !empty($promotion['is_flash_sale']) ? 1 : 0;
 $statusVal = $promotion['status'] ?? 'active';
 
@@ -192,6 +193,24 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                                 class="form-input"
                             >
                         </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 14px;">
+                        <label for="alert_before_end_at" class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Ending Alert Notification Date &amp; Time <span class="req">*</span></span>
+                            <span style="font-size: 11.5px; font-weight: 600; color: #2563EB;">Trigger alert before campaign ends</span>
+                        </label>
+                        <input 
+                            type="datetime-local" 
+                            id="alert_before_end_at" 
+                            name="alert_before_end_at" 
+                            required 
+                            value="<?= View::e($alertBeforeEndVal) ?>"
+                            class="form-input"
+                        >
+                        <span class="field-hint" style="font-size: 11.5px; color: #64748B; margin-top: 4px; display: block;">
+                            Admin notification alert will automatically fire at this exact date &amp; time. Must be set strictly before the campaign End Date &amp; Time.
+                        </span>
                     </div>
                 </div>
             </div>
@@ -777,4 +796,24 @@ function filterProductCards(query) {
         card.style.display = search.includes(q) ? 'flex' : 'none';
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    var promoForm = document.querySelector('form.promo-form') || document.querySelector('form');
+    if (promoForm) {
+        promoForm.addEventListener('submit', function(e) {
+            var endInput = document.getElementById('end_date');
+            var alertInput = document.getElementById('alert_before_end_at');
+            if (endInput && alertInput && endInput.value && alertInput.value) {
+                var endTime = new Date(endInput.value).getTime();
+                var alertTime = new Date(alertInput.value).getTime();
+                if (alertTime >= endTime) {
+                    e.preventDefault();
+                    alert('Error: The ending alert notification date & time must be strictly before the promotion End Date & Time.');
+                    alertInput.focus();
+                    return false;
+                }
+            }
+        });
+    }
+});
 </script>

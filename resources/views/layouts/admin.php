@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= \App\Core\View::e($pageTitle ?? 'Admin Console') ?></title>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
+    <?php
+        $adminFavicon = function_exists('setting') ? setting('site_favicon') : null;
+        $favVer = time();
+    ?>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="shortcut icon" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
     <meta name="base-url" content="<?= base_path_url() ?>">
-    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl;</script>
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl; window.UbuyeeBaseUrl = window.TechStoreBaseUrl;</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -896,17 +905,27 @@
 <body>
     <aside class="sidebar">
         <div class="sidebar-header">
-            <div class="sidebar-brand-logo">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                    <polyline points="2 17 12 22 22 17"></polyline>
-                    <polyline points="2 12 12 17 22 12"></polyline>
-                </svg>
-            </div>
-            <div class="sidebar-brand-text">
-                <span class="sidebar-brand-title"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?></span>
-                <span class="sidebar-badge">Admin Console</span>
-            </div>
+            <?php 
+                $adminLogo = function_exists('setting') ? setting('site_logo') : null;
+                $adminStoreName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
+            ?>
+            <?php if (!empty($adminLogo)): ?>
+                <a href="<?= url('/admin/dashboard') ?>" style="display: flex; align-items: center; text-decoration: none; height: 100%;">
+                    <img src="<?= \App\Core\View::e(asset($adminLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($adminStoreName) ?>" style="height: 44px; max-height: 48px; max-width: 190px; width: auto; object-fit: contain; display: block; vertical-align: middle; transform: translateY(-3px);">
+                </a>
+            <?php else: ?>
+                <div class="sidebar-brand-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title"><?= \App\Core\View::e($adminStoreName) ?></span>
+                    <span class="sidebar-badge">Admin Console</span>
+                </div>
+            <?php endif; ?>
         </div>
 
         <?php
@@ -969,22 +988,23 @@
             <div class="nav-group-title">Content &amp; SEO</div>
             <a href="<?= url('/admin/banners') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/banners') ? 'active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                <span>Banners</span>
+                <span>Hero BG Image</span>
+            </a>
+            <a href="<?= url('/admin/live-stores') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/live-stores') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3"/><path d="M19 7l-2-4H7L5 7"/><path d="M5 21v-7m14 7v-7"/><path d="M9 21v-4a2 2 0 0 1 4 0v4"/></svg>
+                <span>Live Stores</span>
             </a>
 
             <div class="nav-group-title">System</div>
-            <a href="<?= url('/admin/email-logs') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/email-logs') ? 'active' : '' ?>">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>Email Logs</span>
+            <a href="<?= url('/admin/email-logs') ?>" class="nav-item <?= (str_starts_with($currentUri, '/admin/email-logs') || str_starts_with($currentUri, '/admin/email-engine')) ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>SMTP &amp; Email Engine</span>
             </a>
             <a href="<?= url('/admin/analytics') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/analytics') ? 'active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                 <span>Analytics</span>
             </a>
-            <a href="<?= url('/admin/reports') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/reports') ? 'active' : '' ?>">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                <span>Reports</span>
-            </a>
+            <?php /* Reports page removed from admin panel: str_starts_with($currentUri, '/admin/reports') ? 'active' : '' */ ?>
             <a href="<?= url('/admin/settings') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/settings') ? 'active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 <span>Settings</span>
@@ -1137,7 +1157,7 @@
                     title: 'Dashboard',
                     section: 'Overview',
                     route: '/admin/dashboard',
-                    keywords: 'dashboard overview home analytics kpi stats summary ড্যাশবোর্ড হোম',
+                    keywords: 'dashboard overview home analytics kpi stats summary main panel',
                     badge: 'Main',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>'
                 },
@@ -1145,7 +1165,7 @@
                     title: 'Products',
                     section: 'Catalog › Products',
                     route: '/admin/products',
-                    keywords: 'products items catalog stock inventory price pricing add edit goods পণ্য প্রোডাক্ট',
+                    keywords: 'products items catalog stock inventory price pricing add edit goods hardware',
                     badge: 'Catalog',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>'
                 },
@@ -1153,7 +1173,7 @@
                     title: 'Add New Product',
                     section: 'Catalog › Products › New',
                     route: '/admin/products/create',
-                    keywords: 'create add new product item upload publish নতুন পণ্য',
+                    keywords: 'create add new product item upload publish hardware listing',
                     badge: 'Action',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
                 },
@@ -1161,7 +1181,7 @@
                     title: 'Categories',
                     section: 'Catalog › Categories',
                     route: '/admin/categories',
-                    keywords: 'categories category subcategory taxonomy hierarchy tree group ক্যাটাগরি',
+                    keywords: 'categories category subcategory taxonomy hierarchy tree group classification',
                     badge: 'Catalog',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>'
                 },
@@ -1169,7 +1189,7 @@
                     title: 'Add Category',
                     section: 'Catalog › Categories › New',
                     route: '/admin/categories/create',
-                    keywords: 'create add new category subcategory নতুন ক্যাটাগরি',
+                    keywords: 'create add new category subcategory taxonomy grouping',
                     badge: 'Action',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
                 },
@@ -1177,7 +1197,7 @@
                     title: 'Orders',
                     section: 'Commerce › Orders',
                     route: '/admin/orders',
-                    keywords: 'orders order sales checkout customer orders transactions pending processing completed shipping invoices billing অর্ডার',
+                    keywords: 'orders order sales checkout customer orders transactions pending processing completed shipping invoices billing',
                     badge: 'Commerce',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>'
                 },
@@ -1185,7 +1205,7 @@
                     title: 'Inventory',
                     section: 'Commerce › Inventory',
                     route: '/admin/inventory',
-                    keywords: 'inventory stock warehouse low stock alerts threshold quantity restock logs shortage ইনভেন্টরি স্টক',
+                    keywords: 'inventory stock warehouse low stock alerts threshold quantity restock logs shortage replenishment',
                     badge: 'Commerce',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
                 },
@@ -1193,7 +1213,7 @@
                     title: 'Coupons',
                     section: 'Commerce › Coupons',
                     route: '/admin/coupons',
-                    keywords: 'coupons coupon discount vouchers promo codes percentage flat promo save কুপন ডিসকাউন্ট',
+                    keywords: 'coupons coupon discount vouchers promo codes percentage flat promo save promotion',
                     badge: 'Commerce',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>'
                 },
@@ -1201,7 +1221,7 @@
                     title: 'Add Coupon',
                     section: 'Commerce › Coupons › New',
                     route: '/admin/coupons/create',
-                    keywords: 'create add new coupon discount code নতুন কুপন',
+                    keywords: 'create add new coupon discount code voucher promo',
                     badge: 'Action',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
                 },
@@ -1209,7 +1229,7 @@
                     title: 'Promotions',
                     section: 'Commerce › Promotions',
                     route: '/admin/promotions',
-                    keywords: 'promotions promo flash sale deals special offers campaigns banner deals discount প্রোমোশন',
+                    keywords: 'promotions promo flash sale deals special offers campaigns banner deals discount campaigns',
                     badge: 'Commerce',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>'
                 },
@@ -1217,7 +1237,7 @@
                     title: 'Customers',
                     section: 'Customers › Directory',
                     route: '/admin/customers',
-                    keywords: 'customers customer users buyers accounts client list registered profile কাস্টমার ইউজার',
+                    keywords: 'customers customer users buyers accounts client list registered profile buyers members',
                     badge: 'Customers',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>'
                 },
@@ -1225,7 +1245,7 @@
                     title: 'Reviews',
                     section: 'Customers › Reviews',
                     route: '/admin/reviews',
-                    keywords: 'reviews ratings moderation testimonials feedback comments star ratings approve reject রিভিউ রেটিং',
+                    keywords: 'reviews ratings moderation testimonials feedback comments star ratings approve reject ratings',
                     badge: 'Customers',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
                 },
@@ -1233,31 +1253,31 @@
                     title: 'Notifications',
                     section: 'Customers › Notifications',
                     route: '/admin/notifications',
-                    keywords: 'notifications alerts system notices messages email alerts নোটিফিকেশন',
+                    keywords: 'notifications alerts system notices messages email alerts bell push notices',
                     badge: 'Alerts',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>'
                 },
                 {
-                    title: 'Banners',
-                    section: 'Content & SEO › Banners',
+                    title: 'Hero BG Image',
+                    section: 'Content & SEO › Hero BG Image',
                     route: '/admin/banners',
-                    keywords: 'banners banner ads sliders hero slides promotional graphics image hero ব্যানার',
+                    keywords: 'hero bg background image wallpapers sliders slides banner',
                     badge: 'CMS',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'
                 },
                 {
-                    title: 'Add Banner',
-                    section: 'Content & SEO › Banners › New',
+                    title: 'Add Hero BG Image',
+                    section: 'Content & SEO › Hero BG Image › New',
                     route: '/admin/banners/create',
-                    keywords: 'create add new banner slider graphic নতুন ব্যানার',
+                    keywords: 'create add new hero background bg image wallpaper slot',
                     badge: 'Action',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
                 },
                 {
-                    title: 'Email Logs',
-                    section: 'System › Email Logs',
+                    title: 'SMTP & Email Engine',
+                    section: 'System › SMTP & Email Engine',
                     route: '/admin/email-logs',
-                    keywords: 'email logs mail smtp test email outgoing history mailer mailgun smtp settings ইমেইল',
+                    keywords: 'email logs mail smtp test email outgoing history mailer mailgun smtp settings dispatcher templates',
                     badge: 'System',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>'
                 },
@@ -1265,23 +1285,15 @@
                     title: 'Analytics',
                     section: 'System › Analytics',
                     route: '/admin/analytics',
-                    keywords: 'analytics charts traffic revenue graph performance metrics visits conversion অ্যানালিটিক্স',
+                    keywords: 'analytics charts traffic revenue graph performance metrics visits conversion reporting kpi',
                     badge: 'System',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
-                },
-                {
-                    title: 'Reports',
-                    section: 'System › Reports',
-                    route: '/admin/reports',
-                    keywords: 'reports report sales report export csv excel financial accounting statement স্টেটমেন্ট রিপোর্ট',
-                    badge: 'System',
-                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>'
                 },
                 {
                     title: 'Settings',
                     section: 'System › Settings',
                     route: '/admin/settings',
-                    keywords: 'settings config configuration general payment gateway stripe sslcommerz smtp currency site info সেটিংস',
+                    keywords: 'settings config configuration general payment gateway stripe sslcommerz smtp currency site info configuration preferences',
                     badge: 'System',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>'
                 }
@@ -1528,9 +1540,11 @@
             document.addEventListener('change', function(e) {
                 var el = e.target;
                 if (!el) return;
+                if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit="true"], [role="dialog"]')) return;
                 var form = el.form;
                 if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                if (el.dataset.noAutoSubmit || form.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
+                if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit="true"]')) return;
+                if (el.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
 
                 if (el.tagName === 'SELECT' || el.type === 'date') {
                     adminAutoSubmit(form);
@@ -1544,9 +1558,11 @@
                     var el = e.target;
                     if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
                     if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file' || el.type === 'hidden') return;
+                    if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit="true"], [role="dialog"]')) return;
                     var form = el.form;
                     if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                    if (el.dataset.noAutoSubmit || form.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
+                    if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit="true"]')) return;
+                    if (el.dataset.noAutoSubmit || el.closest('[data-no-auto-submit="true"]')) return;
 
                     var key = el.name || el.id || 'default';
                     if (debounceTimers[key]) clearTimeout(debounceTimers[key]);

@@ -30,15 +30,15 @@
         <div>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                 <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); display: flex; align-items: center; justify-content: center;">
-                    <span style="color: #FFF; font-weight: 800; font-size: 18px;">N</span>
+                    <span style="color: #FFF; font-weight: 800; font-size: 18px;">U</span>
                 </div>
                 <span style="font-size: 20px; font-weight: 800; color: #0F172A; font-family: system-ui, sans-serif;">
-                    <?= View::e(config('app.name', 'Nexora')) ?>.
+                    <?= View::e(config('app.name', 'ubuyee')) ?>.
                 </span>
             </div>
             <p style="margin: 0; font-size: 13px; color: #64748B; line-height: 1.5;">
                 Curated Flagship Technology &amp; Hardware<br />
-                Dhaka, Bangladesh • support@nexora.com<br />
+                Dhaka, Bangladesh • support@ubuyee.com<br />
                 Hotline: +880 9612-000000
             </p>
         </div>
@@ -134,7 +134,7 @@
 
     <!-- Invoice Footer -->
     <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; text-align: center; font-size: 12px; color: #94A3B8; line-height: 1.5;">
-        Thank you for shopping with <?= View::e(config('app.name', 'Nexora')) ?>!<br />
+        Thank you for shopping with <?= View::e(config('app.name', 'ubuyee')) ?>!<br />
         This is a computer-generated tax invoice and does not require an ink signature. For return or warranty claims, please retain this document.
     </div>
 </div>

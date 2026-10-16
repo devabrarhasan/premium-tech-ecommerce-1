@@ -2492,6 +2492,10 @@
                                 ? 'Inside Dhaka Express'
                                 : 'Nationwide Courier';
                         }
+                        const estDeliveryEl = document.getElementById('checkout-estimated-delivery');
+                        if (estDeliveryEl && data.estimated_delivery) {
+                            estDeliveryEl.textContent = data.estimated_delivery + (district.toLowerCase() === 'dhaka' ? ' (Inside Dhaka)' : ' (Nationwide)');
+                        }
                         if (totalEl) totalEl.textContent = data.formatted_total;
                         if (mobileTotalEl) mobileTotalEl.textContent = data.formatted_total;
                         if (btnLabelEl) btnLabelEl.textContent = 'Place Order • ' + data.formatted_total;

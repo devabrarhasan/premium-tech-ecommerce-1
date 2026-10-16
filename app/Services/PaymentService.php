@@ -448,6 +448,17 @@ class PaymentService extends BaseService
                 $mailService = new \App\Services\Mail\MailService();
                 $mailService->sendPaymentReceived($orderData, $amount, $transactionId);
                 $mailService->sendAdminPaymentReceived($orderData, $amount, $transactionId);
+
+                // Dispatch Activity Notification to Admin Notifications Center (Payment tab)
+                $notifRepo = new \App\Repositories\NotificationRepository($db);
+                $customerName = (string) ($orderData['customer_name'] ?? 'Customer');
+                $notifRepo->createNotification(
+                    null,
+                    'payment',
+                    'Payment Received',
+                    "Payment received from {$customerName} for Order #{$orderNumber} (৳" . number_format($amount, 2) . ").",
+                    "/admin/orders?status=confirmed&payment_status=completed"
+                );
             } catch (Throwable $mailErr) {
                 // Non-blocking
             }

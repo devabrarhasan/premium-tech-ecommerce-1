@@ -279,6 +279,10 @@
                                 </div>
                             </label>
 
+                            <?php
+                            $isCodActive = isset($codEnabled) ? (bool)$codEnabled : ((function_exists('setting') ? setting('cod_enabled', '1') : '1') === '1');
+                            ?>
+                            <?php if ($isCodActive): ?>
                             <!-- Option 2: Cash on Delivery -->
                             <label class="payment-method-card" id="pay-card-cod">
                                 <div class="payment-card-head">
@@ -298,6 +302,7 @@
                                     </div>
                                 </div>
                             </label>
+                            <?php endif; ?>
 
                         </div>
 
@@ -452,7 +457,7 @@
                             <span class="trust-icon">⚡</span>
                             <div class="trust-text">
                                 <strong>Express Delivery</strong>
-                                <span>24–48 Hours within Dhaka</span>
+                                <span id="checkout-estimated-delivery"><?= \App\Core\View::e(($estimatedDelivery ?? (strcasecmp($selectedDistrict, 'Dhaka') === 0 ? setting('estimated_delivery_inside', '24 - 48 Hours') : setting('estimated_delivery_outside', '3 - 5 Business Days'))) . (strcasecmp($selectedDistrict, 'Dhaka') === 0 ? ' (Inside Dhaka)' : ' (Nationwide)')) ?></span>
                             </div>
                         </div>
                     </div>

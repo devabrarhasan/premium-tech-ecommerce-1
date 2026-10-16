@@ -14,17 +14,25 @@ class Csrf
     /**
      * Get or generate the current session CSRF token.
      */
-    public static function token(): string
-    {
-        $token = Session::get(self::SESSION_KEY);
+     public static function token(): string
+     {
+         $token = Session::get(self::SESSION_KEY);
 
-        if (!$token || !is_string($token)) {
-            $token = bin2hex(random_bytes(32));
-            Session::set(self::SESSION_KEY, $token);
-        }
+         if (!$token || !is_string($token)) {
+             $token = bin2hex(random_bytes(32));
+             Session::set(self::SESSION_KEY, $token);
+         }
 
-        return $token;
-    }
+         return $token;
+     }
+
+     /**
+      * Alias for token().
+      */
+     public static function generateToken(): string
+     {
+         return self::token();
+     }
 
     /**
      * Regenerate CSRF token (recommended on authentication transitions).

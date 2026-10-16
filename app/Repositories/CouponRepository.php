@@ -119,15 +119,16 @@ class CouponRepository extends BaseRepository
             ];
         }
 
-        // 5. Per-Customer Usage Limit
-        if ($userId !== null && $userId > 0 && (int) $coupon->per_customer_limit > 0) {
+        // 5. Per-Customer Usage Limit (Each customer can use a coupon only once)
+        if ($userId !== null && $userId > 0) {
+            $userLimit = max(1, (int) ($coupon->per_customer_limit ?? 1));
             $userUsage = $this->getUserUsageCount((int) $coupon->id, $userId);
-            if ($userUsage >= (int) $coupon->per_customer_limit) {
+            if ($userUsage >= $userLimit) {
                 return [
                     'valid' => false,
                     'coupon' => $coupon,
                     'discount' => 0.00,
-                    'error' => 'You have already used this coupon the maximum allowed number of times.',
+                    'error' => 'You have already used this coupon the maximum allowed number of times (1 time per customer).',
                     'message' => null,
                 ];
             }
@@ -180,9 +181,15 @@ class CouponRepository extends BaseRepository
             $params[] = '%' . trim((string) $filters['search']) . '%';
         }
 
-        if (!empty($filters['status']) && in_array($filters['status'], ['active', 'inactive'], true)) {
-            $conditions[] = "`status` = ?";
-            $params[] = $filters['status'];
+        if (!empty($filters['status'])) {
+            $statusFilter = strtolower(trim((string) $filters['status']));
+            if ($statusFilter === 'active') {
+                $conditions[] = "`status` = 'active' AND (`end_date` IS NULL OR `end_date` >= NOW())";
+            } elseif ($statusFilter === 'inactive') {
+                $conditions[] = "`status` = 'inactive' AND (`end_date` IS NULL OR `end_date` >= NOW())";
+            } elseif ($statusFilter === 'expired') {
+                $conditions[] = "`end_date` IS NOT NULL AND `end_date` < NOW()";
+            }
         }
 
         $whereClause = !empty($conditions) ? 'WHERE ' . implode(' AND ', $conditions) : '';
@@ -396,51 +403,68 @@ class CouponRepository extends BaseRepository
     }
 
     /**
-     * Get categorized coupons for customer dashboard (Available, Used, Expired).
+     * Get categorized coupons for customer dashboard (Available, Used).
+     * Only offers that are currently active and valid (not expired) are shown in the customer panel.
+     * Expired coupons remain in the DB and Admin Panel, but never appear in the Customer Panel.
+     * Used coupons remain in the 'Used' tab strictly until the coupon itself expires.
      */
     public function getCustomerCoupons(int $userId): array
     {
         $db = $this->getConnection();
         $now = date('Y-m-d H:i:s');
 
-        // 1. Used coupons by this user
-        $usedSql = "SELECT c.*, cu.used_at, cu.discount_amount AS saved_amount, o.order_number
+        // 1. Used coupons by this user where the coupon is STILL ACTIVE and NOT EXPIRED
+        // Once the coupon itself expires, it automatically leaves the customer panel
+        // while remaining safely preserved in DB and Admin Panel.
+        $usedSql = "SELECT c.*, cu.used_at, cu.discount_amount AS saved_amount, o.order_number, o.id AS order_id
                     FROM `coupon_usages` cu
                     JOIN `coupons` c ON cu.coupon_id = c.id
-                    JOIN `orders` o ON cu.order_id = o.id
-                    WHERE cu.user_id = ?
+                    LEFT JOIN `orders` o ON cu.order_id = o.id
+                    WHERE cu.user_id = :user_id
+                      AND c.status = 'active'
+                      AND (c.end_date IS NULL OR c.end_date >= :now)
                     ORDER BY cu.used_at DESC";
         $stmt = $db->prepare($usedSql);
-        $stmt->execute([$userId]);
+        $stmt->execute(['user_id' => $userId, 'now' => $now]);
         $usedCoupons = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $usedCouponIds = array_unique(array_column($usedCoupons, 'id'));
+        // Fetch ALL coupon IDs ever redeemed by this user (both active and past)
+        // so that any used coupon can never appear in 'available'
+        $allUsedStmt = $db->prepare("SELECT DISTINCT coupon_id FROM `coupon_usages` WHERE `user_id` = ?");
+        $allUsedStmt->execute([$userId]);
+        $allUsedCouponIds = array_map('intval', $allUsedStmt->fetchAll(PDO::FETCH_COLUMN));
 
-        // 2. All coupons to categorize into Available vs Expired
-        $allSql = "SELECT * FROM `coupons` ORDER BY `id` DESC";
-        $allCoupons = $db->query($allSql)->fetchAll(PDO::FETCH_ASSOC);
+        // 2. Active, ongoing promotional vouchers (Not expired, within start/end dates, limit not reached)
+        $availSql = "SELECT * FROM `coupons`
+                     WHERE `status` = 'active'
+                       AND (`start_date` IS NULL OR `start_date` <= :now1)
+                       AND (`end_date` IS NULL OR `end_date` >= :now2)
+                       AND (`usage_limit` IS NULL OR `used_count` < `usage_limit`)
+                     ORDER BY `id` DESC";
+        $availStmt = $db->prepare($availSql);
+        $availStmt->execute(['now1' => $now, 'now2' => $now]);
+        $candidateCoupons = $availStmt->fetchAll(PDO::FETCH_ASSOC);
 
         $available = [];
-        $expired = [];
-
-        foreach ($allCoupons as $coupon) {
-            $isExpired = !empty($coupon['end_date']) && $coupon['end_date'] < $now;
-            $isExhausted = $coupon['usage_limit'] !== null && (int) $coupon['used_count'] >= (int) $coupon['usage_limit'];
-            $isActive = ($coupon['status'] === 'active');
-            $userUsage = $this->getUserUsageCount((int) $coupon['id'], $userId);
-            $hasReachedUserLimit = $userUsage >= (int) ($coupon['per_customer_limit'] ?? 1);
-
-            if ($isExpired || ($isExhausted && !$isActive)) {
-                $expired[] = $coupon;
-            } elseif ($isActive && !$isExhausted && !$hasReachedUserLimit && !$isExpired) {
-                $available[] = $coupon;
+        foreach ($candidateCoupons as $coupon) {
+            $couponId = (int) $coupon['id'];
+            if (in_array($couponId, $allUsedCouponIds, true)) {
+                continue;
             }
+            if ($userId > 0) {
+                $userUsage = $this->getUserUsageCount($couponId, $userId);
+                $limit = max(1, (int) ($coupon['per_customer_limit'] ?? 1));
+                if ($userUsage >= $limit) {
+                    continue;
+                }
+            }
+            $available[] = $coupon;
         }
 
         return [
             'available' => $available,
             'used' => $usedCoupons,
-            'expired' => $expired,
+            'expired' => [],
         ];
     }
 }

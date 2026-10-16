@@ -63,20 +63,24 @@
                 <div class="account-section-header" style="margin-bottom: 16px;">
                     <div class="section-title-wrap">
                         <h2 class="page-main-heading" style="font-size: 20px;">Direct Assistance Channels</h2>
-                        <p class="section-subtitle">Reach out directly via phone, WhatsApp, email, or our live order tracking.</p>
+                        <p class="section-subtitle">Reach out directly via phone, WhatsApp, or official email.</p>
                     </div>
                 </div>
 
                 <div class="support-channels-grid">
                     
+                    <?php
+                        $dynPhone = function_exists('setting') ? setting('store_phone', '+880 1711-223344') : '+880 1711-223344';
+                        $dynEmail = function_exists('setting') ? setting('store_email', 'contact@abrarhasan.dev') : 'contact@abrarhasan.dev';
+                    ?>
                     <!-- Channel 1: Phone Hotline -->
-                    <a href="tel:+8809612345678" class="support-channel-card">
+                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $dynPhone) ?>" class="support-channel-card">
                         <div>
                             <div class="support-channel-icon-wrap icon-blue-gradient">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             </div>
                             <h3 class="channel-title">Phone Hotline</h3>
-                            <p class="channel-main-contact">+880 9612-345678</p>
+                            <p class="channel-main-contact"><?= View::e($dynPhone) ?></p>
                             <p class="channel-desc">Sat – Thu: 9:00 AM – 10:00 PM<br>Fri: 2:00 PM – 10:00 PM</p>
                         </div>
                         <div class="channel-action-row">
@@ -102,13 +106,13 @@
                     </a>
 
                     <!-- Channel 3: Official Support Email -->
-                    <a href="mailto:support@techstore.com" class="support-channel-card">
+                    <a href="mailto:<?= View::e($dynEmail) ?>" class="support-channel-card">
                         <div>
                             <div class="support-channel-icon-wrap icon-purple-gradient">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                             </div>
                             <h3 class="channel-title">Priority Email</h3>
-                            <p class="channel-main-contact">support@techstore.com</p>
+                            <p class="channel-main-contact"><?= View::e($dynEmail) ?></p>
                             <p class="channel-desc">Official email inbox for billing questions, invoice queries, and customer support.</p>
                         </div>
                         <div class="channel-action-row">
@@ -117,115 +121,96 @@
                         </div>
                     </a>
 
-                    <!-- Channel 4: Live Order Tracking Self-Service -->
-                    <a href="<?= url('/account/track-order') ?>" class="support-channel-card">
-                        <div>
-                            <div class="support-channel-icon-wrap icon-amber-gradient">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+
+                <?php if (!empty($liveStores)): ?>
+                    <!-- Section: Offline Store Addresses (Visible only if stores are added by Admin) -->
+                    <div class="account-section-header" style="margin-top: 32px; margin-bottom: 20px;">
+                        <div class="section-title-wrap">
+                            <h2 class="page-main-heading" style="font-size: 20px;">Offline Store Addresses</h2>
+                            <p class="section-subtitle">Visit our official retail outlets, experience hubs, and service centers in person.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; margin-bottom: 32px;">
+                        <?php foreach ($liveStores as $store): ?>
+                            <?php
+                                $sName = is_array($store) ? ($store['name'] ?? 'Store Outlet') : ($store->name ?? 'Store Outlet');
+                                $sAddress = is_array($store) ? ($store['address'] ?? '') : ($store->address ?? '');
+                                $sContact = is_array($store) ? ($store['phone'] ?? ($store['contact'] ?? '')) : ($store->phone ?? ($store->contact ?? ''));
+                                $sHours = is_array($store) ? ($store['operating_hours'] ?? ($store['hours'] ?? '')) : ($store->operating_hours ?? ($store->hours ?? ''));
+                            ?>
+                            <div
+                                class="store-card"
+                                style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15,23,42,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+                                onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(15,23,42,0.08)';"
+                                onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15,23,42,0.04)';"
+                            >
+                                <div>
+                                    <!-- Store Name -->
+                                    <div style="margin-bottom: 16px;">
+                                        <h3 style="font-size: 17px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.4;">
+                                            <?= View::e($sName) ?>
+                                        </h3>
+                                    </div>
+
+                                    <!-- Card Fields (Address, Contact, Hours) -->
+                                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                                        
+                                        <!-- Address -->
+                                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                                    <circle cx="12" cy="10" r="3"/>
+                                                </svg>
+                                            </div>
+                                            <div style="font-size: 13.5px; color: #334155; line-height: 1.5; word-break: break-word;">
+                                                <?= nl2br(View::e($sAddress)) ?>
+                                            </div>
+                                        </div>
+
+                                        <!-- Contact -->
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                                </svg>
+                                            </div>
+                                            <div style="font-size: 13.5px; color: #334155; font-weight: 500;">
+                                                <?php if (!empty($sContact)): ?>
+                                                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #2563EB; text-decoration: none;">
+                                                        <?= View::e($sContact) ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span style="color: #94A3B8; font-style: italic;">No contact phone provided</span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+
+                                        <!-- Hours -->
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: #FFFBEB; color: #D97706; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="12" cy="12" r="10"/>
+                                                    <polyline points="12 6 12 12 16 14"/>
+                                                </svg>
+                                            </div>
+                                            <div style="font-size: 13.5px; color: #334155;">
+                                                <?php if (!empty($sHours)): ?>
+                                                    <span><?= View::e($sHours) ?></span>
+                                                <?php else: ?>
+                                                    <span style="color: #94A3B8; font-style: italic;">Operating hours not set</span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
                             </div>
-                            <h3 class="channel-title">Live Tracking Portal</h3>
-                            <p class="channel-main-contact">Real-Time Dispatch</p>
-                            <p class="channel-desc">Track package courier status, estimated arrival date, and warehouse processing.</p>
-                        </div>
-                        <div class="channel-action-row">
-                            <span>Track My Order</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </a>
-
-                </div>
-
-                <!-- Section: Physical Service & Experience Hubs in Dhaka -->
-                <div class="account-section-header" style="margin-top: 16px; margin-bottom: 16px;">
-                    <div class="section-title-wrap">
-                        <h2 class="page-main-heading" style="font-size: 20px;">Physical Experience &amp; Service Hubs</h2>
-                        <p class="section-subtitle">Visit our official retail lounges and customer service centers in Dhaka.</p>
+                        <?php endforeach; ?>
                     </div>
-                </div>
-
-                <div class="support-hubs-grid">
-                    
-                    <div class="support-hub-card">
-                        <span class="hub-badge">Flagship Store</span>
-                        <h3 class="hub-title">Banani Experience Center</h3>
-                        <p class="hub-address">House 42, Road 11, Block D, Banani, Dhaka-1213 (Near Kemal Ataturk Avenue)</p>
-                        <div class="hub-hours">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            <span>10:00 AM – 8:30 PM (Open 7 Days)</span>
-                        </div>
-                    </div>
-
-                    <div class="support-hub-card">
-                        <span class="hub-badge">Customer Hub</span>
-                        <h3 class="hub-title">Dhanmondi Tech Lounge</h3>
-                        <p class="hub-address">Level 4, Plaza AR, Road 14/A, Satmasjid Road, Dhanmondi, Dhaka-1209</p>
-                        <div class="hub-hours">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            <span>10:00 AM – 8:00 PM (Closed Tuesdays)</span>
-                        </div>
-                    </div>
-
-                    <div class="support-hub-card">
-                        <span class="hub-badge">Corporate Desk</span>
-                        <h3 class="hub-title">Motijheel Business Center</h3>
-                        <p class="hub-address">Suite 702, City Centre, 90/1 Motijheel C/A, Dhaka-1000</p>
-                        <div class="hub-hours">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            <span>9:30 AM – 6:00 PM (Sun – Thu)</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Section: Instant FAQ & Self-Service Guides -->
-                <div class="support-faq-card">
-                    <div class="settings-card-header" style="margin-bottom: 16px;">
-                        <div class="settings-card-icon icon-blue">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        </div>
-                        <div>
-                            <h3 class="settings-card-title">Instant Help &amp; Common Inquiries</h3>
-                            <p class="settings-card-sub">Quick answers to frequently asked customer questions.</p>
-                        </div>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-q">
-                            <span>How do I check the live dispatch status of my order?</span>
-                        </div>
-                        <p class="faq-a">
-                            You can monitor real-time fulfillment milestones, courier assignment, and estimated delivery dates directly in our <a href="<?= url('/account/track-order') ?>">Live Order Tracker</a> or under <a href="<?= url('/account/orders') ?>">My Orders</a>.
-                        </p>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-q">
-                            <span>Can I cancel or edit my order after placement?</span>
-                        </div>
-                        <p class="faq-a">
-                            Yes! As long as your order is in <em>Pending</em> or <em>Processing</em> state before courier handover, you can cancel it with one click directly from <a href="<?= url('/account/orders') ?>">My Orders</a>, or call our hotline for immediate delivery address updates.
-                        </p>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-q">
-                            <span>What is the return &amp; refund policy for tech products?</span>
-                        </div>
-                        <p class="faq-a">
-                            We offer a 7-day hassle-free return guarantee on delivered hardware with genuine defects, missing accessories, or wrong items. You can submit and track return requests online via <a href="<?= url('/account/returns') ?>">Returns &amp; Refunds</a>.
-                        </p>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-q">
-                            <span>How are payments verified with bKash, Nagad, and Cards?</span>
-                        </div>
-                        <p class="faq-a">
-                            Digital payments processed via our secure ZiniPay gateway are verified instantly and automatically attached to your invoice. If you encounter any payment timeout, our WhatsApp concierge will reconcile your transaction in real-time.
-                        </p>
-                    </div>
-
-                </div>
+                <?php endif; ?>
 
             </main>
         </div>

@@ -254,27 +254,40 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     </div>
                 </div>
 
-                <!-- Active Promotion Details Notice (Customer Transparency) -->
+                <!-- Active Promotion Details Notice (Customer Transparency & Flash Sale Urgency) -->
                 <?php if (!empty($activePromotion)): ?>
-                    <div class="product-promotion-info-card">
-                        <div class="promo-info-top">
-                            <span class="promo-tag-pill">
-                                <?= !empty($activePromotion['is_flash_sale']) ? '⚡ Flash Sale Campaign' : '🏷️ Special Promotion' ?>
-                            </span>
-                            <span class="promo-campaign-title"><?= View::e($activePromotion['name']) ?></span>
+                    <?php $isFlashCampaign = !empty($activePromotion['is_flash_sale']); ?>
+                    <div class="product-promotion-info-card <?= $isFlashCampaign ? 'product-flash-sale-card' : '' ?>" style="<?= $isFlashCampaign ? 'border-left: 4px solid #EF4444; background: linear-gradient(135deg, #FEF2F2 0%, #FFF7ED 100%); border-color: #FECACA;' : '' ?>">
+                        <div class="promo-info-top" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span class="promo-tag-pill" style="<?= $isFlashCampaign ? 'background: linear-gradient(135deg, #EF4444, #F97316); color: #FFFFFF; font-weight: 800; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);' : '' ?>">
+                                    <?= $isFlashCampaign ? '⚡ FLASH SALE' : '🏷️ Special Promotion' ?>
+                                </span>
+                                <span class="promo-campaign-title" style="font-weight: 800; color: #0F172A;"><?= View::e($activePromotion['name']) ?></span>
+                            </div>
+
+                            <?php if ($isFlashCampaign && !empty($activePromotion['end_date'])): ?>
+                                <!-- Live Urgency Countdown Timer Badge -->
+                                <div class="flash-countdown-badge" data-end-time="<?= date('c', strtotime($activePromotion['end_date'])) ?>" style="display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #FCA5A5; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #DC2626; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.1);">
+                                    <span style="font-size: 13px;">⏳</span>
+                                    <span>Ends in:</span>
+                                    <span id="product-flash-timer-display" style="font-family: monospace; font-size: 13px; font-weight: 800; color: #B91C1C;">Calculating...</span>
+                                </div>
+                            <?php endif; ?>
                         </div>
-                        <div class="promo-info-details">
+
+                        <div class="promo-info-details" style="margin-top: 4px;">
                             <span class="promo-benefit-text">
                                 <?php if (($activePromotion['discount_type'] ?? 'percentage') === 'percentage'): ?>
-                                    Discount applied: <strong><?= (float)$activePromotion['discount_value'] ?>% OFF</strong> on this product for this campaign.
+                                    Discount applied: <strong style="<?= $isFlashCampaign ? 'color: #DC2626;' : '' ?>"><?= (float)$activePromotion['discount_value'] ?>% OFF</strong> on this product for this campaign.
                                 <?php else: ?>
-                                    Discount applied: <strong>৳<?= number_format((float)$activePromotion['discount_value'], 0) ?> OFF</strong> on this product for this campaign.
+                                    Discount applied: <strong style="<?= $isFlashCampaign ? 'color: #DC2626;' : '' ?>">৳<?= number_format((float)$activePromotion['discount_value'], 0) ?> OFF</strong> on this product for this campaign.
                                 <?php endif; ?>
                             </span>
                             <?php if (!empty($activePromotion['end_date'])): ?>
                                 <span class="promo-expiry-badge">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                    Valid until <?= date('d M, Y', strtotime($activePromotion['end_date'])) ?>
+                                    Valid until <?= date('d M, Y - h:i A', strtotime($activePromotion['end_date'])) ?>
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -936,7 +949,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                 <span class="qa-toggle-icon">+</span>
                             </summary>
                             <div class="qa-answer">
-                                <p>Yes. All hardware sold at <?= config('app.name', 'Nexora') ?> is 100% brand new, authentic, and backed by the official manufacturer warranty (<?= View::e($product->warranty ?: '1 Year Official') ?>). You can register and verify the serial number directly on the manufacturer's global portal upon receipt.</p>
+                                <p>Yes. All hardware sold at <?= config('app.name', 'ubuyee') ?> is 100% brand new, authentic, and backed by the official manufacturer warranty (<?= View::e($product->warranty ?: '1 Year Official') ?>). You can register and verify the serial number directly on the manufacturer's global portal upon receipt.</p>
                             </div>
                         </details>
 
@@ -2538,13 +2551,42 @@ document.addEventListener('DOMContentLoaded', function() {
             id: <?= json_encode((string) $mainProduct->id) ?>,
             name: <?= json_encode($mainProduct->name) ?>,
             price: <?= (float) $effectivePrice ?>,
-            brand: <?= json_encode($mainProduct->brand_name ?? 'Nexora') ?>,
+            brand: <?= json_encode($mainProduct->brand_name ?? 'ubuyee') ?>,
             category: <?= json_encode($mainProduct->category_name ?? 'Hardware') ?>,
             variant: <?= json_encode(!empty($variants[0]->name) ? $variants[0]->name : '') ?>,
             quantity: 1
         });
     }
 
+    // 5. Flash Sale Urgency Live Countdown Timer
+    var fsTimerBadge = document.querySelector('.flash-countdown-badge');
+    var fsTimerDisplay = document.getElementById('product-flash-timer-display');
+    if (fsTimerBadge && fsTimerDisplay) {
+        var fsEndTimeStr = fsTimerBadge.getAttribute('data-end-time');
+        var fsEndTime = new Date(fsEndTimeStr).getTime();
+
+        function updateFlashTimer() {
+            var now = new Date().getTime();
+            var diff = fsEndTime - now;
+            if (diff <= 0) {
+                fsTimerDisplay.textContent = 'Ended';
+                fsTimerDisplay.style.color = '#64748B';
+                return;
+            }
+            var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            var secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            var str = '';
+            if (days > 0) str += days + 'd ';
+            str += (hours < 10 ? '0' : '') + hours + 'h ' + (mins < 10 ? '0' : '') + mins + 'm ' + (secs < 10 ? '0' : '') + secs + 's';
+            fsTimerDisplay.textContent = str;
+        }
+
+        updateFlashTimer();
+        setInterval(updateFlashTimer, 1000);
+    }
 
 });
 </script>

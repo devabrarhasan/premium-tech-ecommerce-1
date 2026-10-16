@@ -83,14 +83,31 @@ class AdminReviewController extends Controller
         $success = $this->reviewRepo->updateStatus($reviewId, $status);
 
         if ($success) {
-            if ($status === 'approved' && !empty($review['user_id'])) {
-                $this->notifRepo->createNotification(
-                    (int) $review['user_id'],
-                    'system',
-                    'Review Published',
-                    "Your review for '{$review['product_name']}' has been approved and is now live on our store.",
-                    "/product/" . ($review['product_slug'] ?? '')
-                );
+            if ($status === 'approved') {
+                if (!empty($review['user_id'])) {
+                    $this->notifRepo->createNotification(
+                        (int) $review['user_id'],
+                        'system',
+                        'Review Published',
+                        "Your review for '{$review['product_name']}' has been approved and is now live on our store.",
+                        "/product/" . ($review['product_slug'] ?? '')
+                    );
+                }
+
+                // Dispatch Activity Notification to Admin Notifications Center (Review tab)
+                try {
+                    $reviewerName = !empty($review['customer_name']) ? $review['customer_name'] : (!empty($review['user_name']) ? $review['user_name'] : 'Customer');
+                    $productName = (string) ($review['product_name'] ?? 'Product');
+                    $this->notifRepo->createNotification(
+                        null,
+                        'review',
+                        'Review Approved',
+                        "Review approved for {$reviewerName} on '{$productName}'.",
+                        "/admin/reviews?status=approved"
+                    );
+                } catch (\Throwable $e) {
+                    // Non-blocking
+                }
             }
 
             if ($request->isAjax()) {
@@ -137,6 +154,21 @@ class AdminReviewController extends Controller
                     "Your review for '{$review['product_name']}' has been approved and is now live on our store.",
                     "/product/" . ($review['product_slug'] ?? '')
                 );
+            }
+
+            // Dispatch Activity Notification to Admin Notifications Center (Review tab)
+            try {
+                $reviewerName = !empty($review['customer_name']) ? $review['customer_name'] : (!empty($review['user_name']) ? $review['user_name'] : 'Customer');
+                $productName = (string) ($review['product_name'] ?? 'Product');
+                $this->notifRepo->createNotification(
+                    null,
+                    'review',
+                    'Review Approved',
+                    "Review approved for {$reviewerName} on '{$productName}'.",
+                    "/admin/reviews?status=approved"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking
             }
 
             Session::flash('success', "Review #{$reviewId} for '{$review['product_name']}' has been approved.");

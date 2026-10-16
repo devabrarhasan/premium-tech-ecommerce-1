@@ -490,9 +490,13 @@ class ProductService extends BaseService
         $slug = $this->generateUniqueSlug($rawSlug);
 
         $stock = isset($data['stock']) && is_numeric($data['stock']) ? (int) $data['stock'] : 0;
-        $lowStockThreshold = isset($data['low_stock_threshold']) && is_numeric($data['low_stock_threshold'])
+        $defaultThreshold = (int) (function_exists('setting') ? setting('default_stock_threshold', 5) : 5);
+        if ($defaultThreshold <= 0) {
+            $defaultThreshold = 5;
+        }
+        $lowStockThreshold = (isset($data['low_stock_threshold']) && is_numeric($data['low_stock_threshold']) && (int) $data['low_stock_threshold'] > 0)
             ? (int) $data['low_stock_threshold']
-            : 5;
+            : $defaultThreshold;
 
         // Auto-adjust status if published but stock is 0
         if ($stock <= 0 && $status === 'published' && empty($data['allow_backorder'])) {
@@ -714,9 +718,13 @@ class ProductService extends BaseService
         $slug = $this->generateUniqueSlug($rawSlug, $id);
 
         $stock = isset($data['stock']) && is_numeric($data['stock']) ? (int) $data['stock'] : (int) $existing->stock;
-        $lowStockThreshold = isset($data['low_stock_threshold']) && is_numeric($data['low_stock_threshold'])
+        $defaultThreshold = (int) (function_exists('setting') ? setting('default_stock_threshold', 5) : 5);
+        if ($defaultThreshold <= 0) {
+            $defaultThreshold = 5;
+        }
+        $lowStockThreshold = (isset($data['low_stock_threshold']) && is_numeric($data['low_stock_threshold']) && (int) $data['low_stock_threshold'] > 0)
             ? (int) $data['low_stock_threshold']
-            : (int) ($existing->low_stock_threshold ?? 5);
+            : (int) ($existing->low_stock_threshold ?? $defaultThreshold);
 
         if ($stock <= 0 && $status === 'published') {
             $status = 'out_of_stock';

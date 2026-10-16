@@ -28,21 +28,16 @@ class AdminNotificationController extends Controller
     public function index(Request $request): Response
     {
         $page = max(1, (int) $request->query('page', 1));
-        $perPage = 15;
+        $perPage = 30;
 
-        $filters = [
-            'type' => trim((string) $request->query('type', 'all')),
-            'status' => trim((string) $request->query('status', 'all')),
-            'search' => trim((string) $request->query('search', '')),
-        ];
+        $validTabs = ['all', 'marked', 'account', 'order', 'order_status', 'payment', 'review', 'stock', 'promotions'];
+        $activeTab = strtolower(trim((string) $request->query('tab', 'all')));
+        if (!in_array($activeTab, $validTabs, true)) {
+            $activeTab = 'all';
+        }
 
-        $data = $this->notifRepo->getNotificationsForAdmin($filters, $page, $perPage);
+        $data = $this->notifRepo->getNotificationsForAdmin($activeTab, $page, $perPage);
         $stats = $this->notifRepo->getStatsForAdmin();
-
-        // Retrieve customer users list for compose notification modal
-        $db = Database::getConnection();
-        $usersStmt = $db->query("SELECT id, name, email FROM users ORDER BY name ASC LIMIT 200");
-        $customers = $usersStmt->fetchAll(PDO::FETCH_ASSOC);
 
         return $this->view('admin/notifications/index', [
             'pageTitle' => 'Notifications Center — ' . config('app.name', 'TechStore') . ' Admin',
@@ -52,51 +47,77 @@ class AdminNotificationController extends Controller
             'totalPages' => $data['last_page'],
             'perPage' => $data['per_page'],
             'stats' => $stats,
-            'filters' => $filters,
-            'customers' => $customers,
+            'activeTab' => $activeTab,
         ], 'layouts/admin');
     }
 
     /**
-     * Mark a single notification as read.
+     * Mark a single notification as read (moves it to Marked tab).
      */
     public function markAsRead(Request $request, int|string|null $id = null): Response
     {
         $notifId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('id', 0)));
         $success = $this->notifRepo->markAsReadAdmin($notifId);
+        $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
 
         if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
             return Response::json([
                 'success' => $success,
-                'message' => $success ? "Notification #{$notifId} marked as read." : "Failed to update notification."
+                'message' => $success ? "Notification marked as read." : "Failed to update notification.",
+                'stats' => $stats
             ]);
         }
 
         if ($success) {
-            Session::flash('success', "Notification #{$notifId} marked as read.");
+            Session::flash('success', "Notification marked as read.");
         } else {
-            Session::flash('error', "Failed to update notification #{$notifId}.");
+            Session::flash('error', "Failed to update notification.");
         }
 
-        return $this->redirect('/admin/notifications');
+        return $this->redirect('/admin/notifications?tab=' . urlencode($tab));
     }
 
     /**
-     * Mark all notifications as read.
+     * Mark all notifications in a specific tab as read.
+     */
+    public function markTabAsRead(Request $request): Response
+    {
+        $tab = strtolower(trim((string) ($request->input('tab', $request->query('tab', 'all')))));
+        $success = $this->notifRepo->markTabAsReadAdmin($tab);
+
+        if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
+            return Response::json([
+                'success' => $success,
+                'message' => $success ? "All notifications in this tab have been marked as read." : "Failed to update notifications.",
+                'stats' => $stats
+            ]);
+        }
+
+        Session::flash('success', "All notifications in this tab have been marked as read.");
+        return $this->redirect('/admin/notifications?tab=' . urlencode($tab));
+    }
+
+    /**
+     * Mark all notifications across all tabs as read.
      */
     public function markAllAsRead(Request $request): Response
     {
         $success = $this->notifRepo->markAllAsReadAdmin();
+        $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
 
         if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
             return Response::json([
                 'success' => $success,
-                'message' => $success ? "All unread notifications marked as read." : "Failed to update notifications."
+                'message' => $success ? "All notifications have been marked as read." : "Failed to update notifications.",
+                'stats' => $stats
             ]);
         }
 
-        Session::flash('success', "All unread notifications have been marked as read.");
-        return $this->redirect('/admin/notifications');
+        Session::flash('success', "All notifications have been marked as read.");
+        return $this->redirect('/admin/notifications?tab=' . urlencode($tab));
     }
 
     /**

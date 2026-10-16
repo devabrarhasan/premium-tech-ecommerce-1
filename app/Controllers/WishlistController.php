@@ -25,7 +25,7 @@ class WishlistController extends Controller
 
     private function getUserId(): ?int
     {
-        $userId = Session::get('user_id');
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
         return $userId ? (int) $userId : null;
     }
 
@@ -54,6 +54,12 @@ class WishlistController extends Controller
     {
         $userId = $this->getUserId();
         $sessionId = $this->getSessionId();
+
+        // If customer is authenticated in User Panel, render customer account wishlist view
+        if ($userId !== null && $userId > 0) {
+            $accountCtrl = new AccountController();
+            return $accountCtrl->wishlist($request);
+        }
 
         $items = $this->wishlistRepository->getWishlistItems($userId, $sessionId);
         $count = count($items);

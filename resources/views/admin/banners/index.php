@@ -4,14 +4,12 @@
  * Ultra-Premium, Minimal & Professional Architecture
  * 
  * Rules:
- * - 1st Banner: Max 5 slides, upload/edit image, all slides link directly to /products
- * - 2nd Banner: Single banner, upload/edit image, links to /products
- * - 3rd Banner: Single banner, upload/edit image, links directly to /contact (Support)
+ * - Homepage Hero Slider: Maximum 3 banners allowed
+ * - Full-width single layout on storefront
+ * - All slides link directly to /products
  * 
  * @var array $heroSlides
- * @var array|null $secondBanner
- * @var array|null $thirdBanner
- * @var array $topBanners
+ * @var int $slideCount
  * @var array $stats
  * @var string $pageTitle
  */
@@ -30,11 +28,11 @@ $slideCount = count($heroSlides);
     <div class="banner-page-header">
         <div class="header-left">
             <div class="header-title-row">
-                <h1 class="page-title">Banner Management</h1>
-                <span class="badge-showcase">Homepage Showcase</span>
+                <h1 class="page-title">Hero BG Images</h1>
+                <span class="badge-showcase">Full Width Hero Background</span>
             </div>
             <p class="header-subtitle">
-                Configure homepage visual showcase and promotional banners. Upload clean banner artwork without embedded buttons or text overlays.
+                Configure full-width storefront hero background images. Upload high-resolution background artwork (e.g. 1920 &times; 700 px or larger) that spans across the entire PC screen width.
             </p>
         </div>
 
@@ -44,15 +42,15 @@ $slideCount = count($heroSlides);
                 <span>View Storefront</span>
             </a>
             
-            <?php if ($slideCount < 5): ?>
+            <?php if ($slideCount < 3): ?>
                 <button type="button" onclick="openUploadModal(1, 0)" class="btn-create-banner">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Create Banner</span>
+                    <span>Upload Hero BG Image</span>
                 </button>
             <?php else: ?>
-                <button type="button" disabled class="btn-create-banner btn-disabled" data-tooltip="Maximum 5 hero slides reached">
+                <button type="button" disabled class="btn-create-banner btn-disabled" data-tooltip="Maximum 3 hero background images reached. Delete or edit an existing image to upload a new one.">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Create Banner (Max 5/5)</span>
+                    <span>Upload Hero BG (Max 3/3 Reached)</span>
                 </button>
             <?php endif; ?>
         </div>
@@ -73,42 +71,39 @@ $slideCount = count($heroSlides);
         </div>
     <?php endif; ?>
 
-    <!-- 2. Main Grid Layout -->
-    <div class="banner-layout-grid">
+    <!-- 2. Main Layout (Homepage Hero Banner Slider - Max 3 Banners) -->
+    <div class="banner-layout-single">
         
-        <!-- ========================================================= -->
-        <!-- 🌟 1ST BANNER: HOMEPAGE BIG BANNER (HERO SLIDER - MAX 5)   -->
-        <!-- ========================================================= -->
-        <div class="banner-card hero-card">
+        <div class="banner-card hero-card full-width-hero">
             
             <!-- Card Header -->
             <div class="card-header">
                 <div class="card-header-main">
-                    <span class="slot-pill">SLOT 01</span>
+                    <span class="slot-pill">HERO BG</span>
                     <div>
-                        <h2 class="card-title">Homepage Hero Slider</h2>
+                        <h2 class="card-title">Storefront Hero Background Images</h2>
                         <div class="card-specs">
-                            <span>Max 5 slides</span>
+                            <span>Max 3 background images</span>
                             <span class="spec-dot">&bull;</span>
-                            <span>Specs: <strong>1920 &times; 960 px</strong> (2:1 ratio)</span>
+                            <span>Specs: <strong>1920 &times; 700 px+</strong> (Full Width Cover)</span>
                             <span class="spec-dot">&bull;</span>
                             <span class="destination-tag">
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                <span>Links to <strong>/products</strong></span>
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span>Spans <strong>100% Screen Width</strong></span>
                             </span>
                         </div>
                     </div>
                 </div>
 
                 <div class="card-header-actions">
-                    <span class="slide-count-badge <?= $slideCount >= 5 ? 'count-full' : '' ?>">
-                        <?= $slideCount ?> of 5 Active
+                    <span class="slide-count-badge <?= $slideCount >= 3 ? 'count-full' : '' ?>">
+                        <?= $slideCount ?> of 3 Active
                     </span>
 
-                    <?php if ($slideCount < 5): ?>
+                    <?php if ($slideCount < 3): ?>
                         <button type="button" onclick="openUploadModal(1, 0)" class="btn-add-slide-mini">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Add Slide</span>
+                            <span>Add BG Image</span>
                         </button>
                     <?php endif; ?>
                 </div>
@@ -121,11 +116,11 @@ $slideCount = count($heroSlides);
                         <div class="empty-icon-wrap">
                             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                         </div>
-                        <h4 class="empty-title">No hero slides active</h4>
-                        <p class="empty-desc">Upload up to 5 visual showcase slides for the homepage hero carousel.</p>
+                        <h4 class="empty-title">No hero background images active</h4>
+                        <p class="empty-desc">Upload up to 3 full-width background images that span across your PC screen width.</p>
                         <button type="button" onclick="openUploadModal(1, 0)" class="btn-create-banner" style="margin-top: 12px;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Upload First Slide</span>
+                            <span>Upload First Hero BG Image</span>
                         </button>
                     </div>
                 <?php else: ?>
@@ -133,6 +128,9 @@ $slideCount = count($heroSlides);
                         <?php foreach ($heroSlides as $idx => $slide): 
                             $sId = (int) $slide['id'];
                             $sImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80';
+                            $sTitle = !empty($slide['title']) ? $slide['title'] : ('Hero Slide #' . ($idx + 1));
+                            $sLink = !empty($slide['cta_link']) ? $slide['cta_link'] : '/products';
+                            $isActive = ($slide['status'] ?? 'active') === 'active';
                         ?>
                             <div class="slide-row-item">
                                 <!-- Order & Thumbnail -->
@@ -142,17 +140,21 @@ $slideCount = count($heroSlides);
                                     </span>
 
                                     <div class="slide-thumbnail-box">
-                                        <img src="<?= View::e(asset($sImg)) ?>" alt="Slide <?= $idx + 1 ?>" loading="lazy">
+                                        <img src="<?= View::e(asset($sImg)) ?>" alt="Banner <?= $idx + 1 ?>" loading="lazy">
                                     </div>
 
                                     <div class="slide-meta">
                                         <div class="slide-label">
-                                            <span>Slide <?= sprintf('%02d', $idx + 1) ?></span>
-                                            <span class="status-live-dot" data-tooltip="Active on Storefront"></span>
+                                            <span><?= View::e($sTitle) ?></span>
+                                            <?php if ($isActive): ?>
+                                                <span class="status-live-dot" data-tooltip="Live on Homepage"></span>
+                                            <?php else: ?>
+                                                <span class="status-inactive-badge">Inactive</span>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="slide-destination">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                            <span>Redirects to <code>/products</code></span>
+                                            <span>Destination: <code><?= View::e($sLink) ?></code></span>
                                         </div>
                                     </div>
                                 </div>
@@ -162,16 +164,20 @@ $slideCount = count($heroSlides);
                                     <button type="button" 
                                             onclick='openUploadModal(1, <?= $sId ?>, <?= json_encode($slide) ?>, <?= $idx + 1 ?>)'
                                             class="btn-slide-replace"
-                                            data-tooltip="Replace Image">
+                                            data-tooltip="Replace Banner Image">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                                         <span>Replace</span>
                                     </button>
 
-                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" onsubmit="return confirm('Are you sure you want to delete this hero slide?');" class="delete-slide-form">
+                                    <a href="/admin/banners/<?= $sId ?>/edit" class="btn-slide-edit" data-tooltip="Full Edit">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                    </a>
+
+                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" onsubmit="return confirm('Are you sure you want to delete this hero banner?');" class="delete-slide-form">
                                         <?= csrf_field() ?>
                                         <button type="submit" 
                                                 class="btn-slide-delete"
-                                                data-tooltip="Delete Slide">
+                                                data-tooltip="Delete Banner">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                         </button>
                                     </form>
@@ -180,109 +186,18 @@ $slideCount = count($heroSlides);
                         <?php endforeach; ?>
                     </div>
 
-                    <?php if ($slideCount < 5): ?>
+                    <?php if ($slideCount < 3): ?>
                         <div onclick="openUploadModal(1, 0)" class="add-slide-dropzone">
                             <div class="dropzone-icon">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             </div>
                             <span class="dropzone-text">
-                                Add Slide <?= sprintf('%02d', $slideCount + 1) ?> of 05 &mdash; Click to upload banner image
+                                Add Banner Slide <?= sprintf('%02d', $slideCount + 1) ?> of 03 &mdash; Click to upload banner image
                             </span>
                         </div>
                     <?php endif; ?>
 
                 <?php endif; ?>
-            </div>
-
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- RIGHT COLUMN: 2ND & 3RD PROMOTIONAL BANNERS               -->
-        <!-- ========================================================= -->
-        <div class="promotional-column">
-            
-            <!-- ⚡ 2ND BANNER: TOP RIGHT BANNER -->
-            <div class="banner-card side-card">
-                <div class="card-header">
-                    <div class="card-header-main">
-                        <span class="slot-pill">SLOT 02</span>
-                        <div>
-                            <h2 class="card-title">Top Right Banner</h2>
-                            <div class="card-specs">
-                                <span>Specs: <strong>600 &times; 550 px</strong> (Square)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Preview Frame -->
-                <div class="side-preview-frame">
-                    <?php 
-                    $secImg = !empty($secondBanner['desktop_image']) 
-                        ? $secondBanner['desktop_image'] 
-                        : 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80';
-                    ?>
-                    <img src="<?= View::e(asset($secImg)) ?>" alt="Top Right Banner" loading="lazy">
-                    <div class="frame-overlay-badge">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>Links to /products</span>
-                    </div>
-                </div>
-
-                <!-- Footer Action -->
-                <div class="side-card-footer">
-                    <div class="target-link-hint">
-                        Target: <code>/products</code>
-                    </div>
-                    <button type="button" 
-                            onclick='openUploadModal(2, <?= (int)($secondBanner['id'] ?? 0) ?>, <?= json_encode($secondBanner) ?>)'
-                            class="btn-side-replace">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        <span>Change Banner</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 🎯 3RD BANNER: SUPPORT / HELP DESK BANNER (LINKS TO /contact) -->
-            <div class="banner-card side-card">
-                <div class="card-header">
-                    <div class="card-header-main">
-                        <span class="slot-pill">SLOT 03</span>
-                        <div>
-                            <h2 class="card-title">Support Desk Banner</h2>
-                            <div class="card-specs">
-                                <span>Specs: <strong>600 &times; 550 px</strong> (Square)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Preview Frame -->
-                <div class="side-preview-frame">
-                    <?php 
-                    $thirdImg = !empty($thirdBanner['desktop_image']) 
-                        ? $thirdBanner['desktop_image'] 
-                        : 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80';
-                    ?>
-                    <img src="<?= View::e(asset($thirdImg)) ?>" alt="Support Desk Banner" loading="lazy">
-                    <div class="frame-overlay-badge badge-support">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>Links to /contact</span>
-                    </div>
-                </div>
-
-                <!-- Footer Action -->
-                <div class="side-card-footer">
-                    <div class="target-link-hint hint-support">
-                        Target: <code>/contact</code> (Support)
-                    </div>
-                    <button type="button" 
-                            onclick='openUploadModal(3, <?= (int)($thirdBanner['id'] ?? 0) ?>, <?= json_encode($thirdBanner) ?>)'
-                            class="btn-side-replace">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                        <span>Change Banner</span>
-                    </button>
-                </div>
             </div>
 
         </div>
@@ -302,8 +217,8 @@ $slideCount = count($heroSlides);
             <div class="modal-header-title-group">
                 <span id="uploadModalBadge" class="modal-slot-pill">SLOT 01</span>
                 <div>
-                    <h3 id="uploadModalTitleText" class="modal-title">Upload Banner</h3>
-                    <p id="uploadDimText" class="modal-specs-subtitle">Recommended: 1920 &times; 960 px</p>
+                    <h3 id="uploadModalTitleText" class="modal-title">Upload Hero BG Image</h3>
+                    <p id="uploadDimText" class="modal-specs-subtitle">Recommended: 1920 &times; 700 px (Full Width Cover)</p>
                 </div>
             </div>
             <button type="button" onclick="closeUploadModal()" class="modal-close-btn" data-tooltip="Close dialog">
@@ -325,14 +240,14 @@ $slideCount = count($heroSlides);
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </div>
                 <div class="callout-text">
-                    <span id="uploadDestinationText">When customers click this banner, they will be navigated to the products catalog.</span>
+                    <span id="uploadDestinationText">Hero background image automatically covers 100% of the PC screen width behind the hero content.</span>
                 </div>
             </div>
 
             <!-- Upload File Input -->
             <div class="form-group">
                 <label class="form-label">
-                    <span>Upload Image File</span>
+                    <span>Upload Full-Width Background Image</span>
                     <span class="required-star">*</span>
                 </label>
                 <div class="file-upload-wrapper">
@@ -514,16 +429,17 @@ $slideCount = count($heroSlides);
 }
 
 /* 2. Main Grid Layout */
+.banner-layout-single {
+    width: 100%;
+}
+.full-width-hero {
+    width: 100%;
+}
 .banner-layout-grid {
     display: grid;
-    grid-template-columns: 2.75fr 1.25fr;
+    grid-template-columns: 1fr;
     gap: 24px;
     align-items: start;
-}
-@media (max-width: 1080px) {
-    .banner-layout-grid {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* Card Shell */
@@ -837,95 +753,6 @@ $slideCount = count($heroSlides);
     color: #2563EB;
 }
 
-/* Right Column (Promotions) */
-.promotional-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-.side-card {
-    background: #FFFFFF;
-}
-.side-preview-frame {
-    position: relative;
-    height: 170px;
-    background: #0B0E14;
-    overflow: hidden;
-    margin: 14px 16px 0 16px;
-    border-radius: 10px;
-    border: 1px solid #E2E8F0;
-}
-.side-preview-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-.frame-overlay-badge {
-    position: absolute;
-    bottom: 8px;
-    left: 8px;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    color: #F8FAFC;
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-}
-.frame-overlay-badge.badge-support {
-    background: rgba(26, 46, 5, 0.85);
-    color: #DCFCE7;
-    border-color: rgba(134, 239, 172, 0.25);
-}
-.side-card-footer {
-    padding: 12px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-.target-link-hint {
-    font-size: 11.5px;
-    color: #64748B;
-}
-.target-link-hint code {
-    font-family: ui-monospace, monospace;
-    color: #0F172A;
-    background: #F1F5F9;
-    padding: 1px 4px;
-    border-radius: 4px;
-    font-size: 11px;
-}
-.target-link-hint.hint-support code {
-    color: #047857;
-    background: #ECFDF5;
-}
-.btn-side-replace {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    color: #334155;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    transition: all 0.15s ease;
-}
-.btn-side-replace:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
-    color: #0F172A;
-}
 
 /* ==========================================================================
    3. Ultra-Clean Upload Modal
@@ -1169,60 +996,33 @@ $slideCount = count($heroSlides);
 </style>
 
 <script>
-const slotConfigs = {
-    1: {
-        badge: 'SLOT 01',
-        title: 'Upload Hero Slide',
-        specs: 'Recommended: 1920 &times; 960 px or 1600 &times; 800 px (2:1 aspect ratio)',
-        destText: 'Visitors clicking this slide will be navigated directly to the Store Catalog: <strong>/products</strong>',
-        isSupport: false
-    },
-    2: {
-        badge: 'SLOT 02',
-        title: 'Upload Top Right Banner',
-        specs: 'Recommended: 600 &times; 550 px or 600 &times; 600 px (Square / 1:1)',
-        destText: 'Visitors clicking this banner will be navigated directly to the Store Catalog: <strong>/products</strong>',
-        isSupport: false
-    },
-    3: {
-        badge: 'SLOT 03',
-        title: 'Upload Support Desk Banner',
-        specs: 'Recommended: 600 &times; 550 px or 600 &times; 600 px (Square / 1:1)',
-        destText: 'Visitors clicking this banner will be navigated directly to Customer Support: <strong>/contact</strong>',
-        isSupport: true
-    }
+const heroBannerConfig = {
+    badge: 'HERO BG',
+    title: 'Upload Hero BG Image',
+    specs: 'Recommended: 1920 &times; 700 px (Full Width Cover)',
+    destText: 'This full-width background image spans 100% of the PC screen width behind the hero content.'
 };
 
 function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = null) {
-    const s = parseInt(slot, 10) || 1;
-    const cfg = slotConfigs[s] || slotConfigs[1];
+    const s = 1;
     const bId = parseInt(bannerId, 10) || 0;
     const data = existingData || {};
 
-    document.getElementById('uploadInputSlot').value = s;
+    document.getElementById('uploadInputSlot').value = 1;
     document.getElementById('uploadInputBannerId').value = bId;
-    document.getElementById('uploadInputTitle').value = (data && data.title) ? data.title : (s === 1 ? `Banner Slide #${slideNum || 1}` : (s === 2 ? 'Top Right Banner' : 'Support & Contact'));
+    document.getElementById('uploadInputTitle').value = (data && data.title) ? data.title : `Hero BG Image #${slideNum || 1}`;
 
     const badgeEl = document.getElementById('uploadModalBadge');
-    badgeEl.textContent = cfg.badge;
+    badgeEl.textContent = slideNum ? `BG 0${slideNum}` : 'HERO BG';
 
-    let titleText = cfg.title;
-    if (s === 1) {
-        titleText = bId > 0 ? `Change Hero Slide ${slideNum ? '#' + slideNum : ''}` : 'Upload New Hero Slide';
-    } else {
-        titleText = bId > 0 ? `Change ${cfg.badge} Image` : `Upload ${cfg.badge}`;
-    }
+    let titleText = bId > 0 ? `Change Hero BG Image ${slideNum ? '#' + slideNum : ''}` : 'Upload Hero BG Image';
     document.getElementById('uploadModalTitleText').textContent = titleText;
-    document.getElementById('uploadDimText').innerHTML = cfg.specs;
+    document.getElementById('uploadDimText').innerHTML = heroBannerConfig.specs;
 
     // Destination Notice
     const destBox = document.getElementById('uploadDestinationAlert');
-    if (cfg.isSupport) {
-        destBox.classList.add('callout-support');
-    } else {
-        destBox.classList.remove('callout-support');
-    }
-    document.getElementById('uploadDestinationText').innerHTML = cfg.destText;
+    destBox.classList.remove('callout-support');
+    document.getElementById('uploadDestinationText').innerHTML = heroBannerConfig.destText;
 
     // Reset file input
     const fileInput = document.getElementById('desktopImageFileInput');

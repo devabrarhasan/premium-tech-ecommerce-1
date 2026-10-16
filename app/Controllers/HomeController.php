@@ -14,6 +14,7 @@ use App\Repositories\HomepageSectionRepository;
 use App\Repositories\NewsletterRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ReviewRepository;
+use App\Services\Mail\MailService;
 
 class HomeController extends Controller
 {
@@ -24,6 +25,7 @@ class HomeController extends Controller
     private NewsletterRepository $newsletterRepository;
     private HomepageSectionRepository $sectionRepository;
     private BannerRepository $bannerRepository;
+    private MailService $mailService;
 
     public function __construct(
         ?CategoryRepository $categoryRepository = null,
@@ -32,7 +34,8 @@ class HomeController extends Controller
         ?ReviewRepository $reviewRepository = null,
         ?NewsletterRepository $newsletterRepository = null,
         ?HomepageSectionRepository $sectionRepository = null,
-        ?BannerRepository $bannerRepository = null
+        ?BannerRepository $bannerRepository = null,
+        ?MailService $mailService = null
     ) {
         $this->categoryRepository = $categoryRepository ?? new CategoryRepository();
         $this->productRepository = $productRepository ?? new ProductRepository();
@@ -41,6 +44,7 @@ class HomeController extends Controller
         $this->newsletterRepository = $newsletterRepository ?? new NewsletterRepository();
         $this->sectionRepository = $sectionRepository ?? new HomepageSectionRepository();
         $this->bannerRepository = $bannerRepository ?? new BannerRepository();
+        $this->mailService = $mailService ?? new MailService();
     }
 
     /**
@@ -115,6 +119,40 @@ class HomeController extends Controller
             $heroProduct = $featuredProducts[0];
         }
 
+        // 7. Attach Active Promotional Pricing & Flash Sale Badges to Homepage Products
+        $promoRepo = new \App\Repositories\PromotionRepository();
+        $allHomeProducts = array_merge($featuredProducts, $bestSellers);
+        if (!empty($allHomeProducts)) {
+            $pIds = array_unique(array_map(fn($p) => (int) $p->id, $allHomeProducts));
+            $promoMap = $promoRepo->getActivePromotionMapForProducts($pIds);
+            if (!empty($promoMap)) {
+                foreach ($allHomeProducts as $p) {
+                    $pid = (int) $p->id;
+                    if (isset($promoMap[$pid])) {
+                        $pPromo = $promoMap[$pid];
+                        $regP = (float) $p->price;
+                        $calcPromo = $promoRepo->calculatePromotionalPrice($regP, $pPromo);
+                        $p->promo_price = $calcPromo;
+                        $p->is_flash_sale = !empty($pPromo['is_flash_sale']);
+                        $p->promotion_name = $pPromo['promotion_name'];
+                    }
+                }
+            }
+        }
+
+        // 8. Retrieve Active Flash Sale Campaign with Products for Homepage Showcase
+        $activeFlashSale = null;
+        $activePromosWithProducts = $promoRepo->getActivePromotionsWithProducts(6);
+        foreach ($activePromosWithProducts as $promoCandidate) {
+            if (!empty($promoCandidate['is_flash_sale']) && !empty($promoCandidate['products'])) {
+                $activeFlashSale = $promoCandidate;
+                break;
+            }
+        }
+
+        // 9. Retrieve All Active Flash Sales, Promotions & Coupons for Running Marquee Ticker
+        $marqueeOffers = $promoRepo->getActiveOffersForTicker();
+
         return $this->view('customer/home', [
             'pageTitle' => config('app.name', 'TechStore') . ' - High Performance Tech Hardware & Audio',
             'metaDescription' => 'Engineered for extreme performance. Official Apple, ASUS ROG, Sony, and Razer flagship hardware with authentic warranty and same-day delivery in Bangladesh.',
@@ -131,6 +169,8 @@ class HomeController extends Controller
             'heroProduct' => $heroProduct,
             'sections' => $activeSections,
             'banners' => $this->bannerRepository->getActiveBanners(),
+            'activeFlashSale' => $activeFlashSale,
+            'marqueeOffers' => $marqueeOffers,
         ], 'layouts/main');
     }
 
@@ -155,6 +195,14 @@ class HomeController extends Controller
         }
 
         $result = $this->newsletterRepository->subscribe($email);
+
+        if (!empty($result['is_new'])) {
+            try {
+                $this->mailService->sendVipWelcome($email);
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+        }
 
         if ($request->isJson() || $request->header('Accept') === 'application/json') {
             return $this->json($result);

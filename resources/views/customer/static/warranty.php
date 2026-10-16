@@ -6,7 +6,7 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'Nexora');
+$storeName = config('app.name', 'ubuyee');
 ?>
 
 <style>

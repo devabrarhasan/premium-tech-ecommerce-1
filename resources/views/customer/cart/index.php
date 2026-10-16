@@ -340,15 +340,43 @@
                         </div>
                     </div>
 
+                    <?php
+                        $minOrderThreshold = (float) (function_exists('setting') ? setting('min_order_amount', 0) : 0);
+                        $currencySign = function_exists('setting') ? setting('currency_symbol', '৳') : '৳';
+                        $isBelowMinOrder = ($minOrderThreshold > 0 && $subtotal < $minOrderThreshold);
+                        $amountNeeded = max(0.00, $minOrderThreshold - $subtotal);
+                    ?>
+
+                    <?php if ($isBelowMinOrder): ?>
+                        <div class="cart-min-order-warning" id="cart-min-order-warning" style="background:#FFFBEB;border:1px solid #FCD34D;color:#92400E;padding:12px 14px;border-radius:8px;font-size:12.5px;margin-bottom:14px;line-height:1.45;display:flex;align-items:flex-start;gap:8px;">
+                            <span style="font-size:16px;line-height:1;">⚠️</span>
+                            <div>
+                                <strong>Minimum Order Requirement:</strong><br>
+                                Orders must reach at least <strong><?= \App\Core\View::e($currencySign) . number_format($minOrderThreshold, 2) ?></strong> to checkout.
+                                Please add <strong><?= \App\Core\View::e($currencySign) . number_format($amountNeeded, 2) ?></strong> more to your cart.
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Primary Checkout Call to Action -->
                     <div class="summary-actions">
-                        <a href="/checkout" class="btn btn-primary btn-lg btn-proceed-checkout" id="btn-proceed-checkout">
-                            <span>Proceed to Checkout</span>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="5" y1="12" x2="19" y2="12"/>
-                                <polyline points="12 5 19 12 12 19"/>
-                            </svg>
-                        </a>
+                        <?php if ($isBelowMinOrder): ?>
+                            <button type="button" class="btn btn-primary btn-lg btn-proceed-checkout" id="btn-proceed-checkout" style="opacity:0.65;cursor:not-allowed;" title="Minimum order amount not reached" onclick="alert('Minimum order requirement is <?= \App\Core\View::e($currencySign) . number_format($minOrderThreshold, 2) ?>. Please add <?= \App\Core\View::e($currencySign) . number_format($amountNeeded, 2) ?> more to continue.');">
+                                <span>Proceed to Checkout</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                    <polyline points="12 5 19 12 12 19"/>
+                                </svg>
+                            </button>
+                        <?php else: ?>
+                            <a href="/checkout" class="btn btn-primary btn-lg btn-proceed-checkout" id="btn-proceed-checkout">
+                                <span>Proceed to Checkout</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                    <polyline points="12 5 19 12 12 19"/>
+                                </svg>
+                            </a>
+                        <?php endif; ?>
 
                         <a href="/shop" class="btn btn-ghost btn-sm btn-continue-shopping" style="color: var(--text-muted); justify-content: center; width: 100%; margin-top: 12px;">
                             ← Continue Shopping

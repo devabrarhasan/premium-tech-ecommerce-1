@@ -364,9 +364,8 @@ $requiredNavItems = [
     '/recently-viewed' => 'Recently Viewed',
     '/account/reviews' => 'Reviews',
     '/account/addresses' => 'Addresses',
-    '/account/profile' => 'Profile',
-    '/account/security' => 'Security',
     '/account/notifications' => 'Notifications',
+    '/account/settings' => 'Account Settings',
 ];
 
 foreach ($requiredNavItems as $href => $label) {

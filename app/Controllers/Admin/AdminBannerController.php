@@ -33,80 +33,54 @@ class AdminBannerController extends Controller
         $banners = $this->bannerRepo->getAllWithFilters($filters);
         $stats = $this->bannerRepo->getStats();
 
-        // 1st Banner: Homepage Big Banner (Slider - Maximum 5 Slides)
-        $heroSlides = $this->bannerRepo->getBannersByPosition('homepage_hero', 5);
+        // Homepage Hero Banner Slider (Maximum 3 Banners)
+        $heroSlides = $this->bannerRepo->getBannersByPosition('homepage_hero', 3);
         if (empty($heroSlides)) {
             $all = $this->bannerRepo->getAllWithFilters(['status' => 'all']);
             foreach ($all as $b) {
-                if (($b['position'] ?? '') === 'homepage' && (int) ($b['sort_order'] ?? 0) === 1) {
+                if (($b['position'] ?? '') === 'homepage' || ($b['position'] ?? '') === 'homepage_hero') {
                     $heroSlides[] = $b;
-                    break;
-                }
-            }
-        }
-
-        // 2nd Banner: Top Right Banner (Single Banner)
-        $secondBanners = $this->bannerRepo->getBannersByPosition('homepage_top_right_1', 1);
-        $secondBanner = $secondBanners[0] ?? null;
-        if (!$secondBanner) {
-            $all = $this->bannerRepo->getAllWithFilters(['status' => 'all']);
-            foreach ($all as $b) {
-                if (($b['position'] ?? '') === 'homepage' && (int) ($b['sort_order'] ?? 0) === 2) {
-                    $secondBanner = $b;
-                    break;
-                }
-            }
-        }
-
-        // 3rd Banner: 2nd Top Right Banner (Single Banner)
-        $thirdBanners = $this->bannerRepo->getBannersByPosition('homepage_top_right_2', 1);
-        $thirdBanner = $thirdBanners[0] ?? null;
-        if (!$thirdBanner) {
-            $all = $this->bannerRepo->getAllWithFilters(['status' => 'all']);
-            foreach ($all as $b) {
-                if (($b['position'] ?? '') === 'homepage' && (int) ($b['sort_order'] ?? 0) === 3) {
-                    $thirdBanner = $b;
-                    break;
+                    if (count($heroSlides) >= 3) {
+                        break;
+                    }
                 }
             }
         }
 
         return $this->view('admin/banners/index', [
-            'pageTitle' => 'Banner Management - ' . config('app.name', 'TechStore') . ' Admin',
+            'pageTitle' => 'Hero BG Image Management - ' . config('app.name', 'TechStore') . ' Admin',
             'banners' => $banners,
             'stats' => $stats,
             'filters' => $filters,
             'heroSlides' => $heroSlides,
-            'secondBanner' => $secondBanner,
-            'thirdBanner' => $thirdBanner,
-            'topBanners' => [
-                'first' => $heroSlides[0] ?? null,
-                'second' => $secondBanner,
-                'third' => $thirdBanner,
-            ],
+            'slideCount' => count($heroSlides),
+            'maxBanners' => 3,
         ], 'layouts/admin');
     }
 
     /**
-     * Show form for creating a new banner.
+     * Show form for creating a new banner / hero bg image.
      */
     public function create(Request $request): Response
     {
-        $targetSlot = (int) ($request->query('slot') ?? 0);
-        $defaultData = null;
-        if ($targetSlot >= 1 && $targetSlot <= 3) {
-            $defaultData = [
-                'sort_order' => $targetSlot,
-                'position' => $targetSlot === 1 ? 'homepage_hero' : ($targetSlot === 2 ? 'homepage_top_right_1' : 'homepage_top_right_2'),
-                'status' => 'active',
-            ];
+        $existingBanners = $this->bannerRepo->getBannersByPosition('homepage_hero', 10);
+        if (count($existingBanners) >= 3) {
+            Session::flash('error', 'Maximum 3 background images allowed for the hero section. Please edit or delete an existing image.');
+            return $this->redirect('/admin/banners');
         }
 
+        $defaultData = [
+            'sort_order' => count($existingBanners) + 1,
+            'position' => 'homepage_hero',
+            'status' => 'active',
+        ];
+
         return $this->view('admin/banners/form', [
-            'pageTitle' => 'Create Banner - ' . config('app.name', 'TechStore') . ' Admin',
+            'pageTitle' => 'Upload Hero BG Image - ' . config('app.name', 'TechStore') . ' Admin',
             'banner' => $defaultData,
             'isEdit' => false,
-            'targetSlot' => $targetSlot,
+            'targetSlot' => 1,
+            'slideOrder' => count($existingBanners) + 1,
         ], 'layouts/admin');
     }
 
@@ -115,6 +89,16 @@ class AdminBannerController extends Controller
      */
     public function store(Request $request): Response
     {
+        $existingBanners = $this->bannerRepo->getBannersByPosition('homepage_hero', 10);
+        if (count($existingBanners) >= 3) {
+            $limitMsg = 'Maximum 3 background images allowed for the hero section. You cannot add more than 3 background images.';
+            if ($this->wantsJson($request)) {
+                return $this->json(['success' => false, 'error' => $limitMsg], 422);
+            }
+            Session::flash('error', $limitMsg);
+            return $this->redirect('/admin/banners');
+        }
+
         $data = $request->all();
 
         // Handle desktop image
@@ -127,7 +111,7 @@ class AdminBannerController extends Controller
         }
 
         if (empty($desktopImage)) {
-            Session::flash('error', 'Desktop banner image is required (URL or file upload).');
+            Session::flash('error', 'Desktop background image is required (URL or file upload).');
             return $this->redirect('/admin/banners/create');
         }
 
@@ -148,27 +132,16 @@ class AdminBannerController extends Controller
             return $this->redirect('/admin/banners/create');
         }
 
-        $sortOrder = isset($data['sort_order']) ? (int) $data['sort_order'] : 0;
-        $position = trim((string) ($data['position'] ?? 'homepage')) ?: 'homepage';
-
-        if (!empty($data['homepage_slot'])) {
-            $slot = (int) $data['homepage_slot'];
-            if ($slot === 1) {
-                $position = 'homepage_hero';
-            } elseif ($slot === 2) {
-                $position = 'homepage_top_right_1';
-            } elseif ($slot === 3) {
-                $position = 'homepage_top_right_2';
-            }
-        }
+        $sortOrder = isset($data['sort_order']) ? (int) $data['sort_order'] : (count($existingBanners) + 1);
+        $position = 'homepage_hero';
 
         $id = $this->bannerRepo->createBanner([
-            'title' => trim((string) ($data['title'] ?? '')),
+            'title' => trim((string) ($data['title'] ?? '')) ?: ('Hero Slide #' . (count($existingBanners) + 1)),
             'subtitle' => trim((string) ($data['subtitle'] ?? '')),
             'desktop_image' => $desktopImage,
             'mobile_image' => $mobileImage ?: null,
-            'cta_text' => trim((string) ($data['cta_text'] ?? '')),
-            'cta_link' => trim((string) ($data['cta_link'] ?? '')),
+            'cta_text' => trim((string) ($data['cta_text'] ?? 'Shop Products')) ?: 'Shop Products',
+            'cta_link' => trim((string) ($data['cta_link'] ?? '/products')) ?: '/products',
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => in_array($data['status'] ?? 'active', ['active', 'inactive'], true) ? $data['status'] : 'active',
@@ -179,12 +152,12 @@ class AdminBannerController extends Controller
         if ($this->wantsJson($request)) {
             return $this->json([
                 'success' => true,
-                'message' => 'Banner created successfully.',
+                'message' => 'Hero background image created successfully.',
                 'banner_id' => $id,
             ], 201);
         }
 
-        Session::flash('success', 'Banner created successfully.');
+        Session::flash('success', 'Hero background image created successfully.');
         return $this->redirect('/admin/banners');
     }
 
@@ -200,22 +173,12 @@ class AdminBannerController extends Controller
             return $this->redirect('/admin/banners');
         }
 
-        $targetSlot = 0;
-        if (($banner['position'] ?? '') === 'homepage_hero') {
-            $targetSlot = 1;
-        } elseif (($banner['position'] ?? '') === 'homepage_top_right_1') {
-            $targetSlot = 2;
-        } elseif (($banner['position'] ?? '') === 'homepage_top_right_2') {
-            $targetSlot = 3;
-        } elseif (($banner['position'] ?? '') === 'homepage') {
-            $targetSlot = in_array((int) ($banner['sort_order'] ?? 0), [1, 2, 3], true) ? (int) $banner['sort_order'] : 0;
-        }
-
         return $this->view('admin/banners/form', [
-            'pageTitle' => 'Edit Banner: ' . ($banner['title'] ?: 'Banner #' . $id) . ' - Admin',
+            'pageTitle' => 'Edit Hero BG Image: ' . ($banner['title'] ?: 'Image #' . $id) . ' - Admin',
             'banner' => $banner,
             'isEdit' => true,
-            'targetSlot' => $targetSlot,
+            'targetSlot' => 1,
+            'slideOrder' => (int) ($banner['sort_order'] ?? 1),
         ], 'layouts/admin');
     }
 
@@ -317,11 +280,11 @@ class AdminBannerController extends Controller
         if ($this->wantsJson($request)) {
             return $this->json([
                 'success' => true,
-                'message' => 'Banner deleted successfully.',
+                'message' => 'Hero background image deleted successfully.',
             ]);
         }
 
-        Session::flash('success', 'Banner deleted successfully.');
+        Session::flash('success', 'Hero background image deleted successfully.');
         return $this->redirect('/admin/banners');
     }
 
@@ -345,24 +308,16 @@ class AdminBannerController extends Controller
     }
 
     /**
-     * Dedicated action to Add or Update Homepage Banners:
-     * - Slot 1: 1st Banner — Homepage Big Banner (Slider: up to 5 slides)
-     * - Slot 2: 2nd Banner — Top Right Banner (Single banner)
-     * - Slot 3: 3rd Banner — 2nd Top Right Banner (Single banner)
+     * Dedicated action to Add or Update Homepage Hero Banner Slides (Max 3 slides).
      */
     public function saveSlot(Request $request): Response
     {
-        $slot = (int) ($request->post('slot') ?? $request->input('slot', 1));
-        if ($slot < 1 || $slot > 3) {
-            $slot = 1;
-        }
-
         $bannerId = (int) ($request->post('banner_id') ?? 0);
         $title = trim((string) ($request->post('title') ?? ''));
         $subtitle = trim((string) ($request->post('subtitle') ?? ''));
-        $ctaText = trim((string) ($request->post('cta_text') ?? ''));
-        $ctaLink = trim((string) ($request->post('cta_link') ?? ''));
-        $status = 'active'; // Banner change / upload is always active automatically
+        $ctaText = trim((string) ($request->post('cta_text') ?? 'Shop Products')) ?: 'Shop Products';
+        $ctaLink = trim((string) ($request->post('cta_link') ?? '/products')) ?: '/products';
+        $status = 'active';
 
         // Retrieve existing banner if editing
         $existingBanner = null;
@@ -374,7 +329,7 @@ class AdminBannerController extends Controller
         $desktopImage = trim((string) ($request->post('desktop_image') ?? ''));
         $hasNewDesktop = false;
         if (!empty($_FILES['desktop_image_file']['name']) && $_FILES['desktop_image_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleImageUpload($_FILES['desktop_image_file'], 'desk_slot' . $slot);
+            $uploaded = $this->handleImageUpload($_FILES['desktop_image_file'], 'hero_slide');
             if ($uploaded) {
                 $desktopImage = $uploaded;
                 $hasNewDesktop = true;
@@ -387,26 +342,20 @@ class AdminBannerController extends Controller
             if ($existingBanner && !empty($existingBanner['desktop_image'])) {
                 $desktopImage = $existingBanner['desktop_image'];
             } else {
-                $fallbacks = [
-                    1 => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80',
-                    2 => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
-                    3 => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
-                ];
-                $desktopImage = $fallbacks[$slot];
+                $desktopImage = 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80';
             }
         }
 
         // Handle mobile image
         $mobileImage = trim((string) ($request->post('mobile_image') ?? ''));
         if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slot' . $slot);
+            $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
             if ($uploaded) {
                 $mobileImage = $uploaded;
             }
         }
         if (empty($mobileImage)) {
             if ($hasNewDesktop) {
-                // When desktop image changes, synchronize mobile image so old image is not retained
                 $mobileImage = $desktopImage;
             } elseif ($existingBanner && !empty($existingBanner['mobile_image'])) {
                 $mobileImage = $existingBanner['mobile_image'];
@@ -415,135 +364,45 @@ class AdminBannerController extends Controller
             }
         }
 
-        if (empty($title)) {
-            $defaultTitles = [
-                1 => 'Flagship Silicon Workstations',
-                2 => 'Audiophile Fidelity & ANC',
-                3 => 'ZiniPay Escrow 24-Hour Flash Allocation',
-            ];
-            $title = $defaultTitles[$slot];
-        }
+        $heroSlides = $this->bannerRepo->getBannersByPosition('homepage_hero', 10);
+        $currentCount = count($heroSlides);
 
-        // Processing Slot 1 (Homepage Big Banner Slider - Max 5 slides)
-        if ($slot === 1) {
-            $heroSlides = $this->bannerRepo->getBannersByPosition('homepage_hero', 10);
-            $currentCount = count($heroSlides);
-
-            // 1st banner clicks always go to store / products page (/products)
-            $ctaLink = '/products';
-            $ctaText = 'Shop Products';
-
-            if ($bannerId > 0 && $existingBanner) {
-                // Update existing slide
-                $this->bannerRepo->updateBanner($bannerId, [
-                    'title' => $title ?: ($existingBanner['title'] ?? 'Flagship Workstation Banner'),
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'position' => 'homepage_hero',
-                ]);
-                $actionMsg = "১ম বড় ব্যানারের স্লাইডার সফলভাবে আপডেট করা হয়েছে!";
-            } else {
-                // Adding a new slide (strictly check max 5 limit)
-                if ($currentCount >= 5) {
-                    $limitMsg = "১ম বড় ব্যানারে সর্বোচ্চ ৫টি স্লাইড যুক্ত করা যাবে (Maximum 5 slides allowed for the 1st Big Banner).";
-                    if ($this->wantsJson($request)) {
-                        return $this->json(['success' => false, 'error' => $limitMsg], 422);
-                    }
-                    Session::flash('error', $limitMsg);
-                    return $this->redirect('/admin/banners');
+        if ($bannerId > 0 && $existingBanner) {
+            // Update existing slide
+            $this->bannerRepo->updateBanner($bannerId, [
+                'title' => $title ?: ($existingBanner['title'] ?? 'Homepage Hero Slide'),
+                'subtitle' => $subtitle,
+                'desktop_image' => $desktopImage,
+                'mobile_image' => $mobileImage ?: null,
+                'cta_text' => $ctaText,
+                'cta_link' => $ctaLink,
+                'status' => $status,
+                'position' => 'homepage_hero',
+            ]);
+            $actionMsg = "Hero background image updated successfully!";
+        } else {
+            // Adding a new slide (strictly check max 3 limit)
+            if ($currentCount >= 3) {
+                $limitMsg = "Maximum 3 background images allowed for the hero section.";
+                if ($this->wantsJson($request)) {
+                    return $this->json(['success' => false, 'error' => $limitMsg], 422);
                 }
-
-                $newId = $this->bannerRepo->createBanner([
-                    'title' => $title ?: ('Flagship Hero Slide #' . ($currentCount + 1)),
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => $currentCount + 1,
-                    'position' => 'homepage_hero',
-                ]);
-                $actionMsg = "১ম বড় ব্যানারে নতুন স্লাইডার #" . ($currentCount + 1) . " সফলভাবে যুক্ত করা হয়েছে!";
-            }
-        } elseif ($slot === 2) {
-            // Processing Slot 2 (Top Right Banner - exactly 1 banner)
-            $ctaLink = !empty($ctaLink) ? $ctaLink : '/products';
-            $ctaText = 'Explore Products';
-
-            $existing = $bannerId > 0 ? $existingBanner : null;
-            if (!$existing) {
-                $found = $this->bannerRepo->getBannersByPosition('homepage_top_right_1', 1);
-                $existing = $found[0] ?? null;
+                Session::flash('error', $limitMsg);
+                return $this->redirect('/admin/banners');
             }
 
-            if ($existing) {
-                $this->bannerRepo->updateBanner((int) $existing['id'], [
-                    'title' => $title ?: ($existing['title'] ?? 'Top Right Banner'),
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => 1,
-                    'position' => 'homepage_top_right_1',
-                ]);
-            } else {
-                $this->bannerRepo->createBanner([
-                    'title' => $title ?: 'Top Right Banner',
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => 1,
-                    'position' => 'homepage_top_right_1',
-                ]);
-            }
-            $actionMsg = "২য় ব্যানার (Top Right Banner) সফলভাবে আপডেট করা হয়েছে!";
-        } elseif ($slot === 3) {
-            // 3rd banner clicks always go to support / contact page (/contact)
-            $ctaLink = '/contact';
-            $ctaText = 'Contact Support';
-
-            $existing = $bannerId > 0 ? $existingBanner : null;
-            if (!$existing) {
-                $found = $this->bannerRepo->getBannersByPosition('homepage_top_right_2', 1);
-                $existing = $found[0] ?? null;
-            }
-
-            if ($existing) {
-                $this->bannerRepo->updateBanner((int) $existing['id'], [
-                    'title' => $title ?: ($existing['title'] ?? 'Support & Contact Banner'),
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => 1,
-                    'position' => 'homepage_top_right_2',
-                ]);
-            } else {
-                $this->bannerRepo->createBanner([
-                    'title' => $title ?: 'Support & Contact Banner',
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $desktopImage,
-                    'mobile_image' => $mobileImage ?: null,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => 1,
-                    'position' => 'homepage_top_right_2',
-                ]);
-            }
-            $actionMsg = "৩য় ব্যানার (2nd Top Right Banner) সফলভাবে আপডেট করা হয়েছে!";
+            $newId = $this->bannerRepo->createBanner([
+                'title' => $title ?: ('Hero BG Image #' . ($currentCount + 1)),
+                'subtitle' => $subtitle,
+                'desktop_image' => $desktopImage,
+                'mobile_image' => $mobileImage ?: null,
+                'cta_text' => $ctaText,
+                'cta_link' => $ctaLink,
+                'status' => $status,
+                'sort_order' => $currentCount + 1,
+                'position' => 'homepage_hero',
+            ]);
+            $actionMsg = "New hero background image #" . ($currentCount + 1) . " added successfully!";
         }
 
         if ($this->wantsJson($request)) {

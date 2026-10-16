@@ -468,6 +468,7 @@ $tabs = [
                                         <select class="status-lifecycle-dropdown status-shipped-select" data-order-id="<?= $oid ?>" data-current="shipped">
                                             <option value="shipped" selected>Shipped</option>
                                             <option value="delivered">&rarr; Delivered</option>
+                                            <option value="returned">&rarr; Returned</option>
                                         </select>
                                     <?php elseif ($currentStatus === 'delivered'): ?>
                                         <select class="status-lifecycle-dropdown status-delivered-select" data-order-id="<?= $oid ?>" data-current="delivered">
@@ -482,7 +483,10 @@ $tabs = [
                                     <?php elseif ($currentStatus === 'refunded'): ?>
                                         <span class="status-static-badge badge-refunded">Refunded</span>
                                     <?php elseif ($currentStatus === 'cancelled'): ?>
-                                        <span class="status-static-badge badge-cancelled">Cancelled</span>
+                                        <select class="status-lifecycle-dropdown status-cancelled-select" data-order-id="<?= $oid ?>" data-current="cancelled">
+                                            <option value="cancelled" selected>Cancelled</option>
+                                            <option value="refunded">&rarr; Refunded</option>
+                                        </select>
                                     <?php elseif ($currentStatus === 'failed'): ?>
                                         <span class="status-static-badge badge-failed">Failed</span>
                                     <?php else: ?>
@@ -531,16 +535,83 @@ $tabs = [
                                             </button>
                                         <?php endif; ?>
 
-                                        <!-- Action 4: Delete Icon (Soft-delete frontend only) -->
-                                        <button
-                                            type="button"
-                                            class="action-icon-btn btn-delete-row"
-                                            data-order-id="<?= $oid ?>"
-                                            data-order-number="<?= View::e($orderNum) ?>"
-                                            title="Delete Order (Hide from List)"
-                                        >
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                        </button>
+                                        <!-- Delivered tab Extra Icon: Reason to Return Modal (Only when customer submitted return reason) -->
+                                        <?php if ($currentStatus === 'delivered' && !empty($o['return_requested'])): ?>
+                                            <button
+                                                type="button"
+                                                class="action-icon-btn btn-view-return-reason"
+                                                data-order-id="<?= $oid ?>"
+                                                data-order-number="<?= View::e($orderNum) ?>"
+                                                title="View Customer Reason to Return"
+                                                style="color: #D97706; background: #FEF3C7; border-color: #FDE68A;"
+                                            >
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <!-- Refunded tab Action 3: Submit Proof / View Proof Modal -->
+                                        <?php if ($currentStatus === 'refunded'): ?>
+                                            <?php $hasProof = !empty($o['has_refund_proof']); ?>
+                                            <button
+                                                type="button"
+                                                class="action-icon-btn btn-refund-proof <?= $hasProof ? 'has-proof' : '' ?>"
+                                                data-order-id="<?= $oid ?>"
+                                                data-order-number="<?= View::e($orderNum) ?>"
+                                                data-amount="<?= View::e((string) $o['total_amount']) ?>"
+                                                title="<?= $hasProof ? 'Edit Proof' : 'Submit Refund Proof' ?>"
+                                                style="<?= $hasProof ? 'color: #2563EB; background: #EFF6FF; border-color: #BFDBFE;' : 'color: #059669; background: #ECFDF5; border-color: #A7F3D0;' ?>"
+                                            >
+                                                <?php if ($hasProof): ?>
+                                                    <!-- Edit Proof Icon (Pencil on Document) -->
+                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                                    </svg>
+                                                <?php else: ?>
+                                                    <!-- Submit / Add Proof Icon (Receipt with Check) -->
+                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                                        <path d="M9 16l2 2 4-4"/>
+                                                    </svg>
+                                                <?php endif; ?>
+                                            </button>
+                                        <?php endif; ?>
+
+                                        <!-- Customer Refund Request Indicator Icon (Returned: COD Paid or Online Paid; Cancelled: Online Paid) -->
+                                        <?php
+                                        $oPayMethod = strtolower($o['payment_method'] ?? '');
+                                        $oPayStatus = strtolower($o['payment_status'] ?? '');
+                                        $isCodMethod = ($oPayMethod === 'cod');
+                                        $isOnlineMethod = !$isCodMethod;
+                                        $isPaidStatus = in_array($oPayStatus, ['paid', 'completed'], true);
+
+                                        // COD Paid: marked paid OR has delivered_at date
+                                        $isCodPaid = $isCodMethod && ($isPaidStatus || !empty($o['delivered_at']));
+                                        // Online Paid: marked paid OR has paid_at date
+                                        $isOnlinePaid = $isOnlineMethod && ($isPaidStatus || !empty($o['paid_at']));
+
+                                        $showRefundBadge = false;
+                                        if (!empty($o['refund_requested'])) {
+                                            $itemStatus = strtolower($o['order_status'] ?? '');
+                                            if ($currentStatus === 'returned' || ($currentStatus === 'all' && $itemStatus === 'returned')) {
+                                                if ($isCodPaid || $isOnlinePaid) {
+                                                    $showRefundBadge = true;
+                                                }
+                                            } elseif ($currentStatus === 'cancelled' || ($currentStatus === 'all' && $itemStatus === 'cancelled')) {
+                                                if ($isOnlinePaid) {
+                                                    $showRefundBadge = true;
+                                                }
+                                            }
+                                        }
+                                        ?>
+                                        <?php if ($showRefundBadge): ?>
+                                            <span class="action-icon-btn" title="Customer Applied for Refund from Portal (Reason: <?= View::e($o['refund_reason'] ?? 'Not specified') ?>)" style="color: #2563EB; background: #EFF6FF; border-color: #BFDBFE; cursor: default;">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
 
@@ -623,7 +694,7 @@ $tabs = [
 <!-- ========================================== -->
 <!-- MODAL 2: COURIER & TRACKING ENTRY MODAL    -->
 <!-- ========================================== -->
-<div id="tracking-modal-overlay" class="modal-backdrop-layer" style="display: none;">
+<div id="tracking-modal-overlay" class="modal-backdrop-layer" style="display: none;" data-no-auto-submit="true">
     <div class="modal-dialog-box tracking-modal-dialog">
         <div class="modal-dialog-head">
             <div class="modal-head-title-wrap">
@@ -638,7 +709,7 @@ $tabs = [
             <button type="button" class="btn-close-modal" id="btn-close-tracking-modal">&times;</button>
         </div>
 
-        <form id="tracking-form-element">
+        <form id="tracking-form-element" method="POST" action="javascript:void(0);" data-no-auto-submit="true">
             <input type="hidden" id="track-order-id-input" value="">
             <div class="modal-dialog-body">
                 <div class="form-group-field">
@@ -649,6 +720,7 @@ $tabs = [
                         class="form-text-input"
                         placeholder="e.g. Steadfast Courier, Pathao, RedX, Sundarban"
                         required
+                        data-no-auto-submit="true"
                     >
                     <div class="quick-courier-chips">
                         <span class="chip-preset" data-preset="Steadfast Courier">Steadfast</span>
@@ -668,6 +740,7 @@ $tabs = [
                         class="form-text-input"
                         placeholder="e.g. ST-892415, TRK-0924019"
                         required
+                        data-no-auto-submit="true"
                     >
                     <span class="form-help-hint">If left completely blank, the field will display as hyphen (-)</span>
                 </div>
@@ -682,36 +755,145 @@ $tabs = [
 </div>
 
 <!-- ========================================== -->
-<!-- MODAL 3: DELETE ORDER CONFIRMATION MODAL   -->
+<!-- MODAL 3: SUBMIT / EDIT REFUND PROOF MODAL -->
 <!-- ========================================== -->
-<div id="delete-modal-overlay" class="modal-backdrop-layer" style="display: none;">
-    <div class="modal-dialog-box delete-modal-dialog">
+<div id="refund-proof-modal-overlay" class="modal-backdrop-layer" style="display: none;" data-no-auto-submit="true">
+    <div class="modal-dialog-box" style="max-width: 540px;">
         <div class="modal-dialog-head">
             <div class="modal-head-title-wrap">
-                <div class="modal-icon-badge icon-badge-danger">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div class="modal-icon-badge" style="background: #ECFDF5; color: #059669;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
                 </div>
                 <div>
-                    <h3 class="modal-title">Delete Order from View</h3>
-                    <p class="modal-subtitle">Confirm order removal</p>
+                    <h3 class="modal-title" id="rf-modal-title">Refund Proof Record</h3>
+                    <p class="modal-subtitle" id="rf-modal-order-tag">Order #000000</p>
                 </div>
             </div>
-            <button type="button" class="btn-close-modal" id="btn-close-delete-modal">&times;</button>
+            <button type="button" class="btn-close-modal" id="btn-close-rf-modal">&times;</button>
+        </div>
+
+        <form id="refund-proof-form-element" method="POST" action="javascript:void(0);" enctype="multipart/form-data" data-no-auto-submit="true">
+            <div class="modal-dialog-body">
+                <!-- 1. Order ID (Required) -->
+                <div class="form-group-field">
+                    <label class="form-label" for="rf-order-id-input">Order ID <span style="color: #DC2626;">*</span></label>
+                    <input
+                        type="number"
+                        id="rf-order-id-input"
+                        name="order_id"
+                        class="form-text-input"
+                        placeholder="Internal Order Database ID"
+                        required
+                        readonly
+                        style="background: #F8FAFC; color: #64748B;"
+                        data-no-auto-submit="true"
+                    >
+                </div>
+
+                <!-- 2. Transaction ID (Required) -->
+                <div class="form-group-field">
+                    <label class="form-label" for="rf-transaction-id-input">Bank / Gateway Transaction ID <span style="color: #DC2626;">*</span></label>
+                    <input
+                        type="text"
+                        id="rf-transaction-id-input"
+                        name="transaction_id"
+                        class="form-text-input"
+                        placeholder="e.g. TXN-928174921, BKASH-89X721"
+                        required
+                        data-no-auto-submit="true"
+                    >
+                    <span class="form-help-hint">Unique gateway, MFS, or bank transfer reference ID.</span>
+                </div>
+
+                <!-- 3. Amount (Required) -->
+                <div class="form-group-field">
+                    <label class="form-label" for="rf-amount-input">Refunded Amount (৳ BDT) <span style="color: #DC2626;">*</span></label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        id="rf-amount-input"
+                        name="amount"
+                        class="form-text-input"
+                        placeholder="0.00"
+                        required
+                        data-no-auto-submit="true"
+                    >
+                </div>
+
+                <!-- 4. Date (Required) -->
+                <div class="form-group-field">
+                    <label class="form-label" for="rf-date-input">Refund Date <span style="color: #DC2626;">*</span></label>
+                    <input
+                        type="date"
+                        id="rf-date-input"
+                        name="refund_date"
+                        class="form-text-input"
+                        required
+                        data-no-auto-submit="true"
+                    >
+                </div>
+
+                <!-- 5. Upload Proof Screenshot (Optional) -->
+                <div class="form-group-field">
+                    <label class="form-label" for="rf-proof-image-input">Payment Voucher / Receipt Screenshot (Optional)</label>
+                    <input
+                        type="file"
+                        id="rf-proof-image-input"
+                        name="proof_image"
+                        class="form-text-input"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        data-no-auto-submit="true"
+                    >
+                    <span class="form-help-hint">Accepted formats: JPG, PNG, WEBP, PDF (Max 5MB).</span>
+                    <div id="rf-current-proof-preview" style="margin-top: 10px; display: none;"></div>
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn-modal-secondary" id="btn-dismiss-rf-modal">Cancel</button>
+                <button type="submit" class="btn-modal-primary" id="btn-save-rf-proof" style="background: #059669; border-color: #059669;">
+                    <span>Save Refund Proof</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL 4: CUSTOMER REASON TO RETURN MODAL   -->
+<!-- ========================================== -->
+<div id="return-reason-modal-overlay" class="modal-backdrop-layer" style="display: none;">
+    <div class="modal-dialog-box" style="max-width: 500px;">
+        <div class="modal-dialog-head">
+            <div class="modal-head-title-wrap">
+                <div class="modal-icon-badge" style="background: #FEF3C7; color: #D97706;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                </div>
+                <div>
+                    <h3 class="modal-title">Reason to Return</h3>
+                    <p class="modal-subtitle" id="return-reason-modal-order-tag">Order #000000</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close-modal" id="btn-close-return-reason-modal">&times;</button>
         </div>
 
         <div class="modal-dialog-body">
-            <p style="font-size: 13.5px; color: #334155; line-height: 1.6;">
-                Are you sure you want to remove <strong id="delete-modal-order-number">this order</strong> from the active orders list?
-            </p>
-            <div class="delete-disclaimer-box">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span><strong>Real-World Safe Delete:</strong> The order will be immediately hidden from your admin dashboard views, while preserving financial records in the database for auditing and tax compliance.</span>
+            <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+                <div style="font-size: 11px; font-weight: 700; color: #92400E; text-transform: uppercase; margin-bottom: 4px;">Customer Return Statement</div>
+                <div id="return-reason-modal-text" style="font-size: 14px; color: #78350F; line-height: 1.6; font-weight: 500;">
+                    Loading reason...
+                </div>
+            </div>
+
+            <div style="font-size: 12.5px; color: #64748B; line-height: 1.8;">
+                <div><strong>Customer:</strong> <span id="return-reason-modal-customer">Customer</span></div>
+                <div><strong>Delivered On:</strong> <span id="return-reason-modal-delivered-at">-</span></div>
+                <div><strong>Requested On:</strong> <span id="return-reason-modal-requested-at">-</span></div>
             </div>
         </div>
 
         <div class="modal-dialog-footer">
-            <button type="button" class="btn-modal-secondary" id="btn-dismiss-delete-modal">Cancel</button>
-            <button type="button" class="btn-modal-danger" id="btn-confirm-delete-action">Yes, Remove Order</button>
+            <button type="button" class="btn-modal-secondary" id="btn-dismiss-return-reason-modal">Close</button>
         </div>
     </div>
 </div>
@@ -1754,8 +1936,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('btn-dismiss-inv-modal')?.addEventListener('click', () => closeModal('invoice-modal-overlay'));
     document.getElementById('btn-close-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
     document.getElementById('btn-dismiss-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
-    document.getElementById('btn-close-delete-modal')?.addEventListener('click', () => closeModal('delete-modal-overlay'));
-    document.getElementById('btn-dismiss-delete-modal')?.addEventListener('click', () => closeModal('delete-modal-overlay'));
 
     // ==============================================
     // TABLE ACTIONS BINDER (Called on load & post-AJAX)
@@ -1987,17 +2167,100 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 4. Soft Delete Row Buttons
-    document.querySelectorAll('.btn-delete-row').forEach(btn => {
-        btn.onclick = function () {
-            activeDeleteOrderId = this.dataset.orderId;
+    // 4. Refund Proof Modal Buttons
+    document.querySelectorAll('.btn-refund-proof').forEach(btn => {
+        btn.addEventListener('click', async function () {
+            const orderId = this.dataset.orderId;
             const orderNum = this.dataset.orderNumber;
-            document.getElementById('delete-modal-order-number').textContent = `Order #${orderNum}`;
-            openModal('delete-modal-overlay');
-        };
+            const amount = this.dataset.amount;
+            const hasProof = this.classList.contains('has-proof');
+
+            document.getElementById('rf-order-id-input').value = orderId;
+            document.getElementById('rf-modal-order-tag').textContent = `Order #${orderNum}`;
+            document.getElementById('rf-amount-input').value = parseFloat(amount || 0).toFixed(2);
+            document.getElementById('rf-date-input').value = new Date().toISOString().split('T')[0];
+            document.getElementById('rf-transaction-id-input').value = '';
+            document.getElementById('rf-proof-image-input').value = '';
+            const previewBox = document.getElementById('rf-current-proof-preview');
+            previewBox.style.display = 'none';
+            previewBox.innerHTML = '';
+            
+            document.getElementById('rf-modal-title').textContent = hasProof ? 'Edit Refund Proof Record' : 'Refund Proof Record';
+            document.getElementById('btn-save-rf-proof').querySelector('span').textContent = hasProof ? 'Update Refund Proof' : 'Save Refund Proof';
+
+            openModal('refund-proof-modal-overlay');
+
+            try {
+                const res = await fetch(`${baseUrl}/admin/orders/${orderId}/refund-proof`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.success && data.proof) {
+                    const p = data.proof;
+                    if (p.transaction_id) document.getElementById('rf-transaction-id-input').value = p.transaction_id;
+                    if (p.amount) document.getElementById('rf-amount-input').value = parseFloat(p.amount).toFixed(2);
+                    if (p.refund_date) document.getElementById('rf-date-input').value = p.refund_date;
+                    if (p.proof_image) {
+                        previewBox.style.display = 'block';
+                        previewBox.innerHTML = `<a href="${p.proof_image}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2563EB; font-weight: 600; text-decoration: underline;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            View Uploaded Voucher / Screenshot
+                        </a>`;
+                    }
+                    document.getElementById('rf-modal-title').textContent = 'Edit Refund Proof Record';
+                    document.getElementById('btn-save-rf-proof').querySelector('span').textContent = 'Update Refund Proof';
+
+                    // Update button icon & hover title
+                    btn.classList.add('has-proof');
+                    btn.setAttribute('title', 'Edit Proof');
+                    btn.style.color = '#2563EB';
+                    btn.style.background = '#EFF6FF';
+                    btn.style.borderColor = '#BFDBFE';
+                    btn.innerHTML = `
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    `;
+                }
+            } catch (e) {
+                console.error('Failed to load existing refund proof:', e);
+            }
+        });
     });
 
-    // 5. Pagination AJAX links
+    // 5. Customer Return Reason Modal Buttons
+    document.querySelectorAll('.btn-view-return-reason').forEach(btn => {
+        btn.addEventListener('click', async function () {
+            const orderId = this.dataset.orderId;
+            const orderNum = this.dataset.orderNumber;
+            document.getElementById('return-reason-modal-order-tag').textContent = `Order #${orderNum}`;
+            document.getElementById('return-reason-modal-text').textContent = 'Loading return reason...';
+            document.getElementById('return-reason-modal-customer').textContent = 'Loading...';
+            document.getElementById('return-reason-modal-delivered-at').textContent = '-';
+            document.getElementById('return-reason-modal-requested-at').textContent = '-';
+
+            openModal('return-reason-modal-overlay');
+
+            try {
+                const res = await fetch(`${baseUrl}/admin/orders/${orderId}/return-reason`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.success && data.order) {
+                    const ord = data.order;
+                    document.getElementById('return-reason-modal-text').textContent = ord.return_reason || 'No return description entered.';
+                    document.getElementById('return-reason-modal-customer').textContent = ord.customer_name || 'Customer';
+                    document.getElementById('return-reason-modal-delivered-at').textContent = ord.delivered_at || 'Delivered';
+                    document.getElementById('return-reason-modal-requested-at').textContent = ord.return_requested_at || 'Recently';
+                }
+            } catch (e) {
+                document.getElementById('return-reason-modal-text').textContent = 'Failed to load return reason.';
+            }
+        });
+    });
+
+    // 6. Pagination AJAX links
     document.querySelectorAll('#orders-table-container .orders-pagination-bar a').forEach(a => {
         a.onclick = function (e) {
             e.preventDefault();
@@ -2006,142 +2269,65 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 }
 
-    // Quick Courier Chip Clicks
-    document.querySelectorAll('.chip-preset').forEach(chip => {
-        chip.addEventListener('click', function () {
-            document.getElementById('track-courier-input').value = this.dataset.preset;
-        });
-    });
+    // Modal Dismiss Handlers
+    document.getElementById('btn-close-rf-modal')?.addEventListener('click', () => closeModal('refund-proof-modal-overlay'));
+    document.getElementById('btn-dismiss-rf-modal')?.addEventListener('click', () => closeModal('refund-proof-modal-overlay'));
+    document.getElementById('btn-close-return-reason-modal')?.addEventListener('click', () => closeModal('return-reason-modal-overlay'));
+    document.getElementById('btn-dismiss-return-reason-modal')?.addEventListener('click', () => closeModal('return-reason-modal-overlay'));
 
-    // Save Tracking Form Submit
-    document.getElementById('tracking-form-element')?.addEventListener('submit', async function (e) {
+    // Submit Refund Proof Form Handler
+    document.getElementById('refund-proof-form-element')?.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const orderId = document.getElementById('track-order-id-input').value;
-        const courierName = document.getElementById('track-courier-input').value.trim();
-        const trackingCode = document.getElementById('track-code-input').value.trim();
-        const saveBtn = document.getElementById('btn-save-tracking');
+        const saveBtn = document.getElementById('btn-save-rf-proof');
+        const formData = new FormData(this);
+        formData.append('_csrf_token', csrfToken);
+        const orderId = document.getElementById('rf-order-id-input')?.value;
 
         try {
             saveBtn.disabled = true;
-            saveBtn.textContent = 'Saving...';
+            saveBtn.querySelector('span').textContent = 'Saving Proof...';
 
-            const response = await fetch(`${baseUrl}/admin/orders/${orderId}/tracking`, {
+            const response = await fetch(`${baseUrl}/admin/orders/refund-proof`, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN': csrfToken,
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
                 },
-                body: new URLSearchParams({
-                    '_csrf_token': csrfToken,
-                    'order_id': orderId,
-                    'courier_name': courierName,
-                    'tracking_code': trackingCode
-                })
+                body: formData
             });
 
             const data = await response.json();
-
             if (data.success) {
-                showToast('Tracking details updated successfully!', 'success');
-                closeModal('tracking-modal-overlay');
+                showToast(data.message || 'Refund proof saved successfully!', 'success');
+                closeModal('refund-proof-modal-overlay');
 
-                // Update row in-place
-                const trackingCell = document.getElementById(`tracking-cell-${orderId}`);
-                if (trackingCell) {
-                    if (data.display_tracking && data.display_tracking !== '-') {
-                        trackingCell.innerHTML = `
-                            <div class="tracking-badge-pill" title="Courier Tracking">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                                <span><strong>${escapeHtml(courierName)}:</strong> ${escapeHtml(trackingCode)}</span>
-                            </div>
+                // Update button on row: change icon to edit document and hover text to Edit Proof
+                if (orderId) {
+                    const proofBtn = document.querySelector(`.btn-refund-proof[data-order-id="${orderId}"]`);
+                    if (proofBtn) {
+                        proofBtn.classList.add('has-proof');
+                        proofBtn.setAttribute('title', 'Edit Proof');
+                        proofBtn.style.color = '#2563EB';
+                        proofBtn.style.background = '#EFF6FF';
+                        proofBtn.style.borderColor = '#BFDBFE';
+                        proofBtn.innerHTML = `
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
                         `;
-                    } else {
-                        trackingCell.innerHTML = `<span class="hyphen-empty">-</span>`;
                     }
                 }
-
-                // Update edit button dataset
-                const editBtn = document.querySelector(`.btn-edit-tracking[data-order-id="${orderId}"]`);
-                if (editBtn) {
-                    editBtn.dataset.courier = courierName;
-                    editBtn.dataset.tracking = trackingCode;
-                }
             } else {
-                showToast(data.message || 'Failed to update tracking.', 'error');
+                showToast(data.message || 'Failed to save refund proof.', 'error');
             }
         } catch (err) {
             console.error(err);
-            showToast('Network error while saving tracking.', 'error');
+            showToast('Network error while saving refund proof.', 'error');
         } finally {
             saveBtn.disabled = false;
-            saveBtn.textContent = 'Save Tracking Details';
-        }
-    });
-
-    // ==============================================
-    // 4. CONFIRM SOFT DELETE MODAL ACTION
-    // ==============================================
-
-    document.getElementById('btn-confirm-delete-action')?.addEventListener('click', async function () {
-        if (!activeDeleteOrderId) return;
-        const deleteBtn = this;
-
-        try {
-            deleteBtn.disabled = true;
-            deleteBtn.textContent = 'Removing...';
-
-            const response = await fetch(`${baseUrl}/admin/orders/${activeDeleteOrderId}/delete`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-                body: new URLSearchParams({
-                    '_csrf_token': csrfToken,
-                    'order_id': activeDeleteOrderId
-                })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-                showToast('Order removed from display successfully.', 'success');
-                closeModal('delete-modal-overlay');
-
-                // Animate row out
-                const row = document.getElementById(`order-row-${activeDeleteOrderId}`);
-                if (row) {
-                    row.classList.add('row-fade-out');
-                    setTimeout(() => {
-                        row.remove();
-                        // Decrement current tab badge and total bubble
-                        const curTab = '<?= $currentStatus ?>';
-                        const curTabBadge = document.getElementById(`tab-badge-${curTab}`);
-                        if (curTabBadge) {
-                            const cnt = parseInt(curTabBadge.textContent) || 0;
-                            curTabBadge.textContent = Math.max(0, cnt - 1);
-                        }
-                        const totalBubble = document.getElementById('header-total-bubble');
-                        if (totalBubble) {
-                            const totalNum = parseInt(totalBubble.textContent) || 0;
-                            totalBubble.textContent = `${Math.max(0, totalNum - 1)} Total`;
-                        }
-                    }, 250);
-                }
-            } else {
-                showToast(data.message || 'Failed to remove order.', 'error');
-            }
-        } catch (err) {
-            console.error(err);
-            showToast('Network error while removing order.', 'error');
-        } finally {
-            deleteBtn.disabled = false;
-            deleteBtn.textContent = 'Yes, Remove Order';
-            activeDeleteOrderId = null;
+            saveBtn.querySelector('span').textContent = 'Save Refund Proof';
         }
     });
 

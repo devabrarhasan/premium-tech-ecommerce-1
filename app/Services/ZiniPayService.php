@@ -24,9 +24,21 @@ class ZiniPayService extends BaseService implements PaymentGatewayInterface
 
     public function __construct(array $customConfig = [])
     {
-        $this->apiKey = (string) ($customConfig['api_key'] ?? config('zinipay.api_key', ''));
-        $this->webhookSecret = (string) ($customConfig['webhook_secret'] ?? config('zinipay.webhook_secret', ''));
-        $this->mode = (string) ($customConfig['mode'] ?? config('zinipay.mode', 'sandbox'));
+        $settingApiKey = function_exists('setting') ? setting('zinipay_api_key') : null;
+        $settingWebhookSecret = function_exists('setting') ? setting('zinipay_webhook_secret') : null;
+        $settingSandbox = function_exists('setting') ? setting('zinipay_sandbox') : null;
+
+        $this->apiKey = (string) ($customConfig['api_key'] ?? ($settingApiKey ?: config('zinipay.api_key', '')));
+        $this->webhookSecret = (string) ($customConfig['webhook_secret'] ?? ($settingWebhookSecret ?: config('zinipay.webhook_secret', '')));
+
+        if (isset($customConfig['mode'])) {
+            $this->mode = (string) $customConfig['mode'];
+        } elseif ($settingSandbox !== null && $settingSandbox !== '') {
+            $this->mode = ((string) $settingSandbox === '1') ? 'sandbox' : 'live';
+        } else {
+            $this->mode = (string) config('zinipay.mode', 'sandbox');
+        }
+
         $this->baseUrl = rtrim((string) ($customConfig['base_url'] ?? config('zinipay.base_url', 'https://api.zinipay.com')), '/');
         
         $endpoints = $customConfig['endpoints'] ?? config('zinipay.endpoints', []);
@@ -431,5 +443,15 @@ class ZiniPayService extends BaseService implements PaymentGatewayInterface
     public function getMode(): string
     {
         return $this->mode;
+    }
+
+    public function getWebhookSecret(): string
+    {
+        return $this->webhookSecret;
+    }
+
+    public function isSandbox(): bool
+    {
+        return $this->mode === 'sandbox';
     }
 }

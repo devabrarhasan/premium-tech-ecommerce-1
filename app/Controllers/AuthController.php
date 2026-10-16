@@ -137,6 +137,7 @@ class AuthController extends Controller
         }
 
         Session::flash('success', $result['message']);
+        Session::flash('forgot_email', $email);
         // Store test token in session to make testing and local links convenient
         if (!empty($result['data']['token'])) {
             Session::flash('demo_reset_token', $result['data']['token']);
@@ -148,10 +149,14 @@ class AuthController extends Controller
     public function showResetPassword(Request $request): Response
     {
         $token = (string) $request->query('token', '');
+        $validation = $this->authService->validateResetToken($token);
 
         return $this->view('customer/auth/reset_password', [
             'pageTitle' => 'Reset Password - ' . config('app.name'),
             'token' => $token,
+            'isValidToken' => $validation['valid'],
+            'tokenError' => $validation['error'] ?? null,
+            'maskedEmail' => $validation['masked_email'] ?? null,
         ], 'layouts/main');
     }
 
@@ -176,7 +181,7 @@ class AuthController extends Controller
             return $this->json($result);
         }
 
-        Session::flash('success', $result['message']);
+        Session::flash('success', 'Your password has been reset successfully! You can now sign in with your new password.');
         return $this->redirect('/login');
     }
 

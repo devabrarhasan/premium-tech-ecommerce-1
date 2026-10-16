@@ -476,56 +476,250 @@ class ReportService
     {
         $db = $this->getDb();
 
-        // 1. Overall Revenue, Orders & Average Order Value (AOV)
-        $stmt = $db->query("SELECT COUNT(*) as total_orders, 
-                                   COALESCE(SUM(total_amount), 0) as total_revenue,
-                                   COALESCE(AVG(total_amount), 0) as avg_order_value 
-                            FROM `orders` 
-                            WHERE `order_status` != 'cancelled'");
-        $overall = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['total_orders' => 0, 'total_revenue' => 0, 'avg_order_value' => 0];
+        $period = $filters['period'] ?? 'all';
+        $startDate = $filters['start_date'] ?? '';
+        $endDate = $filters['end_date'] ?? '';
+
+        $dateCondition = "";
+        $orderItemDateCondition = "";
+        $params = [];
+
+        if (!empty($startDate) && !empty($endDate)) {
+            $dateCondition = " AND DATE(o.created_at) >= :startDate AND DATE(o.created_at) <= :endDate ";
+            $orderItemDateCondition = " AND DATE(o2.created_at) >= :startDate AND DATE(o2.created_at) <= :endDate ";
+            $params['startDate'] = $startDate;
+            $params['endDate'] = $endDate;
+        } elseif ($period === 'today') {
+            $dateCondition = " AND DATE(o.created_at) = CURRENT_DATE() ";
+            $orderItemDateCondition = " AND DATE(o2.created_at) = CURRENT_DATE() ";
+        } elseif ($period === 'yesterday') {
+            $dateCondition = " AND DATE(o.created_at) = SUBDATE(CURRENT_DATE(), 1) ";
+            $orderItemDateCondition = " AND DATE(o2.created_at) = SUBDATE(CURRENT_DATE(), 1) ";
+        } elseif ($period === '7d') {
+            $dateCondition = " AND o.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) ";
+            $orderItemDateCondition = " AND o2.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) ";
+        } elseif ($period === '30d') {
+            $dateCondition = " AND o.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) ";
+            $orderItemDateCondition = " AND o2.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) ";
+        } elseif ($period === '90d') {
+            $dateCondition = " AND o.created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY) ";
+            $orderItemDateCondition = " AND o2.created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY) ";
+        } elseif ($period === 'year') {
+            $dateCondition = " AND YEAR(o.created_at) = YEAR(CURRENT_DATE()) ";
+            $orderItemDateCondition = " AND YEAR(o2.created_at) = YEAR(CURRENT_DATE()) ";
+        }
+
+        // 1. Overall Metrics: Revenue, Orders, AOV, Gross, Discount, Shipping, Customers
+        $sql = "SELECT COUNT(*) as total_orders, 
+                       COALESCE(SUM(o.total_amount), 0) as total_revenue,
+                       COALESCE(AVG(o.total_amount), 0) as avg_order_value,
+                       COALESCE(SUM(o.subtotal), 0) as gross_subtotal,
+                       COALESCE(SUM(o.discount_amount), 0) as total_discount,
+                       COALESCE(SUM(o.shipping_cost), 0) as total_shipping,
+                       COUNT(DISTINCT o.customer_email) as total_customers
+                FROM `orders` o 
+                WHERE o.`order_status` != 'cancelled' {$dateCondition}";
+        $stmt = $db->prepare($sql);
+        $stmt->execute($params);
+        $overall = $stmt->fetch(PDO::FETCH_ASSOC) ?: [
+            'total_orders' => 0, 'total_revenue' => 0, 'avg_order_value' => 0,
+            'gross_subtotal' => 0, 'total_discount' => 0, 'total_shipping' => 0, 'total_customers' => 0
+        ];
+
+        // Total units sold from order_items
+        $itemsSql = "SELECT COALESCE(SUM(oi.quantity), 0) as units_sold
+                     FROM `order_items` oi
+                     JOIN `orders` o ON oi.order_id = o.id
+                     WHERE o.`order_status` != 'cancelled' {$dateCondition}";
+        $itemStmt = $db->prepare($itemsSql);
+        $itemStmt->execute($params);
+        $totalUnitsSold = (int) $itemStmt->fetchColumn();
 
         // 2. Payment Method Distribution (ZiniPay vs COD)
-        $paymentStmt = $db->query("SELECT `payment_method`, COUNT(*) as cnt, COALESCE(SUM(total_amount), 0) as total_amount 
-                                   FROM `orders` 
-                                   WHERE `order_status` != 'cancelled'
-                                   GROUP BY `payment_method`");
-        $paymentRows = $paymentStmt->fetchAll(PDO::FETCH_ASSOC);
+        $paymentSql = "SELECT o.`payment_method`, COUNT(*) as cnt, COALESCE(SUM(o.total_amount), 0) as total_amount 
+                       FROM `orders` o 
+                       WHERE o.`order_status` != 'cancelled' {$dateCondition}
+                       GROUP BY o.`payment_method`";
+        $pStmt = $db->prepare($paymentSql);
+        $pStmt->execute($params);
+        $paymentRows = $pStmt->fetchAll(PDO::FETCH_ASSOC);
 
         $paymentDistribution = [
             'zinipay' => ['count' => 0, 'amount' => 0.0, 'percentage' => 0],
             'cod' => ['count' => 0, 'amount' => 0.0, 'percentage' => 0],
         ];
-        $totalPaidOrders = (int) $overall['total_orders'];
+        $totalOrders = (int) $overall['total_orders'];
 
         foreach ($paymentRows as $pr) {
             $method = strtolower($pr['payment_method']);
             if (isset($paymentDistribution[$method])) {
                 $paymentDistribution[$method]['count'] = (int) $pr['cnt'];
                 $paymentDistribution[$method]['amount'] = (float) $pr['total_amount'];
-                $paymentDistribution[$method]['percentage'] = $totalPaidOrders > 0 
-                    ? (int) round(((int) $pr['cnt'] / $totalPaidOrders) * 100) 
+                $paymentDistribution[$method]['percentage'] = $totalOrders > 0 
+                    ? (int) round(((int) $pr['cnt'] / $totalOrders) * 100) 
                     : 0;
             }
         }
+        // Balance rounding to ensure exact 100% when total orders > 0
+        if ($totalOrders > 0) {
+            $sumPct = $paymentDistribution['zinipay']['percentage'] + $paymentDistribution['cod']['percentage'];
+            if ($sumPct > 0 && $sumPct !== 100) {
+                if ($paymentDistribution['zinipay']['count'] >= $paymentDistribution['cod']['count']) {
+                    $paymentDistribution['zinipay']['percentage'] += (100 - $sumPct);
+                } else {
+                    $paymentDistribution['cod']['percentage'] += (100 - $sumPct);
+                }
+            }
+        }
 
-        // 3. Top Categories by Sales Revenue
-        $catStmt = $db->query("SELECT c.id, c.name, COUNT(DISTINCT p.id) as product_count,
-                                      COALESCE(SUM(p.sales_count), 0) as total_units_sold,
-                                      COALESCE(SUM(p.sales_count * COALESCE(p.sale_price, p.price)), 0) as total_revenue
-                               FROM `categories` c
-                               LEFT JOIN `products` p ON c.id = p.category_id AND p.status != 'archived'
-                               GROUP BY c.id, c.name
-                               ORDER BY total_revenue DESC, total_units_sold DESC
-                               LIMIT 5");
+        // 3. Top 5 Most Selling Categories Dynamically from DB
+        $catSql = "SELECT 
+            c.id, 
+            c.name, 
+            c.slug,
+            COUNT(DISTINCT p.id) as product_count,
+            CAST(
+                COALESCE(SUM(oi_summary.total_qty), 0) + COALESCE(SUM(p.sales_count), 0) 
+                AS UNSIGNED
+            ) as total_units_sold,
+            CAST(
+                COALESCE(SUM(oi_summary.total_revenue), 0) + COALESCE(SUM(p.sales_count * COALESCE(p.sale_price, p.price)), 0)
+                AS DECIMAL(12,2)
+            ) as total_revenue,
+            COALESCE(SUM(oi_summary.order_count), 0) as total_orders
+        FROM categories c
+        LEFT JOIN products p ON c.id = p.category_id AND p.status != 'archived'
+        LEFT JOIN (
+            SELECT 
+                oi.product_id,
+                SUM(oi.quantity) as total_qty,
+                SUM(oi.subtotal) as total_revenue,
+                COUNT(DISTINCT oi.order_id) as order_count
+            FROM order_items oi
+            JOIN orders o2 ON oi.order_id = o2.id
+            WHERE o2.order_status != 'cancelled' {$orderItemDateCondition}
+            GROUP BY oi.product_id
+        ) oi_summary ON p.id = oi_summary.product_id
+        WHERE c.status = 'active' OR c.status IS NULL
+        GROUP BY c.id, c.name, c.slug
+        ORDER BY total_units_sold DESC, total_revenue DESC, product_count DESC, c.name ASC
+        LIMIT 5";
+
+        $catStmt = $db->prepare($catSql);
+        $catStmt->execute($params);
         $topCategories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 4. Order Status Distribution
+        $statusSql = "SELECT o.`order_status`, COUNT(*) as cnt, COALESCE(SUM(o.total_amount), 0) as total_amount
+                      FROM `orders` o
+                      WHERE 1=1 {$dateCondition}
+                      GROUP BY o.`order_status`";
+        $statusStmt = $db->prepare($statusSql);
+        $statusStmt->execute($params);
+        $orderStatusRows = $statusStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $orderStatuses = [
+            'pending' => 0, 'processing' => 0, 'shipped' => 0, 'delivered' => 0, 'cancelled' => 0
+        ];
+        foreach ($orderStatusRows as $sr) {
+            $st = strtolower($sr['order_status']);
+            $orderStatuses[$st] = (int) $sr['cnt'];
+        }
+
+        // 5. Daily Sales Trend for Chart.js
+        $trendSql = "SELECT DATE(o.created_at) as sale_date,
+                            COUNT(*) as orders_count,
+                            COALESCE(SUM(o.total_amount), 0) as day_revenue
+                     FROM `orders` o
+                     WHERE o.order_status != 'cancelled' {$dateCondition}
+                     GROUP BY DATE(o.created_at)
+                     ORDER BY sale_date ASC
+                     LIMIT 30";
+        $trendStmt = $db->prepare($trendSql);
+        $trendStmt->execute($params);
+        $trendRows = $trendStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 6. Top 5 Selling Products from DB
+        $prodSql = "SELECT p.id, p.name, p.slug, p.sku, p.price, p.sale_price, p.thumbnail, p.stock,
+                           c.name as category_name,
+                           COALESCE(oi_agg.total_qty, 0) + COALESCE(p.sales_count, 0) as total_sold,
+                           COALESCE(oi_agg.total_subtotal, 0) + (COALESCE(p.sales_count, 0) * COALESCE(p.sale_price, p.price)) as total_sales
+                    FROM products p
+                    LEFT JOIN categories c ON p.category_id = c.id
+                    LEFT JOIN (
+                        SELECT oi.product_id, SUM(oi.quantity) as total_qty, SUM(oi.subtotal) as total_subtotal
+                        FROM order_items oi
+                        JOIN orders o ON oi.order_id = o.id
+                        WHERE o.order_status != 'cancelled'
+                        GROUP BY oi.product_id
+                    ) oi_agg ON p.id = oi_agg.product_id
+                    WHERE p.status != 'archived'
+                    ORDER BY total_sold DESC, total_sales DESC
+                    LIMIT 5";
+        $topProducts = $db->query($prodSql)->fetchAll(PDO::FETCH_ASSOC);
+
+        // 7. Delivery Zones breakdown dynamically from DB
+        $zoneSql = "SELECT 
+            CASE 
+                WHEN LOWER(TRIM(shipping_district)) LIKE '%dhaka%' THEN 'Inside Dhaka Metro'
+                WHEN LOWER(TRIM(shipping_district)) LIKE '%gazipur%' THEN 'Gazipur District'
+                ELSE 'Outside Dhaka / Nationwide'
+            END as zone_name,
+            COUNT(*) as order_count,
+            COALESCE(SUM(total_amount), 0) as total_revenue
+        FROM orders o
+        WHERE o.order_status != 'cancelled' {$dateCondition}
+        GROUP BY zone_name
+        ORDER BY total_revenue DESC";
+        $zoneStmt = $db->prepare($zoneSql);
+        $zoneStmt->execute($params);
+        $zoneRows = $zoneStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $deliveryZones = [];
+        $totalZoneRev = 0;
+        foreach ($zoneRows as $zr) {
+            $totalZoneRev += (float) $zr['total_revenue'];
+        }
+        foreach ($zoneRows as $zr) {
+            $rev = (float) $zr['total_revenue'];
+            $pct = $totalZoneRev > 0 ? round(($rev / $totalZoneRev) * 100, 1) : 0;
+            $deliveryZones[] = [
+                'zone_name' => $zr['zone_name'],
+                'order_count' => (int) $zr['order_count'],
+                'total_revenue' => $rev,
+                'percentage' => $pct,
+            ];
+        }
+
+        // 8. Recent High-Value Orders
+        $recentOrdersSql = "SELECT id, order_number, customer_name, customer_email, total_amount, payment_method, payment_status, order_status, created_at
+                            FROM orders
+                            ORDER BY created_at DESC
+                            LIMIT 5";
+        $recentOrders = $db->query($recentOrdersSql)->fetchAll(PDO::FETCH_ASSOC);
 
         return [
             'total_revenue' => (float) $overall['total_revenue'],
             'total_orders' => (int) $overall['total_orders'],
             'avg_order_value' => (float) $overall['avg_order_value'],
             'average_order_value' => (float) $overall['avg_order_value'],
+            'total_units_sold' => $totalUnitsSold,
+            'total_customers' => (int) $overall['total_customers'],
+            'gross_subtotal' => (float) $overall['gross_subtotal'],
+            'total_discount' => (float) $overall['total_discount'],
+            'total_shipping' => (float) $overall['total_shipping'],
             'payment_distribution' => $paymentDistribution,
+            'delivery_zones' => $deliveryZones,
+            'order_statuses' => $orderStatuses,
             'top_categories' => $topCategories,
+            'top_products' => $topProducts,
+            'sales_trend' => $trendRows,
+            'recent_orders' => $recentOrders,
+            'filters' => [
+                'period' => $period,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+            ],
         ];
     }
 

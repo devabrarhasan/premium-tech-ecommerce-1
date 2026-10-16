@@ -1,0 +1,442 @@
+<?php
+/**
+ * Admin Live Store Management Listing View
+ *
+ * @var array $stores
+ * @var array $filters
+ * @var string $pageTitle
+ */
+use App\Core\View;
+use App\Core\Session;
+use App\Core\Security\Csrf;
+
+$totalStores = count($stores);
+$activeStores = count(array_filter($stores, fn($s) => ($s['status'] ?? 'active') === 'active'));
+$inactiveStores = $totalStores - $activeStores;
+?>
+
+<div class="live-stores-page" style="max-width: 1280px; margin: 0 auto; padding-bottom: 40px;">
+
+    <!-- Top Header -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">Live Store Locations</h1>
+                <?php if ($totalStores > 0): ?>
+                    <span id="stores-count-badge" style="font-size: 12px; font-weight: 700; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 10px; border-radius: 999px;">
+                        <?= $totalStores ?> <?= $totalStores === 1 ? 'Store' : 'Stores' ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+            <p style="font-size: 13.5px; color: #64748B; margin: 4px 0 0 0;">
+                Manage offline retail outlets, showrooms, and service centers displayed to customers on the Support Center.
+            </p>
+        </div>
+
+        <?php if ($totalStores > 0): ?>
+            <!-- Add More Addresses Button (Top Right when stores exist) -->
+            <button
+                type="button"
+                id="btn-add-more-addresses"
+                onclick="openStoreModal('create')"
+                class="btn-primary"
+                style="display: inline-flex; align-items: center; gap: 8px; background: #2563EB; color: #FFFFFF; font-weight: 600; font-size: 13.5px; padding: 10px 20px; border-radius: 9px; border: none; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.15s ease;"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Add More Addresses</span>
+            </button>
+        <?php endif; ?>
+    </div>
+
+    <!-- Flash Alerts -->
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 12px 18px; border-radius: 10px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span><?= View::e($flashSuccess) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; padding: 12px 18px; border-radius: 10px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><?= View::e($flashError) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($totalStores === 0): ?>
+        <!-- Center Button & Empty State when NO stores exist -->
+        <div style="min-height: 440px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 16px; padding: 48px 24px; text-align: center; margin-top: 10px;">
+            <div style="max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
+                <div style="width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); color: #2563EB; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(37,99,235,0.12);">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <h2 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px;">No Store Addresses Added Yet</h2>
+                <p style="font-size: 14px; color: #64748B; margin: 0 0 24px; line-height: 1.6;">
+                    Add physical offline store addresses for your showrooms, retail outlets, and customer support experience centers. Once added, they will appear below as cards and on the customer Support Center.
+                </p>
+                <!-- Centered Add Store Addresses Button -->
+                <button
+                    type="button"
+                    id="btn-center-add-store"
+                    onclick="openStoreModal('create')"
+                    style="display: inline-flex; align-items: center; gap: 10px; background: #2563EB; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 13px 28px; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.3); transition: transform 0.15s ease, background 0.15s ease;"
+                    onmouseover="this.style.background='#1D4ED8'; this.style.transform='translateY(-1px)';"
+                    onmouseout="this.style.background='#2563EB'; this.style.transform='none';"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Add Store Addresses</span>
+                </button>
+            </div>
+        </div>
+
+    <?php else: ?>
+
+        <!-- Stores Card Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 22px;">
+            <?php foreach ($stores as $store): ?>
+                <?php
+                    $sId = (int)$store['id'];
+                    $sName = $store['name'] ?? 'Store Outlet';
+                    $sAddress = $store['address'] ?? '';
+                    $sContact = $store['phone'] ?? ($store['contact'] ?? '');
+                    $sHours = $store['operating_hours'] ?? ($store['hours'] ?? '');
+                    $sStatus = ($store['status'] ?? 'active') === 'active' ? 'active' : 'inactive';
+                    $isActive = $sStatus === 'active';
+                ?>
+                <div
+                    class="store-card"
+                    id="store-card-<?= $sId ?>"
+                    data-id="<?= $sId ?>"
+                    data-name="<?= View::e($sName) ?>"
+                    data-address="<?= View::e($sAddress) ?>"
+                    data-contact="<?= View::e($sContact) ?>"
+                    data-hours="<?= View::e($sHours) ?>"
+                    data-status="<?= $sStatus ?>"
+                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15,23,42,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease;"
+                    onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(15,23,42,0.08)';"
+                    onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15,23,42,0.04)';"
+                >
+                    <!-- Card Top Header: Store Name -->
+                    <div>
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+                            <h3 style="font-size: 17px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.4;">
+                                <?= View::e($sName) ?>
+                            </h3>
+                        </div>
+
+                        <!-- Card Fields (Address, Contact, Hours) -->
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                            
+                            <!-- Address -->
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <div style="width: 28px; height: 28px; border-radius: 6px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13.5px; color: #334155; line-height: 1.5; word-break: break-word;">
+                                    <?= nl2br(View::e($sAddress)) ?>
+                                </div>
+                            </div>
+
+                            <!-- Contact -->
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 28px; height: 28px; border-radius: 6px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13.5px; color: #334155; font-weight: 500;">
+                                    <?php if (!empty($sContact)): ?>
+                                        <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #2563EB; text-decoration: none;">
+                                            <?= View::e($sContact) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <span style="color: #94A3B8; font-style: italic;">No contact phone provided</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <!-- Hours -->
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 28px; height: 28px; border-radius: 6px; background: #FFFBEB; color: #D97706; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13.5px; color: #334155;">
+                                    <?php if (!empty($sHours)): ?>
+                                        <span><?= View::e($sHours) ?></span>
+                                    <?php else: ?>
+                                        <span style="color: #94A3B8; font-style: italic;">Operating hours not set</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Card Actions: Edit, Delete -->
+                    <div style="padding-top: 14px; border-top: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <button
+                            type="button"
+                            onclick="editStore(<?= $sId ?>)"
+                            style="display: inline-flex; align-items: center; gap: 6px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #2563EB; cursor: pointer; transition: all 0.15s ease;"
+                            onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#93C5FD';"
+                            onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1';"
+                        >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span>Edit</span>
+                        </button>
+
+                        <!-- Delete Form: Permanently deletes from DB -->
+                        <form method="POST" action="<?= url('/admin/live-stores/' . $sId . '/delete') ?>" onsubmit="return confirm('Are you sure you want to permanently delete this store address from the database?');" style="display: inline; margin: 0;">
+                            <?= Csrf::field() ?>
+                            <button
+                                type="submit"
+                                title="Delete store permanently"
+                                style="display: inline-flex; align-items: center; gap: 6px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #DC2626; cursor: pointer; transition: all 0.15s ease;"
+                                onmouseover="this.style.background='#FEE2E2'; this.style.borderColor='#FCA5A5';"
+                                onmouseout="this.style.background='#FEF2F2'; this.style.borderColor='#FECACA';"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+    <?php endif; ?>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- Store Address Modal (Used for both "Add Store Addresses" & "Add More Addresses" / Edit) -->
+<!-- ========================================================================= -->
+<div id="store-modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div
+        id="store-modal-box"
+        style="background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 540px; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25); overflow: hidden; transform: scale(0.95); opacity: 0; transition: transform 0.2s ease, opacity 0.2s ease;"
+    >
+        <!-- Modal Header -->
+        <div style="padding: 20px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;">
+            <div>
+                <h3 id="store-modal-title" style="margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em;">
+                    Add Store Address
+                </h3>
+                <p id="store-modal-subtitle" style="margin: 3px 0 0 0; font-size: 12.5px; color: #64748B;">
+                    Enter the offline physical store details to display on Support Center.
+                </p>
+            </div>
+            <button
+                type="button"
+                onclick="closeStoreModal()"
+                style="background: transparent; border: none; font-size: 20px; line-height: 1; color: #94A3B8; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: color 0.15s, background 0.15s;"
+                onmouseover="this.style.color='#0F172A'; this.style.background='#E2E8F0';"
+                onmouseout="this.style.color='#94A3B8'; this.style.background='transparent';"
+            >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <!-- Modal Form with the 4 fields -->
+        <form id="store-modal-form" method="POST" action="<?= url('/admin/live-stores') ?>" style="padding: 24px; margin: 0;">
+            <?= Csrf::field() ?>
+            <input type="hidden" name="store_id" id="modal-store-id" value="">
+
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+                
+                <!-- 1. Store Name -->
+                <div>
+                    <label for="modal-store-name" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                        Store Name <span style="color: #DC2626;">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="name"
+                        id="modal-store-name"
+                        required
+                        placeholder="e.g. Banani Experience Center"
+                        style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
+                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                    >
+                </div>
+
+                <!-- 2. Address -->
+                <div>
+                    <label for="modal-store-address" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                        Address <span style="color: #DC2626;">*</span>
+                    </label>
+                    <textarea
+                        name="address"
+                        id="modal-store-address"
+                        required
+                        rows="3"
+                        placeholder="e.g. House 42, Road 11, Block D, Banani, Dhaka-1213"
+                        style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; font-family: inherit; line-height: 1.5; outline: none; resize: vertical; transition: border-color 0.15s, box-shadow 0.15s;"
+                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                    ></textarea>
+                </div>
+
+                <!-- 3. Contact -->
+                <div>
+                    <label for="modal-store-contact" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                        Contact <span style="color: #DC2626;">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="contact"
+                        id="modal-store-contact"
+                        required
+                        placeholder="e.g. +880 1711-223344"
+                        style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
+                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                    >
+                </div>
+
+                <!-- 4. Hours -->
+                <div>
+                    <label for="modal-store-hours" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
+                        Hours <span style="color: #DC2626;">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="hours"
+                        id="modal-store-hours"
+                        required
+                        placeholder="e.g. 10:00 AM – 8:30 PM (Open 7 Days)"
+                        style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
+                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                    >
+                </div>
+
+            </div>
+
+            <!-- Modal Actions -->
+            <div style="margin-top: 24px; display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
+                <button
+                    type="button"
+                    onclick="closeStoreModal()"
+                    style="padding: 10px 18px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s;"
+                    onmouseover="this.style.background='#F8FAFC';"
+                    onmouseout="this.style.background='#FFFFFF';"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="submit"
+                    id="modal-submit-btn"
+                    style="padding: 10px 22px; background: #2563EB; color: #FFFFFF; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.3); transition: background 0.15s ease;"
+                    onmouseover="this.style.background='#1D4ED8';"
+                    onmouseout="this.style.background='#2563EB';"
+                >
+                    Save Store Address
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openStoreModal(mode, data = {}) {
+    const overlay = document.getElementById('store-modal-overlay');
+    const box = document.getElementById('store-modal-box');
+    const form = document.getElementById('store-modal-form');
+    const title = document.getElementById('store-modal-title');
+    const subtitle = document.getElementById('store-modal-subtitle');
+    const submitBtn = document.getElementById('modal-submit-btn');
+
+    const idInput = document.getElementById('modal-store-id');
+    const nameInput = document.getElementById('modal-store-name');
+    const addressInput = document.getElementById('modal-store-address');
+    const contactInput = document.getElementById('modal-store-contact');
+    const hoursInput = document.getElementById('modal-store-hours');
+
+    if (mode === 'edit' && data.id) {
+        title.textContent = 'Edit Store Address';
+        subtitle.textContent = 'Update information for this offline store.';
+        submitBtn.textContent = 'Update Store Address';
+        form.action = '<?= url('/admin/live-stores/') ?>/' + data.id;
+
+        idInput.value = data.id;
+        nameInput.value = data.name || '';
+        addressInput.value = data.address || '';
+        contactInput.value = data.contact || '';
+        hoursInput.value = data.hours || '';
+    } else {
+        title.textContent = 'Add Store Address';
+        subtitle.textContent = 'Enter the offline physical store details to display on Support Center.';
+        submitBtn.textContent = 'Save Store Address';
+        form.action = '<?= url('/admin/live-stores') ?>';
+
+        idInput.value = '';
+        nameInput.value = '';
+        addressInput.value = '';
+        contactInput.value = '';
+        hoursInput.value = '';
+    }
+
+    overlay.style.display = 'flex';
+    requestAnimationFrame(() => {
+        box.style.transform = 'scale(1)';
+        box.style.opacity = '1';
+        nameInput.focus();
+    });
+}
+
+function closeStoreModal() {
+    const overlay = document.getElementById('store-modal-overlay');
+    const box = document.getElementById('store-modal-box');
+    box.style.transform = 'scale(0.95)';
+    box.style.opacity = '0';
+    setTimeout(() => {
+        overlay.style.display = 'none';
+    }, 150);
+}
+
+function editStore(id) {
+    const card = document.getElementById('store-card-' + id);
+    if (!card) return;
+    const data = {
+        id: id,
+        name: card.dataset.name || '',
+        address: card.dataset.address || '',
+        contact: card.dataset.contact || '',
+        hours: card.dataset.hours || ''
+    };
+    openStoreModal('edit', data);
+}
+
+// Close modal on Escape or click outside
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const overlay = document.getElementById('store-modal-overlay');
+        if (overlay && overlay.style.display === 'flex') {
+            closeStoreModal();
+        }
+    }
+});
+
+document.getElementById('store-modal-overlay')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeStoreModal();
+    }
+});
+</script>

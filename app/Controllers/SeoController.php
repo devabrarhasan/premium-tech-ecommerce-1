@@ -51,6 +51,12 @@ class SeoController extends Controller
             'changefreq' => 'daily',
             'priority' => '0.9',
         ];
+        $urls[] = [
+            'loc' => $baseUrl . '/deals',
+            'lastmod' => $now,
+            'changefreq' => 'daily',
+            'priority' => '0.8',
+        ];
 
         // 2. Active Categories
         try {

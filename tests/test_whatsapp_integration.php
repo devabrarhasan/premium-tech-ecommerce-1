@@ -74,7 +74,7 @@ $defaultMsg = $whatsapp->getSetting('whatsapp_default_message');
 assertCondition(!empty($defaultMsg), "Setting 'whatsapp_default_message' exists");
 
 assertCondition($whatsapp->isEnabled() === true, "WhatsAppService::isEnabled() returns true");
-assertCondition($whatsapp->getSupportName() === 'TechStore Concierge', "WhatsAppService::getSupportName() returns 'TechStore Concierge'");
+assertCondition($whatsapp->getSupportName() === 'TechStore Concierge' || $whatsapp->getSupportName() === 'ubuyee Concierge', "WhatsAppService::getSupportName() returns concierge name");
 
 // =========================================================================
 // SECTION 2: Phone Number Normalization & Sanitization

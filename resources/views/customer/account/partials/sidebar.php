@@ -13,8 +13,8 @@
      * 9. Warranty & Service
      * 10. Addresses
      * 11. Notifications
-     * 12. Support
-     * 13. Account Settings
+     * 12. Support Center
+     * 13. Account Settings (Unified Profile & Security)
      * 14. Logout
      * 
      * @var object|array $user
@@ -30,10 +30,16 @@
     $currentTab = $activeTab ?? 'dashboard';
     $wlCount = isset($wishlistCount) ? (int) $wishlistCount : 0;
     $unreadNotifCount = isset($unreadNotificationsCount) ? (int) $unreadNotificationsCount : 0;
+    $recentCount = isset($recentlyViewedCount) ? (int) $recentlyViewedCount : 0;
     $uid = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
     if ($unreadNotifCount === 0 && $uid > 0) {
         try {
             $unreadNotifCount = (new \App\Repositories\NotificationRepository())->getUnreadCount($uid);
+        } catch (\Throwable $e) {}
+    }
+    if ($recentCount === 0 && $uid > 0) {
+        try {
+            $recentCount = count((new \App\Repositories\RecentlyViewedRepository())->getRecentProductIdsForUser($uid, 20));
         } catch (\Throwable $e) {}
     }
 ?>
@@ -73,7 +79,7 @@
                 </a>
             </li>
 
-            <!-- 2. My Orders -->
+            <!-- 2. Orders -->
             <li class="account-nav-item <?= $currentTab === 'orders' ? 'active' : '' ?>">
                 <a href="<?= url('/account/orders') ?>" class="account-nav-link <?= $currentTab === 'orders' ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -81,7 +87,7 @@
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <path d="M16 10a4 4 0 0 1-8 0"/>
                     </svg>
-                    <span>My Orders</span>
+                    <span>Orders</span>
                 </a>
             </li>
 
@@ -110,23 +116,26 @@
             </li>
 
             <!-- 5. Recently Viewed -->
-            <li class="account-nav-item <?= $currentTab === 'recently-viewed' ? 'active' : '' ?>">
-                <a href="<?= url('/account/recently-viewed') ?>" class="account-nav-link <?= $currentTab === 'recently-viewed' ? 'active' : '' ?>">
+            <li class="account-nav-item <?= in_array($currentTab, ['recently-viewed', 'recent'], true) ? 'active' : '' ?>">
+                <a href="<?= url('/recently-viewed') ?>" class="account-nav-link <?= in_array($currentTab, ['recently-viewed', 'recent'], true) ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
                     <span>Recently Viewed</span>
+                    <?php if ($recentCount > 0): ?>
+                        <span class="account-nav-pill"><?= $recentCount ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
 
-            <!-- 6. My Reviews -->
+            <!-- 6. Reviews -->
             <li class="account-nav-item <?= $currentTab === 'reviews' ? 'active' : '' ?>">
                 <a href="<?= url('/account/reviews') ?>" class="account-nav-link <?= $currentTab === 'reviews' ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
-                    <span>My Reviews</span>
+                    <span>Reviews</span>
                 </a>
             </li>
 
@@ -154,8 +163,7 @@
                 </a>
             </li>
 
-
-            <!-- 10. Addresses -->
+            <!-- 9. Addresses -->
             <li class="account-nav-item <?= $currentTab === 'addresses' ? 'active' : '' ?>">
                 <a href="<?= url('/account/addresses') ?>" class="account-nav-link <?= $currentTab === 'addresses' ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -166,7 +174,7 @@
                 </a>
             </li>
 
-            <!-- 11. Notifications -->
+            <!-- 10. Notifications -->
             <li class="account-nav-item <?= $currentTab === 'notifications' ? 'active' : '' ?>">
                 <a href="<?= url('/account/notifications') ?>" class="account-nav-link <?= $currentTab === 'notifications' ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -180,7 +188,7 @@
                 </a>
             </li>
 
-            <!-- 12. Support -->
+            <!-- 11. Support -->
             <li class="account-nav-item <?= $currentTab === 'support' ? 'active' : '' ?>">
                 <a href="<?= url('/account/support') ?>" class="account-nav-link <?= $currentTab === 'support' ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -190,9 +198,9 @@
                 </a>
             </li>
 
-            <!-- 13. Account Settings -->
-            <li class="account-nav-item <?= $currentTab === 'settings' ? 'active' : '' ?>">
-                <a href="<?= url('/account/settings') ?>" class="account-nav-link <?= $currentTab === 'settings' ? 'active' : '' ?>">
+            <!-- 12. Account Settings (Unified Profile & Security) -->
+            <li class="account-nav-item <?= in_array($currentTab, ['settings', 'profile', 'security'], true) ? 'active' : '' ?>">
+                <a href="<?= url('/account/settings') ?>" class="account-nav-link <?= in_array($currentTab, ['settings', 'profile', 'security'], true) ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"/>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0 2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>

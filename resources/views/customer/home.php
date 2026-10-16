@@ -42,445 +42,662 @@
 
 <?php
     $heroSlides = [];
-    $sideBanner1 = null;
-    $sideBanner2 = null;
-
     foreach ($banners as $b) {
         $pos = $b['position'] ?? '';
-        $sort = (int) ($b['sort_order'] ?? 0);
-        if ($pos === 'homepage_hero' || ($pos === 'homepage' && $sort === 1)) {
+        if ($pos === 'homepage_hero' || $pos === 'homepage' || empty($pos)) {
             $heroSlides[] = $b;
-        } elseif ($pos === 'homepage_top_right_1' || ($pos === 'homepage' && $sort === 2)) {
-            if (!$sideBanner1) $sideBanner1 = $b;
-        } elseif ($pos === 'homepage_top_right_2' || ($pos === 'homepage' && $sort === 3)) {
-            if (!$sideBanner2) $sideBanner2 = $b;
         }
     }
 
     usort($heroSlides, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
-    $heroSlides = array_slice($heroSlides, 0, 5);
+    $heroSlides = array_slice($heroSlides, 0, 3);
 
-    if (empty($heroSlides)) {
-        $heroSlides[] = [
-            'title' => '2026 Flagship Silicon Workstations',
-            'subtitle' => 'Apple MacBook Pro M3 Max & ASUS ROG Zephyrus G16 with zero-throttling architecture.',
-            'desktop_image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80',
-            'mobile_image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-            'cta_text' => 'Explore Workstations',
-            'cta_link' => '/products/macbook-pro-16-m3-max',
-            'position' => 'Homepage',
-        ];
-    }
-
-    $sideBanner1 = $sideBanner1 ?? [
-        'title' => 'Audiophile Fidelity & ANC',
-        'subtitle' => 'Genuine distributor sealed Sony WH-1000XM5 and studio-grade reference acoustic monitors.',
-        'desktop_image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
-        'mobile_image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-        'cta_text' => 'Shop Acoustics',
-        'cta_link' => '/products?category=studio-acoustics',
-        'position' => 'Acoustics',
-    ];
-
-    $sideBanner2 = $sideBanner2 ?? [
-        'title' => 'ZiniPay Escrow 24-Hour Flash Allocation',
-        'subtitle' => 'Up to ৳5,000 instant discount on checkout with official distributor warranty.',
-        'desktop_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80',
-        'mobile_image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
-        'cta_text' => 'Explore Hardware',
-        'cta_link' => '/products',
-        'position' => 'Flash Deal',
-    ];
+    // Zero fake banner injection: When DB is empty, $heroSlides stays empty.
 ?>
 
-<!-- 3-BANNER BENTO SHOWCASE (Left 5-Slide Hero Slider + Right 2-Row Static Banners) -->
+<!-- FULL-WIDTH BRAND HERO SHOWCASE STYLES (WITH FULL-WIDTH HERO BG IMAGES) -->
 <style>
-.banner-bento-section {
-    padding: 24px 0 16px;
-    background: var(--color-bg, #FFFFFF);
-}
-.banner-bento-grid {
-    display: grid;
-    grid-template-columns: 3.8fr 1fr;
-    gap: 20px;
-    align-items: stretch;
-}
-.banner-card-box {
-    position: relative;
-    border-radius: var(--radius-lg, 16px);
-    overflow: hidden;
-    background: #0B0E14;
-    border: 1px solid var(--color-border, #E2E8F0);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-    display: flex;
-    text-decoration: none;
-}
-.banner-card-box:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
-    border-color: rgba(26, 26, 46, 0.25);
-}
-.banner-card-box .banner-card-img {
-    position: absolute;
-    inset: 0;
+.ubuyee-hero-section {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
-}
-.banner-card-box:hover .banner-card-img {
-    transform: scale(1.04);
-}
-.banner-card-box .banner-card-overlay {
     position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
+    overflow: hidden;
+    padding: 72px 0 60px;
+    background: transparent;
+    border: none !important;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-.banner-card-primary {
-    min-height: 480px;
-}
-.banner-card-primary .banner-card-overlay {
-    padding: 44px 44px;
-    background: linear-gradient(90deg, rgba(8, 12, 22, 0.90) 0%, rgba(8, 12, 22, 0.62) 55%, rgba(8, 12, 22, 0.15) 100%);
-}
-.banner-right-rows {
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    gap: 20px;
-}
-.banner-card-secondary {
-    min-height: 230px;
-}
-.banner-card-secondary .banner-card-overlay {
-    padding: 16px 18px;
-    background: linear-gradient(180deg, rgba(8, 12, 22, 0.2) 0%, rgba(8, 12, 22, 0.6) 45%, rgba(8, 12, 22, 0.92) 100%);
-    justify-content: flex-end;
-}
-.banner-pill-badge {
-    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 9999px;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    width: fit-content;
+    min-height: 597px;
 }
-.banner-pill-badge-sm {
-    font-size: 9.5px;
-    padding: 2px 7px;
-    margin-bottom: 6px;
-    letter-spacing: 0.03em;
+@media (min-width: 1400px) {
+    .ubuyee-hero-section {
+        min-height: 597px;
+        padding: 76px 0 64px;
+    }
 }
-.banner-main-title {
-    font-size: clamp(24px, 2.7vw, 36px);
-    font-weight: 800;
-    color: #FFFFFF;
-    line-height: 1.2;
-    margin-bottom: 10px;
-    letter-spacing: -0.025em;
+@media (max-width: 992px) {
+    .ubuyee-hero-section {
+        min-height: 520px;
+        padding: 60px 0 50px;
+    }
 }
-.banner-main-desc {
-    font-size: clamp(13px, 1.1vw, 15px);
-    color: rgba(241, 245, 249, 0.92);
-    line-height: 1.5;
-    margin-bottom: 22px;
-    max-width: 540px;
-}
-.banner-sub-title {
-    font-size: 14.5px;
-    font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.25;
-    margin-bottom: 4px;
-    letter-spacing: -0.015em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-.banner-sub-desc {
-    font-size: 11.5px;
-    color: rgba(226, 232, 240, 0.88);
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-.banner-action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #FFFFFF;
-    color: #0F172A !important;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 10px 20px;
-    border-radius: var(--radius-md, 8px);
-    text-decoration: none;
-    transition: all 0.25s ease;
-    width: fit-content;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-}
-.banner-card-box:hover .banner-action-btn {
-    background: #F8FAFC;
-    transform: translateX(3px);
-}
-.banner-action-btn-sm {
-    font-size: 11.5px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    gap: 5px;
+@media (max-width: 768px) {
+    .ubuyee-hero-section {
+        min-height: 440px;
+        padding: 44px 0 36px;
+    }
 }
 
-/* 1st Big Banner Slider Styles */
-.hero-slider-box {
-    position: relative;
-    user-select: none;
-}
-.hero-slides-wrapper {
+/* Full-Width Background Slider Layer - Spanning 100% monitor width */
+.ubuyee-hero-bg-container {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
 }
-.hero-slide-item {
+.ubuyee-hero-bg-slide {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(1.015);
-    z-index: 1;
+    transition: opacity 0.6s ease;
 }
-.hero-slide-item.active {
+.ubuyee-hero-bg-slide.active {
     opacity: 1;
     visibility: visible;
-    transform: scale(1);
-    z-index: 2;
 }
-.hero-slider-nav {
+.ubuyee-hero-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+}
+
+/* Dots Navigation for multi-slide background */
+.ubuyee-hero-dots-bar {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 10;
-    transition: all 0.2s ease;
-    opacity: 0;
-}
-.hero-slider-box:hover .hero-slider-nav {
-    opacity: 1;
-}
-.hero-slider-prev {
-    left: 18px;
-}
-.hero-slider-next {
-    right: 18px;
-}
-.hero-slider-nav:hover {
-    background: #FFFFFF;
-    color: #0F172A;
-    transform: translateY(-50%) scale(1.08);
-}
-.hero-slider-dots-bar {
-    position: absolute;
-    bottom: 20px;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 8px;
     z-index: 10;
+    pointer-events: auto;
 }
-.hero-slider-dot {
-    width: 9px;
-    height: 9px;
+.ubuyee-hero-dot {
+    width: 10px;
+    height: 10px;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(15, 23, 42, 0.25);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s ease;
     padding: 0;
 }
-.hero-slider-dot.active {
-    width: 26px;
-    background: #FFFFFF;
-    border-color: #FFFFFF;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+.ubuyee-hero-dot.active {
+    width: 28px;
+    background: #F97316;
+    border-color: #F97316;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
 }
 
-@media (max-width: 992px) {
-    .banner-bento-grid {
-        grid-template-columns: 1fr;
-    }
-    .banner-card-primary {
-        min-height: 340px;
-    }
-    .banner-right-rows {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto;
-    }
-    .banner-card-secondary {
-        min-height: 200px;
-    }
+/* Foreground Content */
+.ubuyee-hero-wrapper {
+    width: 100%;
+    position: relative;
+    z-index: 3;
+}
+.ubuyee-hero-content {
+    max-width: 650px;
+}
+.ubuyee-hero-eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+[data-theme="dark"] .ubuyee-hero-eyebrow {
+    color: #F8FAFC;
+}
+.ubuyee-hero-title {
+    font-size: clamp(38px, 4.8vw, 62px);
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin: 0 0 20px 0;
+    font-family: 'Manrope', 'Inter', -apple-system, sans-serif;
+}
+[data-theme="dark"] .ubuyee-hero-title {
+    color: #FFFFFF;
+}
+.ubuyee-hero-title .highlight-orange {
+    color: #F97316;
+}
+.ubuyee-hero-desc {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0 0 36px 0;
+    font-weight: 450;
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+[data-theme="dark"] .ubuyee-hero-desc {
+    color: #94A3B8;
+}
+.ubuyee-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+}
+.ubuyee-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #F97316;
+    color: #FFFFFF !important;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 30px;
+    border-radius: 9999px;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ubuyee-btn-primary:hover {
+    background: #EA580C;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(249, 115, 22, 0.45);
+    color: #FFFFFF !important;
+}
+.ubuyee-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    background: #FFFFFF;
+    color: #0F172A !important;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 32px;
+    border-radius: 9999px;
+    border: 1px solid #E2E8F0;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ubuyee-btn-secondary:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    color: #0F172A !important;
+}
+.ubuyee-trust-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+.ubuyee-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.ubuyee-trust-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0F172A;
+    flex-shrink: 0;
+}
+.ubuyee-trust-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.ubuyee-trust-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+[data-theme="dark"] .ubuyee-trust-title {
+    color: #F1F5F9;
+}
+.ubuyee-trust-sub {
+    font-size: 12px;
+    color: #64748B;
+    margin: 2px 0 0 0;
+}
+[data-theme="dark"] .ubuyee-trust-sub {
+    color: #94A3B8;
+}
+.ubuyee-trust-divider {
+    width: 1px;
+    height: 32px;
+    background: #E2E8F0;
 }
 @media (max-width: 768px) {
-    .hero-slider-nav {
-        opacity: 0.85;
-        width: 34px;
-        height: 34px;
+    .ubuyee-hero-section {
+        padding: 48px 0 40px;
+        min-height: 420px;
     }
-    .hero-slider-dots-bar {
-        left: 50%;
-        bottom: 14px;
-        transform: translateX(-50%);
+    .ubuyee-hero-actions {
+        margin-bottom: 38px;
     }
-}
-@media (max-width: 640px) {
-    .banner-card-primary {
-        min-height: 280px;
+    .ubuyee-trust-divider {
+        display: none;
     }
-    .banner-card-primary .banner-card-overlay {
-        padding: 24px 20px;
-    }
-    .banner-right-rows {
-        grid-template-columns: 1fr;
-    }
-    .banner-card-secondary {
-        min-height: 175px;
-    }
-    .banner-card-secondary .banner-card-overlay {
-        padding: 20px;
+    .ubuyee-trust-row {
+        gap: 16px;
     }
 }
 </style>
 
-<section class="banner-bento-section banner-showcase-section hero-section" id="bannerSlidesTrack" data-section="banner-showcase">
-    <div class="container">
-        <div class="banner-bento-grid hero-grid">
-            
-            <!-- LEFT: Big Flagship Banner Slider (Up to 5 slides) -->
-            <div class="banner-card-box banner-card-primary hero-slider-box" id="heroBannerSliderContainer">
-                <div class="hero-slides-wrapper">
-                    <?php foreach ($heroSlides as $sIdx => $slide): 
-                        $sTitle = $slide['title'] ?: 'Flagship Tech Hardware';
-                        $sSub = $slide['subtitle'] ?: '';
-                        $sCta = $slide['cta_text'] ?: 'Shop Products';
-                        $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1600&q=80';
-                        $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : null;
-                        $sPos = $slide['position'] ?? 'Featured';
-                    ?>
-                        <div class="hero-slide-item <?= $sIdx === 0 ? 'active' : '' ?>" data-slide-index="<?= $sIdx ?>">
-                            <!-- Clicking anywhere on the 1st banner takes user to /products -->
-                            <a href="/products" style="display: block; width: 100%; height: 100%; text-decoration: none; position: relative;" aria-label="<?= htmlspecialchars($sTitle) ?>">
-                                <picture style="position: absolute; inset: 0; width: 100%; height: 100%;">
-                                    <?php if (!empty($sMobImg) && $sMobImg !== $sDeskImg): ?>
-                                        <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
-                                    <?php endif; ?>
-                                    <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
-                                         alt="<?= htmlspecialchars($sTitle) ?>" 
-                                         class="banner-card-img"
-                                         decoding="async">
-                                </picture>
-                            </a>
+<?php if (!empty($marqueeOffers)): ?>
+<!-- DYNAMIC RUNNING MARQUEE TICKER (Right Above Banner Bento Showcase) -->
+<style>
+.offer-marquee-section {
+    background: #0F172A; /* Nexora Midnight Slate */
+    border-bottom: 1px solid rgba(37, 99, 235, 0.25);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    z-index: 10;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+.offer-marquee-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+.offer-marquee-pill {
+    flex-shrink: 0;
+    z-index: 4;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); /* Authentic Nexora Sapphire Brand Gradient */
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0 16px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.35);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+}
+.offer-marquee-pill-dot {
+    width: 7px;
+    height: 7px;
+    background: #38BDF8;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #38BDF8;
+    animation: liveOfferPulse 1.6s infinite ease-in-out;
+}
+@keyframes liveOfferPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.6); opacity: 0.4; }
+}
+.offer-marquee-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    white-space: nowrap;
+    mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+}
+.offer-marquee-track {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    will-change: transform;
+    animation: marqueeRoll 85s linear infinite; /* Calm, comfortable, professional reading speed */
+}
+.offer-marquee-track:hover,
+.offer-marquee-track.is-paused {
+    animation-play-state: paused;
+}
+@keyframes marqueeRoll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+.offer-marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 24px;
+    font-size: 13px;
+    color: #E2E8F0;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+}
+.offer-item-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2.5px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.offer-item-tag.flash_sale {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+}
+.offer-item-tag.promotion {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+.offer-item-tag.coupon {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+}
+.offer-item-title {
+    font-weight: 600;
+    color: #F8FAFC;
+}
+.offer-item-discount {
+    font-weight: 800;
+    color: #93C5FD;
+    background: rgba(37, 99, 235, 0.2);
+    padding: 2.5px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    font-size: 12.5px;
+}
+.offer-coupon-copy-btn {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px dashed rgba(52, 211, 153, 0.55);
+    color: #6EE7B7;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 2.5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+.offer-coupon-copy-btn:hover {
+    background: #10B981;
+    color: #FFFFFF;
+    border-color: #10B981;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+.offer-deal-link {
+    color: #60A5FA;
+    font-weight: 700;
+    font-size: 11.5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(37, 99, 235, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    transition: all 0.2s ease;
+}
+.offer-deal-link:hover {
+    background: rgba(37, 99, 235, 0.25);
+    color: #93C5FD;
+    border-color: #60A5FA;
+}
+.offer-marquee-separator {
+    color: rgba(148, 163, 184, 0.4);
+    font-size: 10px;
+    margin: 0 4px;
+}
+@media (max-width: 640px) {
+    .offer-marquee-pill {
+        padding: 0 10px;
+        font-size: 10px;
+        gap: 5px;
+    }
+    .offer-marquee-item {
+        font-size: 12px;
+        gap: 8px;
+        padding: 0 16px;
+    }
+}
+</style>
+
+<div class="offer-marquee-section" aria-label="Live Special Offers Ticker">
+    <div class="offer-marquee-container">
+        <!-- Fixed Live Indicator Badge on Left -->
+        <div class="offer-marquee-pill">
+            <span class="offer-marquee-pill-dot"></span>
+            <span>LIVE OFFERS</span>
+        </div>
+
+        <!-- Running Viewport -->
+        <div class="offer-marquee-viewport">
+            <div class="offer-marquee-track" id="offerMarqueeTrack">
+                <?php
+                    // Repeat elements enough to loop smoothly without causing excessive velocity
+                    $baseCount = count($marqueeOffers);
+                    $repeatsNeeded = $baseCount === 1 ? 4 : ($baseCount === 2 ? 3 : 2);
+                ?>
+                <?php for ($r = 0; $r < $repeatsNeeded * 2; $r++): ?>
+                    <?php foreach ($marqueeOffers as $offer): ?>
+                        <div class="offer-marquee-item">
+                            <span class="offer-item-tag <?= htmlspecialchars((string) ($offer['type'] ?? 'promotion')) ?>">
+                                <?= htmlspecialchars((string) ($offer['badge'] ?? '⚡ OFFER')) ?>
+                            </span>
+                            <span class="offer-item-title"><?= htmlspecialchars((string) ($offer['title'] ?? '')) ?></span>
+                            <span class="offer-item-discount"><?= htmlspecialchars((string) ($offer['discount_text'] ?? '')) ?></span>
+
+                            <?php if (!empty($offer['code'])): ?>
+                                <button type="button" 
+                                        class="offer-coupon-copy-btn" 
+                                        onclick="window.copyMarqueeCode ? window.copyMarqueeCode('<?= htmlspecialchars((string) $offer['code']) ?>', this) : null"
+                                        title="Click to copy coupon code">
+                                    <span>CODE: <?= htmlspecialchars((string) $offer['code']) ?></span>
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            <?php else: ?>
+                                <a href="<?= htmlspecialchars((string) ($offer['link'] ?? '/deals')) ?>" class="offer-deal-link">
+                                    <span>Shop Deal</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            <?php endif; ?>
+
+                            <span class="offer-marquee-separator">✦</span>
                         </div>
                     <?php endforeach; ?>
-                </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <?php if (count($heroSlides) > 1): ?>
-                    <!-- Prev / Next Navigation Arrows -->
-                    <button type="button" class="hero-slider-nav hero-slider-prev" onclick="prevHeroSlide(event)" aria-label="Previous Banner Slide">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    </button>
-                    <button type="button" class="hero-slider-nav hero-slider-next" onclick="nextHeroSlide(event)" aria-label="Next Banner Slide">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
+<script>
+(function() {
+    // 1. Click to copy coupon code with visual feedback & toast
+    window.copyMarqueeCode = function(code, btn) {
+        if (!code) return;
+        navigator.clipboard.writeText(code).then(function() {
+            var origText = btn.innerHTML;
+            btn.innerHTML = '<span>✓ COPIED!</span>';
+            btn.style.background = '#10B981';
+            btn.style.color = '#FFFFFF';
+            btn.style.borderColor = '#10B981';
+            if (window.Toast) {
+                window.Toast.success('Coupon code ' + code + ' copied to clipboard!');
+            }
+            setTimeout(function() {
+                btn.innerHTML = origText;
+                btn.style.background = '';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+            }, 2200);
+        }).catch(function() {
+            if (window.Toast) {
+                window.Toast.info('Coupon code: ' + code);
+            }
+        });
+    };
 
-                    <!-- Indicator Dots -->
-                    <div class="hero-slider-dots-bar">
-                        <?php foreach ($heroSlides as $dIdx => $s): ?>
-                            <button type="button" class="hero-slider-dot <?= $dIdx === 0 ? 'active' : '' ?>" onclick="goToHeroSlide(<?= $dIdx ?>, event)" aria-label="Go to Slide <?= $dIdx + 1 ?>"></button>
-                        <?php endforeach; ?>
+    // 2. Mobile touch pause/resume for comfortable reading
+    var track = document.getElementById('offerMarqueeTrack');
+    if (track) {
+        track.addEventListener('touchstart', function() {
+            track.classList.add('is-paused');
+        }, { passive: true });
+        track.addEventListener('touchend', function() {
+            track.classList.remove('is-paused');
+        }, { passive: true });
+    }
+})();
+</script>
+<?php endif; ?>
+
+<!-- FULL-WIDTH BRAND HERO SHOWCASE (WITH FULL-WIDTH HERO BG IMAGES - MAX 3) -->
+<section class="ubuyee-hero-section" id="bannerSlidesTrack" data-section="ubuyee-hero">
+    <?php if (!empty($heroSlides)): ?>
+        <!-- Full-Width Background Slider Layer (Covering 100% monitor width) -->
+        <div class="ubuyee-hero-bg-container" id="ubuyeeHeroBgContainer">
+            <?php foreach ($heroSlides as $sIdx => $slide): 
+                $sTitle = $slide['title'] ?: 'Hero Background';
+                $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
+                $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : null;
+            ?>
+                <?php if (!empty($sDeskImg)): ?>
+                    <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
+                        <picture style="width: 100%; height: 100%; display: block;">
+                            <?php if (!empty($sMobImg) && $sMobImg !== $sDeskImg): ?>
+                                <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
+                            <?php endif; ?>
+                            <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
+                                 alt="<?= htmlspecialchars($sTitle) ?>" 
+                                 class="ubuyee-hero-bg-img"
+                                 decoding="async">
+                        </picture>
                     </div>
                 <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if (count($heroSlides) > 1): ?>
+            <!-- Hero Background Dots Indicators -->
+            <div class="ubuyee-hero-dots-bar">
+                <?php foreach ($heroSlides as $dIdx => $s): ?>
+                    <button type="button" class="ubuyee-hero-dot <?= $dIdx === 0 ? 'active' : '' ?>" onclick="goToHeroBgSlide(<?= $dIdx ?>, event)" aria-label="Go to Background <?= $dIdx + 1 ?>"></button>
+                <?php endforeach; ?>
             </div>
+        <?php endif; ?>
+    <?php endif; ?>
 
-            <!-- RIGHT: 2-Row Stacked Banners -->
-            <div class="banner-right-rows">
-                <!-- Row 1 Banner (2nd Banner) -> goes to /products -->
-                <a href="/products" class="banner-card-box banner-card-secondary" aria-label="<?= htmlspecialchars($sideBanner1['title'] ?? 'Products') ?>">
-                    <picture style="position: absolute; inset: 0; width: 100%; height: 100%;">
-                        <?php if (!empty($sideBanner1['mobile_image']) && $sideBanner1['mobile_image'] !== $sideBanner1['desktop_image']): ?>
-                            <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sideBanner1['mobile_image'])) ?>">
-                        <?php endif; ?>
-                        <img src="<?= htmlspecialchars(asset($sideBanner1['desktop_image'])) ?>" 
-                             alt="<?= htmlspecialchars($sideBanner1['title'] ?? 'Products') ?>" 
-                             class="banner-card-img"
-                             loading="lazy" decoding="async">
-                    </picture>
-                </a>
+    <div class="container" style="position: relative; z-index: 3;">
+        <div class="ubuyee-hero-wrapper">
+            <div class="ubuyee-hero-content">
+                <span class="ubuyee-hero-eyebrow">WELCOME TO UBUYEE</span>
+                <h1 class="ubuyee-hero-title">
+                    Premium Tech<br>
+                    for a <span class="highlight-orange">Better You</span>
+                </h1>
+                <p class="ubuyee-hero-desc">
+                    Discover the latest gadgets, devices and accessories<br class="hide-mobile">
+                    from top brands — all in one place.
+                </p>
+                <div class="ubuyee-hero-actions">
+                    <a href="/products" class="ubuyee-btn-primary">
+                        <span>Shop Now</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                    <a href="/deals" class="ubuyee-btn-secondary">
+                        <span>Explore Deals</span>
+                    </a>
+                </div>
 
-                <!-- Row 2 Banner (3rd Banner) -> goes to /contact (Support / Contact page) -->
-                <a href="/contact" class="banner-card-box banner-card-secondary" aria-label="<?= htmlspecialchars($sideBanner2['title'] ?? 'Support') ?>">
-                    <picture style="position: absolute; inset: 0; width: 100%; height: 100%;">
-                        <?php if (!empty($sideBanner2['mobile_image']) && $sideBanner2['mobile_image'] !== $sideBanner2['desktop_image']): ?>
-                            <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sideBanner2['mobile_image'])) ?>">
-                        <?php endif; ?>
-                        <img src="<?= htmlspecialchars(asset($sideBanner2['desktop_image'])) ?>" 
-                             alt="<?= htmlspecialchars($sideBanner2['title'] ?? 'Support') ?>" 
-                             class="banner-card-img"
-                             loading="lazy" decoding="async">
-                    </picture>
-                </a>
+                <!-- Trust Value Badges Row -->
+                <div class="ubuyee-trust-row">
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="Free Shipping on All Orders">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">Free Shipping</span>
+                            <span class="ubuyee-trust-sub">On All Orders</span>
+                        </div>
+                    </div>
+
+                    <div class="ubuyee-trust-divider"></div>
+
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="100% Secure Payment">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">Secure Payment</span>
+                            <span class="ubuyee-trust-sub">100% Secure</span>
+                        </div>
+                    </div>
+
+                    <div class="ubuyee-trust-divider"></div>
+
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="24/7 Dedicated Support">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">24/7 Support</span>
+                            <span class="ubuyee-trust-sub">We're Here</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-
         </div>
     </div>
 </section>
 
+<?php if (!empty($heroSlides) && count($heroSlides) > 1): ?>
 <script>
 (function() {
-    const slider = document.getElementById('heroBannerSliderContainer');
-    if (!slider) return;
+    const bgContainer = document.getElementById('ubuyeeHeroBgContainer');
+    if (!bgContainer) return;
 
-    const slides = slider.querySelectorAll('.hero-slide-item');
-    const dots = slider.querySelectorAll('.hero-slider-dot');
+    const slides = bgContainer.querySelectorAll('.ubuyee-hero-bg-slide');
+    const dots = document.querySelectorAll('.ubuyee-hero-dot');
     const total = slides.length;
     if (total <= 1) return;
 
     let currentIndex = 0;
-    let autoSlideTimer = null;
+    let timer = null;
 
-    function showSlide(idx) {
+    function showBgSlide(idx) {
         if (idx < 0) idx = total - 1;
         if (idx >= total) idx = 0;
         currentIndex = idx;
@@ -502,94 +719,804 @@
         });
     }
 
-    function startAutoSlide() {
-        stopAutoSlide();
-        autoSlideTimer = setInterval(() => {
-            showSlide(currentIndex + 1);
-        }, 5000);
+    function startAutoBg() {
+        stopAutoBg();
+        timer = setInterval(() => {
+            showBgSlide(currentIndex + 1);
+        }, 5500);
     }
 
-    function stopAutoSlide() {
-        if (autoSlideTimer) {
-            clearInterval(autoSlideTimer);
-            autoSlideTimer = null;
+    function stopAutoBg() {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
         }
     }
 
-    window.prevHeroSlide = function(e) {
+    window.goToHeroBgSlide = function(idx, e) {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
         }
-        showSlide(currentIndex - 1);
-        startAutoSlide();
+        showBgSlide(idx);
+        startAutoBg();
     };
 
-    window.nextHeroSlide = function(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        showSlide(currentIndex + 1);
-        startAutoSlide();
-    };
+    const heroSec = document.querySelector('.ubuyee-hero-section');
+    if (heroSec) {
+        heroSec.addEventListener('mouseenter', stopAutoBg);
+        heroSec.addEventListener('mouseleave', startAutoBg);
+    }
 
-    window.goToHeroSlide = function(idx, e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        showSlide(idx);
-        startAutoSlide();
-    };
-
-    slider.addEventListener('mouseenter', stopAutoSlide);
-    slider.addEventListener('mouseleave', startAutoSlide);
-
-    // Touch swipe for mobile devices
-    let touchStartX = 0;
-    slider.addEventListener('touchstart', function(e) {
-        touchStartX = e.changedTouches[0].screenX;
-    }, {passive: true});
-
-    slider.addEventListener('touchend', function(e) {
-        const touchEndX = e.changedTouches[0].screenX;
-        const diff = touchEndX - touchStartX;
-        if (Math.abs(diff) > 40) {
-            if (diff < 0) {
-                nextHeroSlide();
-            } else {
-                prevHeroSlide();
-            }
-        }
-    }, {passive: true});
-
-    startAutoSlide();
+    startAutoBg();
 })();
 </script>
+<?php endif; ?>
+
+<?php if (!empty($activeFlashSale) && !empty($activeFlashSale['products'])): ?>
+<!-- FLASH SALE DEALS SHOWCASE (Step 36 & Step 96: Multi-Product Responsive Carousel & Digital Countdown) -->
+<style>
+.flash-sale-home-section {
+    padding: 36px 0 32px;
+    background: linear-gradient(180deg, #FFF7F5 0%, #FFFFFF 100%);
+    border-top: 1px solid rgba(239, 68, 68, 0.14);
+    border-bottom: 1px solid rgba(239, 68, 68, 0.14);
+    position: relative;
+    overflow: hidden;
+}
+.flash-sale-home-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #EF4444 0%, #F97316 50%, #EF4444 100%);
+}
+.flash-sale-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+.flash-sale-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.flash-badge-pill {
+    background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    text-transform: uppercase;
+}
+.flash-badge-pulse {
+    width: 8px;
+    height: 8px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    animation: flashPulseDot 1.4s ease-in-out infinite;
+}
+@keyframes flashPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.6); opacity: 0.35; }
+}
+.flash-header-info h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+.flash-header-info p {
+    font-size: 13px;
+    color: #64748B;
+    margin: 3px 0 0;
+}
+/* Countdown Digital Clock */
+.flash-clock-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0B0E14;
+    padding: 8px 16px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.flash-clock-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+}
+.flash-clock-label-top {
+    font-size: 10px;
+    font-weight: 800;
+    color: #F87171;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.flash-clock-label-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: #E2E8F0;
+    margin-top: 3px;
+}
+.flash-clock-boxes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.flash-digit-card {
+    background: #1E293B;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    min-width: 44px;
+    padding: 4px 6px 3px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+}
+.flash-digit-card.digit-sec {
+    border-color: rgba(239, 68, 68, 0.5);
+    background: #2D1515;
+}
+.digit-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+}
+.flash-digit-card.digit-sec .digit-value {
+    color: #FCA5A5;
+}
+.digit-unit {
+    font-size: 9px;
+    font-weight: 700;
+    color: #94A3B8;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 1px;
+}
+.flash-digit-colon {
+    font-size: 18px;
+    font-weight: 800;
+    color: #EF4444;
+    line-height: 1;
+    padding: 0 1px;
+    animation: colonBlink 1s infinite;
+}
+@keyframes colonBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+/* Right Actions & Carousel Nav */
+.flash-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.flash-view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #DC2626;
+    background: #FEE2E2;
+    padding: 8px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.flash-view-all-btn:hover {
+    background: #FECACA;
+    color: #B91C1C;
+    transform: translateX(2px);
+}
+.flash-carousel-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.flash-nav-arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    color: #0F172A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.flash-nav-arrow:hover:not(:disabled) {
+    background: #0F172A;
+    color: #FFFFFF;
+    border-color: #0F172A;
+    transform: scale(1.05);
+}
+.flash-nav-arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* CAROUSEL TRACK VIEWPORT (Handles 1 to 50+ Products Seamlessly) */
+.flash-slider-viewport {
+    position: relative;
+    width: 100%;
+}
+.flash-slider-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 4px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #FCA5A5 #F8FAFC;
+}
+.flash-slider-track::-webkit-scrollbar {
+    height: 6px;
+}
+.flash-slider-track::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 999px;
+}
+.flash-slider-track::-webkit-scrollbar-thumb {
+    background: #FCA5A5;
+    border-radius: 999px;
+}
+.flash-slider-track::-webkit-scrollbar-thumb:hover {
+    background: #EF4444;
+}
+
+/* FLASH PRODUCT CARD */
+.flash-card-item {
+    flex: 0 0 calc(25% - 12px);
+    max-width: calc(25% - 12px);
+    min-width: 250px;
+    scroll-snap-align: start;
+    box-sizing: border-box;
+}
+@media (max-width: 1100px) {
+    .flash-card-item {
+        flex: 0 0 calc(33.333% - 11px);
+        max-width: calc(33.333% - 11px);
+    }
+}
+@media (max-width: 820px) {
+    .flash-card-item {
+        flex: 0 0 calc(50% - 8px);
+        max-width: calc(50% - 8px);
+    }
+}
+@media (max-width: 540px) {
+    .flash-card-item {
+        flex: 0 0 240px;
+        max-width: 240px;
+    }
+}
+.flash-card-inner {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+.flash-card-inner:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -6px rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.35);
+}
+.flash-card-badge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    z-index: 2;
+}
+.flash-discount-badge {
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+}
+.flash-wish-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.flash-wish-btn:hover {
+    background: #FEE2E2;
+    color: #DC2626;
+    border-color: #FCA5A5;
+}
+.flash-card-thumb-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 170px;
+    background: #F8FAFC;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    text-decoration: none;
+}
+.flash-card-thumb-img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    transition: transform 0.4s ease;
+}
+.flash-card-inner:hover .flash-card-thumb-img {
+    transform: scale(1.06);
+}
+.flash-card-no-img {
+    font-size: 32px;
+    color: #CBD5E1;
+}
+.flash-card-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.flash-card-brand {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+.flash-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.35;
+    margin: 0 0 10px;
+    height: 38px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.flash-card-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.flash-card-title a:hover {
+    color: #DC2626;
+}
+.flash-card-pricing {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.flash-price-current {
+    font-size: 17px;
+    font-weight: 800;
+    color: #DC2626;
+}
+.flash-price-old {
+    font-size: 12.5px;
+    color: #94A3B8;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+/* Claimed Progress Bar */
+.flash-stock-meter {
+    margin-bottom: 14px;
+}
+.flash-stock-track {
+    width: 100%;
+    height: 7px;
+    background: #FEE2E2;
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+}
+.flash-stock-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #EF4444 0%, #F97316 100%);
+    border-radius: 9999px;
+    transition: width 0.6s ease;
+}
+.flash-stock-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    font-size: 11px;
+}
+.flash-claimed-lbl {
+    font-weight: 700;
+    color: #EA580C;
+}
+.flash-stock-lbl {
+    color: #64748B;
+    font-weight: 600;
+}
+.flash-card-action {
+    margin-top: auto;
+}
+.flash-btn-buy {
+    width: 100%;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.25s ease;
+}
+.flash-btn-buy:hover:not(.is-disabled) {
+    background: linear-gradient(135deg, #DC2626 0%, #EA580C 100%);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    transform: translateY(-1px);
+}
+.flash-btn-buy.is-disabled {
+    background: #E2E8F0;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+</style>
+
+<section class="flash-sale-home-section" id="flash-sale-section" aria-label="Limited Time Flash Deals">
+    <div class="container">
+        <!-- Flash Sale Header Row -->
+        <div class="flash-sale-header">
+            <!-- Left Info -->
+            <div class="flash-sale-header-left">
+                <div class="flash-badge-pill">
+                    <span class="flash-badge-pulse"></span>
+                    <span>⚡ FLASH SALE</span>
+                </div>
+                <div class="flash-header-info">
+                    <h2><?= htmlspecialchars($activeFlashSale['name']) ?></h2>
+                    <p><?= htmlspecialchars($activeFlashSale['description'] ?: 'Lightning deals on flagship tech. Prices automatically reset when timer ends.') ?></p>
+                </div>
+            </div>
+
+            <!-- Center Digital Countdown Clock -->
+            <?php if (!empty($activeFlashSale['end_date'])): ?>
+                <div class="flash-clock-cluster" data-end-time="<?= date('c', strtotime($activeFlashSale['end_date'])) ?>">
+                    <div class="flash-clock-label">
+                        <span class="flash-clock-label-top">ENDS IN</span>
+                        <span class="flash-clock-label-sub">TIME LEFT</span>
+                    </div>
+                    <div class="flash-clock-boxes">
+                        <div class="flash-digit-card">
+                            <span class="digit-value" id="home-flash-days">00</span>
+                            <span class="digit-unit">DAYS</span>
+                        </div>
+                        <span class="flash-digit-colon">:</span>
+                        <div class="flash-digit-card">
+                            <span class="digit-value" id="home-flash-hours">00</span>
+                            <span class="digit-unit">HRS</span>
+                        </div>
+                        <span class="flash-digit-colon">:</span>
+                        <div class="flash-digit-card">
+                            <span class="digit-value" id="home-flash-mins">00</span>
+                            <span class="digit-unit">MINS</span>
+                        </div>
+                        <span class="flash-digit-colon">:</span>
+                        <div class="flash-digit-card digit-sec">
+                            <span class="digit-value" id="home-flash-secs">00</span>
+                            <span class="digit-unit">SECS</span>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <!-- Right Actions & Carousel Nav -->
+            <div class="flash-header-actions">
+                <a href="<?= url('/shop?discount=1') ?>" class="flash-view-all-btn">
+                    <span>View All Deals</span>
+                    <span class="flash-deals-count">(<?= count($activeFlashSale['products']) ?>)</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+                <div class="flash-carousel-nav">
+                    <button type="button" class="flash-nav-arrow flash-nav-prev" id="flash-home-prev-btn" aria-label="Previous flash products" title="Scroll left">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <button type="button" class="flash-nav-arrow flash-nav-next" id="flash-home-next-btn" aria-label="Next flash products" title="Scroll right">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multi-Product Carousel Viewport -->
+        <div class="flash-slider-viewport">
+            <div class="flash-slider-track" id="flash-home-slider-track">
+                <?php foreach ($activeFlashSale['products'] as $flashProd): ?>
+                    <?php
+                        $pId = (int) ($flashProd['id'] ?? 0);
+                        $pSlug = htmlspecialchars((string) ($flashProd['slug'] ?? $pId));
+                        $pName = htmlspecialchars((string) ($flashProd['name'] ?? 'Product'));
+                        $regPrice = (float) ($flashProd['price'] ?? 0);
+                        $pPromoPrice = (float) ($flashProd['promo_price'] ?? $regPrice);
+                        $savings = max(0, $regPrice - $pPromoPrice);
+                        $discountPct = (int) ($flashProd['discount_pct'] ?? ($regPrice > 0 ? round(($savings / $regPrice) * 100) : 0));
+                        $stock = (int) ($flashProd['stock'] ?? 0);
+                        $salesCount = (int) ($flashProd['sales_count'] ?? 15);
+                        $totalPool = max(1, $salesCount + $stock);
+                        $claimedPct = min(94, max(42, (int) round(($salesCount / $totalPool) * 100)));
+                        $isOutOfStock = $stock <= 0;
+                        $thumb = !empty($flashProd['thumbnail']) ? asset($flashProd['thumbnail']) : '';
+                        $brandName = htmlspecialchars((string) ($flashProd['brand_name'] ?? ($flashProd['category_name'] ?? 'Flagship Tech')));
+                    ?>
+                    <div class="flash-card-item" data-product-id="<?= $pId ?>">
+                        <div class="flash-card-inner">
+                            <div class="flash-card-badge-row">
+                                <span class="flash-discount-badge">-<?= $discountPct ?>% OFF</span>
+                                <button type="button" class="flash-wish-btn" aria-label="Save to wishlist" onclick="window.Wishlist ? window.Wishlist.toggle(<?= $pId ?>, this) : null">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <a href="<?= url('/products/' . $pSlug) ?>" class="flash-card-thumb-link">
+                                <?php if (!empty($thumb)): ?>
+                                    <img src="<?= htmlspecialchars($thumb) ?>" alt="<?= $pName ?>" loading="lazy" class="flash-card-thumb-img">
+                                <?php else: ?>
+                                    <div class="flash-card-no-img"><span>⚡</span></div>
+                                <?php endif; ?>
+                            </a>
+
+                            <div class="flash-card-content">
+                                <div class="flash-card-brand"><?= $brandName ?></div>
+                                <h3 class="flash-card-title">
+                                    <a href="<?= url('/products/' . $pSlug) ?>" title="<?= $pName ?>"><?= $pName ?></a>
+                                </h3>
+
+                                <div class="flash-card-pricing">
+                                    <span class="flash-price-current">৳<?= number_format($pPromoPrice) ?></span>
+                                    <?php if ($savings > 0): ?>
+                                        <span class="flash-price-old">৳<?= number_format($regPrice) ?></span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="flash-stock-meter">
+                                    <div class="flash-stock-track">
+                                        <div class="flash-stock-bar-fill" style="width: <?= $claimedPct ?>%;"></div>
+                                    </div>
+                                    <div class="flash-stock-meta">
+                                        <span class="flash-claimed-lbl">🔥 <?= $claimedPct ?>% Claimed</span>
+                                        <span class="flash-stock-lbl"><?= $isOutOfStock ? 'Sold Out' : ($stock <= 5 ? "Only {$stock} left!" : 'In Stock') ?></span>
+                                    </div>
+                                </div>
+
+                                <div class="flash-card-action">
+                                    <?php if ($isOutOfStock): ?>
+                                        <button type="button" class="flash-btn-buy is-disabled" disabled>Out of Stock</button>
+                                    <?php else: ?>
+                                        <button type="button" class="flash-btn-buy" onclick="window.Cart ? window.Cart.add(<?= $pId ?>, 1, this) : null">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="9" cy="21" r="1"></circle>
+                                                <circle cx="20" cy="21" r="1"></circle>
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                            </svg>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    // 1. Digital Clock Countdown
+    var cluster = document.querySelector('.flash-clock-cluster');
+    if (cluster) {
+        var endStr = cluster.getAttribute('data-end-time');
+        var endTime = new Date(endStr).getTime();
+        var elDays = document.getElementById('home-flash-days');
+        var elHours = document.getElementById('home-flash-hours');
+        var elMins = document.getElementById('home-flash-mins');
+        var elSecs = document.getElementById('home-flash-secs');
+
+        function updateClock() {
+            var now = new Date().getTime();
+            var diff = endTime - now;
+            if (diff <= 0) {
+                if (elDays) elDays.textContent = '00';
+                if (elHours) elHours.textContent = '00';
+                if (elMins) elMins.textContent = '00';
+                if (elSecs) elSecs.textContent = '00';
+                var lbl = cluster.querySelector('.flash-clock-label-top');
+                if (lbl) lbl.textContent = 'EXPIRED';
+                return;
+            }
+            var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            var secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            if (elDays) elDays.textContent = String(days).padStart(2, '0');
+            if (elHours) elHours.textContent = String(hours).padStart(2, '0');
+            if (elMins) elMins.textContent = String(mins).padStart(2, '0');
+            if (elSecs) elSecs.textContent = String(secs).padStart(2, '0');
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    // 2. Carousel Controls & Multi-Product Navigation
+    var track = document.getElementById('flash-home-slider-track');
+    var prevBtn = document.getElementById('flash-home-prev-btn');
+    var nextBtn = document.getElementById('flash-home-next-btn');
+
+    if (track && prevBtn && nextBtn) {
+        function checkNavButtons() {
+            var scrollLeft = track.scrollLeft;
+            var maxScroll = track.scrollWidth - track.clientWidth;
+            prevBtn.disabled = scrollLeft <= 8;
+            nextBtn.disabled = scrollLeft >= (maxScroll - 8);
+
+            // Hide arrows if all products fit comfortably without scrolling
+            if (maxScroll <= 10) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'inline-flex';
+                nextBtn.style.display = 'inline-flex';
+            }
+        }
+
+        prevBtn.addEventListener('click', function() {
+            var step = Math.max(260, track.clientWidth * 0.75);
+            track.scrollBy({ left: -step, behavior: 'smooth' });
+        });
+
+        nextBtn.addEventListener('click', function() {
+            var step = Math.max(260, track.clientWidth * 0.75);
+            track.scrollBy({ left: step, behavior: 'smooth' });
+        });
+
+        track.addEventListener('scroll', checkNavButtons, { passive: true });
+        window.addEventListener('resize', checkNavButtons, { passive: true });
+        setTimeout(checkNavButtons, 150);
+    }
+})();
+</script>
+<?php endif; ?>
 
 <?php if ($isCategoriesActive): ?>
 <!-- 2. TECHNOLOGY CATEGORIES GRID -->
-<section style="padding: 72px 0; background: var(--color-bg);" id="categories">
+<section style="padding: 72px 0; background: #FFFFFF;" id="categories">
     <div class="container">
-        <div class="section-head animate-reveal">
-            <div class="section-badge"><?= htmlspecialchars($categoriesSec['content_data']['badge_text'] ?? 'Featured Categories') ?></div>
-            <h2 class="section-title"><?= htmlspecialchars($categoriesSec['title'] ?? 'Engineered Across Every Workflow') ?></h2>
-            <p class="section-subtitle">
-                <?= htmlspecialchars($categoriesSec['subtitle'] ?? 'Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.') ?>
+        <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 44px;">
+            <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
+                <?= htmlspecialchars(!empty($categoriesSec['content_data']['badge_text']) && $categoriesSec['content_data']['badge_text'] !== 'Featured Categories' ? $categoriesSec['content_data']['badge_text'] : 'SHOP BY CATEGORY') ?>
+            </div>
+            <h2 class="section-title" style="font-size: 34px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1.25;">
+                <?= htmlspecialchars(!empty($categoriesSec['title']) && $categoriesSec['title'] !== 'Engineered Across Every Workflow' ? $categoriesSec['title'] : 'Find What You Need') ?>
+            </h2>
+            <p class="section-subtitle" style="font-size: 15px; color: #64748B; margin: 0 auto; max-width: 620px; line-height: 1.55;">
+                <?= htmlspecialchars(!empty($categoriesSec['subtitle']) && $categoriesSec['subtitle'] !== 'Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.' ? $categoriesSec['subtitle'] : 'Explore our wide range of tech products, from laptops to smartphones.') ?>
             </p>
         </div>
 
         <style>
         .category-flaticon-img {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             object-fit: contain;
             transition: transform var(--transition-fast, 0.2s ease);
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
         }
-        .category-card:hover .category-flaticon-img {
-            transform: scale(1.15);
+        .category-card {
+            background: #FFFFFF !important;
+            border: 1px solid #EDF2F7 !important;
+            border-radius: 18px !important;
+            padding: 28px 16px !important;
+            text-decoration: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        }
+        .category-card:hover {
+            transform: translateY(-4px) !important;
+            border-color: #CBD5E1 !important;
+            box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.08) !important;
+        }
+        .category-icon-box {
+            width: 58px !important;
+            height: 58px !important;
+            border-radius: 50% !important;
+            background: #F8FAFC !important;
+            border: 1px solid #F1F5F9 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-bottom: 14px !important;
+            transition: all 0.25s ease !important;
+        }
+        .category-card:hover .category-icon-box {
+            background: #F1F5F9 !important;
+            transform: scale(1.08) !important;
+        }
+        .category-card-name {
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            color: #0F172A !important;
+            margin-bottom: 4px !important;
+            letter-spacing: -0.01em !important;
+        }
+        .category-card-count {
+            font-size: 12.5px !important;
+            color: #94A3B8 !important;
+            font-weight: 500 !important;
         }
         @media (min-width: 1024px) {
             .category-grid {
@@ -609,10 +1536,11 @@
                 gap: 12px !important;
             }
             .category-card {
-                padding: 16px 12px !important;
+                padding: 18px 12px !important;
+                border-radius: 14px !important;
             }
             .category-card-name {
-                font-size: 13px !important;
+                font-size: 13.5px !important;
             }
         }
         </style>
@@ -715,7 +1643,7 @@
 <section style="padding: 72px 0; background: var(--color-bg);" id="why-us">
     <div class="container">
         <div class="section-head animate-reveal">
-            <div class="section-badge"><?= htmlspecialchars($whyUsSec['content_data']['badge_text'] ?? 'Why Choose Nexora') ?></div>
+            <div class="section-badge"><?= htmlspecialchars($whyUsSec['content_data']['badge_text'] ?? 'Why Choose ubuyee') ?></div>
             <h2 class="section-title"><?= htmlspecialchars($whyUsSec['title'] ?? 'The Gold Standard in Tech Commerce') ?></h2>
             <p class="section-subtitle">
                 <?= htmlspecialchars($whyUsSec['subtitle'] ?? 'We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.') ?>

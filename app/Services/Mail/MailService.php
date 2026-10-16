@@ -23,7 +23,7 @@ class MailService
         $this->mailer = $mailer ?? new SmtpMailer();
         $this->emailLogRepo = $emailLogRepo ?? new EmailLogRepository();
         $this->adminEmail = (string) (function_exists('setting') ? setting('order_notification_email', config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com'))) : config('mail.admin_email', env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com')));
-        $this->storeName = (string) (function_exists('setting') ? setting('store_name', config('app.name', 'TechStore')) : config('app.name', 'TechStore'));
+        $this->storeName = (string) (function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee'));
     }
 
     public function setSimulateMode(bool $simulate): self
@@ -272,6 +272,24 @@ class MailService
     }
 
     /**
+     * 1.8 Customer Order Cancelled
+     */
+    public function sendOrderCancelled(array|Order $order, ?string $reason = null): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Order Cancelled: #{$orderNumber} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/order_cancelled', [
+            'order' => $orderData,
+            'orderNumber' => $orderNumber,
+            'reason' => $reason,
+        ]);
+    }
+
+    /**
      * 1.8 Customer Password Reset
      */
     public function sendPasswordReset(string $email, string $name, string $resetUrl): bool
@@ -280,6 +298,166 @@ class MailService
         return $this->sendMail($email, $name, $subject, 'customer/password_reset', [
             'name' => $name,
             'resetUrl' => $resetUrl,
+        ]);
+    }
+
+    /**
+     * 1.9 Customer Password Changed Security Notice
+     */
+    public function sendPasswordChanged(string $email, string $name, array $details = []): bool
+    {
+        $subject = "Security Alert: Password Changed — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/password_changed', [
+            'name' => $name,
+            'changedAt' => $details['changed_at'] ?? date('Y-m-d H:i:s T'),
+            'ipAddress' => $details['ip_address'] ?? ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'),
+            'userAgent' => $details['user_agent'] ?? ($_SERVER['HTTP_USER_AGENT'] ?? 'Web Browser'),
+        ]);
+    }
+
+    /**
+     * 1.10 Customer 6-Digit Email Verification Code (OTP)
+     */
+    public function sendVerificationCode(string $email, string $name, string $code, int $ttlMinutes = 15): bool
+    {
+        $subject = "Verify Your {$this->storeName} Account 🛡️ (Code: {$code})";
+        $verificationUrl = config('app.url', 'http://localhost') . '/account?verify=1';
+        return $this->sendMail($email, $name, $subject, 'customer/verify_email', [
+            'name' => $name,
+            'code' => $code,
+            'ttlMinutes' => $ttlMinutes,
+            'verificationUrl' => $verificationUrl,
+        ]);
+    }
+
+    /**
+     * 1.11 3-Day Inactivity Warning (1st Notice)
+     */
+    public function sendInactivityWarning3d(string $email, string $name, ?string $verificationUrl = null): bool
+    {
+        $subject = "⚠️ Action Required: Verify Your {$this->storeName} Account (1st Notice)";
+        $verificationUrl = $verificationUrl ?? (config('app.url', 'http://localhost') . '/account?verify=1');
+        return $this->sendMail($email, $name, $subject, 'customer/inactivity_warning_3d', [
+            'name' => $name,
+            'verificationUrl' => $verificationUrl,
+        ]);
+    }
+
+    /**
+     * 1.12 7-Day Final Deletion Warning (2nd Notice)
+     */
+    public function sendInactivityWarning7d(string $email, string $name, ?string $verificationUrl = null): bool
+    {
+        $subject = "🚨 Final Notice: Your {$this->storeName} Account Scheduled for Deletion";
+        $verificationUrl = $verificationUrl ?? (config('app.url', 'http://localhost') . '/account?verify=1');
+        return $this->sendMail($email, $name, $subject, 'customer/inactivity_warning_7d', [
+            'name' => $name,
+            'verificationUrl' => $verificationUrl,
+        ]);
+    }
+
+    /**
+     * 1.13 14-Day Account Removed Notice
+     */
+    public function sendAccountPurged(string $email, string $name): bool
+    {
+        $subject = "Your Unverified {$this->storeName} Account Has Been Removed";
+        return $this->sendMail($email, $name, $subject, 'customer/account_purged', [
+            'name' => $name,
+        ]);
+    }
+
+    /**
+     * 1.14 User-Requested Account Deletion Confirmation
+     */
+    public function sendAccountDeleted(string $email, string $name): bool
+    {
+        $subject = "Your {$this->storeName} Account Has Been Deleted - Confidential 🛡️";
+        return $this->sendMail($email, $name, $subject, 'customer/account_deleted', [
+            'name' => $name,
+        ]);
+    }
+
+    /**
+     * 1.15 Order Confirmed & Itemized Invoice
+     */
+    public function sendOrderConfirmed(array|Order $order, array $orderItems = []): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Order Confirmed: #{$orderNumber} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/order_placed', [
+            'order' => $orderData,
+            'orderItems' => $orderItems,
+            'orderNumber' => $orderNumber,
+        ]);
+    }
+
+    /**
+     * 1.16 Return Request Status Update
+     */
+    public function sendReturnStatus(array|Order $order, string $returnStatus, ?string $resolution = null): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Return Status Update: Order #{$orderNumber} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/return_status', [
+            'order' => $orderData,
+            'name' => $name,
+            'orderNumber' => $orderNumber,
+            'returnStatus' => $returnStatus,
+            'resolution' => $resolution,
+        ]);
+    }
+
+    /**
+     * 1.17 Refund Request Status Update
+     */
+    public function sendRefundStatus(array|Order $order, float $amount, ?string $proofNote = null): bool
+    {
+        $orderData = $order instanceof Order ? $order->toArray() : $order;
+        $email = (string) ($orderData['customer_email'] ?? '');
+        $name = (string) ($orderData['customer_name'] ?? 'Valued Customer');
+        $orderNumber = (string) ($orderData['order_number'] ?? '');
+
+        $subject = "Refund Disbursed: Order #{$orderNumber} — {$this->storeName} 💳";
+        return $this->sendMail($email, $name, $subject, 'customer/refund_status', [
+            'order' => $orderData,
+            'name' => $name,
+            'orderNumber' => $orderNumber,
+            'amount' => $amount,
+            'proofNote' => $proofNote,
+        ]);
+    }
+
+    /**
+     * 1.18 VIP Lounge Newsletter Welcome Confirmation
+     */
+    public function sendVipWelcome(string $email, ?string $name = null): bool
+    {
+        $name = $name ?: 'Valued VIP Member';
+        $subject = "💌 Welcome to {$this->storeName} VIP Lounge — Your Exclusive Privileges Await!";
+        return $this->sendMail($email, $name, $subject, 'customer/vip_welcome', [
+            'name' => $name,
+        ]);
+    }
+
+    /**
+     * 1.19 VIP Subscribers New Product Arrival Drop Alert
+     */
+    public function sendVipDropAlert(string $email, string $name, array $product): bool
+    {
+        $productTitle = (string) ($product['title'] ?? 'Flagship Hardware');
+        $subject = "🔥 New Exclusive Drop: {$productTitle} — {$this->storeName}";
+        return $this->sendMail($email, $name, $subject, 'customer/vip_drop_alert', [
+            'name' => $name,
+            'product' => $product,
         ]);
     }
 

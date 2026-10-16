@@ -186,6 +186,16 @@ class CouponController extends Controller
     public function toggleStatus(Request $request, string|int $id): Response
     {
         $couponId = (int) $id;
+        $existing = $this->couponRepo->find($couponId);
+
+        if (!$existing) {
+            return $this->handleError($request, 'Coupon not found.', '/admin/coupons');
+        }
+
+        if (!empty($existing->end_date) && strtotime((string) $existing->end_date) < time()) {
+            return $this->handleError($request, 'Cannot disable or enable an expired coupon. Please update its expiration date first.', '/admin/coupons');
+        }
+
         $this->couponRepo->toggleStatus($couponId);
         $coupon = $this->couponRepo->find($couponId);
 

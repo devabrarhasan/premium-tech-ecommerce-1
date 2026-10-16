@@ -235,6 +235,7 @@ class PromotionRepository extends BaseRepository
         $discountValue = max(0.00, (float) ($data['discount_value'] ?? 0.00));
         $startDate = !empty($data['start_date']) ? date('Y-m-d H:i:s', strtotime((string) $data['start_date'])) : date('Y-m-d H:i:s');
         $endDate = !empty($data['end_date']) ? date('Y-m-d H:i:s', strtotime((string) $data['end_date'])) : date('Y-m-d H:i:s', strtotime('+7 days'));
+        $alertBeforeEndAt = !empty($data['alert_before_end_at']) ? date('Y-m-d H:i:s', strtotime((string) $data['alert_before_end_at'])) : null;
         $isFlashSale = !empty($data['is_flash_sale']) ? 1 : 0;
         $status = ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
@@ -244,11 +245,11 @@ class PromotionRepository extends BaseRepository
                 INSERT INTO `promotions` (
                     `name`, `slug`, `description`, `banner_image`,
                     `discount_type`, `discount_value`, `start_date`, `end_date`,
-                    `is_flash_sale`, `status`, `created_at`, `updated_at`
+                    `alert_before_end_at`, `is_flash_sale`, `status`, `created_at`, `updated_at`
                 ) VALUES (
                     ?, ?, ?, ?,
                     ?, ?, ?, ?,
-                    ?, ?, NOW(), NOW()
+                    ?, ?, ?, NOW(), NOW()
                 )
             ");
             $stmt->execute([
@@ -260,6 +261,7 @@ class PromotionRepository extends BaseRepository
                 $discountValue,
                 $startDate,
                 $endDate,
+                $alertBeforeEndAt,
                 $isFlashSale,
                 $status,
             ]);
@@ -308,6 +310,7 @@ class PromotionRepository extends BaseRepository
         $discountValue = max(0.00, (float) ($data['discount_value'] ?? 0.00));
         $startDate = !empty($data['start_date']) ? date('Y-m-d H:i:s', strtotime((string) $data['start_date'])) : date('Y-m-d H:i:s');
         $endDate = !empty($data['end_date']) ? date('Y-m-d H:i:s', strtotime((string) $data['end_date'])) : date('Y-m-d H:i:s', strtotime('+7 days'));
+        $alertBeforeEndAt = !empty($data['alert_before_end_at']) ? date('Y-m-d H:i:s', strtotime((string) $data['alert_before_end_at'])) : null;
         $isFlashSale = !empty($data['is_flash_sale']) ? 1 : 0;
         $status = ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
@@ -323,6 +326,7 @@ class PromotionRepository extends BaseRepository
                     `discount_value` = ?,
                     `start_date` = ?,
                     `end_date` = ?,
+                    `alert_before_end_at` = ?,
                     `is_flash_sale` = ?,
                     `status` = ?,
                     `updated_at` = NOW()
@@ -337,6 +341,7 @@ class PromotionRepository extends BaseRepository
                 $discountValue,
                 $startDate,
                 $endDate,
+                $alertBeforeEndAt,
                 $isFlashSale,
                 $status,
                 $id,
@@ -647,5 +652,79 @@ class PromotionRepository extends BaseRepository
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * Retrieve all currently active flash sales, promotional campaigns, and coupons for the storefront marquee announcement ticker.
+     *
+     * @return array<int, array{type: string, badge: string, title: string, discount_text: string, code: ?string, link: string, end_date: ?string}>
+     */
+    public function getActiveOffersForTicker(): array
+    {
+        $db = $this->getConnection();
+        $offers = [];
+
+        try {
+            // 1. Fetch active promotions & flash sales
+            $promoStmt = $db->query("
+                SELECT `id`, `name`, `slug`, `discount_type`, `discount_value`, `is_flash_sale`, `end_date`
+                FROM `promotions`
+                WHERE `status` = 'active'
+                  AND NOW() BETWEEN `start_date` AND `end_date`
+                ORDER BY `is_flash_sale` DESC, `id` DESC
+                LIMIT 10
+            ");
+            $promos = $promoStmt ? ($promoStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            foreach ($promos as $p) {
+                $isFlash = !empty($p['is_flash_sale']);
+                $val = (float) $p['discount_value'];
+                $discText = $p['discount_type'] === 'percentage' 
+                    ? (int) $val . '% OFF' 
+                    : '৳' . number_format($val) . ' OFF';
+                $offers[] = [
+                    'type' => $isFlash ? 'flash_sale' : 'promotion',
+                    'badge' => $isFlash ? '⚡ FLASH SALE' : '🔥 SPECIAL PROMO',
+                    'title' => (string) $p['name'],
+                    'discount_text' => $discText,
+                    'code' => null,
+                    'link' => '/deals',
+                    'end_date' => $p['end_date'],
+                ];
+            }
+
+            // 2. Fetch active usable coupons
+            $couponStmt = $db->query("
+                SELECT `id`, `code`, `discount_type`, `discount_amount`, `min_order_amount`, `end_date`
+                FROM `coupons`
+                WHERE `status` = 'active'
+                  AND (`start_date` IS NULL OR `start_date` <= NOW())
+                  AND (`end_date` IS NULL OR `end_date` >= NOW())
+                  AND (`usage_limit` IS NULL OR `used_count` < `usage_limit`)
+                ORDER BY `id` DESC
+                LIMIT 10
+            ");
+            $coupons = $couponStmt ? ($couponStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            foreach ($coupons as $c) {
+                $cVal = (float) $c['discount_amount'];
+                $cDiscText = $c['discount_type'] === 'percentage' 
+                    ? (int) $cVal . '% OFF' 
+                    : '৳' . number_format($cVal) . ' OFF';
+                $minOrder = (float) ($c['min_order_amount'] ?? 0);
+                $subText = $minOrder > 0 ? " on orders over ৳" . number_format($minOrder) : "";
+                $offers[] = [
+                    'type' => 'coupon',
+                    'badge' => '🏷️ VOUCHER CODE',
+                    'title' => 'Coupon ' . strtoupper((string) $c['code']),
+                    'discount_text' => $cDiscText . $subText,
+                    'code' => strtoupper((string) $c['code']),
+                    'link' => '/shop',
+                    'end_date' => $c['end_date'],
+                ];
+            }
+        } catch (\Throwable $e) {
+            $offers = [];
+        }
+
+        return $offers;
     }
 }

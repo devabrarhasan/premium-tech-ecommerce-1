@@ -81,12 +81,15 @@ class OrderRepository extends BaseRepository
                     ? (int) ($item['variant_stock'] ?? 0)
                     : (int) ($item['product_stock'] ?? 0);
 
-                if ($availableStock <= 0) {
-                    throw new RuntimeException("Product '{$item['product_name']}' is currently out of stock.");
-                }
+                $preventOOS = (function_exists('setting') ? setting('prevent_out_of_stock_orders', '1') : '1') === '1';
+                if ($preventOOS) {
+                    if ($availableStock <= 0) {
+                        throw new RuntimeException("Product '{$item['product_name']}' is currently out of stock.");
+                    }
 
-                if ($qty > $availableStock) {
-                    throw new RuntimeException("Only {$availableStock} units of '{$item['product_name']}' are currently available in stock.");
+                    if ($qty > $availableStock) {
+                        throw new RuntimeException("Only {$availableStock} units of '{$item['product_name']}' are currently available in stock.");
+                    }
                 }
             }
 
@@ -114,7 +117,8 @@ class OrderRepository extends BaseRepository
                 }
             }
 
-            $taxAmount = 0.00; // Inclusive in BDT tech pricing
+            $taxRate = (float) (function_exists('setting') ? setting('tax_rate', 0.00) : 0.00);
+            $taxAmount = $taxRate > 0 ? round(($subtotal - $discountAmount) * ($taxRate / 100), 2) : 0.00;
             $totalAmount = max(0.00, round($subtotal - $discountAmount + $shippingCost + $taxAmount, 2));
 
             // 6. Generate Unique Order Number
@@ -134,19 +138,20 @@ class OrderRepository extends BaseRepository
             }
 
             $userId = !empty($customerData['user_id']) ? (int) $customerData['user_id'] : null;
+            $estimatedDeliveryDate = $this->calculateEstimatedDeliveryDate($district);
 
             // 8. Insert Order Record
             $insertOrderSql = "INSERT INTO `orders` (
                 `order_number`, `user_id`, `customer_name`, `customer_email`, `customer_phone`,
                 `shipping_address`, `shipping_area`, `shipping_district`, `shipping_division`,
                 `subtotal`, `discount_amount`, `coupon_code`, `shipping_cost`, `tax_amount`, `total_amount`,
-                `payment_method`, `payment_status`, `order_status`, `customer_notes`, `placed_at`,
+                `payment_method`, `payment_status`, `order_status`, `customer_notes`, `estimated_delivery`, `placed_at`,
                 `created_at`, `updated_at`
             ) VALUES (
                 :order_number, :user_id, :customer_name, :customer_email, :customer_phone,
                 :shipping_address, :shipping_area, :shipping_district, :shipping_division,
                 :subtotal, :discount_amount, :coupon_code, :shipping_cost, :tax_amount, :total_amount,
-                :payment_method, :payment_status, :order_status, :customer_notes, NOW(),
+                :payment_method, :payment_status, :order_status, :customer_notes, :estimated_delivery, NOW(),
                 NOW(), NOW()
             )";
 
@@ -171,6 +176,7 @@ class OrderRepository extends BaseRepository
                 'payment_status' => $paymentStatus,
                 'order_status' => $orderStatus,
                 'customer_notes' => !empty($customerNotes) ? trim((string) $customerNotes) : null,
+                'estimated_delivery' => $estimatedDeliveryDate,
             ]);
 
             $orderId = (int) $db->lastInsertId();
@@ -258,6 +264,24 @@ class OrderRepository extends BaseRepository
 
             $db->commit();
 
+            // Dispatch activity notification to Admin Notifications Center
+            try {
+                $notifRepo = new NotificationRepository($db);
+                $itemNames = array_map(fn($item) => $item['product_name'], $cartItems);
+                $firstItem = $itemNames[0] ?? 'Products';
+                $productSummary = count($itemNames) > 1 ? ($firstItem . ' +' . (count($itemNames) - 1) . ' items') : $firstItem;
+                $customerName = trim((string) $customerData['name']);
+                $notifRepo->createNotification(
+                    null,
+                    'order',
+                    'New Order Placed',
+                    "Customer {$customerName} ordered {$productSummary} (Order #{$orderNumber}).",
+                    "/admin/orders?status=confirmed"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+
             return [
                 'success' => true,
                 'order_id' => $orderId,
@@ -278,7 +302,7 @@ class OrderRepository extends BaseRepository
     public function calculateShipping(float $subtotal, string $district): float
     {
         $freeThreshold = (float) (function_exists('setting') ? setting('free_shipping_threshold', config('shipping.free_threshold', 50000.00)) : config('shipping.free_threshold', 50000.00));
-        if ($subtotal > 0 && $subtotal >= $freeThreshold) {
+        if ($subtotal > 0 && $freeThreshold > 0 && $subtotal >= $freeThreshold) {
             return 0.00;
         }
 
@@ -290,6 +314,39 @@ class OrderRepository extends BaseRepository
         }
 
         return $outsideDhaka;
+    }
+
+    /**
+     * Get human-readable estimated delivery lead time based on destination district and admin settings.
+     */
+    public function getEstimatedDeliveryText(string $district): string
+    {
+        $isDhaka = (strcasecmp(trim($district), 'Dhaka') === 0);
+        return $isDhaka
+            ? (string) (function_exists('setting') ? setting('estimated_delivery_inside', '24 - 48 Hours') : '24 - 48 Hours')
+            : (string) (function_exists('setting') ? setting('estimated_delivery_outside', '3 - 5 Business Days') : '3 - 5 Business Days');
+    }
+
+    /**
+     * Calculate estimated delivery calendar date (Y-m-d) based on district lead time settings.
+     */
+    public function calculateEstimatedDeliveryDate(string $district): string
+    {
+        $leadTime = $this->getEstimatedDeliveryText($district);
+        $isDhaka = (strcasecmp(trim($district), 'Dhaka') === 0);
+
+        $daysToAdd = $isDhaka ? 2 : 4;
+        if (preg_match('/(\d+)\s*-\s*(\d+)\s*(?:hour|hr)/i', $leadTime, $m)) {
+            $daysToAdd = max(1, (int) ceil((int) $m[2] / 24));
+        } elseif (preg_match('/(\d+)\s*(?:hour|hr)/i', $leadTime, $m)) {
+            $daysToAdd = max(1, (int) ceil((int) $m[1] / 24));
+        } elseif (preg_match('/(\d+)\s*-\s*(\d+)\s*(?:day|business)/i', $leadTime, $m)) {
+            $daysToAdd = (int) $m[2];
+        } elseif (preg_match('/(\d+)\s*(?:day|business)/i', $leadTime, $m)) {
+            $daysToAdd = (int) $m[1];
+        }
+
+        return date('Y-m-d', strtotime("+{$daysToAdd} days"));
     }
 
     /**
@@ -613,47 +670,47 @@ class OrderRepository extends BaseRepository
         $perPage = max(1, min(50, $perPage));
         $offset = ($page - 1) * $perPage;
 
-        // Compute counts for all tabs
+        // Compute counts for all 9 tabs
         $countsStmt = $db->prepare("
             SELECT 
                 COUNT(*) AS total_all,
-                COALESCE(SUM(CASE WHEN `order_status` IN ('pending', 'confirmed') THEN 1 ELSE 0 END), 0) AS count_pending,
+                COALESCE(SUM(CASE WHEN `order_status` IN ('confirmed', 'pending') THEN 1 ELSE 0 END), 0) AS count_confirmed,
                 COALESCE(SUM(CASE WHEN `order_status` IN ('processing', 'packed') THEN 1 ELSE 0 END), 0) AS count_processing,
                 COALESCE(SUM(CASE WHEN `order_status` = 'shipped' THEN 1 ELSE 0 END), 0) AS count_shipped,
                 COALESCE(SUM(CASE WHEN `order_status` = 'delivered' THEN 1 ELSE 0 END), 0) AS count_delivered,
-                COALESCE(SUM(CASE WHEN `order_status` IN ('cancelled', 'failed', 'returned', 'refunded') THEN 1 ELSE 0 END), 0) AS count_cancelled
+                COALESCE(SUM(CASE WHEN `order_status` = 'cancelled' THEN 1 ELSE 0 END), 0) AS count_cancelled,
+                COALESCE(SUM(CASE WHEN `order_status` = 'returned' THEN 1 ELSE 0 END), 0) AS count_returned,
+                COALESCE(SUM(CASE WHEN `order_status` = 'refunded' THEN 1 ELSE 0 END), 0) AS count_refunded,
+                COALESCE(SUM(CASE WHEN `order_status` = 'failed' THEN 1 ELSE 0 END), 0) AS count_failed
             FROM `orders`
-            WHERE `user_id` = :uid
+            WHERE `user_id` = :uid AND `deleted_at` IS NULL
         ");
         $countsStmt->execute(['uid' => $userId]);
         $countsRow = $countsStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $statusCounts = [
-            'all' => (int) ($countsRow['total_all'] ?? 0),
-            'pending' => (int) ($countsRow['count_pending'] ?? 0),
+            'all'        => (int) ($countsRow['total_all'] ?? 0),
+            'confirmed'  => (int) ($countsRow['count_confirmed'] ?? 0),
             'processing' => (int) ($countsRow['count_processing'] ?? 0),
-            'shipped' => (int) ($countsRow['count_shipped'] ?? 0),
-            'delivered' => (int) ($countsRow['count_delivered'] ?? 0),
-            'cancelled' => (int) ($countsRow['count_cancelled'] ?? 0),
+            'shipped'    => (int) ($countsRow['count_shipped'] ?? 0),
+            'delivered'  => (int) ($countsRow['count_delivered'] ?? 0),
+            'cancelled'  => (int) ($countsRow['count_cancelled'] ?? 0),
+            'returned'   => (int) ($countsRow['count_returned'] ?? 0),
+            'refunded'   => (int) ($countsRow['count_refunded'] ?? 0),
+            'failed'     => (int) ($countsRow['count_failed'] ?? 0),
         ];
 
         // Build filtered query
-        $whereSql = "WHERE o.user_id = :uid";
+        $whereSql = "WHERE o.user_id = :uid AND o.deleted_at IS NULL";
         $params = ['uid' => $userId];
 
         if (!empty($status) && $status !== 'all') {
             $status = strtolower(trim($status));
-            if ($status === 'pending') {
-                $whereSql .= " AND o.order_status IN ('pending', 'confirmed')";
+            if ($status === 'confirmed') {
+                $whereSql .= " AND o.order_status IN ('confirmed', 'pending')";
             } elseif ($status === 'processing') {
                 $whereSql .= " AND o.order_status IN ('processing', 'packed')";
-            } elseif ($status === 'shipped') {
-                $whereSql .= " AND o.order_status = 'shipped'";
-            } elseif ($status === 'delivered') {
-                $whereSql .= " AND o.order_status = 'delivered'";
-            } elseif ($status === 'cancelled') {
-                $whereSql .= " AND o.order_status IN ('cancelled', 'failed', 'returned', 'refunded')";
-            } else {
+            } elseif (in_array($status, ['shipped', 'delivered', 'cancelled', 'returned', 'refunded', 'failed'], true)) {
                 $whereSql .= " AND o.order_status = :status";
                 $params['status'] = $status;
             }
@@ -679,6 +736,28 @@ class OrderRepository extends BaseRepository
         $dataStmt = $db->prepare($dataSql);
         $dataStmt->execute($params);
         $orders = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Hydrate full items array for each order
+        if (!empty($orders)) {
+            $orderIds = array_column($orders, 'id');
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            $itemsStmt = $db->prepare("
+                SELECT `id`, `order_id`, `product_id`, `product_name`, `quantity`, `price`, `thumbnail`, `sku`
+                FROM `order_items`
+                WHERE `order_id` IN ({$placeholders})
+                ORDER BY `id` ASC
+            ");
+            $itemsStmt->execute($orderIds);
+            $itemsByOrder = [];
+            while ($itemRow = $itemsStmt->fetch(PDO::FETCH_ASSOC)) {
+                $itemsByOrder[(int)$itemRow['order_id']][] = $itemRow;
+            }
+
+            foreach ($orders as &$ord) {
+                $ord['items'] = $itemsByOrder[(int)$ord['id']] ?? [];
+            }
+            unset($ord);
+        }
 
         $lastPage = max(1, (int) ceil($total / $perPage));
 
@@ -978,6 +1057,7 @@ class OrderRepository extends BaseRepository
                    (SELECT COALESCE(SUM(oi_qty.quantity), 1) FROM `order_items` oi_qty WHERE oi_qty.order_id = o.id) AS total_quantity,
                    (SELECT oi2.product_name FROM `order_items` oi2 WHERE oi2.order_id = o.id ORDER BY oi2.id ASC LIMIT 1) AS first_item_name,
                    (SELECT oi3.thumbnail FROM `order_items` oi3 WHERE oi3.order_id = o.id ORDER BY oi3.id ASC LIMIT 1) AS first_item_thumb,
+                   (SELECT 1 FROM `refund_proofs` rp WHERE rp.order_id = o.id LIMIT 1) AS has_refund_proof,
                    (SELECT p.gateway FROM `payments` p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS payment_gateway
             FROM `orders` o
             {$whereSql}
@@ -1175,6 +1255,56 @@ class OrderRepository extends BaseRepository
                 $fieldsToUpdate[] = "`order_status` = :order_status";
                 $params['order_status'] = $newStatus;
                 $statusChanged = true;
+
+                // When delivered: record delivered_at timestamp, and if COD, mark payment completed
+                if ($newStatus === 'delivered') {
+                    $fieldsToUpdate[] = "`delivered_at` = NOW()";
+                    if (($currentOrder['payment_method'] ?? '') === 'cod' && ($currentOrder['payment_status'] ?? '') !== 'completed') {
+                        $fieldsToUpdate[] = "`payment_status` = 'completed'";
+                    }
+                }
+
+                // When returned: record returned_at timestamp and restore inventory
+                if ($newStatus === 'returned') {
+                    $fieldsToUpdate[] = "`returned_at` = NOW()";
+                    if ($oldStatus !== 'cancelled') {
+                        try {
+                            $itemsStmt = $db->prepare("SELECT product_id, variant_id, quantity FROM `order_items` WHERE `order_id` = :oid");
+                            $itemsStmt->execute(['oid' => $orderId]);
+                            $items = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+                            foreach ($items as $item) {
+                                $qty = (int) $item['quantity'];
+                                if ($qty > 0) {
+                                    if (!empty($item['product_id'])) {
+                                        $db->prepare("UPDATE `products` SET `stock` = `stock` + :qty WHERE `id` = :pid")
+                                           ->execute(['qty' => $qty, 'pid' => (int) $item['product_id']]);
+                                    }
+                                    if (!empty($item['variant_id'])) {
+                                        $db->prepare("UPDATE `product_variants` SET `stock` = `stock` + :qty WHERE `id` = :vid")
+                                           ->execute(['qty' => $qty, 'vid' => (int) $item['variant_id']]);
+                                    }
+                                }
+                            }
+                        } catch (\Throwable $e) {
+                            // Non-blocking
+                        }
+                    }
+                }
+
+                // When refunded: automatically set order payment_status to refunded, record refunded_at, and sync return_requests & payments
+                if ($newStatus === 'refunded') {
+                    $fieldsToUpdate[] = "`refunded_at` = NOW()";
+                    $fieldsToUpdate[] = "`payment_status` = 'refunded'";
+                    try {
+                        $retStmt = $db->prepare("UPDATE `return_requests` SET `status` = 'refunded', `updated_at` = NOW() WHERE `order_id` = :oid");
+                        $retStmt->execute(['oid' => $orderId]);
+
+                        $payStmt = $db->prepare("UPDATE `payments` SET `status` = 'refunded', `updated_at` = NOW() WHERE `order_id` = :oid");
+                        $payStmt->execute(['oid' => $orderId]);
+                    } catch (\Throwable $e) {
+                        // Continue
+                    }
+                }
             }
         }
 
@@ -1226,7 +1356,7 @@ class OrderRepository extends BaseRepository
         $upStmt = $db->prepare($sql);
         $executed = $upStmt->execute($params);
 
-        // Record status history and notify customer if status changed
+        // Record status history and notify customer & admin if status changed
         if ($executed && $statusChanged) {
             $note = !empty($data['status_notes'])
                 ? trim((string) $data['status_notes'])
@@ -1242,12 +1372,14 @@ class OrderRepository extends BaseRepository
                 'notes' => $note,
             ]);
 
+            $orderNum = $currentOrder['order_number'] ?? ('#' . $orderId);
+            $customerName = (string) ($currentOrder['customer_name'] ?? 'Customer');
+
             // Dispatch customer notification if customer is a registered user
             $userId = !empty($currentOrder['user_id']) ? (int) $currentOrder['user_id'] : null;
             if ($userId) {
                 $notifRepo = new NotificationRepository($db);
                 $notifType = in_array($newStatus, ['shipped', 'delivered'], true) ? 'delivery' : 'order';
-                $orderNum = $currentOrder['order_number'] ?? ('#' . $orderId);
 
                 $statusMessages = [
                     'confirmed' => "Your order {$orderNum} has been confirmed.",
@@ -1256,7 +1388,7 @@ class OrderRepository extends BaseRepository
                     'shipped' => "Your package for order {$orderNum} has been dispatched with courier.",
                     'delivered' => "Your package for order {$orderNum} has been delivered. Thank you for shopping with us!",
                     'cancelled' => "Your order {$orderNum} has been cancelled.",
-                    'returned' => "Return status recorded for order {$orderNum}.",
+                    'returned' => "Return status recorded for order {$orderNum}. You may now appeal for a refund from your tracking page if payment was completed.",
                     'refunded' => "Payment refund has been processed for order {$orderNum}.",
                 ];
 
@@ -1269,6 +1401,20 @@ class OrderRepository extends BaseRepository
                     $msg,
                     "/account/orders"
                 );
+            }
+
+            // Dispatch Admin activity notification to Admin Notifications Center (Order Status tab)
+            try {
+                $adminNotifRepo = new NotificationRepository($db);
+                $adminNotifRepo->createNotification(
+                    null,
+                    'order_status',
+                    "Order #{$orderNum} Status Updated",
+                    "Order #{$orderNum} ({$customerName}) status set to " . ucfirst($newStatus) . ".",
+                    "/admin/orders?status={$newStatus}"
+                );
+            } catch (\Throwable $e) {
+                // Non-blocking
             }
         }
 
@@ -1351,6 +1497,13 @@ class OrderRepository extends BaseRepository
                 "Your order {$orderNum} has been cancelled. Note: {$cancelReason}",
                 "/account/orders"
             );
+        }
+
+        try {
+            $mailService = new \App\Services\Mail\MailService();
+            $mailService->sendOrderCancelled($order, $cancelReason);
+        } catch (\Throwable $mailErr) {
+            // Non-blocking email dispatch
         }
 
         return true;
@@ -1436,11 +1589,33 @@ class OrderRepository extends BaseRepository
             "/account/orders/{$orderNumber}"
         );
 
+        // 5. Dispatch activity notification to Admin Notifications Center (Order tab)
+        try {
+            $customerName = (string) ($order['customer_name'] ?? 'Customer');
+            $notifRepo->createNotification(
+                null,
+                'order',
+                "Order #{$orderNumber} Cancelled",
+                "Customer {$customerName} cancelled Order #{$orderNumber}.",
+                "/admin/orders?status=cancelled"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        try {
+            $mailService = new \App\Services\Mail\MailService();
+            $mailService->sendOrderCancelled($order, $cancelReason);
+        } catch (\Throwable $mailErr) {
+            // Non-blocking email dispatch
+        }
+
         return ['success' => true, 'message' => "Order #{$orderNumber} has been successfully cancelled."];
     }
 
     /**
-     * Get delivered items eligible for return (delivered orders, excluding items already returned/under review).
+     * Get delivered items eligible for return (delivered orders within 7-day policy window,
+     * excluding items already returned/under review).
      */
     public function getReturnableOrderItems(int $userId): array
     {
@@ -1455,6 +1630,7 @@ class OrderRepository extends BaseRepository
                        o.id AS order_id,
                        o.order_number,
                        o.placed_at,
+                       o.delivered_at,
                        p.slug AS product_slug
                 FROM `order_items` oi
                 JOIN `orders` o ON oi.order_id = o.id
@@ -1462,11 +1638,381 @@ class OrderRepository extends BaseRepository
                 LEFT JOIN `return_requests` rr ON rr.order_item_id = oi.id AND rr.status NOT IN ('rejected')
                 WHERE o.user_id = ? 
                   AND o.order_status = 'delivered'
+                  AND (
+                      (o.delivered_at IS NOT NULL AND o.delivered_at >= DATE_SUB(NOW(), INTERVAL 7 DAY))
+                      OR (o.delivered_at IS NULL AND o.updated_at >= DATE_SUB(NOW(), INTERVAL 7 DAY))
+                  )
                   AND rr.id IS NULL
                 ORDER BY o.placed_at DESC";
         $stmt = $db->prepare($sql);
         $stmt->execute([$userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Check if an order is eligible for refund.
+     * Business rules:
+     * 1. If COD: ONLY eligible if it reached 'delivered' status first (payment collected), and is now 'returned'.
+     *    If customer rejected COD on arrival (shipped -> returned without delivered), they paid 0, so NO refund.
+     * 2. If Online Paid: eligible if order is 'returned' (whether delivered or rejected) OR 'cancelled'.
+     */
+    public function isEligibleForRefund(array|Order $order): bool
+    {
+        $arr = is_array($order) ? $order : $order->toArray();
+        $status = strtolower((string)($arr['order_status'] ?? ''));
+        $payMethod = strtolower((string)($arr['payment_method'] ?? 'zinipay'));
+        $payStatus = strtolower((string)($arr['payment_status'] ?? 'pending'));
+        $deliveredAt = $arr['delivered_at'] ?? null;
+
+        if (!in_array($status, ['returned', 'cancelled'], true)) {
+            return false;
+        }
+
+        // Cancelled orders: ONLY eligible if online paid
+        if ($status === 'cancelled') {
+            return ($payMethod !== 'cod' && in_array($payStatus, ['completed', 'paid', 'refunded'], true));
+        }
+
+        // Returned orders:
+        if ($status === 'returned') {
+            // Online paid: always eligible because customer paid upfront
+            if ($payMethod !== 'cod') {
+                return true;
+            }
+            // COD: ONLY if it was previously delivered (meaning payment was collected)
+            return !empty($deliveredAt) && in_array($payStatus, ['completed', 'paid', 'refunded'], true);
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if a delivered order is within the 7-day return window.
+     */
+    public function isWithinReturnWindow(array|Order $order): bool
+    {
+        $arr = is_array($order) ? $order : $order->toArray();
+        if (strtolower((string)($arr['order_status'] ?? '')) !== 'delivered') {
+            return false;
+        }
+        $deliveredAt = $arr['delivered_at'] ?? null;
+        if (empty($deliveredAt)) {
+            return false;
+        }
+        return (time() - strtotime((string)$deliveredAt)) <= (7 * 86400);
+    }
+
+    /**
+     * Save or update refund proof from Admin.
+     */
+    public function saveRefundProof(int $orderId, string|array $transactionId, float $amount = 0.0, string $refundDate = '', ?string $proofImage = null): bool
+    {
+        if (is_array($transactionId)) {
+            $proofData = $transactionId;
+            $transactionId = (string) ($proofData['transaction_id'] ?? '');
+            $amount = (float) ($proofData['amount'] ?? $amount);
+            $refundDate = (string) ($proofData['refund_date'] ?? $refundDate);
+            $proofImage = !empty($proofData['proof_image']) ? (string)$proofData['proof_image'] : $proofImage;
+        }
+
+        $db = $this->getConnection();
+
+        // 1. Insert or update refund_proofs table
+        $stmt = $db->prepare("
+            INSERT INTO `refund_proofs` (`order_id`, `transaction_id`, `amount`, `refund_date`, `proof_image`, `created_at`, `updated_at`)
+            VALUES (:oid, :tx, :amt, :rdate, :img, NOW(), NOW())
+            ON DUPLICATE KEY UPDATE 
+                `transaction_id` = VALUES(`transaction_id`),
+                `amount` = VALUES(`amount`),
+                `refund_date` = VALUES(`refund_date`),
+                `proof_image` = COALESCE(VALUES(`proof_image`), `proof_image`),
+                `updated_at` = NOW()
+        ");
+        $stmt->execute([
+            'oid' => $orderId,
+            'tx' => $transactionId,
+            'amt' => $amount,
+            'rdate' => $refundDate,
+            'img' => $proofImage,
+        ]);
+
+        // 2. Update orders table status to refunded
+        $upStmt = $db->prepare("
+            UPDATE `orders`
+            SET `order_status` = 'refunded',
+                `payment_status` = 'refunded',
+                `refunded_at` = NOW(),
+                `updated_at` = NOW()
+            WHERE `id` = :oid
+        ");
+        $upStmt->execute(['oid' => $orderId]);
+
+        // 3. Record status history
+        $this->recordStatusHistory($orderId, 'refunded', 'Admin', "Refund proof submitted. Txn ID: {$transactionId}, Amount: ৳{$amount}", true);
+
+        // 4. Notify customer
+        $o = $this->findById($orderId);
+        if ($o && !empty($o->user_id)) {
+            $notifRepo = new NotificationRepository($db);
+            $orderNum = $o->order_number ?? ('#' . $orderId);
+            $notifRepo->createNotification(
+                (int)$o->user_id,
+                'order',
+                "Refund Issued for Order {$orderNum}",
+                "Your refund of ৳{$amount} has been processed (Txn ID: {$transactionId}). View proof in your dashboard.",
+                "/account/returns"
+            );
+        }
+
+        return true;
+    }
+
+    /**
+     * Get refund proof for an order.
+     */
+    public function getRefundProof(int $orderId): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `refund_proofs` WHERE `order_id` = :oid LIMIT 1");
+        $stmt->execute(['oid' => $orderId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * Customer requests a return for a delivered order within 7 days.
+     */
+    public function requestCustomerReturn(int $orderId, int $userId, string $reason): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id AND `user_id` = :uid LIMIT 1");
+        $stmt->execute(['id' => $orderId, 'uid' => $userId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return ['success' => false, 'message' => 'Order not found.'];
+        }
+
+        if ($order['order_status'] !== 'delivered') {
+            return ['success' => false, 'message' => 'Only delivered orders can be returned.'];
+        }
+
+        if (!$this->isWithinReturnWindow($order)) {
+            return ['success' => false, 'message' => 'The 7-day return window for this order has expired.'];
+        }
+
+        $cleanReason = trim($reason);
+        if (empty($cleanReason)) {
+            return ['success' => false, 'message' => 'Please provide a valid reason for return.'];
+        }
+
+        // Update orders table
+        $upStmt = $db->prepare("
+            UPDATE `orders`
+            SET `return_requested` = 1,
+                `return_reason` = :reason,
+                `return_requested_at` = NOW(),
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $upStmt->execute(['reason' => $cleanReason, 'id' => $orderId]);
+
+        // Create record in return_requests table
+        $retRepo = new ReturnRequestRepository($db);
+        $retRepo->createReturnRequest([
+            'user_id' => $userId,
+            'order_id' => $orderId,
+            'reason' => 'other',
+            'description' => $cleanReason,
+            'refund_amount' => (float)($order['total_amount'] ?? 0.0),
+        ]);
+
+        // Record status history
+        $this->recordStatusHistory($orderId, 'return_requested', 'Customer', "Customer requested return: {$cleanReason}", false);
+
+        // Notify Admin
+        $orderNum = $order['order_number'] ?? ('#' . $orderId);
+        $customerName = $order['customer_name'] ?? 'Customer';
+        (new NotificationRepository($db))->createNotification(
+            null,
+            'order',
+            "Return Requested for Order #{$orderNum}",
+            "{$customerName} requested a return for Order #{$orderNum}. Reason: {$cleanReason}",
+            "/admin/orders?status=delivered"
+        );
+
+        return ['success' => true, 'message' => 'Return request submitted successfully.'];
+    }
+
+    /**
+     * Customer requests refund for an eligible returned/cancelled order.
+     */
+    public function requestCustomerRefund(int $orderId, int $userId): array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id AND `user_id` = :uid LIMIT 1");
+        $stmt->execute(['id' => $orderId, 'uid' => $userId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) {
+            return ['success' => false, 'message' => 'Order not found.'];
+        }
+
+        if (!$this->isEligibleForRefund($order)) {
+            return ['success' => false, 'message' => 'This order is not eligible for refund.'];
+        }
+
+        // Update orders table
+        $upStmt = $db->prepare("
+            UPDATE `orders`
+            SET `refund_requested` = 1,
+                `refund_requested_at` = NOW(),
+                `updated_at` = NOW()
+            WHERE `id` = :id
+        ");
+        $upStmt->execute(['id' => $orderId]);
+
+        // Record history
+        $this->recordStatusHistory($orderId, 'refund_requested', 'Customer', "Customer requested payment refund", false);
+
+        // Notify Admin
+        $orderNum = $order['order_number'] ?? ('#' . $orderId);
+        $customerName = $order['customer_name'] ?? 'Customer';
+        (new NotificationRepository($db))->createNotification(
+            null,
+            'order',
+            "Refund Requested for Order #{$orderNum}",
+            "{$customerName} requested refund for Order #{$orderNum} (৳{$order['total_amount']}).",
+            "/admin/orders?status=" . $order['order_status']
+        );
+
+        return ['success' => true, 'message' => 'Refund request submitted successfully.'];
+    }
+
+    /**
+     * Get all structured data for Customer Returns & Refunds Page (5 Tabs).
+     */
+    public function getReturnsAndRefundsData(int $userId): array
+    {
+        $db = $this->getConnection();
+
+        // Helper to hydrate items
+        $hydrateOrders = function(array $orders) use ($db) {
+            if (empty($orders)) return [];
+            $orderIds = array_column($orders, 'id');
+            $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            $stmt = $db->prepare("
+                SELECT oi.*, p.slug AS product_slug 
+                FROM `order_items` oi 
+                LEFT JOIN `products` p ON oi.product_id = p.id
+                WHERE oi.order_id IN ({$placeholders}) 
+                ORDER BY oi.id ASC
+            ");
+            $stmt->execute($orderIds);
+            $itemsByOrder = [];
+            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $itemsByOrder[(int)$row['order_id']][] = $row;
+            }
+            foreach ($orders as &$ord) {
+                $ord['items'] = $itemsByOrder[(int)$ord['id']] ?? [];
+            }
+            unset($ord);
+            return $orders;
+        };
+
+        // Tab 1: Returnable products
+        // Orders delivered within 7 days where return_requested = 0
+        $t1Stmt = $db->prepare("
+            SELECT * FROM `orders` 
+            WHERE `user_id` = :uid 
+              AND `deleted_at` IS NULL
+              AND `order_status` = 'delivered'
+              AND `return_requested` = 0
+              AND `delivered_at` IS NOT NULL
+              AND `delivered_at` >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+            ORDER BY `delivered_at` DESC
+        ");
+        $t1Stmt->execute(['uid' => $userId]);
+        $returnableOrders = $hydrateOrders($t1Stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        // Tab 2: Active return requests
+        // return_requested = 1 AND order_status NOT IN ('returned', 'refunded')
+        $t2Stmt = $db->prepare("
+            SELECT * FROM `orders` 
+            WHERE `user_id` = :uid 
+              AND `deleted_at` IS NULL
+              AND `return_requested` = 1
+              AND `order_status` NOT IN ('returned', 'refunded')
+            ORDER BY `return_requested_at` DESC, `id` DESC
+        ");
+        $t2Stmt->execute(['uid' => $userId]);
+        $activeReturnOrders = $hydrateOrders($t2Stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        // Tab 3: Refundable products
+        // Eligible for refund, but refund_requested = 0
+        // Cases:
+        // A) returned + online payment
+        // B) returned + COD + delivered_at IS NOT NULL
+        // C) cancelled + online payment
+        $t3Stmt = $db->prepare("
+            SELECT * FROM `orders` 
+            WHERE `user_id` = :uid 
+              AND `deleted_at` IS NULL
+              AND `refund_requested` = 0
+              AND `order_status` != 'refunded'
+              AND (
+                  (`order_status` = 'returned' AND (`payment_method` != 'cod' OR (`payment_method` = 'cod' AND `delivered_at` IS NOT NULL)))
+                  OR
+                  (`order_status` = 'cancelled' AND `payment_method` != 'cod')
+              )
+            ORDER BY `updated_at` DESC
+        ");
+        $t3Stmt->execute(['uid' => $userId]);
+        $refundableOrders = $hydrateOrders($t3Stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        // Tab 4: Active refund requests
+        // refund_requested = 1 AND order_status != 'refunded'
+        $t4Stmt = $db->prepare("
+            SELECT * FROM `orders` 
+            WHERE `user_id` = :uid 
+              AND `deleted_at` IS NULL
+              AND `refund_requested` = 1
+              AND `order_status` != 'refunded'
+            ORDER BY `refund_requested_at` DESC, `id` DESC
+        ");
+        $t4Stmt->execute(['uid' => $userId]);
+        $activeRefundOrders = $hydrateOrders($t4Stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        // Tab 5: Refunded products
+        // order_status = 'refunded', join with refund_proofs
+        $t5Stmt = $db->prepare("
+            SELECT o.*, 
+                   rp.transaction_id AS proof_transaction_id,
+                   rp.amount AS proof_amount,
+                   rp.refund_date AS proof_refund_date,
+                   rp.proof_image AS proof_image
+            FROM `orders` o
+            LEFT JOIN `refund_proofs` rp ON rp.order_id = o.id
+            WHERE o.user_id = :uid 
+              AND o.deleted_at IS NULL
+              AND o.order_status = 'refunded'
+            ORDER BY o.refunded_at DESC, o.updated_at DESC
+        ");
+        $t5Stmt->execute(['uid' => $userId]);
+        $refundedOrders = $hydrateOrders($t5Stmt->fetchAll(PDO::FETCH_ASSOC));
+
+        return [
+            'returnable_items'       => $returnableOrders,
+            'active_return_requests' => $activeReturnOrders,
+            'refundable_items'       => $refundableOrders,
+            'active_refund_requests' => $activeRefundOrders,
+            'refunded_items'         => $refundedOrders,
+            'returnableItems'        => $returnableOrders,
+            'activeReturnRequests'   => $activeReturnOrders,
+            'refundableItems'        => $refundableOrders,
+            'activeRefundRequests'   => $activeRefundOrders,
+            'refundedItems'          => $refundedOrders,
+        ];
     }
 }
 

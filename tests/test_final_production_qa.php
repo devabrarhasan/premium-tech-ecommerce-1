@@ -491,6 +491,7 @@ assertQA("Floating WhatsApp widget integrated in main layout", str_contains($hom
 // -----------------------------------------------------------------------------
 echo "\n19. Confirming Google Analytics Works...\n";
 $db->exec("UPDATE `settings` SET `value` = '1' WHERE `key` = 'analytics_enabled'");
+\App\Services\Admin\SettingService::getInstance()->clearCache();
 $analyticsFreshHome = (new HomeController())->index(makeQARequest('GET', '/'));
 $gaHtml = $analyticsFreshHome->getContent();
 assertQA("Storefront views include GA4 gtag.js script", str_contains($gaHtml, 'googletagmanager.com/gtag/js') || str_contains($gaHtml, 'gtag('));

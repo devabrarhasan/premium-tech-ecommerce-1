@@ -90,6 +90,7 @@ class ProductController extends Controller
             'brands' => $brands,
             'limitStatus' => $limitStatus,
             'suggestedSku' => $suggestedSku,
+            'defaultStockThreshold' => (int) setting('default_stock_threshold', 5),
             'mode' => 'create',
         ], 'layouts/admin');
     }
@@ -116,6 +117,26 @@ class ProductController extends Controller
 
             Session::flash('error', $result['message']);
             return $this->redirect('/admin/products/create');
+        }
+
+        // Notify VIP Subscribers of New Exclusive Hardware Drop
+        try {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $subs = $db->query("SELECT email FROM newsletter_subscribers WHERE status = 'subscribed' LIMIT 25")->fetchAll(\PDO::FETCH_COLUMN);
+            if (!empty($subs)) {
+                $mailService = new \App\Services\Mail\MailService();
+                $prodData = array_merge($request->all(), [
+                    'id' => $result['product_id'] ?? null,
+                    'title' => $request->post('name') ?: $request->post('title'),
+                    'name' => $request->post('name') ?: $request->post('title'),
+                    'price' => $request->post('price') ?? $request->post('base_price'),
+                ]);
+                foreach ($subs as $subEmail) {
+                    $mailService->sendVipDropAlert($subEmail, 'VIP Member', $prodData);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking
         }
 
         if ($request->isAjax() || $request->isJson()) {

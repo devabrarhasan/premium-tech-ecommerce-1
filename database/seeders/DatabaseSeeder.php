@@ -9,10 +9,11 @@ class DatabaseSeeder extends Seeder
     public function run(PDO $db): void
     {
         $settings = [
-            ['group' => 'general', 'key' => 'store_name', 'value' => 'TechStore'],
-            ['group' => 'general', 'key' => 'store_email', 'value' => 'info@techstore.com'],
-            ['group' => 'general', 'key' => 'store_phone', 'value' => '+880 1700-000000'],
-            ['group' => 'general', 'key' => 'store_address', 'value' => 'Dhaka, Bangladesh'],
+            ['group' => 'general', 'key' => 'store_name', 'value' => 'Ubuyee'],
+            ['group' => 'general', 'key' => 'store_tagline', 'value' => 'Next-Gen Premium Tech & Gadgets Flagship'],
+            ['group' => 'general', 'key' => 'store_email', 'value' => 'contact@abrarhasan.dev'],
+            ['group' => 'general', 'key' => 'store_phone', 'value' => '+880 1711-223344'],
+            ['group' => 'general', 'key' => 'store_address', 'value' => 'House #12, Road #4, Dhanmondi, Dhaka - 1205, Bangladesh'],
             ['group' => 'commerce', 'key' => 'currency_code', 'value' => 'BDT'],
             ['group' => 'commerce', 'key' => 'currency_symbol', 'value' => '৳'],
             ['group' => 'commerce', 'key' => 'product_limit', 'value' => '50'],

@@ -7,7 +7,7 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'Nexora');
+$storeName = config('app.name', 'ubuyee');
 ?>
 
 <!-- Reuse policy styles from privacy page (both share layouts/main) -->

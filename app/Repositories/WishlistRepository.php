@@ -59,7 +59,7 @@ class WishlistRepository extends BaseRepository
     /**
      * Fetch all items in the user or guest wishlist with joined product metadata.
      */
-    public function getWishlistItems(?int $userId, ?string $sessionId): array
+    public function getWishlistItems(?int $userId, ?string $sessionId = null): array
     {
         $wishlistId = $this->getWishlistId($userId, $sessionId);
         if (!$wishlistId) {

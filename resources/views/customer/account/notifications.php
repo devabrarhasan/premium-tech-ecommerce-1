@@ -1,37 +1,171 @@
 <?php
-    /**
-     * Customer Notifications View (PRD Section 73 & Worklog Page 19)
-     * Types: Order, Payment, Delivery, Promotion, System
-     * Features: Unread indicator, Filter pills, Mark as read, Mark all as read, Delete
-     * 
-     * @var object|array $user
-     * @var array $notifications
-     * @var string $currentType
-     * @var int $unreadCount
-     * @var int $wishlistCount
-     * @var int $unreadNotificationsCount
-     * @var string $activeTab
-     * @var array $breadcrumbs
-     * @var string $pageTitle
-     */
-    use App\Core\View;
-    use App\Core\Session;
+/**
+ * Customer Notifications Center View
+ * Executive Light Feed Design matching Admin Notifications Center
+ * 
+ * Features:
+ * - 4 KPI Metric Cards (Total, Marked, Order, Payment)
+ * - Category Pill Scroller with Live Badge Counts
+ * - Mark Tab Read & Mark All Read
+ * - Activity Feed with category icons, badges, timestamps, view links
+ * - Individual Mark as Read (tick) and Delete (trash) with AJAX & animations
+ * 
+ * @var object|array $user
+ * @var array $notifications
+ * @var int $total
+ * @var int $currentPage
+ * @var int $totalPages
+ * @var int $perPage
+ * @var array $stats
+ * @var string $activeTab
+ * @var int $unreadCount
+ * @var int $wishlistCount
+ * @var array $breadcrumbs
+ * @var string $pageTitle
+ */
+use App\Core\View;
+use App\Core\Session;
 
-    $filter = strtolower(trim($currentType ?? 'all'));
-    $tabs = [
-        'all' => 'All Notifications',
-        'order' => 'Orders',
-        'payment' => 'Payments',
-        'delivery' => 'Deliveries',
-        'promotion' => 'Promotions',
-        'system' => 'System Updates',
-    ];
+$tab = $activeTab ?? 'all';
+$counts = $stats['counts'] ?? [];
+
+// Helper for relative timestamps
+if (!function_exists('customerTimeAgo')) {
+    function customerTimeAgo(string $datetime): string {
+        $time = strtotime($datetime);
+        if (!$time) return 'Just now';
+        $diff = time() - $time;
+        if ($diff < 60) return 'Just now';
+        if ($diff < 3600) return floor($diff / 60) . ' mins ago';
+        if ($diff < 86400) return floor($diff / 3600) . ' hours ago';
+        if ($diff < 604800) return floor($diff / 86400) . ' days ago';
+        return date('d M Y', $time);
+    }
+}
+
+// Helper to resolve customer destination URL
+if (!function_exists('resolveCustomerNotificationLink')) {
+    function resolveCustomerNotificationLink(array $notif): string {
+        $type = strtolower((string) ($notif['type'] ?? 'system'));
+        $title = (string) ($notif['title'] ?? '');
+        $msg = (string) ($notif['message'] ?? '');
+        $link = (string) ($notif['link'] ?? '');
+
+        if (!empty($link)) {
+            if (str_starts_with($link, '/admin/orders')) {
+                return '/account/orders';
+            }
+            if (str_starts_with($link, '/admin/reviews')) {
+                return '/account/reviews';
+            }
+            if (str_starts_with($link, '/admin/inventory')) {
+                return '/shop';
+            }
+            if (str_starts_with($link, '/admin/promotions')) {
+                return '/coupons';
+            }
+            if (!str_starts_with($link, '/admin/')) {
+                return $link;
+            }
+        }
+
+        if (in_array($type, ['order', 'order_status', 'delivery'], true)) {
+            if (stripos($title, 'return') !== false || stripos($msg, 'return') !== false || stripos($title, 'refund') !== false || stripos($msg, 'refund') !== false) {
+                return '/account/returns';
+            }
+            return '/account/orders';
+        }
+
+        if ($type === 'payment') {
+            if (stripos($title, 'refund') !== false || stripos($msg, 'refund') !== false) {
+                return '/account/returns?tab=refunded';
+            }
+            return '/account/orders';
+        }
+
+        if ($type === 'review') {
+            return '/account/reviews';
+        }
+
+        if ($type === 'promotions' || $type === 'promotion') {
+            return '/coupons';
+        }
+
+        return '/account';
+    }
+}
+
+// Helper for notification type meta
+if (!function_exists('getCustomerNotificationMeta')) {
+    function getCustomerNotificationMeta(array $notif): array {
+        $type = strtolower((string) ($notif['type'] ?? 'system'));
+
+        switch ($type) {
+            case 'order':
+                return [
+                    'badge' => 'Order',
+                    'badge_bg' => '#EEF2FF',
+                    'badge_color' => '#4338CA',
+                    'icon_bg' => '#E0E7FF',
+                    'icon_color' => '#4F46E5',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+                ];
+            case 'order_status':
+            case 'delivery':
+                return [
+                    'badge' => 'Delivery',
+                    'badge_bg' => '#ECFEFF',
+                    'badge_color' => '#0E7490',
+                    'icon_bg' => '#CFFAFE',
+                    'icon_color' => '#0891B2',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
+                ];
+            case 'payment':
+                return [
+                    'badge' => 'Payment',
+                    'badge_bg' => '#ECFDF5',
+                    'badge_color' => '#047857',
+                    'icon_bg' => '#D1FAE5',
+                    'icon_color' => '#059669',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+                ];
+            case 'review':
+                return [
+                    'badge' => 'Review',
+                    'badge_bg' => '#FFFBEB',
+                    'badge_color' => '#B45309',
+                    'icon_bg' => '#FEF3C7',
+                    'icon_color' => '#D97706',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+                ];
+            case 'promotions':
+            case 'promotion':
+                return [
+                    'badge' => 'Promotion',
+                    'badge_bg' => '#FAF5FF',
+                    'badge_color' => '#7E22CE',
+                    'icon_bg' => '#F3E8FF',
+                    'icon_color' => '#9333EA',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5"/></svg>'
+                ];
+            default:
+                return [
+                    'badge' => 'System',
+                    'badge_bg' => '#F1F5F9',
+                    'badge_color' => '#475569',
+                    'icon_bg' => '#E2E8F0',
+                    'icon_color' => '#64748B',
+                    'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+                ];
+        }
+    }
+}
 ?>
 
 <div class="account-page-container">
     <div class="container">
 
-        <!-- Breadcrumb Navigation -->
+        <!-- Breadcrumbs -->
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
             <ol class="breadcrumb-list">
                 <?php foreach ($breadcrumbs as $crumb): ?>
@@ -48,166 +182,558 @@
 
         <div class="account-layout-grid">
 
-            <!-- Sidebar Partial (PRD Section 65) -->
+            <!-- Sidebar Partial -->
             <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
-            <!-- Main Notifications Content (PRD Section 73) -->
+            <!-- Main Content Area -->
             <main class="account-main-content">
 
-                <!-- Section Header -->
-                <div class="account-section-header">
-                    <div class="section-title-wrap">
-                        <div class="title-with-badge">
-                            <h1 class="page-main-heading">Notifications</h1>
-                            <?php if ($unreadCount > 0): ?>
-                                <span class="unread-header-pill"><?= $unreadCount ?> New</span>
-                            <?php endif; ?>
+                <!-- 1. Header Section -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+                            <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
+                                Notifications Center
+                            </h1>
+                            <span id="badge-total-live" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                                <?= number_format($stats['total'] ?? $total) ?> Total
+                            </span>
                         </div>
-                        <p class="section-subtitle">Real-time updates regarding your shipments, payments, and account status.</p>
+                        <p style="font-size: 13.5px; color: #64748B; margin: 0;">
+                            Live feed of your order updates, shipments, refund status, reviews, and exclusive offers.
+                        </p>
                     </div>
 
-                    <?php if ($unreadCount > 0): ?>
-                        <div class="header-extra-action">
-                            <form action="/account/notifications/mark-all-read" method="POST" class="inline-action-form">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="btn btn-secondary btn-sm" title="Mark all as read">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Mark All as Read</span>
-                                </button>
-                            </form>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <!-- Global Mark All Read Button -->
+                        <button type="button" id="btn-global-mark-all-read" style="background: #2563EB; color: #FFFFFF; border: 1px solid #2563EB; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#1D4ED8';" onmouseout="this.style.background='#2563EB';">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Mark All Read</span>
+                        </button>
+
+                        <!-- Refresh Button -->
+                        <a href="/account/notifications?tab=<?= urlencode($tab) ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            <span>Refresh</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Flash Alerts -->
+                <?php if ($msg = Session::getFlash('success')): ?>
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #059669; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.05);">
+                        <span style="font-size: 16px;">✓</span> <?= View::e($msg) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($msg = Session::getFlash('error')): ?>
+                    <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(239, 68, 68, 0.05);">
+                        <span style="font-size: 16px;">⚠️</span> <?= View::e($msg) ?>
+                    </div>
+                <?php endif; ?>
+
+                <!-- 2. KPI Metric Cards (Matching Admin Structure) -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 24px;">
+                    
+                    <!-- Card 1: Total Notifications -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
+                                Total Notifications
+                            </div>
+                            <div id="stat-total" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                                <?= number_format($stats['total'] ?? 0) ?>
+                            </div>
+                            <div style="font-size: 11.5px; color: #2563EB; margin-top: 3px; font-weight: 600;">
+                                All logged account alerts
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Marked Notifications -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #ECFDF5; border: 1.5px solid #A7F3D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
+                                Marked Notifications
+                            </div>
+                            <div id="stat-marked" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                                <?= number_format($stats['marked'] ?? 0) ?>
+                            </div>
+                            <div style="font-size: 11.5px; color: #059669; margin-top: 3px; font-weight: 600;">
+                                Archived &amp; reviewed items
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Order Notifications -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #6366F1; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EEF2FF; border: 1.5px solid #C7D2FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
+                                Order Notifications
+                            </div>
+                            <div id="stat-orders" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                                <?= number_format($stats['order_alerts'] ?? 0) ?>
+                            </div>
+                            <div style="font-size: 11.5px; color: #4F46E5; margin-top: 3px; font-weight: 600;">
+                                Orders &amp; status milestones
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Payment Notifications -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #F59E0B; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #FEF3C7; border: 1.5px solid #FDE68A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+                                <line x1="2" y1="10" x2="22" y2="10"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
+                                Payment Notifications
+                            </div>
+                            <div id="stat-payments" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                                <?= number_format($stats['payment_alerts'] ?? 0) ?>
+                            </div>
+                            <div style="font-size: 11.5px; color: #B45309; margin-top: 3px; font-weight: 600;">
+                                Completed payments &amp; refunds
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Navigation Tabs Bar with Pill Badges -->
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 18px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
+                    
+                    <!-- Tabs List -->
+                    <div style="display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px;" class="notif-tabs-scroller">
+                        <?php
+                        $tabDefinitions = [
+                            'all' => ['label' => 'All notifications', 'count' => $counts['all'] ?? 0],
+                            'marked' => ['label' => 'Marked', 'count' => $counts['marked'] ?? 0],
+                            'order' => ['label' => 'Order', 'count' => $counts['order'] ?? 0],
+                            'payment' => ['label' => 'Payment', 'count' => $counts['payment'] ?? 0],
+                            'review' => ['label' => 'Review', 'count' => $counts['review'] ?? 0],
+                            'promotions' => ['label' => 'Promotions', 'count' => $counts['promotions'] ?? 0],
+                            'system' => ['label' => 'System', 'count' => $counts['system'] ?? 0],
+                        ];
+                        ?>
+
+                        <?php foreach ($tabDefinitions as $tKey => $tMeta): ?>
+                            <?php $isActive = ($tab === $tKey); ?>
+                            <a href="/account/notifications?tab=<?= $tKey ?>" 
+                               class="notif-tab-pill <?= $isActive ? 'active' : '' ?>"
+                               style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#2563EB' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#2563EB' : 'transparent' ?>;"
+                               onmouseover="if (!this.classList.contains('active')) { this.style.background='#F1F5F9'; this.style.color='#0F172A'; }"
+                               onmouseout="if (!this.classList.contains('active')) { this.style.background='transparent'; this.style.color='#475569'; }">
+                                <span><?= View::e($tMeta['label']) ?></span>
+                                <span id="badge-tab-<?= $tKey ?>" style="font-size: 11px; padding: 1px 7px; border-radius: 9999px; font-weight: 700; background: <?= $isActive ? 'rgba(255,255,255,0.25)' : '#E2E8F0' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>;">
+                                    <?= (int) $tMeta['count'] ?>
+                                </span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Mark This Tab Read Button -->
+                    <?php if ($tab !== 'marked'): ?>
+                        <div style="flex-shrink: 0;">
+                            <button type="button" id="btn-mark-tab-read" data-tab="<?= View::e($tab) ?>" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1';">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Mark Tab Read</span>
+                            </button>
                         </div>
                     <?php endif; ?>
                 </div>
 
-                <!-- Flash Notifications -->
-                <?php if ($flashSuccess = Session::getFlash('success')): ?>
-                    <div class="alert-box alert-success" role="alert">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                        <span><?= View::e($flashSuccess) ?></span>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($flashError = Session::getFlash('error')): ?>
-                    <div class="alert-box alert-danger" role="alert">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                        <span><?= View::e($flashError) ?></span>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Filter Tabs (PRD Section 73) -->
-                <div class="notifications-filter-bar">
-                    <div class="notification-tabs">
-                        <?php foreach ($tabs as $key => $label): ?>
-                            <?php $isActive = ($filter === $key); ?>
-                            <a href="/account/notifications<?= $key !== 'all' ? '?type=' . $key : '' ?>" 
-                               class="notif-filter-pill <?= $isActive ? 'active' : '' ?>">
-                                <span><?= View::e($label) ?></span>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-
-                <!-- Notifications Listing -->
-                <?php if (empty($notifications)): ?>
-                    <div class="account-empty-state">
-                        <div class="empty-icon-wrap">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                            </svg>
+                <!-- 4. Activity Feed & Live Alerts Card -->
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); overflow: hidden;">
+                    
+                    <!-- Feed Card Header -->
+                    <div style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 18px; line-height: 1;">🔔</span>
+                            <h2 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+                                Activity Feed &amp; Live Alerts (<span id="feed-items-count"><?= count($notifications) ?></span>)
+                            </h2>
                         </div>
-                        <h3>No Notifications</h3>
-                        <p>You have no notifications in this category. We will alert you here as your orders progress!</p>
+                        <div style="font-size: 12px; font-weight: 600; color: #64748B;">
+                            Tab: <strong style="color: #0F172A;"><?= ucfirst(str_replace('_', ' ', $tab)) ?></strong>
+                        </div>
                     </div>
-                <?php else: ?>
-                    <div class="notifications-list">
-                        <?php foreach ($notifications as $notif): ?>
-                            <?php 
-                                $isUnread = !$notif->isRead();
-                                $type = strtolower($notif->type ?? 'system');
-                                $iconName = $notif->getTypeIcon();
-                                $formattedTime = $notif->getFormattedTime();
-                            ?>
-                            <div class="notification-item-card <?= $isUnread ? 'is-unread' : 'is-read' ?>" id="notification-<?= (int) $notif->id ?>">
-                                
-                                <!-- Icon Column -->
-                                <div class="notif-icon-wrap type-<?= View::e($type) ?>">
-                                    <?php if ($type === 'order'): ?>
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                                    <?php elseif ($type === 'payment'): ?>
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                                    <?php elseif ($type === 'delivery'): ?>
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                                    <?php elseif ($type === 'promotion'): ?>
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                                    <?php else: ?>
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                                    <?php endif; ?>
+
+                    <!-- Feed List Container -->
+                    <div id="notif-feed-container">
+                        <?php if (empty($notifications)): ?>
+                            <!-- Empty State -->
+                            <div style="padding: 60px 24px; text-align: center;">
+                                <div style="width: 56px; height: 56px; border-radius: 50%; background: #F1F5F9; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #94A3B8;">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                                 </div>
+                                <h3 style="font-size: 16px; font-weight: 700; color: #1E293B; margin: 0 0 6px;">
+                                    No <?= $tab === 'marked' ? 'marked' : 'active' ?> notifications
+                                </h3>
+                                <p style="font-size: 13.5px; color: #64748B; margin: 0;">
+                                    There are currently no alerts or activity items under the <strong><?= ucfirst(str_replace('_', ' ', $tab)) ?></strong> category.
+                                </p>
+                            </div>
+                        <?php else: ?>
+                            <div style="display: flex; flex-direction: column;">
+                                <?php foreach ($notifications as $n): ?>
+                                    <?php 
+                                        $nId = (int) $n['id'];
+                                        $meta = getCustomerNotificationMeta($n);
+                                        $targetUrl = resolveCustomerNotificationLink($n);
+                                        $timeStr = customerTimeAgo((string) $n['created_at']);
+                                        $dateStr = date('d M Y, h:i A', strtotime((string) $n['created_at']));
+                                        $isRead = (int) ($n['is_read'] ?? 0);
+                                    ?>
+                                    <div class="notif-feed-item" id="notif-row-<?= $nId ?>" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: background-color 0.15s ease;" onmouseover="this.style.backgroundColor='#F8FAFC';" onmouseout="this.style.backgroundColor='#FFFFFF';">
+                                        
+                                        <!-- Left: Icon & Content -->
+                                        <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0;">
+                                            <!-- Icon Circle -->
+                                            <div style="width: 44px; height: 44px; border-radius: 50%; background: <?= $meta['icon_bg'] ?>; color: <?= $meta['icon_color'] ?>; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
+                                                <?= $meta['icon_svg'] ?>
+                                            </div>
 
-                                <!-- Content Column -->
-                                <div class="notif-content-wrap">
-                                    <div class="notif-header-row">
-                                        <h3 class="notif-item-title">
-                                            <?= View::e($notif->title) ?>
-                                            <?php if ($isUnread): ?>
-                                                <span class="unread-dot" title="Unread notification"></span>
-                                            <?php endif; ?>
-                                        </h3>
-                                        <span class="notif-timestamp"><?= View::e($formattedTime) ?></span>
-                                    </div>
-                                    <p class="notif-message-text"><?= nl2br(View::e($notif->message)) ?></p>
+                                            <!-- Text Details -->
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
+                                                    <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.3;">
+                                                        <?= View::e($n['title']) ?>
+                                                    </h4>
+                                                    <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: <?= $meta['badge_bg'] ?>; color: <?= $meta['badge_color'] ?>;">
+                                                        <?= View::e($meta['badge']) ?>
+                                                    </span>
+                                                </div>
 
-                                    <div class="notif-actions-row">
-                                        <?php if (!empty($notif->link)): ?>
-                                            <a href="<?= View::e($notif->link) ?>" class="btn-notif-link">
-                                                <span>View Details</span>
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                                    <polyline points="12 5 19 12 12 19"/>
-                                                </svg>
-                                            </a>
-                                        <?php endif; ?>
+                                                <p style="font-size: 13.5px; color: #475569; margin: 0 0 6px; line-height: 1.45; word-break: break-word;">
+                                                    <?= View::e($n['message']) ?>
+                                                </p>
 
-                                        <?php if ($isUnread): ?>
-                                            <form action="/account/notifications/<?= (int) $notif->id ?>/read" method="POST" class="inline-action-form">
-                                                <?= csrf_field() ?>
-                                                <button type="submit" class="btn-notif-action" title="Mark this notification as read">
-                                                    Mark Read
+                                                <!-- Bottom Meta: Time & View Link -->
+                                                <div style="font-size: 12px; color: #94A3B8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                                        <?= $timeStr ?>
+                                                    </span>
+                                                    <span>•</span>
+                                                    <span><?= $dateStr ?></span>
+                                                    <span>•</span>
+                                                    <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+                                                        <span>View</span>
+                                                        <span>→</span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Right: Action Buttons (Tick & Delete) -->
+                                        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                            <?php if ($tab !== 'marked'): ?>
+                                                <!-- Tick Button: Marks as Read / Moves to Marked tab -->
+                                                <button type="button" class="btn-action-read" data-id="<?= $nId ?>" title="Mark as read (Move to Marked tab)" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #10B981; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#ECFDF5'; this.style.borderColor='#A7F3D0';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#E2E8F0';">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="20 6 9 17 4 12"/>
+                                                    </svg>
                                                 </button>
-                                            </form>
-                                        <?php endif; ?>
+                                            <?php endif; ?>
 
-                                        <form action="/account/notifications/<?= (int) $notif->id ?>/delete" method="POST" class="inline-action-form" onsubmit="return confirm('Remove this notification?');">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" class="btn-notif-action btn-notif-delete" title="Delete notification">
-                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <!-- Delete Button: Permanent removal -->
+                                            <button type="button" class="btn-action-delete" data-id="<?= $nId ?>" title="Delete permanently" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #94A3B8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.color='#EF4444'; this.style.borderColor='#FECACA'; this.style.background='#FEF2F2';" onmouseout="this.style.color='#94A3B8'; this.style.borderColor='#E2E8F0'; this.style.background='#FFFFFF';">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <polyline points="3 6 5 6 21 6"/>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                                 </svg>
-                                                Delete
                                             </button>
-                                        </form>
-                                    </div>
-                                </div>
+                                        </div>
 
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
-                        <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
-                <?php endif; ?>
+
+                    <!-- Pagination Bar if needed -->
+                    <?php if ($totalPages > 1): ?>
+                        <div style="padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #FAFAFA;">
+                            <span style="font-size: 13px; color: #64748B;">
+                                Showing page <strong><?= $currentPage ?></strong> of <strong><?= $totalPages ?></strong>
+                            </span>
+                            <div style="display: flex; gap: 8px;">
+                                <?php if ($currentPage > 1): ?>
+                                    <a href="/account/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage - 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600;">Previous</a>
+                                <?php endif; ?>
+                                <?php if ($currentPage < $totalPages): ?>
+                                    <a href="/account/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage + 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600;">Next</a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                </div>
 
             </main>
 
         </div>
-
     </div>
 </div>
+
+<!-- CSRF Token Meta for AJAX -->
+<input type="hidden" id="csrf-token-val" value="<?= \App\Core\Security\Csrf::token() ?>">
+
+<style>
+.notif-tabs-scroller {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.notif-tabs-scroller::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+</style>
+
+<!-- Customer Notification Center AJAX Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.getElementById('csrf-token-val')?.value || '';
+    const currentTab = '<?= View::e($tab) ?>';
+
+    // Toast alert helper
+    function showToast(msg, isSuccess = true) {
+        const toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.bottom = '24px';
+        toast.style.right = '24px';
+        toast.style.background = isSuccess ? '#0F172A' : '#EF4444';
+        toast.style.color = '#FFFFFF';
+        toast.style.padding = '12px 20px';
+        toast.style.borderRadius = '10px';
+        toast.style.fontSize = '13.5px';
+        toast.style.fontWeight = '600';
+        toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+        toast.style.zIndex = '99999';
+        toast.style.display = 'flex';
+        toast.style.alignItems = 'center';
+        toast.style.gap = '8px';
+        toast.innerHTML = (isSuccess ? '✓ ' : '⚠️ ') + msg;
+
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.transition = 'opacity 0.3s ease';
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
+    }
+
+    // Update Top & Tab Counts dynamically
+    function updateCounts(stats) {
+        if (!stats) return;
+        if (stats.total !== undefined) {
+            const el = document.getElementById('stat-total');
+            if (el) el.textContent = Number(stats.total).toLocaleString();
+            const badgeEl = document.getElementById('badge-total-live');
+            if (badgeEl) badgeEl.textContent = Number(stats.total).toLocaleString() + ' Total';
+        }
+        if (stats.marked !== undefined) {
+            const el = document.getElementById('stat-marked');
+            if (el) el.textContent = Number(stats.marked).toLocaleString();
+        }
+        if (stats.order_alerts !== undefined) {
+            const el = document.getElementById('stat-orders');
+            if (el) el.textContent = Number(stats.order_alerts).toLocaleString();
+        }
+        if (stats.payment_alerts !== undefined) {
+            const el = document.getElementById('stat-payments');
+            if (el) el.textContent = Number(stats.payment_alerts).toLocaleString();
+        }
+        if (stats.counts) {
+            for (const [k, v] of Object.entries(stats.counts)) {
+                const b = document.getElementById('badge-tab-' + k);
+                if (b) b.textContent = v;
+            }
+        }
+    }
+
+    // 1. Mark Single Notification as Read (Moves to Marked tab)
+    document.querySelectorAll('.btn-action-read').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const id = btn.dataset.id;
+            const row = document.getElementById('notif-row-' + id);
+            btn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('tab', currentTab);
+
+            fetch('/account/notifications/' + id + '/read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: postData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Notification marked as read (moved to Marked tab).', true);
+                    if (row) {
+                        row.style.transition = 'all 0.25s ease';
+                        row.style.opacity = '0';
+                        row.style.transform = 'translateX(20px)';
+                        setTimeout(() => row.remove(), 250);
+                    }
+                    if (data.stats) updateCounts(data.stats);
+                } else {
+                    showToast(data.message || 'Failed to update notification.', false);
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Network error.', false);
+                btn.disabled = false;
+            });
+        });
+    });
+
+    // 2. Delete Single Notification Permanently
+    document.querySelectorAll('.btn-action-delete').forEach(btn => {
+        btn.addEventListener('click', function () {
+            if (!confirm('Are you sure you want to permanently delete this notification?')) return;
+            const id = btn.dataset.id;
+            const row = document.getElementById('notif-row-' + id);
+            btn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('tab', currentTab);
+
+            fetch('/account/notifications/' + id + '/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: postData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Notification deleted permanently.', true);
+                    if (row) {
+                        row.style.transition = 'all 0.25s ease';
+                        row.style.opacity = '0';
+                        row.style.transform = 'translateX(-20px)';
+                        setTimeout(() => row.remove(), 250);
+                    }
+                    setTimeout(() => window.location.reload(), 300);
+                } else {
+                    showToast('Failed to delete notification.', false);
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Network error.', false);
+                btn.disabled = false;
+            });
+        });
+    });
+
+    // 3. Global Mark All Read Button
+    const globalMarkAllBtn = document.getElementById('btn-global-mark-all-read');
+    if (globalMarkAllBtn) {
+        globalMarkAllBtn.addEventListener('click', function () {
+            if (!confirm('Mark all notifications across all categories as read?')) return;
+            globalMarkAllBtn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('tab', currentTab);
+
+            fetch('/account/notifications/mark-all-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: postData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('All notifications have been marked as read.', true);
+                    setTimeout(() => window.location.reload(), 300);
+                } else {
+                    showToast('Failed to mark notifications.', false);
+                    globalMarkAllBtn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Network error.', false);
+                globalMarkAllBtn.disabled = false;
+            });
+        });
+    }
+
+    // 4. Mark This Tab Read Button
+    const markTabBtn = document.getElementById('btn-mark-tab-read');
+    if (markTabBtn) {
+        markTabBtn.addEventListener('click', function () {
+            const targetTab = markTabBtn.dataset.tab;
+            if (!confirm('Mark all notifications in the "' + targetTab + '" category as read?')) return;
+            markTabBtn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('tab', targetTab);
+
+            fetch('/account/notifications/mark-tab-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: postData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('All notifications in this category marked as read.', true);
+                    setTimeout(() => window.location.reload(), 300);
+                } else {
+                    showToast('Failed to mark tab notifications.', false);
+                    markTabBtn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Network error.', false);
+                markTabBtn.disabled = false;
+            });
+        });
+    }
+});
+</script>

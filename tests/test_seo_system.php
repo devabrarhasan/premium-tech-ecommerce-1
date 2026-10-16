@@ -124,7 +124,7 @@ it('formats SEO titles and cleans meta descriptions without duplicate suffixes',
     
     // Default site title
     $defaultTitle = $service->formatTitle(null);
-    if (empty($defaultTitle) || (!str_contains($defaultTitle, 'TechStore') && !str_contains($defaultTitle, 'Nexora'))) {
+    if (empty($defaultTitle) || (!str_contains($defaultTitle, 'TechStore') && !str_contains($defaultTitle, 'Nexora') && !str_contains(strtolower($defaultTitle), 'ubuyee'))) {
         throw new Exception("Expected default title to contain store name: {$defaultTitle}");
     }
 

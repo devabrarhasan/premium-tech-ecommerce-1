@@ -123,6 +123,181 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
+     * Get notifications for a customer based on requested tab.
+     *
+     * @param int $userId
+     * @param string $tab ('all', 'marked', 'order', 'payment', 'review', 'promotions', 'system')
+     * @param int $page
+     * @param int $perPage
+     * @return array
+     */
+    public function getNotificationsForCustomer(int $userId, string $tab = 'all', int $page = 1, int $perPage = 20): array
+    {
+        $db = $this->getConnection();
+        $offset = max(0, ($page - 1) * $perPage);
+
+        $whereClauses = ["n.user_id = :uid"];
+        $params = ['uid' => $userId];
+
+        switch ($tab) {
+            case 'marked':
+                $whereClauses[] = "n.is_read = 1";
+                break;
+            case 'order':
+                $whereClauses[] = "n.type IN ('order', 'order_status', 'delivery')";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'payment':
+                $whereClauses[] = "n.type = 'payment'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'review':
+                $whereClauses[] = "n.type = 'review'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'promotions':
+                $whereClauses[] = "n.type IN ('promotions', 'promotion')";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'system':
+                $whereClauses[] = "n.type NOT IN ('order', 'order_status', 'delivery', 'payment', 'review', 'promotions', 'promotion')";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'all':
+            default:
+                // Show all active / unread notifications for this customer
+                $whereClauses[] = "n.is_read = 0";
+                break;
+        }
+
+        $whereSql = implode(' AND ', $whereClauses);
+
+        // Count total for this tab
+        $countSql = "SELECT COUNT(*) FROM `{$this->table}` n WHERE {$whereSql}";
+        $countStmt = $db->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int) $countStmt->fetchColumn();
+
+        // Fetch data
+        $dataSql = "
+            SELECT n.*
+            FROM `{$this->table}` n
+            WHERE {$whereSql}
+            ORDER BY n.id DESC
+            LIMIT {$perPage} OFFSET {$offset}
+        ";
+        $dataStmt = $db->prepare($dataSql);
+        $dataStmt->execute($params);
+        $notifications = $dataStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        return [
+            'notifications' => $notifications,
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+        ];
+    }
+
+    /**
+     * Get aggregate statistics and tab badge counts for Customer Notifications Center.
+     *
+     * @param int $userId
+     * @return array
+     */
+    public function getStatsForCustomer(int $userId): array
+    {
+        $db = $this->getConnection();
+
+        // 4 KPI Cards
+        $sql = "
+            SELECT 
+                COUNT(*) AS total_count,
+                COALESCE(SUM(CASE WHEN is_read = 1 THEN 1 ELSE 0 END), 0) AS marked_count,
+                COALESCE(SUM(CASE WHEN type IN ('order', 'order_status', 'delivery') THEN 1 ELSE 0 END), 0) AS order_alerts,
+                COALESCE(SUM(CASE WHEN type = 'payment' THEN 1 ELSE 0 END), 0) AS payment_alerts
+            FROM `{$this->table}`
+            WHERE `user_id` = :uid
+        ";
+        $stmt = $db->prepare($sql);
+        $stmt->execute(['uid' => $userId]);
+        $row = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : [];
+
+        // Tab badge counts (active/unmarked items per category, and total marked)
+        $tabSql = "
+            SELECT
+                COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) AS count_all,
+                COALESCE(SUM(CASE WHEN is_read = 1 THEN 1 ELSE 0 END), 0) AS count_marked,
+                COALESCE(SUM(CASE WHEN type IN ('order', 'order_status', 'delivery') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_order,
+                COALESCE(SUM(CASE WHEN type = 'payment' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_payment,
+                COALESCE(SUM(CASE WHEN type = 'review' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_review,
+                COALESCE(SUM(CASE WHEN type IN ('promotions', 'promotion') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_promotions,
+                COALESCE(SUM(CASE WHEN type NOT IN ('order', 'order_status', 'delivery', 'payment', 'review', 'promotions', 'promotion') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_system
+            FROM `{$this->table}`
+            WHERE `user_id` = :uid
+        ";
+        $tabStmt = $db->prepare($tabSql);
+        $tabStmt->execute(['uid' => $userId]);
+        $tabRow = $tabStmt ? $tabStmt->fetch(PDO::FETCH_ASSOC) : [];
+
+        return [
+            'total' => (int) ($row['total_count'] ?? 0),
+            'marked' => (int) ($row['marked_count'] ?? 0),
+            'order_alerts' => (int) ($row['order_alerts'] ?? 0),
+            'payment_alerts' => (int) ($row['payment_alerts'] ?? 0),
+            'counts' => [
+                'all' => (int) ($tabRow['count_all'] ?? 0),
+                'marked' => (int) ($tabRow['count_marked'] ?? 0),
+                'order' => (int) ($tabRow['count_order'] ?? 0),
+                'payment' => (int) ($tabRow['count_payment'] ?? 0),
+                'review' => (int) ($tabRow['count_review'] ?? 0),
+                'promotions' => (int) ($tabRow['count_promotions'] ?? 0),
+                'system' => (int) ($tabRow['count_system'] ?? 0),
+            ]
+        ];
+    }
+
+    /**
+     * Mark all notifications of a specific tab as read for a customer.
+     *
+     * @param int $userId
+     * @param string $tab
+     * @return bool
+     */
+    public function markTabAsReadForUser(int $userId, string $tab): bool
+    {
+        $db = $this->getConnection();
+        $where = "`user_id` = :uid AND `is_read` = 0";
+
+        switch ($tab) {
+            case 'order':
+                $where .= " AND `type` IN ('order', 'order_status', 'delivery')";
+                break;
+            case 'payment':
+                $where .= " AND `type` = 'payment'";
+                break;
+            case 'review':
+                $where .= " AND `type` = 'review'";
+                break;
+            case 'promotions':
+                $where .= " AND `type` IN ('promotions', 'promotion')";
+                break;
+            case 'system':
+                $where .= " AND `type` NOT IN ('order', 'order_status', 'delivery', 'payment', 'review', 'promotions', 'promotion')";
+                break;
+            case 'all':
+            default:
+                // marks all unread for user
+                break;
+        }
+
+        $stmt = $db->prepare("UPDATE `{$this->table}` SET `is_read` = 1, `read_at` = NOW() WHERE {$where}");
+        return $stmt->execute(['uid' => $userId]);
+    }
+
+    /**
      * Create a notification record for events.
      *
      * @param int $userId
@@ -133,15 +308,15 @@ class NotificationRepository extends BaseRepository
      * @return int
      */
     public function createNotification(
-        int $userId,
+        int|null $userId,
         string $type,
         string $title,
         string $message,
         ?string $link = null
     ): int {
         $db = $this->getConnection();
-        $allowedTypes = ['order', 'payment', 'delivery', 'promotion', 'stock', 'system'];
-        $validType = in_array($type, $allowedTypes, true) ? $type : 'system';
+        $typeClean = strtolower(trim($type));
+        $uid = ($userId !== null && $userId > 0) ? $userId : null;
 
         $stmt = $db->prepare("
             INSERT INTO `{$this->table}` (
@@ -152,8 +327,8 @@ class NotificationRepository extends BaseRepository
         ");
 
         $stmt->execute([
-            'uid' => $userId,
-            'type' => $validType,
+            'uid' => $uid,
+            'type' => $typeClean,
             'title' => trim($title),
             'message' => trim($message),
             'link' => !empty($link) ? trim($link) : null,
@@ -163,52 +338,64 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
-     * Get paginated notifications list for admin with customer details and filters.
+     * Get notifications for admin based on requested tab.
      *
-     * @param array $filters
+     * @param string $tab ('all', 'marked', 'account', 'order', 'order_status', 'payment', 'review', 'stock', 'promotions')
      * @param int $page
      * @param int $perPage
      * @return array
      */
-    public function getNotificationsForAdmin(array $filters = [], int $page = 1, int $perPage = 15): array
+    public function getNotificationsForAdmin(string $tab = 'all', int $page = 1, int $perPage = 30): array
     {
+        $this->syncSystemAlerts();
         $db = $this->getConnection();
         $offset = max(0, ($page - 1) * $perPage);
 
         $whereClauses = ["1=1"];
         $params = [];
 
-        // Type filter
-        if (!empty($filters['type']) && $filters['type'] !== 'all') {
-            $type = strtolower(trim((string) $filters['type']));
-            if (in_array($type, ['order', 'payment', 'delivery', 'promotion', 'stock', 'system'], true)) {
-                $whereClauses[] = "n.type = :type";
-                $params['type'] = $type;
-            }
-        }
-
-        // Status filter (all, unread, read)
-        if (!empty($filters['status']) && $filters['status'] !== 'all') {
-            if ($filters['status'] === 'unread') {
-                $whereClauses[] = "n.is_read = 0";
-            } elseif ($filters['status'] === 'read') {
+        switch ($tab) {
+            case 'marked':
                 $whereClauses[] = "n.is_read = 1";
-            }
-        }
-
-        // Search query
-        if (!empty($filters['search'])) {
-            $q = trim((string) $filters['search']);
-            $whereClauses[] = "(n.title LIKE :q_title OR n.message LIKE :q_msg OR u.name LIKE :q_name OR u.email LIKE :q_email)";
-            $params['q_title'] = '%' . $q . '%';
-            $params['q_msg'] = '%' . $q . '%';
-            $params['q_name'] = '%' . $q . '%';
-            $params['q_email'] = '%' . $q . '%';
+                break;
+            case 'account':
+                $whereClauses[] = "n.type IN ('account', 'customer')";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'order':
+                $whereClauses[] = "n.type = 'order'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'order_status':
+                $whereClauses[] = "n.type = 'order_status'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'payment':
+                $whereClauses[] = "n.type = 'payment'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'review':
+                $whereClauses[] = "n.type = 'review'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'stock':
+                $whereClauses[] = "n.type = 'stock'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'promotions':
+                $whereClauses[] = "n.type IN ('promotions', 'promotion')";
+                $whereClauses[] = "n.is_read = 0";
+                break;
+            case 'all':
+            default:
+                // Show all active / unread notifications
+                $whereClauses[] = "n.is_read = 0";
+                break;
         }
 
         $whereSql = implode(' AND ', $whereClauses);
 
-        // Count total
+        // Count total for this tab
         $countSql = "SELECT COUNT(*) FROM `{$this->table}` n LEFT JOIN `users` u ON n.user_id = u.id WHERE {$whereSql}";
         $countStmt = $db->prepare($countSql);
         $countStmt->execute($params);
@@ -241,36 +428,65 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
-     * Get aggregate statistics for Admin Notifications Dashboard.
+     * Get aggregate statistics and tab badge counts for Admin Notifications Dashboard.
      *
      * @return array
      */
     public function getStatsForAdmin(): array
     {
+        $this->syncSystemAlerts();
         $db = $this->getConnection();
+
+        // 4 KPI Cards
         $sql = "
             SELECT 
                 COUNT(*) AS total_count,
-                COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) AS unread_count,
-                COALESCE(SUM(CASE WHEN type IN ('order', 'payment', 'delivery') THEN 1 ELSE 0 END), 0) AS order_alerts,
-                COALESCE(SUM(CASE WHEN type IN ('system', 'stock', 'promotion') THEN 1 ELSE 0 END), 0) AS system_alerts,
-                COALESCE(SUM(CASE WHEN DATE(created_at) = CURDATE() THEN 1 ELSE 0 END), 0) AS today_count
+                COALESCE(SUM(CASE WHEN is_read = 1 THEN 1 ELSE 0 END), 0) AS marked_count,
+                COALESCE(SUM(CASE WHEN type IN ('order', 'order_status') THEN 1 ELSE 0 END), 0) AS order_alerts,
+                COALESCE(SUM(CASE WHEN type = 'payment' THEN 1 ELSE 0 END), 0) AS payment_alerts
             FROM `{$this->table}`
         ";
         $stmt = $db->query($sql);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $row = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : [];
+
+        // Tab badge counts (active/unmarked items per category, and total marked)
+        $tabSql = "
+            SELECT
+                COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) AS count_all,
+                COALESCE(SUM(CASE WHEN is_read = 1 THEN 1 ELSE 0 END), 0) AS count_marked,
+                COALESCE(SUM(CASE WHEN type IN ('account', 'customer') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_account,
+                COALESCE(SUM(CASE WHEN type = 'order' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_order,
+                COALESCE(SUM(CASE WHEN type = 'order_status' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_order_status,
+                COALESCE(SUM(CASE WHEN type = 'payment' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_payment,
+                COALESCE(SUM(CASE WHEN type = 'review' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_review,
+                COALESCE(SUM(CASE WHEN type = 'stock' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_stock,
+                COALESCE(SUM(CASE WHEN type IN ('promotions', 'promotion') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_promotions
+            FROM `{$this->table}`
+        ";
+        $tabStmt = $db->query($tabSql);
+        $tabRow = $tabStmt ? $tabStmt->fetch(PDO::FETCH_ASSOC) : [];
 
         return [
             'total' => (int) ($row['total_count'] ?? 0),
-            'unread' => (int) ($row['unread_count'] ?? 0),
+            'marked' => (int) ($row['marked_count'] ?? 0),
             'order_alerts' => (int) ($row['order_alerts'] ?? 0),
-            'system_alerts' => (int) ($row['system_alerts'] ?? 0),
-            'today' => (int) ($row['today_count'] ?? 0),
+            'payment_alerts' => (int) ($row['payment_alerts'] ?? 0),
+            'counts' => [
+                'all' => (int) ($tabRow['count_all'] ?? 0),
+                'marked' => (int) ($tabRow['count_marked'] ?? 0),
+                'account' => (int) ($tabRow['count_account'] ?? 0),
+                'order' => (int) ($tabRow['count_order'] ?? 0),
+                'order_status' => (int) ($tabRow['count_order_status'] ?? 0),
+                'payment' => (int) ($tabRow['count_payment'] ?? 0),
+                'review' => (int) ($tabRow['count_review'] ?? 0),
+                'stock' => (int) ($tabRow['count_stock'] ?? 0),
+                'promotions' => (int) ($tabRow['count_promotions'] ?? 0),
+            ]
         ];
     }
 
     /**
-     * Mark a notification as read by admin.
+     * Mark a notification as read (moves to Marked tab).
      *
      * @param int $id
      * @return bool
@@ -283,7 +499,7 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
-     * Mark all notifications as read by admin.
+     * Mark all notifications across all tabs as read.
      *
      * @return bool
      */
@@ -295,7 +511,50 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
-     * Delete a notification by admin.
+     * Mark all notifications of a specific tab as read.
+     *
+     * @param string $tab
+     * @return bool
+     */
+    public function markTabAsReadAdmin(string $tab): bool
+    {
+        $db = $this->getConnection();
+        $where = "is_read = 0";
+
+        switch ($tab) {
+            case 'account':
+                $where .= " AND type IN ('account', 'customer')";
+                break;
+            case 'order':
+                $where .= " AND type = 'order'";
+                break;
+            case 'order_status':
+                $where .= " AND type = 'order_status'";
+                break;
+            case 'payment':
+                $where .= " AND type = 'payment'";
+                break;
+            case 'review':
+                $where .= " AND type = 'review'";
+                break;
+            case 'stock':
+                $where .= " AND type = 'stock'";
+                break;
+            case 'promotions':
+                $where .= " AND type IN ('promotions', 'promotion')";
+                break;
+            case 'all':
+            default:
+                // marks all
+                break;
+        }
+
+        $stmt = $db->prepare("UPDATE `{$this->table}` SET `is_read` = 1, `read_at` = NOW() WHERE {$where}");
+        return $stmt->execute();
+    }
+
+    /**
+     * Delete a notification permanently from database.
      *
      * @param int $id
      * @return bool
@@ -305,6 +564,86 @@ class NotificationRepository extends BaseRepository
         $db = $this->getConnection();
         $stmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id");
         return $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Synchronize dynamic stock alerts and promotion ending alerts.
+     */
+    public function syncSystemAlerts(): void
+    {
+        $db = $this->getConnection();
+
+        // 1. Sync Low Stock Alerts
+        try {
+            $stockSql = "
+                SELECT p.id, p.name, p.sku, p.stock, p.low_stock_threshold
+                FROM `products` p
+                WHERE p.status != 'archived'
+                  AND p.stock <= p.low_stock_threshold
+                  AND NOT EXISTS (
+                      SELECT 1 FROM `{$this->table}` n
+                      WHERE n.type = 'stock'
+                        AND n.title LIKE CONCAT('%', p.name, '%')
+                        AND n.is_read = 0
+                  )
+                LIMIT 10
+            ";
+            $stockStmt = $db->query($stockSql);
+            $lowStockProducts = $stockStmt ? $stockStmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+            foreach ($lowStockProducts as $prod) {
+                $pName = (string) $prod['name'];
+                $pSku = (string) ($prod['sku'] ?? 'N/A');
+                $pStock = (int) $prod['stock'];
+                $pThreshold = (int) $prod['low_stock_threshold'];
+
+                $insStmt = $db->prepare("
+                    INSERT INTO `{$this->table}` (`user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`)
+                    VALUES (NULL, 'stock', :title, :msg, '/admin/inventory', 0, NOW())
+                ");
+                $insStmt->execute([
+                    'title' => "Low Stock Alert: {$pName}",
+                    'msg' => "Product '{$pName}' (SKU: {$pSku}) has fallen to {$pStock} unit(s), which is at or below the alert threshold of {$pThreshold}.",
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Silently continue
+        }
+
+        // 2. Sync Promotion Ending Alerts
+        try {
+            $promoSql = "
+                SELECT pr.id, pr.name, pr.end_date, pr.alert_before_end_at
+                FROM `promotions` pr
+                WHERE pr.status = 'active'
+                  AND pr.alert_before_end_at IS NOT NULL
+                  AND NOW() >= pr.alert_before_end_at
+                  AND pr.alert_sent_at IS NULL
+                LIMIT 10
+            ";
+            $promoStmt = $db->query($promoSql);
+            $endingPromos = $promoStmt ? $promoStmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+            foreach ($endingPromos as $promo) {
+                $prId = (int) $promo['id'];
+                $prName = (string) $promo['name'];
+                $endDate = date('d M Y, h:i A', strtotime((string) $promo['end_date']));
+
+                $insStmt = $db->prepare("
+                    INSERT INTO `{$this->table}` (`user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`)
+                    VALUES (NULL, 'promotions', :title, :msg, '/admin/promotions', 0, NOW())
+                ");
+                $insStmt->execute([
+                    'title' => "Promotion Ending Soon Alert",
+                    'msg' => "Promotion campaign '{$prName}' is ending soon on {$endDate}. Please review active discounts and featured items.",
+                ]);
+
+                $upPromo = $db->prepare("UPDATE `promotions` SET `alert_sent_at` = NOW() WHERE `id` = :id");
+                $upPromo->execute(['id' => $prId]);
+            }
+        } catch (\Throwable $e) {
+            // Silently continue
+        }
     }
 
     /**
@@ -325,8 +664,7 @@ class NotificationRepository extends BaseRepository
         ?int $userId = null
     ): int {
         $db = $this->getConnection();
-        $allowed = ['order', 'payment', 'delivery', 'promotion', 'stock', 'system'];
-        $validType = in_array($type, $allowed, true) ? $type : 'system';
+        $validType = strtolower(trim($type));
 
         if ($userId !== null && $userId > 0) {
             $this->createNotification($userId, $validType, $title, $message, $link);
@@ -335,7 +673,7 @@ class NotificationRepository extends BaseRepository
 
         // Broadcast to all users
         $userStmt = $db->query("SELECT id FROM `users`");
-        $userIds = $userStmt->fetchAll(PDO::FETCH_COLUMN);
+        $userIds = $userStmt ? $userStmt->fetchAll(PDO::FETCH_COLUMN) : [];
 
         if (empty($userIds)) {
             // Store as system broadcast with user_id = null

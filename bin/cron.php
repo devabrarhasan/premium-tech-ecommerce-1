@@ -88,6 +88,10 @@ class CronScheduler
                 $this->cleanupRateLimits();
             }
 
+            if ($targetTask === 'all' || $targetTask === 'inactivity') {
+                $this->processUnverifiedAccountLifecycles();
+            }
+
             if ($targetTask === 'backup') {
                 $this->runScheduledBackup();
             }
@@ -245,6 +249,52 @@ class CronScheduler
             $sizeKb = round(($size ?: 0) / 1024, 2);
             $this->summary['logs'] = "OK ({$sizeKb} KB, under 10 MB limit)";
         }
+    }
+
+    /**
+     * Process 3-Day, 7-Day Inactivity Warnings & 14-Day Account Auto-Suspension.
+     */
+    private function processUnverifiedAccountLifecycles(): void
+    {
+        $this->log("Processing unverified account inactivity lifecycles...");
+        $userRepo = new \App\Repositories\UserRepository();
+        $mailService = new \App\Services\Mail\MailService();
+
+        // 1. Day 3 Inactivity Warning (1st Notice)
+        $day3Users = $userRepo->getUnverifiedUsersForInactivity(3, 'inactivity_warning_3d_at', 50);
+        $day3Count = 0;
+        foreach ($day3Users as $u) {
+            $sent = $mailService->sendInactivityWarning3d((string) $u['email'], (string) $u['name']);
+            if ($sent) {
+                $userRepo->recordInactivityWarningSent((int) $u['id'], 'inactivity_warning_3d_at');
+                $day3Count++;
+            }
+        }
+
+        // 2. Day 7 Final Deletion Warning (2nd Notice)
+        $day7Users = $userRepo->getUnverifiedUsersForInactivity(7, 'inactivity_warning_7d_at', 50);
+        $day7Count = 0;
+        foreach ($day7Users as $u) {
+            $sent = $mailService->sendInactivityWarning7d((string) $u['email'], (string) $u['name']);
+            if ($sent) {
+                $userRepo->recordInactivityWarningSent((int) $u['id'], 'inactivity_warning_7d_at');
+                $day7Count++;
+            }
+        }
+
+        // 3. Day 14 Account Removal / Auto-Ban Notice
+        $day14Users = $userRepo->getUnverifiedUsersForPurge(14, 50);
+        $day14Count = 0;
+        foreach ($day14Users as $u) {
+            $sent = $mailService->sendAccountPurged((string) $u['email'], (string) $u['name']);
+            $banned = $userRepo->banUnverifiedAccount((int) $u['id']);
+            if ($banned) {
+                $day14Count++;
+            }
+        }
+
+        $this->log("Inactivity Lifecycle processed: {$day3Count} 3-Day notices, {$day7Count} 7-Day notices, {$day14Count} accounts suspended.");
+        $this->summary['inactivity'] = "{$day3Count} Day-3 notices, {$day7Count} Day-7 notices, {$day14Count} Day-14 suspensions";
     }
 
     /**

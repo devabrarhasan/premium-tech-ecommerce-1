@@ -193,8 +193,8 @@ class InventoryRepository extends BaseRepository
         }
 
         $sku = (string) $prod['sku'];
-        $qty = (int) $prod['stock'];
-        $threshold = (int) ($prod['low_stock_threshold'] ?? 5);
+        $defaultThreshold = function_exists('setting') ? (int) setting('default_stock_threshold', 5) : 5;
+        $threshold = (int) ($prod['low_stock_threshold'] ?? ($defaultThreshold > 0 ? $defaultThreshold : 5));
 
         if ($variantId !== null) {
             $vStmt = $this->getConnection()->prepare("SELECT * FROM `product_variants` WHERE id = :vid LIMIT 1");
@@ -257,7 +257,8 @@ class InventoryRepository extends BaseRepository
                 $newQuantity = 0;
             }
 
-            $threshold = (int) ($inv->low_stock_threshold ?? 5);
+            $defaultThreshold = function_exists('setting') ? (int) setting('default_stock_threshold', 5) : 5;
+            $threshold = (int) ($inv->low_stock_threshold ?? ($defaultThreshold > 0 ? $defaultThreshold : 5));
             $newStatus = 'in_stock';
             if ($newQuantity <= 0) {
                 $newStatus = 'out_of_stock';

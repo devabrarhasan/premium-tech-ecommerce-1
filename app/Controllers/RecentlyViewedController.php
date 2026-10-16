@@ -43,18 +43,18 @@ class RecentlyViewedController extends Controller
     public function index(Request $request): Response
     {
         $userId = $this->getUserId();
-        $products = [];
-
         if ($userId) {
-            $products = $this->recentRepo->getRecentProductsForUser($userId, 8);
+            $accountCtrl = new AccountController();
+            return $accountCtrl->recentlyViewed($request);
         }
 
+        $products = [];
         $recommended = $this->productRepo->getRecommended(4);
 
         return $this->view('customer/recently_viewed/index', [
             'pageTitle' => 'Recently Viewed Products - ' . config('app.name', 'TechStore'),
             'products' => $products,
-            'isLoggedIn' => $userId !== null,
+            'isLoggedIn' => false,
             'recommended' => $recommended,
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -212,6 +212,28 @@ class RecentlyViewedController extends Controller
         }
 
         Session::flash('info', 'Your recently viewed history has been cleared.');
+        return $this->redirect('/recently-viewed');
+    }
+
+    /**
+     * Remove a single product from customer viewed history.
+     */
+    public function remove(Request $request, int|string|null $id = null): Response
+    {
+        $productId = (int) ($id ?? $request->input('product_id') ?? 0);
+        $userId = $this->getUserId();
+        if ($userId && $productId > 0) {
+            $this->recentRepo->removeProductForUser($userId, $productId);
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Product removed from recently viewed history.',
+            ]);
+        }
+
+        Session::flash('info', 'Product removed from recently viewed history.');
         return $this->redirect('/recently-viewed');
     }
 }

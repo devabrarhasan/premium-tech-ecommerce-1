@@ -162,7 +162,7 @@
     <div class="login-card">
         <div class="header">
             <div class="brand-badge">Admin Console</div>
-            <h1 class="brand-title"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?></h1>
+            <h1 class="brand-title"><?= \App\Core\View::e(config('app.name', 'ubuyee')) ?></h1>
             <p class="brand-subtitle">Enter your administrator credentials</p>
         </div>
 

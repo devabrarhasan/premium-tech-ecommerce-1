@@ -18,6 +18,7 @@ use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
 use App\Controllers\Admin\AdminBannerController;
+use App\Controllers\Admin\AdminLiveStoreController;
 use App\Controllers\Admin\AdminEmailLogController;
 use App\Controllers\Admin\AdminNotificationController;
 use App\Controllers\Admin\AdminReviewController;
@@ -26,6 +27,7 @@ use App\Controllers\Admin\AdminReportController;
 use App\Controllers\Admin\AdminSettingController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\AuthController;
+use App\Controllers\SocialAuthController;
 use App\Controllers\HomeController;
 use App\Controllers\ProductController;
 use App\Controllers\SearchController;
@@ -83,9 +85,7 @@ $router->get('/products', [ShopController::class, 'index']);
 $router->get('/shop', [ShopController::class, 'index']);
 $router->get('/category/{slug}', [ShopController::class, 'category']);
 $router->get('/category/{parentSlug}/{subSlug}', [ShopController::class, 'subcategory']);
-$router->get('/deals', function() {
-    return (new \App\Core\Response())->redirect('/products', 301);
-});
+$router->get('/deals', [ShopController::class, 'index']);
 $router->get('/promotions', function() {
     return (new \App\Core\Response())->redirect('/products', 301);
 });
@@ -123,6 +123,7 @@ $router->post('/api/recently-viewed/record', [RecentlyViewedController::class, '
 $router->post('/api/recently-viewed/sync', [RecentlyViewedController::class, 'sync']);
 $router->post('/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
 $router->post('/api/recently-viewed/clear', [RecentlyViewedController::class, 'clear']);
+$router->post('/recently-viewed/remove/{id}', [RecentlyViewedController::class, 'remove']);
 
 // Product Comparison System (Phase 06 - Step 21)
 $router->get('/compare', [CompareController::class, 'index']);
@@ -203,6 +204,16 @@ $router->post('/register', [AuthController::class, 'register'], [
 
 $router->any('/logout', [AuthController::class, 'logout']);
 
+// Social Authentication Routes (Google & Facebook OAuth 2.0)
+$router->get('/auth/google', [SocialAuthController::class, 'redirectToGoogle']);
+$router->get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
+$router->get('/auth/facebook', [SocialAuthController::class, 'redirectToFacebook']);
+$router->get('/auth/facebook/callback', [SocialAuthController::class, 'handleFacebookCallback']);
+$router->get('/auth/sandbox', [SocialAuthController::class, 'sandboxAuth']);
+$router->post('/auth/sandbox/simulate', [SocialAuthController::class, 'simulateSandbox'], [
+    CsrfMiddleware::class,
+]);
+
 $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
 $router->post('/forgot-password', [AuthController::class, 'forgotPassword'], [
     RateLimitMiddleware::class,
@@ -228,6 +239,16 @@ $router->get('/account', [AccountController::class, 'dashboard'], [
 ]);
 $router->get('/account/dashboard', [AccountController::class, 'dashboard'], [
     AuthMiddleware::class,
+]);
+
+// Customer 6-Digit Email Verification Routes (Production Flow)
+$router->post('/account/verify/send-code', [AccountController::class, 'sendVerificationCode'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/verify/confirm-code', [AccountController::class, 'confirmVerificationCode'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
 ]);
 $router->get('/account/orders', [AccountController::class, 'orders'], [
     AuthMiddleware::class,
@@ -303,11 +324,15 @@ $router->post('/account/reviews/{id}/delete', [AccountController::class, 'delete
 $router->get('/account/notifications', [AccountController::class, 'notifications'], [
     AuthMiddleware::class,
 ]);
-$router->post('/account/notifications/{id}/read', [AccountController::class, 'markNotificationRead'], [
+$router->post('/account/notifications/mark-all-read', [AccountController::class, 'markAllNotificationsRead'], [
     AuthMiddleware::class,
     CsrfMiddleware::class,
 ]);
-$router->post('/account/notifications/mark-all-read', [AccountController::class, 'markAllNotificationsRead'], [
+$router->post('/account/notifications/mark-tab-read', [AccountController::class, 'markTabNotificationsRead'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/notifications/{id}/read', [AccountController::class, 'markNotificationRead'], [
     AuthMiddleware::class,
     CsrfMiddleware::class,
 ]);
@@ -322,6 +347,13 @@ $router->post('/account/recently-viewed/clear', [AccountController::class, 'clea
     AuthMiddleware::class,
     CsrfMiddleware::class,
 ]);
+$router->post('/account/recently-viewed/remove/{id}', [AccountController::class, 'removeRecentlyViewed'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+
+// Customer Account Wishlist (PRD Section 64 & 65)
+$router->get('/account/wishlist', [AccountController::class, 'wishlist'], [AuthMiddleware::class]);
 
 // Customer Order Actions: Cancel Order & Printable Invoice
 $router->post('/account/orders/{orderNumber}/cancel', [AccountController::class, 'cancelOrder'], [
@@ -332,7 +364,18 @@ $router->post('/account/orders/cancel', [AccountController::class, 'cancelOrder'
     AuthMiddleware::class,
     CsrfMiddleware::class,
 ]);
+$router->post('/account/orders/{orderNumber}/appeal-refund', [AccountController::class, 'appealRefund'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/orders/appeal-refund', [AccountController::class, 'appealRefund'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
 $router->get('/account/orders/{orderNumber}/invoice', [AccountController::class, 'invoice'], [
+    AuthMiddleware::class,
+]);
+$router->get('/account/orders/{orderNumber}/invoice-data', [AccountController::class, 'invoiceData'], [
     AuthMiddleware::class,
 ]);
 
@@ -346,8 +389,19 @@ $router->get('/account/coupons', [AccountController::class, 'coupons'], [
     AuthMiddleware::class,
 ]);
 
-// Customer Returns & Refunds (PRD Section 15)
+// Customer Returns & Refunds (PRD Section 15 & Revamped 5-Tabs Workflow)
 $router->get('/account/returns', [AccountController::class, 'returns'], [
+    AuthMiddleware::class,
+]);
+$router->post('/account/returns/request', [AccountController::class, 'requestReturn'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/account/returns/request-refund', [AccountController::class, 'requestRefund'], [
+    AuthMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->get('/account/returns/{id}/proof', [AccountController::class, 'getCustomerRefundProof'], [
     AuthMiddleware::class,
 ]);
 $router->post('/account/returns', [AccountController::class, 'storeReturn'], [
@@ -479,6 +533,10 @@ $router->post('/admin/orders/{id}/delete', [AdminOrderController::class, 'delete
 $router->post('/admin/orders/{id}/payment', [AdminOrderController::class, 'updatePayment'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/notes', [AdminOrderController::class, 'updateNotes'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/orders/{id}/cancel', [AdminOrderController::class, 'cancel'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/orders/refund-proof', [AdminOrderController::class, 'saveRefundProof'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/orders/{id}/refund-proof', [AdminOrderController::class, 'saveRefundProof'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/orders/{id}/refund-proof', [AdminOrderController::class, 'getRefundProof'], [AdminAuthMiddleware::class]);
+$router->get('/admin/orders/{id}/return-reason', [AdminOrderController::class, 'getReturnReason'], [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Customers Management (PRD Section 92)
@@ -523,19 +581,35 @@ $router->post('/admin/banners/{id}/delete', [AdminBannerController::class, 'dele
 $router->post('/admin/banners/{id}/toggle-status', [AdminBannerController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
+// Admin Live Store Locations Management
+// ----------------------------------------------------
+$router->get('/admin/live-stores', [AdminLiveStoreController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/live-stores/create', [AdminLiveStoreController::class, 'create'], [AdminAuthMiddleware::class]);
+$router->post('/admin/live-stores', [AdminLiveStoreController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/live-stores/{id}/edit', [AdminLiveStoreController::class, 'edit'], [AdminAuthMiddleware::class]);
+$router->post('/admin/live-stores/{id}', [AdminLiveStoreController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/live-stores/{id}/delete', [AdminLiveStoreController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/live-stores/{id}/toggle-status', [AdminLiveStoreController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
 // Admin Notifications Management (Dedicated Center)
 // ----------------------------------------------------
 $router->get('/admin/notifications', [AdminNotificationController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/mark-tab-read', [AdminNotificationController::class, 'markTabAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/send', [AdminNotificationController::class, 'send'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/delete', [AdminNotificationController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
-// Admin Email Notifications & Logs (Step 38 - PRD Section 103)
+// Admin SMTP & Email Engine (Step 38 - PRD Section 103)
 // ----------------------------------------------------
 $router->get('/admin/email-logs', [AdminEmailLogController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->get('/admin/email-engine', [AdminEmailLogController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/email-logs/test', [AdminEmailLogController::class, 'sendTest'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/email-engine/test', [AdminEmailLogController::class, 'sendTest'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/email-engine/smtp', [AdminEmailLogController::class, 'saveSmtp'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/email-engine/preview', [AdminEmailLogController::class, 'previewTemplate'], [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Analytics & Reports (Phase 14 — Step 43 & PRD Section 76, 100, 151)
@@ -549,5 +623,7 @@ $router->get('/admin/reports/export', [AdminReportController::class, 'export'], 
 // ----------------------------------------------------
 $router->get('/admin/settings', [AdminSettingController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/settings', [AdminSettingController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/settings/preview-email-template', [AdminSettingController::class, 'previewEmailTemplate'], [AdminAuthMiddleware::class]);
+$router->post('/admin/settings/test-email', [AdminSettingController::class, 'testEmail'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 

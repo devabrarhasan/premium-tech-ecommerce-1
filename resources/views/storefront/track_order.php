@@ -153,8 +153,25 @@
                                     <line x1="9" y1="9" x2="15" y2="15"/>
                                 </svg>
                                 <div>
-                                    <strong>This order has been <?= ucfirst(View::e($ordStatus)) ?>.</strong>
+                                    <strong>This order has been cancelled.</strong>
                                     <p>Shipment processing has been stopped. Please reach out to customer support if you need further details.</p>
+                                </div>
+                            </div>
+                        <?php elseif ($ordStatus === 'returned'): ?>
+                            <div class="tracking-cancelled-alert" style="background: #fff7ed; border-color: #fed7aa; color: #9a3412;">
+                                <span style="font-size: 20px;">📦</span>
+                                <div>
+                                    <strong style="color: #9a3412;">Product Returned to Store.</strong>
+                                    <p style="color: #7c2d12;">This item has been received back by our warehouse and marked as Returned. Customers who paid online or completed COD can appeal for a refund from their customer account portal.</p>
+                                    <a href="<?= url('/account/track-order?order=' . urlencode($ordNum)) ?>" class="btn btn-primary btn-sm" style="margin-top: 8px;">Go to Refund Appeal →</a>
+                                </div>
+                            </div>
+                        <?php elseif ($ordStatus === 'refunded'): ?>
+                            <div class="tracking-cancelled-alert" style="background: #ecfdf5; border-color: #a7f3d0; color: #065f46;">
+                                <span style="font-size: 20px;">✅</span>
+                                <div>
+                                    <strong style="color: #065f46;">Refund Processed Successfully.</strong>
+                                    <p style="color: #047857;">Payment refund has been completed and disbursed by admin. Thank you for shopping with us.</p>
                                 </div>
                             </div>
                         <?php endif; ?>

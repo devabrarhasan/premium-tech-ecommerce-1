@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($subject ?? 'Nexora Notification') ?></title>
+    <title><?= htmlspecialchars($subject ?? 'ubuyee Notification') ?></title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            background-color: #0A0F1A;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #E2E8F0;
+            background-color: #F1F5F9;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #334155;
             -webkit-font-smoothing: antialiased;
         }
         table {
@@ -21,92 +21,128 @@
         }
         img {
             border: 0;
+            display: block;
         }
         .wrapper {
             width: 100%;
             table-layout: fixed;
-            background-color: #0A0F1A;
-            padding-bottom: 40px;
+            background-color: #F1F5F9;
+            padding: 36px 0 50px;
         }
         .main-table {
-            background-color: #111827;
+            background-color: #FFFFFF;
             margin: 0 auto;
             width: 100%;
             max-width: 600px;
             border-radius: 12px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
         }
         .header {
-            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-            padding: 28px 36px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background-color: #FFFFFF;
+            padding: 32px 36px 24px;
+            border-bottom: 1px solid #F1F5F9;
             text-align: center;
         }
-        .brand-logo {
-            font-size: 22px;
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            display: inline-block;
+            vertical-align: middle;
+            text-align: center;
+            line-height: 36px;
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+        }
+        .brand-logo-text {
+            font-size: 24px;
             font-weight: 800;
             letter-spacing: -0.5px;
-            color: #FFFFFF;
-            text-decoration: none;
+            color: #0F172A;
             display: inline-block;
+            vertical-align: middle;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
-        .brand-logo span {
-            color: #38BDF8;
+        .brand-logo-text span {
+            color: #E11D48;
         }
         .tagline {
-            font-size: 11px;
+            font-size: 10px;
             text-transform: uppercase;
             letter-spacing: 1.5px;
-            color: #94A3B8;
-            margin-top: 4px;
+            color: #64748B;
+            margin-top: 8px;
+            font-weight: 600;
         }
         .content {
             padding: 36px;
-            color: #E2E8F0;
-            line-height: 1.6;
+            color: #334155;
+            line-height: 1.65;
             font-size: 14px;
+            background-color: #FFFFFF;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
             color: #FFFFFF !important;
-            padding: 12px 28px;
+            padding: 13px 32px;
             border-radius: 8px;
             font-weight: 600;
             font-size: 14px;
             text-decoration: none;
             display: inline-block;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+            letter-spacing: 0.3px;
         }
         .info-box {
-            background: #1E293B;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 8px;
-            padding: 18px 20px;
-            margin: 20px 0;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 20px 22px;
+            margin: 22px 0;
+            color: #334155;
         }
         .trust-grid {
-            background: #0B1120;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 20px 36px;
+            background: #F8FAFC;
+            border-top: 1px solid #F1F5F9;
+            padding: 16px 36px;
             text-align: center;
         }
         .footer {
-            padding: 24px 36px;
+            padding: 28px 36px;
             text-align: center;
             font-size: 12px;
             color: #64748B;
-            line-height: 1.5;
+            line-height: 1.6;
+            background-color: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
         }
         .footer a {
-            color: #38BDF8;
+            color: #0F172A;
+            font-weight: 600;
             text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
         }
         @media only screen and (max-width: 600px) {
             .content {
                 padding: 24px !important;
             }
             .header {
+                padding: 24px 20px 20px !important;
+            }
+            .footer {
                 padding: 20px !important;
             }
         }
@@ -115,13 +151,51 @@
 <body>
     <center class="wrapper">
         <table class="main-table" width="600" cellpadding="0" cellspacing="0">
-            <!-- Header -->
+            <!-- Header with Official Brand Logo -->
             <tr>
                 <td class="header">
-                    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>" class="brand-logo">
-                        <?= htmlspecialchars($storeName ?? 'Nexora') ?><span>.</span>
-                    </a>
-                    <div class="tagline">Engineered Hardware &bull; Studio Acoustics</div>
+                    <?php
+                        $customLogo = function_exists('setting') ? setting('site_logo') : null;
+                        $storeBaseUrl = $storeUrl ?? (function_exists('config') ? config('app.url', 'http://localhost') : 'http://localhost');
+                        $currentStoreName = $storeName ?? (function_exists('setting') ? setting('store_name', 'ubuyee') : 'ubuyee');
+                    ?>
+                    <table align="center" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+                        <tr>
+                            <td align="center">
+                                <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none;" target="_blank">
+                                    <?php if (!empty($customLogo)): ?>
+                                        <img src="<?= htmlspecialchars(str_starts_with($customLogo, 'http') ? $customLogo : rtrim($storeBaseUrl, '/') . '/' . ltrim($customLogo, '/')) ?>"
+                                             alt="<?= htmlspecialchars($currentStoreName) ?>"
+                                             style="max-height: 42px; width: auto; margin: 0 auto; display: inline-block;">
+                                    <?php else: ?>
+                                        <table cellpadding="0" cellspacing="0" style="display: inline-table; vertical-align: middle;">
+                                            <tr>
+                                                <td style="padding-right: 10px; vertical-align: middle;">
+                                                    <table cellpadding="0" cellspacing="0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border-radius: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.15);">
+                                                        <tr>
+                                                            <td align="center" valign="middle" style="color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1;">
+                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto;">
+                                                                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                                                    <polyline points="2 17 12 22 22 17"></polyline>
+                                                                    <polyline points="2 12 12 17 22 12"></polyline>
+                                                                </svg>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                                <td style="vertical-align: middle; text-align: left;">
+                                                    <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                                                        <?= htmlspecialchars($currentStoreName) ?><span style="color: #E11D48;">.</span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    <?php endif; ?>
+                                </a>
+                                <div class="tagline">ENGINEERED HARDWARE &bull; STUDIO ACOUSTICS &bull; OFFICIAL WARRANTY</div>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
             </tr>
 
@@ -137,7 +211,7 @@
                 <td class="trust-grid">
                     <table width="100%" cellpadding="0" cellspacing="0">
                         <tr>
-                            <td align="center" style="font-size: 11px; color: #94A3B8; padding: 4px;">
+                            <td align="center" style="font-size: 11.5px; color: #64748B; padding: 4px; line-height: 1.8;">
                                 <span>🛡️ Official Brand Warranty</span> &nbsp;&bull;&nbsp; 
                                 <span>⚡ Same-Day Dhaka Direct</span> &nbsp;&bull;&nbsp; 
                                 <span>🔒 ZiniPay Escrow Checkout</span>
@@ -150,12 +224,17 @@
             <!-- Footer -->
             <tr>
                 <td class="footer">
-                    <p style="margin: 0 0 8px 0;">
-                        This email was sent to <?= htmlspecialchars($recipientEmail ?? '') ?> regarding your account or orders on 
-                        <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>"><?= htmlspecialchars($storeName ?? 'Nexora') ?></a>.
+                    <p style="margin: 0 0 10px 0;">
+                        This email was sent to <strong style="color: #0F172A;"><?= htmlspecialchars($recipientEmail ?? '') ?></strong> regarding your account or orders on 
+                        <a href="<?= htmlspecialchars($storeBaseUrl) ?>"><?= htmlspecialchars($currentStoreName) ?></a>.
                     </p>
-                    <p style="margin: 0; color: #475569;">
-                        &copy; <?= date('Y') ?> <?= htmlspecialchars($storeName ?? 'Nexora') ?> Inc. Banani, Dhaka, Bangladesh. All rights reserved.
+                    <p style="margin: 0 0 10px 0; color: #64748B;">
+                        Need assistance? Contact our concierge team at 
+                        <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>
+                        or call <span style="color: #0F172A; font-weight: 600;"><?= htmlspecialchars(function_exists('setting') ? setting('store_phone', '+880 1700-000000') : '+880 1700-000000') ?></span>.
+                    </p>
+                    <p style="margin: 0; color: #94A3B8; font-size: 11px;">
+                        &copy; <?= date('Y') ?> <?= htmlspecialchars($currentStoreName) ?> Inc. Banani, Dhaka, Bangladesh. All rights reserved.
                     </p>
                 </td>
             </tr>

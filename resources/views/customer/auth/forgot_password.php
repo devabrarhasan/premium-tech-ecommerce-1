@@ -1,11 +1,15 @@
 <?php
 /**
  * Customer Forgot Password View - TechStore Premium Edition
- * PRD Section 08-14 & CustomerAuthController Integration
+ * Production-Grade Account Recovery Experience
  */
+$successMsg = \App\Core\Session::getFlash('success');
+$forgotEmail = \App\Core\Session::getFlash('forgot_email');
+$demoToken = \App\Core\Session::getFlash('demo_reset_token');
+$hasSuccessState = !empty($successMsg) || !empty($forgotEmail);
 ?>
 <div class="auth-page-wrapper">
-    <!-- Ambient Background Lighting -->
+    <!-- Ambient Tech Glow -->
     <div class="auth-ambient-glow auth-glow-1"></div>
     <div class="auth-ambient-glow auth-glow-2"></div>
 
@@ -13,13 +17,21 @@
         <!-- Top Tech Gradient Accent Bar -->
         <div class="auth-card-accent-bar"></div>
 
-        <!-- Brand Monogram & Header -->
+        <!-- Brand Logo & Header -->
         <div class="auth-header">
-            <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="Nexora Home">
-                <div class="auth-brand-icon">
-                    <span>N</span>
-                </div>
-                <span class="auth-brand-name"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?><span>.</span></span>
+            <?php
+                $authLogo = function_exists('setting') ? setting('site_logo') : null;
+                $storeName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
+            ?>
+            <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
+                <?php if (!empty($authLogo)): ?>
+                    <img src="<?= \App\Core\View::e(asset($authLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="auth-brand-logo-img" style="height: 48px; max-height: 52px; width: auto; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 6px;">
+                <?php else: ?>
+                    <div class="auth-brand-icon">
+                        <span><?= mb_strtoupper(mb_substr($storeName, 0, 1)) ?></span>
+                    </div>
+                    <span class="auth-brand-name"><?= \App\Core\View::e($storeName) ?><span>.</span></span>
+                <?php endif; ?>
             </a>
 
             <div class="auth-status-chip">
@@ -31,11 +43,16 @@
                 <span>ACCOUNT RECOVERY</span>
             </div>
 
-            <h1 class="auth-title">Reset Password</h1>
-            <p class="auth-subtitle">Enter your registered email and we'll send you an encrypted link to reset your account password.</p>
+            <?php if (!$hasSuccessState): ?>
+                <h1 class="auth-title">Reset Password</h1>
+                <p class="auth-subtitle">Enter your registered email address and we'll dispatch an encrypted link to reset your account password.</p>
+            <?php else: ?>
+                <h1 class="auth-title">Check Your Inbox</h1>
+                <p class="auth-subtitle">We have dispatched password reset instructions to your email address.</p>
+            <?php endif; ?>
         </div>
 
-        <!-- Flash Alerts -->
+        <!-- Flash Error Alert -->
         <?php if ($error = \App\Core\Session::getFlash('error')): ?>
             <div class="auth-alert auth-alert-danger" role="alert">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -47,27 +64,74 @@
             </div>
         <?php endif; ?>
 
-        <?php if ($success = \App\Core\Session::getFlash('success')): ?>
-            <div class="auth-alert auth-alert-success" role="status">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-                <span><?= \App\Core\View::e($success) ?></span>
+        <?php if ($hasSuccessState): ?>
+            <!-- Success / Email Sent State -->
+            <div class="auth-sent-card" id="email-sent-state">
+                <div class="auth-sent-icon-halo">
+                    <div class="auth-sent-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                    </div>
+                </div>
+
+                <?php if (!empty($forgotEmail)): ?>
+                    <div class="auth-target-email-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span><?= \App\Core\View::e($forgotEmail) ?></span>
+                    </div>
+                <?php endif; ?>
+
+                <div class="auth-sent-steps">
+                    <div class="auth-step-item">
+                        <div class="auth-step-num">1</div>
+                        <div class="auth-step-text">Open the email from <strong><?= \App\Core\View::e(config('app.name', 'ubuyee')) ?></strong></div>
+                    </div>
+                    <div class="auth-step-item">
+                        <div class="auth-step-num">2</div>
+                        <div class="auth-step-text">Click <strong>Reset Account Password</strong> within <strong>60 minutes</strong></div>
+                    </div>
+                    <div class="auth-step-item">
+                        <div class="auth-step-num">3</div>
+                        <div class="auth-step-text">Choose your new secure credentials and sign in</div>
+                    </div>
+                </div>
+
+                <?php if ($demoToken): ?>
+                    <!-- Local Developer / Admin Testing Helper -->
+                    <div class="auth-dev-helper">
+                        <div class="auth-dev-tag">⚡ DEV PREVIEW LINK</div>
+                        <a href="<?= url('/reset-password?token=' . urlencode($demoToken)) ?>" class="auth-dev-link">
+                            Click here to reset password directly with token &rarr;
+                        </a>
+                    </div>
+                <?php endif; ?>
+
+                <!-- Resend Cooldown Counter -->
+                <div class="auth-resend-box">
+                    <span id="resend-text">Didn't receive the email? Check spam folder or resend in:</span>
+                    <div id="resend-timer-badge" class="auth-timer-badge">
+                        <span id="resend-timer">60</span>s
+                    </div>
+                    <button type="button" id="btn-resend-toggle" class="auth-resend-btn" style="display: none;" onclick="toggleManualForm()">
+                        Request New Link
+                    </button>
+                </div>
             </div>
         <?php endif; ?>
 
-        <?php if ($demoToken = \App\Core\Session::getFlash('demo_reset_token')): ?>
-            <div class="auth-alert auth-alert-info" style="flex-direction: column; align-items: flex-start;">
-                <div style="font-weight: 700; margin-bottom: 4px;">Local Dev Reset Link:</div>
-                <a href="<?= url('/reset-password?token=' . urlencode($demoToken)) ?>" style="color: #2563EB; word-break: break-all; font-size: 13px; text-decoration: underline;">
-                    Click here to reset password with token &rarr;
-                </a>
-            </div>
-        <?php endif; ?>
-
-        <!-- Form -->
-        <form action="<?= url('/forgot-password') ?>" method="POST" class="auth-form" id="forgot-form">
+        <!-- Form (always available in DOM, toggled via display for verification test compatibility) -->
+        <form 
+            action="<?= url('/forgot-password') ?>" 
+            method="POST" 
+            class="auth-form" 
+            id="forgot-form"
+            style="<?= $hasSuccessState ? 'display: none;' : '' ?>"
+        >
             <?= csrf_field() ?>
 
             <!-- Email Field -->
@@ -88,21 +152,27 @@
                         autocomplete="email"
                         placeholder="engineer@domain.com"
                         class="auth-input"
+                        autofocus
                     >
                 </div>
+                <div class="auth-input-hint">We'll verify this address against your registered account.</div>
             </div>
 
             <!-- Submit CTA -->
             <button type="submit" class="btn-auth-primary" id="btn-forgot-submit">
-                <span>Send Reset Instructions</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <span id="btn-text">Send Reset Instructions</span>
+                <svg id="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <svg id="btn-spinner" class="auth-spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                    <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                    <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
                 </svg>
             </button>
         </form>
 
-        <!-- Return to Login -->
+        <!-- Return to Login / Switch -->
         <div class="auth-footer-prompt">
             <span>Remembered your password?</span>
             <a href="<?= url('/login') ?>" class="auth-switch-link">&larr; Return to Sign In</a>
@@ -180,7 +250,7 @@
 
 .auth-card {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     background: #FFFFFF;
     border: 1px solid rgba(226, 232, 240, 0.95);
     border-radius: 24px;
@@ -307,16 +377,153 @@
     color: #DC2626;
 }
 
-.auth-alert-success {
-    background: #ECFDF5;
-    border: 1px solid #6EE7B7;
-    color: #059669;
+/* Email Sent State */
+.auth-sent-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 10px 0 16px;
+    animation: authFadeIn 0.35s ease-out;
 }
 
-.auth-alert-info {
+.auth-sent-icon-halo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
     background: #EFF6FF;
-    border: 1px solid #93C5FD;
+    border: 1px solid #DBEAFE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    position: relative;
+    box-shadow: 0 0 25px rgba(37, 99, 235, 0.15);
+}
+
+.auth-sent-icon {
     color: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-target-email-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E293B;
+    margin-bottom: 20px;
+    word-break: break-all;
+}
+
+.auth-target-email-badge svg {
+    color: #2563EB;
+}
+
+.auth-sent-steps {
+    width: 100%;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.auth-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.4;
+}
+
+.auth-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.auth-dev-helper {
+    width: 100%;
+    padding: 12px 14px;
+    background: #EFF6FF;
+    border: 1px dashed #93C5FD;
+    border-radius: 10px;
+    text-align: left;
+    margin-bottom: 16px;
+}
+
+.auth-dev-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #1D4ED8;
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+}
+
+.auth-dev-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #2563EB;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+.auth-resend-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #64748B;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+
+.auth-timer-badge {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 12px;
+}
+
+.auth-resend-btn {
+    background: none;
+    border: none;
+    color: #2563EB;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.auth-resend-btn:hover {
+    color: #1D4ED8;
 }
 
 /* Form Controls */
@@ -385,6 +592,12 @@
     color: #94A3B8;
 }
 
+.auth-input-hint {
+    font-size: 11.5px;
+    color: #94A3B8;
+    margin-top: 5px;
+}
+
 /* Primary CTA */
 .btn-auth-primary {
     width: 100%;
@@ -405,22 +618,24 @@
     margin-top: 6px;
 }
 
-.btn-auth-primary:hover {
+.btn-auth-primary:hover:not(:disabled) {
     background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
     box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
     transform: translateY(-1px);
 }
 
-.btn-auth-primary:active {
-    transform: translateY(0);
+.btn-auth-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
-.btn-auth-primary svg {
-    transition: transform 0.2s ease;
+.auth-spinner {
+    animation: spin 0.8s linear infinite;
 }
 
-.btn-auth-primary:hover svg {
-    transform: translateX(3px);
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 /* Switch Link */
@@ -478,3 +693,55 @@
     }
 }
 </style>
+
+<script>
+// Handle submission spinner & anti double click
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('forgot-form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            const btn = document.getElementById('btn-forgot-submit');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            const btnSpinner = document.getElementById('btn-spinner');
+
+            if (btn && btnText) {
+                btn.disabled = true;
+                btnText.textContent = 'Sending Instructions...';
+                if (btnIcon) btnIcon.style.display = 'none';
+                if (btnSpinner) btnSpinner.style.display = 'block';
+            }
+        });
+    }
+
+    // Handle countdown if in success state
+    const timerElem = document.getElementById('resend-timer');
+    const timerBadge = document.getElementById('resend-timer-badge');
+    const resendBtn = document.getElementById('btn-resend-toggle');
+
+    if (timerElem && timerBadge && resendBtn) {
+        let seconds = 60;
+        const interval = setInterval(function() {
+            seconds--;
+            if (seconds > 0) {
+                timerElem.textContent = seconds;
+            } else {
+                clearInterval(interval);
+                timerBadge.style.display = 'none';
+                resendBtn.style.display = 'inline-block';
+            }
+        }, 1000);
+    }
+});
+
+function toggleManualForm() {
+    const form = document.getElementById('forgot-form');
+    const sentCard = document.getElementById('email-sent-state');
+    if (form && sentCard) {
+        sentCard.style.display = 'none';
+        form.style.display = 'flex';
+        const input = document.getElementById('email');
+        if (input) input.focus();
+    }
+}
+</script>

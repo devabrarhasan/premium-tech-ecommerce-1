@@ -124,9 +124,9 @@ class AddressRepository extends BaseRepository
 
         $stmt = $db->prepare("
             INSERT INTO `{$this->table}` (
-                `user_id`, `name`, `phone`, `division`, `district`, `area`, `address`, `type`, `is_default`, `created_at`
+                `user_id`, `name`, `phone`, `division`, `district`, `area`, `address`, `description`, `type`, `is_default`, `created_at`
             ) VALUES (
-                :uid, :name, :phone, :division, :district, :area, :address, :type, :is_default, NOW()
+                :uid, :name, :phone, :division, :district, :area, :address, :description, :type, :is_default, NOW()
             )
         ");
 
@@ -138,6 +138,7 @@ class AddressRepository extends BaseRepository
             'district' => trim((string) ($data['district'] ?? 'Dhaka')),
             'area' => !empty($data['area']) ? trim((string) $data['area']) : null,
             'address' => trim((string) ($data['address'] ?? '')),
+            'description' => !empty($data['description']) ? trim((string) $data['description']) : null,
             'type' => in_array($data['type'] ?? '', ['home', 'office', 'other']) ? $data['type'] : 'home',
             'is_default' => $isDefault,
         ]);
@@ -192,6 +193,7 @@ class AddressRepository extends BaseRepository
                 `district` = :district,
                 `area` = :area,
                 `address` = :address,
+                `description` = :description,
                 `type` = :type,
                 `is_default` = :is_default,
                 `updated_at` = NOW()
@@ -205,6 +207,7 @@ class AddressRepository extends BaseRepository
             'district' => trim((string) ($data['district'] ?? $existing['district'])),
             'area' => isset($data['area']) ? trim((string) $data['area']) : $existing['area'],
             'address' => trim((string) ($data['address'] ?? $existing['address'])),
+            'description' => isset($data['description']) ? (!empty(trim((string) $data['description'])) ? trim((string) $data['description']) : null) : ($existing['description'] ?? null),
             'type' => in_array($data['type'] ?? '', ['home', 'office', 'other']) ? $data['type'] : ($existing['type'] ?? 'home'),
             'is_default' => $isDefault,
             'id' => $id,

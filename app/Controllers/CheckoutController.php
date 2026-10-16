@@ -82,6 +82,21 @@ class CheckoutController extends Controller
             return $this->redirect('/cart');
         }
 
+        // Minimum order threshold enforcement (Commerce Policy)
+        $minOrderAmount = (float) (function_exists('setting') ? setting('min_order_amount', 0.00) : 0.00);
+        $cartSubtotal = (float) ($cartDetails['subtotal'] ?? 0.00);
+        if ($minOrderAmount > 0 && $cartSubtotal < $minOrderAmount) {
+            $currencySym = function_exists('setting') ? setting('currency_symbol', '৳') : '৳';
+            Session::flash('error', sprintf(
+                'Minimum order requirement is %s%s. Your current cart subtotal is %s%s.',
+                $currencySym,
+                number_format($minOrderAmount, 2),
+                $currencySym,
+                number_format($cartSubtotal, 2)
+            ));
+            return $this->redirect('/cart');
+        }
+
         // Customer Prefill Data
         $userId = Session::get('user_id') ?? Session::get('customer_id');
         $prefill = [
@@ -112,6 +127,7 @@ class CheckoutController extends Controller
         $shipping = $this->orderRepo->calculateShipping((float) $cartDetails['subtotal'], $selectedDistrict);
         $cartDetails['shipping'] = $shipping;
         $cartDetails['total'] = max(0.00, round((float) $cartDetails['subtotal'] - (float) $cartDetails['discount'] + $shipping, 2));
+        $estimatedDelivery = $this->orderRepo->getEstimatedDeliveryText($selectedDistrict);
 
         return $this->view('customer/checkout/index', [
             'pageTitle' => 'Secure Checkout — ' . config('app.name', 'TechStore'),
@@ -119,6 +135,8 @@ class CheckoutController extends Controller
             'districts' => self::BANGLADESH_DISTRICTS,
             'prefill' => $prefill,
             'selectedDistrict' => $selectedDistrict,
+            'estimatedDelivery' => $estimatedDelivery,
+            'codEnabled' => (function_exists('setting') ? setting('cod_enabled', '1') : '1') === '1',
             'errors' => Session::getFlash('checkout_errors') ?? [],
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -147,6 +165,7 @@ class CheckoutController extends Controller
         $subtotal = (float) $cartDetails['subtotal'];
         $discount = (float) $cartDetails['discount'];
         $shipping = $this->orderRepo->calculateShipping($subtotal, $district);
+        $estimatedDelivery = $this->orderRepo->getEstimatedDeliveryText($district);
         $total = max(0.00, round($subtotal - $discount + $shipping, 2));
 
         return $this->json([
@@ -155,6 +174,7 @@ class CheckoutController extends Controller
             'formatted_subtotal' => '৳' . number_format($subtotal, 0),
             'shipping' => $shipping,
             'formatted_shipping' => $shipping > 0 ? '৳' . number_format($shipping, 0) : 'Free',
+            'estimated_delivery' => $estimatedDelivery,
             'discount' => $discount,
             'formatted_discount' => $discount > 0 ? '-৳' . number_format($discount, 0) : '৳0',
             'coupon_code' => $cartDetails['coupon_code'],
@@ -178,6 +198,25 @@ class CheckoutController extends Controller
                 return $this->json(['success' => false, 'message' => 'Your cart is empty.'], 400);
             }
             Session::flash('warning', 'Your shopping cart is empty.');
+            return $this->redirect('/cart');
+        }
+
+        // Minimum order threshold enforcement (Commerce Policy)
+        $minOrderAmount = (float) (function_exists('setting') ? setting('min_order_amount', 0.00) : 0.00);
+        $cartSubtotal = (float) ($cartDetails['subtotal'] ?? 0.00);
+        if ($minOrderAmount > 0 && $cartSubtotal < $minOrderAmount) {
+            $currencySym = function_exists('setting') ? setting('currency_symbol', '৳') : '৳';
+            $msg = sprintf(
+                'Minimum order requirement is %s%s. Your current cart subtotal is %s%s.',
+                $currencySym,
+                number_format($minOrderAmount, 2),
+                $currencySym,
+                number_format($cartSubtotal, 2)
+            );
+            if ($isAjax) {
+                return $this->json(['success' => false, 'message' => $msg], 422);
+            }
+            Session::flash('error', $msg);
             return $this->redirect('/cart');
         }
 
@@ -227,8 +266,18 @@ class CheckoutController extends Controller
             $errors['shipping_district'] = 'Please select a delivery district.';
         }
 
-        if (!in_array($paymentMethod, ['zinipay', 'cod'], true)) {
-            $errors['payment_method'] = 'Please choose a valid payment method (ZiniPay Escrow or Cash on Delivery).';
+        $codEnabled = (function_exists('setting') ? setting('cod_enabled', '1') : '1') === '1';
+        $allowedPaymentMethods = ['zinipay'];
+        if ($codEnabled) {
+            $allowedPaymentMethods[] = 'cod';
+        }
+
+        if (!in_array($paymentMethod, $allowedPaymentMethods, true)) {
+            if ($paymentMethod === 'cod') {
+                $errors['payment_method'] = 'Cash on Delivery (COD) is currently disabled. Please complete your payment securely via ZiniPay.';
+            } else {
+                $errors['payment_method'] = 'Please choose a valid payment method.';
+            }
         }
 
         // Return validation errors if any

@@ -139,13 +139,18 @@ it('manages single key upsert, group retrieval, and bulk updates via SettingRepo
 });
 
 // 3. SettingService Domain Groups & Defaults
-it('provides all 7 domain groups with complete fallback defaults in SettingService', function () {
+it('provides all 5 active domain groups and complete fallback defaults in SettingService', function () {
     loginAsAdmin();
     $service = SettingService::getInstance();
     $grouped = $service->getAllGrouped();
 
-    $expectedGroups = ['general', 'commerce', 'payment', 'shipping', 'email', 'social', 'seo'];
-    foreach ($expectedGroups as $grp) {
+    $activeGroups = array_keys(SettingService::GROUPS);
+    $expectedActive = ['general', 'commerce', 'payment', 'shipping', 'social'];
+    if ($activeGroups !== $expectedActive) {
+        throw new Exception("SettingService::GROUPS mismatch. Expected " . json_encode($expectedActive) . ", got " . json_encode($activeGroups));
+    }
+
+    foreach ($activeGroups as $grp) {
         if (!isset($grouped[$grp])) {
             throw new Exception("SettingService missing group '{$grp}'.");
         }
@@ -250,30 +255,23 @@ it('dynamically reflects updated WhatsApp settings in WhatsAppService', function
     ]);
 });
 
-// 7. Functional Integration: SEO Settings
-it('dynamically reflects updated SEO settings in SeoService', function () {
-    loginAsAdmin();
-    $service = SettingService::getInstance();
+// 7. Functional Integration: SEO Engine operates directly in code without admin panel clutter
+it('validates that SEO engine operates autonomously with production-grade defaults in code', function () {
     $seoService = new SeoService();
-
-    $origTitle = setting('site_title', 'TechStore');
-
-    // Update Site Title
-    $service->saveGroup('seo', [
-        'site_title' => 'Flagship Gadgets BD',
-        'meta_description' => 'Test Meta Description for Flagship Store',
-    ]);
-
-    $currentTitle = $seoService->getSiteTitle();
-    if (!str_contains($currentTitle, 'Flagship Gadgets BD')) {
-        throw new Exception("SeoService failed to reflect updated site title, got '{$currentTitle}'.");
+    $siteTitle = $seoService->getSiteTitle();
+    if (empty($siteTitle) || (!str_contains($siteTitle, 'TechStore') && !str_contains(strtolower($siteTitle), 'ubuyee'))) {
+        throw new Exception("SeoService failed to provide production site title, got '{$siteTitle}'.");
     }
 
-    // Restore
-    $service->saveGroup('seo', [
-        'site_title' => (string) $origTitle,
-        'meta_description' => 'Premium high-performance technology store delivering genuine gadgets.',
-    ]);
+    $canonical = $seoService->generateCanonicalUrl('/products');
+    if (!str_contains($canonical, '/products')) {
+        throw new Exception("Canonical generation failed, got '{$canonical}'.");
+    }
+
+    $schema = $seoService->generateWebSiteSchema();
+    if ($schema['@type'] !== 'WebSite') {
+        throw new Exception("Schema generation failed.");
+    }
 });
 
 // 8. Commercial Policy: Product Limit Cap
@@ -295,11 +293,11 @@ it('strictly enforces the commercial product limit of 50 in Commerce settings ($
 });
 
 // 9. Controller & View Dispatching
-it('dispatches AdminSettingController views with 200 OK across all 7 tabs', function () {
+it('dispatches AdminSettingController views with 200 OK across all 5 active tabs', function () {
     loginAsAdmin();
     $controller = new AdminSettingController();
 
-    $tabs = ['general', 'commerce', 'payment', 'shipping', 'email', 'social', 'seo'];
+    $tabs = ['general', 'commerce', 'payment', 'shipping', 'social'];
     foreach ($tabs as $tab) {
         $req = new Request(['tab' => $tab], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/admin/settings?tab=' . $tab]);
         $res = $controller->index($req);
@@ -314,6 +312,19 @@ it('dispatches AdminSettingController views with 200 OK across all 7 tabs', func
         }
         if (!str_contains($content, 'name="group" value="' . $tab . '"')) {
             throw new Exception("Tab '{$tab}' view missing active group hidden input.");
+        }
+    }
+
+    // Attempting to visit removed 'seo' or 'email' tab safely falls back to 'general'
+    foreach (['seo', 'email'] as $removedTab) {
+        $reqRemoved = new Request(['tab' => $removedTab], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/admin/settings?tab=' . $removedTab]);
+        $resRemoved = $controller->index($reqRemoved);
+        if ($resRemoved->getStatusCode() !== 200) {
+            throw new Exception("Visiting removed '{$removedTab}' tab should gracefully return 200 OK fallback.");
+        }
+        $content = $resRemoved->getContent();
+        if (!str_contains($content, 'name="group" value="general"')) {
+            throw new Exception("Visiting removed '{$removedTab}' tab must fall back to general group.");
         }
     }
 
@@ -333,7 +344,7 @@ it('dispatches AdminSettingController views with 200 OK across all 7 tabs', func
     }
 
     // Revert store_name
-    SettingService::getInstance()->saveGroup('general', ['store_name' => 'TechStore', 'store_email' => 'info@techstore.com']);
+    SettingService::getInstance()->saveGroup('general', ['store_name' => 'Ubuyee', 'store_email' => 'contact@abrarhasan.dev']);
 });
 
 // 10. Admin Navigation Active Highlighting
@@ -344,6 +355,97 @@ it('properly highlights Settings item in admin layout sidebar', function () {
     if (!str_contains($adminLayout, "str_starts_with(\$currentUri, '/admin/settings') ? 'active' : ''")) {
         throw new Exception("Layout admin.php does not highlight /admin/settings.");
     }
+});
+
+// 11. Functional Integration: Commerce & Catalog Settings Lifecycle
+it('validates Commerce & Catalog settings persistence and min_order_amount checkout enforcement', function () {
+    loginAsAdmin();
+    $service = SettingService::getInstance();
+
+    // 11.1 Save commerce settings
+    $res = $service->saveGroup('commerce', [
+        'currency_code' => 'BDT',
+        'currency_symbol' => '৳',
+        'tax_rate' => '5.00',
+        'min_order_amount' => '500.00',
+        'default_stock_threshold' => '8',
+        'prevent_out_of_stock_orders' => '1',
+    ]);
+
+    if (!($res['success'] ?? false)) {
+        throw new Exception("Failed to save commerce group settings.");
+    }
+
+    if (setting('currency_code') !== 'BDT') {
+        throw new Exception("currency_code was not saved correctly.");
+    }
+    if (setting('currency_symbol') !== '৳') {
+        throw new Exception("currency_symbol was not saved correctly.");
+    }
+    if ((float) setting('tax_rate') !== 5.00) {
+        throw new Exception("tax_rate was not saved correctly.");
+    }
+    if ((float) setting('min_order_amount') !== 500.00) {
+        throw new Exception("min_order_amount was not saved correctly.");
+    }
+    if ((int) setting('default_stock_threshold') !== 8) {
+        throw new Exception("default_stock_threshold was not saved correctly.");
+    }
+    if (setting('prevent_out_of_stock_orders') !== '1') {
+        throw new Exception("prevent_out_of_stock_orders was not saved correctly.");
+    }
+
+    // 11.2 Check that min_order_amount blocks checkout process when cart subtotal < min_order_amount
+    $mockCartRepo = new class extends \App\Repositories\CartRepository {
+        public function getOrCreateCart(?int $userId = null, ?string $sessionId = null): \App\Models\Cart {
+            return new \App\Models\Cart(['id' => 9999]);
+        }
+        public function getCartDetails(int $cartId): array {
+            return [
+                'is_empty' => false,
+                'items_count' => 1,
+                'subtotal' => 250.00, // below 500.00 threshold
+                'discount' => 0.00,
+                'shipping' => 60.00,
+                'total' => 310.00,
+                'items' => [],
+            ];
+        }
+    };
+
+    $checkoutCtrl = new \App\Controllers\CheckoutController($mockCartRepo);
+    $req = new Request([], [
+        'customer_name' => 'Test Customer',
+        'customer_email' => 'test@example.com',
+        'customer_phone' => '01711223344',
+        'shipping_address' => 'House 1, Road 2, Dhanmondi',
+        'shipping_district' => 'Dhaka',
+        'payment_method' => 'cod',
+    ], [], [
+        'REQUEST_METHOD' => 'POST',
+        'REQUEST_URI' => '/checkout',
+        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+    ]);
+
+    $checkoutRes = $checkoutCtrl->process($req);
+    if ($checkoutRes->getStatusCode() !== 422) {
+        throw new Exception("CheckoutController should block order under min_order_amount with HTTP 422 (got {$checkoutRes->getStatusCode()}).");
+    }
+
+    $jsonBody = json_decode($checkoutRes->getContent(), true);
+    if (!str_contains($jsonBody['message'] ?? '', 'Minimum order requirement is ৳500.00')) {
+        throw new Exception("Checkout response did not contain expected min_order_amount error message.");
+    }
+
+    // 11.3 Restore commerce settings
+    $service->saveGroup('commerce', [
+        'currency_code' => 'BDT',
+        'currency_symbol' => '৳',
+        'tax_rate' => '0.00',
+        'min_order_amount' => '0.00',
+        'default_stock_threshold' => '5',
+        'prevent_out_of_stock_orders' => '1',
+    ]);
 });
 
 echo "\n======================================================\n";

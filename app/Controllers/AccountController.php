@@ -21,6 +21,7 @@ use App\Repositories\SupportTicketRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\RecentlyViewedRepository;
 use App\Repositories\WishlistRepository;
+use App\Repositories\LiveStoreRepository;
 use App\Services\AuthService;
 
 class AccountController extends Controller
@@ -38,6 +39,7 @@ class AccountController extends Controller
     private ReturnRequestRepository $returnRepo;
     private ServiceRequestRepository $serviceRepo;
     private SupportTicketRepository $supportRepo;
+    private LiveStoreRepository $liveStoreRepo;
 
     public function __construct(
         ?OrderRepository $orderRepo = null,
@@ -52,7 +54,8 @@ class AccountController extends Controller
         ?CouponRepository $couponRepo = null,
         ?ReturnRequestRepository $returnRepo = null,
         ?ServiceRequestRepository $serviceRepo = null,
-        ?SupportTicketRepository $supportRepo = null
+        ?SupportTicketRepository $supportRepo = null,
+        ?LiveStoreRepository $liveStoreRepo = null
     ) {
         $this->orderRepo = $orderRepo ?? new OrderRepository();
         $this->wishlistRepo = $wishlistRepo ?? new WishlistRepository();
@@ -67,6 +70,7 @@ class AccountController extends Controller
         $this->returnRepo = $returnRepo ?? new ReturnRequestRepository();
         $this->serviceRepo = $serviceRepo ?? new ServiceRequestRepository();
         $this->supportRepo = $supportRepo ?? new SupportTicketRepository();
+        $this->liveStoreRepo = $liveStoreRepo ?? new LiveStoreRepository();
     }
 
     /**
@@ -100,12 +104,75 @@ class AccountController extends Controller
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $stats['wishlist_count'] = $wishlistCount;
 
+        // Enrich recent orders with product items, thumbnails, and quantities
+        if (!empty($recentOrders)) {
+            try {
+                $orderIds = array_column($recentOrders, 'id');
+                $db = \App\Core\Database::getConnection();
+                $inClause = implode(',', array_map('intval', $orderIds));
+                $itemsStmt = $db->query("SELECT * FROM `order_items` WHERE `order_id` IN ({$inClause}) ORDER BY `id` ASC");
+                $allItems = $itemsStmt->fetchAll(\PDO::FETCH_ASSOC);
+                $itemsByOrderId = [];
+                foreach ($allItems as $it) {
+                    $itemsByOrderId[$it['order_id']][] = $it;
+                }
+                foreach ($recentOrders as &$ro) {
+                    $ro['items'] = $itemsByOrderId[$ro['id']] ?? [];
+                }
+                unset($ro);
+            } catch (\Throwable $e) {
+                // Fallback gracefully if order items fail
+            }
+        }
+
+        // Resolve customer's last placed order for Live Tracking widget
+        $lastOrder = !empty($recentOrders) ? $recentOrders[0] : null;
+        $lastOrderTimeline = $lastOrder ? $this->buildTrackingTimeline($lastOrder) : null;
+        $activeOrder = $lastOrder;
+        $activeTimeline = $lastOrderTimeline;
+
+        // Primary default shipping address
+        $defaultAddress = null;
+        $addressCount = 0;
+        try {
+            $defaultAddress = $this->addressRepo->getDefaultByUserId($userId);
+            $addressCount = count($this->addressRepo->getByUserId($userId));
+        } catch (\Throwable $e) {}
+
+        // Active promo vouchers available to copy
+        $availableCoupons = [];
+        try {
+            $categorizedCoupons = $this->couponRepo->getCustomerCoupons($userId);
+            $availableCoupons = array_slice($categorizedCoupons['available'] ?? [], 0, 3);
+        } catch (\Throwable $e) {}
+
+        // Saved wishlist preview items
+        $wishlistItems = [];
+        try {
+            $wishlistItems = array_slice($this->wishlistRepo->getWishlistItems($userId, session_id() ?: null), 0, 4);
+        } catch (\Throwable $e) {}
+
+        // Unread notifications count
+        $unreadNotificationsCount = 0;
+        try {
+            $unreadNotificationsCount = $this->notificationRepo->getUnreadCount($userId);
+        } catch (\Throwable $e) {}
+
         return $this->accountView('customer/account/dashboard', [
             'pageTitle' => 'Dashboard — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'stats' => $stats,
             'recentOrders' => $recentOrders,
+            'lastOrder' => $lastOrder,
+            'lastOrderTimeline' => $lastOrderTimeline,
+            'activeOrder' => $activeOrder,
+            'activeTimeline' => $activeTimeline,
+            'defaultAddress' => $defaultAddress,
+            'addressCount' => $addressCount,
+            'availableCoupons' => $availableCoupons,
+            'wishlistItems' => $wishlistItems,
             'wishlistCount' => $wishlistCount,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
             'activeTab' => 'dashboard',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -183,12 +250,14 @@ class AccountController extends Controller
 
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $timeline = $this->buildTrackingTimeline($order);
+        $refundAppeal = $this->returnRepo->getByOrderId((int) $order['id']);
 
         return $this->accountView('customer/account/order_details', [
             'pageTitle' => 'Order #' . View::e($order['order_number']) . ' — Details — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'order' => $order,
             'timeline' => $timeline,
+            'refundAppeal' => $refundAppeal,
             'wishlistCount' => $wishlistCount,
             'activeTab' => 'orders',
             'breadcrumbs' => [
@@ -313,7 +382,7 @@ class AccountController extends Controller
             $allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
             $fileType = mime_content_type($avatarFile['tmp_name']) ?: ($avatarFile['type'] ?? '');
 
-            if (in_array($fileType, $allowedTypes) && $avatarFile['size'] <= 3 * 1024 * 1024) {
+            if (in_array($fileType, $allowedTypes) && $avatarFile['size'] <= 5 * 1024 * 1024) {
                 $ext = pathinfo($avatarFile['name'], PATHINFO_EXTENSION) ?: 'jpg';
                 $filename = 'avatar_' . $userId . '_' . time() . '.' . $ext;
                 $uploadDir = ROOT_PATH . '/public/uploads/avatars';
@@ -326,6 +395,9 @@ class AccountController extends Controller
                 if (move_uploaded_file($avatarFile['tmp_name'], $destination)) {
                     $data['avatar'] = '/uploads/avatars/' . $filename;
                 }
+            } else {
+                Session::flash('error', 'Avatar must be a valid image (JPG, PNG, WEBP, GIF) up to 5MB.');
+                return $this->redirect($returnUrl);
             }
         } elseif (!empty($avatarUrl)) {
             $data['avatar'] = $avatarUrl;
@@ -335,6 +407,9 @@ class AccountController extends Controller
 
         // Synchronize active session user data
         Session::set('user_name', $name);
+        if (!empty($data['avatar'])) {
+            Session::set('user_avatar', $data['avatar']);
+        }
 
         Session::flash('success', 'Profile updated successfully.');
         return $this->redirect($returnUrl);
@@ -385,6 +460,9 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please log in to add an address.'], 401);
+            }
             Session::flash('error', 'Please log in to add an address.');
             return $this->redirect('/login');
         }
@@ -393,27 +471,40 @@ class AccountController extends Controller
         $name = trim((string) $request->post('name', ''));
         $phone = trim((string) $request->post('phone', ''));
         $address = trim((string) $request->post('address', ''));
+        $description = trim((string) $request->post('description', ''));
         $district = trim((string) $request->post('district', 'Dhaka'));
         $division = trim((string) $request->post('division', ''));
         $area = trim((string) $request->post('area', ''));
         $type = in_array($request->post('type'), ['home', 'office', 'other']) ? $request->post('type') : 'home';
         $isDefault = !empty($request->post('is_default'));
 
-        if (empty($name) || empty($phone) || empty($address) || empty($district)) {
-            Session::flash('error', 'Please fill in all required address fields (Name, Phone, Address, District).');
+        if (empty($name) || empty($phone) || empty($address) || empty($district) || empty($area) || empty($division)) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please fill in all required fields (Name, Phone, Address, District, Area, Division).'], 422);
+            }
+            Session::flash('error', 'Please fill in all required address fields (Name, Phone, Address, District, Area, Division).');
             return $this->redirect('/account/addresses');
         }
 
-        $this->addressRepo->createForUser($userId, [
+        $newId = $this->addressRepo->createForUser($userId, [
             'name' => $name,
             'phone' => $phone,
             'address' => $address,
+            'description' => !empty($description) ? $description : null,
             'district' => $district,
             'division' => !empty($division) ? $division : null,
             'area' => !empty($area) ? $area : null,
             'type' => $type,
             'is_default' => $isDefault ? 1 : 0,
         ]);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Address added successfully.',
+                'address_id' => $newId,
+            ]);
+        }
 
         Session::flash('success', 'Address added successfully.');
         return $this->redirect('/account/addresses');
@@ -435,6 +526,9 @@ class AccountController extends Controller
         $address = $this->addressRepo->findByIdAndUser($addrId, $userId);
 
         if (!$address) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Address not found or unauthorized.'], 404);
+            }
             Session::flash('error', 'Address not found or unauthorized.');
             return $this->redirect('/account/addresses');
         }
@@ -453,6 +547,9 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please log in to update address.'], 401);
+            }
             Session::flash('error', 'Please log in to update address.');
             return $this->redirect('/login');
         }
@@ -463,14 +560,18 @@ class AccountController extends Controller
         $name = trim((string) $request->post('name', ''));
         $phone = trim((string) $request->post('phone', ''));
         $address = trim((string) $request->post('address', ''));
+        $description = trim((string) $request->post('description', ''));
         $district = trim((string) $request->post('district', 'Dhaka'));
         $division = trim((string) $request->post('division', ''));
         $area = trim((string) $request->post('area', ''));
         $type = in_array($request->post('type'), ['home', 'office', 'other']) ? $request->post('type') : 'home';
         $isDefault = !empty($request->post('is_default'));
 
-        if (empty($name) || empty($phone) || empty($address) || empty($district)) {
-            Session::flash('error', 'Please fill in all required address fields.');
+        if (empty($name) || empty($phone) || empty($address) || empty($district) || empty($area) || empty($division)) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please fill in all required address fields (Name, Phone, Address, District, Area, Division).'], 422);
+            }
+            Session::flash('error', 'Please fill in all required address fields (Name, Phone, Address, District, Area, Division).');
             return $this->redirect('/account/addresses');
         }
 
@@ -478,12 +579,20 @@ class AccountController extends Controller
             'name' => $name,
             'phone' => $phone,
             'address' => $address,
+            'description' => !empty($description) ? $description : null,
             'district' => $district,
             'division' => !empty($division) ? $division : null,
             'area' => !empty($area) ? $area : null,
             'type' => $type,
             'is_default' => $isDefault ? 1 : 0,
         ]);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? 'Address updated successfully.' : 'Address could not be updated.',
+            ]);
+        }
 
         if ($success) {
             Session::flash('success', 'Address updated successfully.');
@@ -501,6 +610,9 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please log in to delete address.'], 401);
+            }
             Session::flash('error', 'Please log in to delete address.');
             return $this->redirect('/login');
         }
@@ -509,6 +621,13 @@ class AccountController extends Controller
         $addrId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('address_id', 0));
 
         $success = $this->addressRepo->deleteForUser($addrId, $userId);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? 'Address removed successfully.' : 'Address could not be deleted.',
+            ]);
+        }
 
         if ($success) {
             Session::flash('success', 'Address removed successfully.');
@@ -526,6 +645,9 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => 'Please log in.'], 401);
+            }
             Session::flash('error', 'Please log in.');
             return $this->redirect('/login');
         }
@@ -534,6 +656,13 @@ class AccountController extends Controller
         $addrId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('address_id', 0));
 
         $success = $this->addressRepo->setDefault($addrId, $userId);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? 'Default address updated.' : 'Could not set default address.',
+            ]);
+        }
 
         if ($success) {
             Session::flash('success', 'Default address updated.');
@@ -641,7 +770,19 @@ class AccountController extends Controller
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $submittedReviews = $this->reviewRepo->getByUserId($userId);
+        $allReviews = $this->reviewRepo->getByUserId($userId);
+        
+        $pendingReviews = [];
+        $approvedReviews = [];
+        foreach ($allReviews as $rev) {
+            $st = is_object($rev) ? ($rev->status ?? 'pending') : ($rev['status'] ?? 'pending');
+            if ($st === 'approved') {
+                $approvedReviews[] = $rev;
+            } else {
+                $pendingReviews[] = $rev;
+            }
+        }
+
         $pendingProducts = $this->reviewRepo->getEligiblePendingProducts($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
         $unreadNotificationsCount = $this->notificationRepo->getUnreadCount($userId);
@@ -649,7 +790,9 @@ class AccountController extends Controller
         return $this->accountView('customer/account/reviews', [
             'pageTitle' => 'My Reviews & Ratings — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
-            'submittedReviews' => $submittedReviews,
+            'allReviews' => $allReviews,
+            'pendingReviews' => $pendingReviews,
+            'approvedReviews' => $approvedReviews,
             'pendingProducts' => $pendingProducts,
             'wishlistCount' => $wishlistCount,
             'unreadNotificationsCount' => $unreadNotificationsCount,
@@ -676,12 +819,18 @@ class AccountController extends Controller
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
         $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
 
-        $productId = (int) $request->post('product_id', 0);
-        $rating = max(1, min(5, (int) $request->post('rating', 5)));
-        $title = trim((string) $request->post('title', ''));
-        $comment = trim((string) $request->post('comment', ''));
+        $productId = (int) ($request->post('product_id') ?? $request->input('product_id', 0));
+        $rating = max(1, min(5, (int) ($request->post('rating') ?? $request->input('rating', 5))));
+        $title = trim((string) ($request->post('title') ?? $request->input('title', '')));
+        $comment = trim((string) ($request->post('comment') ?? $request->input('comment', '')));
 
         if ($productId <= 0 || empty($comment)) {
+            if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+                return $this->json([
+                    'success' => false,
+                    'message' => 'Please select a valid rating and write your review comments.',
+                ], 422);
+            }
             Session::flash('error', 'Please select a valid rating and write your review comments.');
             return $this->redirect('/account/reviews');
         }
@@ -689,6 +838,12 @@ class AccountController extends Controller
         // Strict Review Eligibility
         $eligibility = $this->reviewRepo->getReviewEligibility($userId, $productId);
         if (!$eligibility['can_review']) {
+            if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+                return $this->json([
+                    'success' => false,
+                    'message' => $eligibility['message'],
+                ], 403);
+            }
             Session::flash($eligibility['status'] === 'already_reviewed' ? 'info' : 'error', $eligibility['message']);
             return $this->redirect('/account/reviews');
         }
@@ -713,29 +868,61 @@ class AccountController extends Controller
             '/account/reviews'
         );
 
+        // Dispatch activity notification to Admin Notifications Center (Review tab)
+        try {
+            $prod = (new \App\Repositories\ProductRepository())->find((int) $productId);
+            $pName = $prod ? (string) $prod->name : 'Product';
+            $this->notificationRepo->createNotification(
+                null,
+                'review',
+                'Review Pending',
+                "Review pending from {$userName} for product '{$pName}'.",
+                "/admin/reviews?status=pending"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Thank you! Your verified customer review has been submitted for moderation.',
+            ]);
+        }
+
         Session::flash('success', 'Thank you! Your verified customer review has been submitted for moderation.');
         return $this->redirect('/account/reviews');
     }
 
     /**
-     * Delete a customer\'s own review.
+     * Delete a customer's own review.
      */
     public function deleteReview(Request $request, int|string|null $id = null): Response
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
+            if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+                return $this->json(['success' => false, 'message' => 'Please log in to delete review.'], 401);
+            }
             Session::flash('error', 'Please log in to delete review.');
             return $this->redirect('/login');
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $reviewId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('review_id', 0));
+        $reviewId = $id !== null ? (int) $id : (int) ($request->input('id') ?? $request->post('review_id', 0));
 
         $deleted = $this->reviewRepo->deleteForUser($reviewId, $userId);
         if ($deleted) {
             Session::flash('success', 'Your review has been removed.');
         } else {
             Session::flash('error', 'Review could not be found or unauthorized.');
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json([
+                'success' => $deleted,
+                'message' => $deleted ? 'Your review has been removed.' : 'Review could not be found or unauthorized.',
+            ]);
         }
 
         return $this->redirect('/account/reviews');
@@ -758,20 +945,32 @@ class AccountController extends Controller
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $type = $request->query('type');
-        $notifications = $this->notificationRepo->getByUserId($userId, 50, !empty($type) ? (string) $type : null);
-        $unreadCount = $this->notificationRepo->getUnreadCount($userId);
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = 20;
+
+        $validTabs = ['all', 'marked', 'order', 'payment', 'review', 'promotions', 'system'];
+        $activeTab = strtolower(trim((string) $request->query('tab', 'all')));
+        if (!in_array($activeTab, $validTabs, true)) {
+            $activeTab = 'all';
+        }
+
+        $data = $this->notificationRepo->getNotificationsForCustomer($userId, $activeTab, $page, $perPage);
+        $stats = $this->notificationRepo->getStatsForCustomer($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
         return $this->accountView('customer/account/notifications', [
-            'pageTitle' => 'My Notifications — My Account — ' . config('app.name', 'TechStore'),
+            'pageTitle' => 'Notifications Center — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
-            'notifications' => $notifications,
-            'currentType' => $type ?? 'all',
-            'unreadCount' => $unreadCount,
-            'unreadNotificationsCount' => $unreadCount,
+            'notifications' => $data['notifications'],
+            'total' => $data['total'],
+            'currentPage' => $data['current_page'],
+            'totalPages' => $data['last_page'],
+            'perPage' => $data['per_page'],
+            'stats' => $stats,
+            'activeTab' => $activeTab,
+            'unreadCount' => $stats['counts']['all'] ?? 0,
+            'unreadNotificationsCount' => $stats['counts']['all'] ?? 0,
             'wishlistCount' => $wishlistCount,
-            'activeTab' => 'notifications',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'My Account', 'url' => '/account'],
@@ -787,20 +986,61 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
-            return $request->isAjax() ? $this->json(['success' => false], 401) : $this->redirect('/login');
+            return $request->isAjax() ? $this->json(['success' => false, 'message' => 'Please log in.'], 401) : $this->redirect('/login');
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $notifId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('notification_id', 0));
+        $notifId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('notification_id', $request->input('id', 0))));
+        $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
 
-        $this->notificationRepo->markAsRead($notifId, $userId);
+        $success = $this->notificationRepo->markAsRead($notifId, $userId);
 
         if ($request->isAjax()) {
-            $unreadCount = $this->notificationRepo->getUnreadCount($userId);
-            return $this->json(['success' => true, 'unread_count' => $unreadCount]);
+            $stats = $this->notificationRepo->getStatsForCustomer($userId);
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? 'Notification marked as read.' : 'Failed to update notification.',
+                'stats' => $stats,
+                'unread_count' => $stats['counts']['all'] ?? 0
+            ]);
         }
 
-        return $this->redirect('/account/notifications');
+        if ($success) {
+            Session::flash('success', 'Notification marked as read.');
+        } else {
+            Session::flash('error', 'Failed to update notification.');
+        }
+
+        return $this->redirect('/account/notifications?tab=' . urlencode($tab));
+    }
+
+    /**
+     * Mark all notifications of a specific tab as read.
+     */
+    public function markTabNotificationsRead(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $request->isAjax() ? $this->json(['success' => false, 'message' => 'Please log in.'], 401) : $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $tab = strtolower(trim((string) ($request->input('tab', $request->query('tab', 'all')))));
+
+        $success = $this->notificationRepo->markTabAsReadForUser($userId, $tab);
+
+        if ($request->isAjax()) {
+            $stats = $this->notificationRepo->getStatsForCustomer($userId);
+            return $this->json([
+                'success' => $success,
+                'message' => 'All notifications in this category marked as read.',
+                'stats' => $stats,
+                'unread_count' => $stats['counts']['all'] ?? 0
+            ]);
+        }
+
+        Session::flash('success', 'All notifications in this category marked as read.');
+        return $this->redirect('/account/notifications?tab=' . urlencode($tab));
     }
 
     /**
@@ -810,15 +1050,26 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
-            Session::flash('error', 'Please log in.');
-            return $this->redirect('/login');
+            return $request->isAjax() ? $this->json(['success' => false, 'message' => 'Please log in.'], 401) : $this->redirect('/login');
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $this->notificationRepo->markAllAsRead($userId);
+        $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
+
+        $success = $this->notificationRepo->markAllAsRead($userId);
+
+        if ($request->isAjax()) {
+            $stats = $this->notificationRepo->getStatsForCustomer($userId);
+            return $this->json([
+                'success' => $success,
+                'message' => 'All notifications marked as read.',
+                'stats' => $stats,
+                'unread_count' => 0
+            ]);
+        }
 
         Session::flash('success', 'All notifications marked as read.');
-        return $this->redirect('/account/notifications');
+        return $this->redirect('/account/notifications?tab=' . urlencode($tab));
     }
 
     /**
@@ -828,17 +1079,32 @@ class AccountController extends Controller
     {
         $user = $this->resolveAuthenticatedUser();
         if (!$user) {
-            Session::flash('error', 'Please log in.');
-            return $this->redirect('/login');
+            return $request->isAjax() ? $this->json(['success' => false, 'message' => 'Please log in.'], 401) : $this->redirect('/login');
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $notifId = $id !== null ? (int) $id : (int) ($request->param('id') ?? $request->post('notification_id', 0));
+        $notifId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('notification_id', $request->input('id', 0))));
+        $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
 
-        $this->notificationRepo->deleteForUser($notifId, $userId);
+        $success = $this->notificationRepo->deleteForUser($notifId, $userId);
 
-        Session::flash('success', 'Notification removed.');
-        return $this->redirect('/account/notifications');
+        if ($request->isAjax()) {
+            $stats = $this->notificationRepo->getStatsForCustomer($userId);
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? "Notification #{$notifId} removed." : "Failed to remove notification.",
+                'stats' => $stats,
+                'unread_count' => $stats['counts']['all'] ?? 0
+            ]);
+        }
+
+        if ($success) {
+            Session::flash('success', 'Notification removed.');
+        } else {
+            Session::flash('error', 'Failed to remove notification.');
+        }
+
+        return $this->redirect('/account/notifications?tab=' . urlencode($tab));
     }
 
     /**
@@ -928,10 +1194,71 @@ class AccountController extends Controller
 
         return [
             'stages' => $result,
-            'is_cancelled' => in_array($currentStatus, ['cancelled', 'failed', 'returned', 'refunded']),
+            'is_cancelled' => in_array($currentStatus, ['cancelled', 'failed']),
+            'is_returned' => $currentStatus === 'returned',
+            'is_refunded' => $currentStatus === 'refunded',
             'cancelled_status' => $currentStatus,
             'current_status_label' => ucfirst($currentStatus),
         ];
+    }
+
+    /**
+     * Customer Account Wishlist (PRD Section 64 & 65).
+     */
+    public function wishlist(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            Session::set('intended_url', '/account/wishlist');
+            Session::flash('error', 'Please log in to manage your wishlist.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $sessionId = session_id() ?: null;
+
+        $items = $this->wishlistRepo->getWishlistItems($userId, $sessionId);
+        $count = count($items);
+        Session::set('wishlist_count', $count);
+
+        // Suggested products from the same categories user has wishlisted
+        $suggestedProducts = [];
+        if ($count > 0) {
+            $categoryIds = [];
+            $excludeIds = [];
+            foreach ($items as $item) {
+                $pid = (int) ($item->product_id ?? 0);
+                if ($pid > 0) {
+                    $excludeIds[] = $pid;
+                }
+                $catId = $item->category_id ?? null;
+                if (!empty($catId)) {
+                    $categoryIds[] = (int) $catId;
+                }
+            }
+            $categoryIds = array_unique(array_filter($categoryIds));
+            $excludeIds = array_unique(array_filter($excludeIds));
+
+            if (!empty($categoryIds)) {
+                $prodRepo = new \App\Repositories\ProductRepository();
+                $suggestedProducts = $prodRepo->getProductsByCategories($categoryIds, 4, $excludeIds);
+            }
+        }
+
+        return $this->accountView('customer/account/wishlist', [
+            'pageTitle' => 'My Wishlist — My Account — ' . config('app.name', 'TechStore'),
+            'user' => $user,
+            'items' => $items,
+            'count' => $count,
+            'suggestedProducts' => $suggestedProducts,
+            'wishlistCount' => $count,
+            'activeTab' => 'wishlist',
+            'breadcrumbs' => [
+                ['name' => 'Home', 'url' => '/'],
+                ['name' => 'My Account', 'url' => '/account'],
+                ['name' => 'Wishlist', 'url' => null],
+            ],
+        ]);
     }
 
     /**
@@ -955,6 +1282,7 @@ class AccountController extends Controller
             'user' => $user,
             'products' => $products,
             'wishlistCount' => $wishlistCount,
+            'recentlyViewedCount' => count($products),
             'activeTab' => 'recently-viewed',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -985,6 +1313,34 @@ class AccountController extends Controller
         }
 
         Session::flash('success', 'Your recently viewed history has been cleared.');
+        return $this->redirect('/account/recently-viewed');
+    }
+
+    /**
+     * Remove a single product from customer recently viewed history.
+     */
+    public function removeRecentlyViewed(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $productId = (int) ($id ?? $request->input('product_id') ?? 0);
+
+        if ($productId > 0) {
+            $this->recentRepo->removeProductForUser($userId, $productId);
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Product removed from recently viewed history.',
+            ]);
+        }
+
+        Session::flash('info', 'Product removed from recently viewed history.');
         return $this->redirect('/account/recently-viewed');
     }
 
@@ -1052,12 +1408,36 @@ class AccountController extends Controller
         ], 'layouts/blank');
     }
 
+    /**
+     * Return JSON order data for customer invoice modal preview.
+     */
+    public function invoiceData(Request $request, ?string $orderNumber = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Please log in.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderNum = $orderNumber ?? (string) $request->param('orderNumber') ?? (string) $request->query('orderNumber', '');
+
+        $order = $this->orderRepo->findCustomerOrderByNumber($userId, $orderNum);
+        if (!$order) {
+            return $this->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        return $this->json([
+            'success' => true,
+            'order' => $order,
+        ]);
+    }
+
     // =========================================================================
     // ORDER TRACKING IN DASHBOARD (PRD Section 10)
     // =========================================================================
 
     /**
-     * Dedicated Customer Order Tracking View.
+     * Dedicated Customer Order Tracking View (Cards for running orders).
      */
     public function trackOrder(Request $request): Response
     {
@@ -1068,29 +1448,32 @@ class AccountController extends Controller
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $requestedOrderNum = trim((string) ($request->query('order') ?? $request->query('order_number') ?? ''));
 
-        // Fetch user's orders for quick switcher
-        $userOrders = $this->orderRepo->getRecentOrdersByUser($userId, 20);
-
-        $selectedOrder = null;
-        if (!empty($requestedOrderNum)) {
-            $selectedOrder = $this->orderRepo->findCustomerOrderByNumber($userId, $requestedOrderNum);
+        // Fetch user's orders with items hydrated
+        $orders = $this->orderRepo->getRecentOrdersByUser($userId, 50);
+        if (!empty($orders)) {
+            $orderIds = array_column($orders, 'id');
+            $db = \App\Core\Database::getConnection();
+            $inClause = implode(',', array_map('intval', $orderIds));
+            $itemsStmt = $db->query("SELECT * FROM `order_items` WHERE `order_id` IN ({$inClause}) ORDER BY `id` ASC");
+            $allItems = $itemsStmt->fetchAll(\PDO::FETCH_ASSOC);
+            $itemsByOrderId = [];
+            foreach ($allItems as $it) {
+                $itemsByOrderId[$it['order_id']][] = $it;
+            }
+            foreach ($orders as &$ord) {
+                $ord['items'] = $itemsByOrderId[$ord['id']] ?? [];
+                $ord['timeline'] = $this->buildTrackingTimeline($ord);
+            }
+            unset($ord);
         }
 
-        if (!$selectedOrder && !empty($userOrders)) {
-            $selectedOrder = $this->orderRepo->findCustomerOrderByNumber($userId, (string) $userOrders[0]['order_number']);
-        }
-
-        $timeline = $selectedOrder ? $this->buildTrackingTimeline($selectedOrder) : null;
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
         return $this->accountView('customer/account/track_order', [
             'pageTitle' => 'Track Order — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
-            'orders' => $userOrders,
-            'selectedOrder' => $selectedOrder,
-            'timeline' => $timeline,
+            'orders' => $orders,
             'wishlistCount' => $wishlistCount,
             'activeTab' => 'track-order',
             'breadcrumbs' => [
@@ -1119,14 +1502,16 @@ class AccountController extends Controller
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
         $categorizedCoupons = $this->couponRepo->getCustomerCoupons($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+        $unreadNotificationsCount = $this->notificationRepo->getUnreadCount($userId);
 
         return $this->accountView('customer/account/coupons', [
             'pageTitle' => 'Coupons & Offers — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
             'availableCoupons' => $categorizedCoupons['available'],
             'usedCoupons' => $categorizedCoupons['used'],
-            'expiredCoupons' => $categorizedCoupons['expired'],
+            'expiredCoupons' => $categorizedCoupons['expired'] ?? [],
             'wishlistCount' => $wishlistCount,
+            'unreadNotificationsCount' => $unreadNotificationsCount,
             'activeTab' => 'coupons',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -1137,11 +1522,11 @@ class AccountController extends Controller
     }
 
     // =========================================================================
-    // RETURNS & REFUNDS (PRD Section 15)
+    // RETURNS & REFUNDS (5 Tabs Workflow)
     // =========================================================================
 
     /**
-     * Customer Returns & Refunds Portal.
+     * Customer Returns & Refunds Portal (5 Tabs: Returnable, Active Returns, Refundable, Active Refunds, Refunded).
      */
     public function returns(Request $request): Response
     {
@@ -1152,26 +1537,124 @@ class AccountController extends Controller
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $allReturns = $this->returnRepo->getByUserId($userId);
-        $returnableItems = $this->orderRepo->getReturnableOrderItems($userId);
-
-        $activeRequests = array_filter($allReturns, fn($r) => !in_array($r['status'], ['refunded', 'rejected']));
-        $completedRequests = array_filter($allReturns, fn($r) => in_array($r['status'], ['refunded', 'rejected']));
+        $returnsData = $this->orderRepo->getReturnsAndRefundsData($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+        $activeTabParam = trim((string) $request->query('tab', 'returnable'));
 
         return $this->accountView('customer/account/returns', [
             'pageTitle' => 'Returns & Refunds — My Account — ' . config('app.name', 'TechStore'),
             'user' => $user,
-            'returnableItems' => $returnableItems,
-            'activeRequests' => array_values($activeRequests),
-            'completedRequests' => array_values($completedRequests),
+            'returnableItems' => $returnsData['returnable_items'],
+            'activeReturnRequests' => $returnsData['active_return_requests'],
+            'refundableItems' => $returnsData['refundable_items'],
+            'activeRefundRequests' => $returnsData['active_refund_requests'],
+            'refundedItems' => $returnsData['refunded_items'],
             'wishlistCount' => $wishlistCount,
+            'activeSubTab' => $activeTabParam,
             'activeTab' => 'returns',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
                 ['name' => 'My Account', 'url' => '/account'],
                 ['name' => 'Returns & Refunds', 'url' => null],
             ],
+        ]);
+    }
+
+    /**
+     * Customer Requests Return from Returnable Products Tab (Modal submission).
+     */
+    public function requestReturn(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Please log in to submit a return request.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderId = (int) ($request->post('order_id') ?? $request->input('order_id', 0));
+        $reason = trim((string) ($request->post('reason') ?? $request->input('reason', '')));
+
+        if ($orderId <= 0 || empty($reason)) {
+            return $this->json(['success' => false, 'message' => 'Please provide a valid reason for return.'], 422);
+        }
+
+        $res = $this->orderRepo->requestCustomerReturn($orderId, $userId, $reason);
+
+        if ($res['success']) {
+            Session::flash('success', $res['message']);
+        } else {
+            Session::flash('error', $res['message']);
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json($res);
+        }
+
+        return $this->redirect('/account/returns?tab=active_return');
+    }
+
+    /**
+     * Customer Requests Refund from Refundable Products Tab.
+     */
+    public function requestRefund(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Please log in to submit a refund request.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderId = (int) ($request->post('order_id') ?? $request->input('order_id', 0));
+
+        if ($orderId <= 0) {
+            return $this->json(['success' => false, 'message' => 'Invalid order specified.'], 422);
+        }
+
+        $res = $this->orderRepo->requestCustomerRefund($orderId, $userId);
+
+        if ($res['success']) {
+            Session::flash('success', $res['message']);
+        } else {
+            Session::flash('error', $res['message']);
+        }
+
+        if ($request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json')) {
+            return $this->json($res);
+        }
+
+        return $this->redirect('/account/returns?tab=active_refund');
+    }
+
+    /**
+     * Customer Views Refund Proof Submitted by Admin.
+     */
+    public function getCustomerRefundProof(Request $request, int|string|null $id = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Please log in.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->query('order_id', 0)));
+
+        $order = $this->orderRepo->findById($orderId);
+        if (!$order || (int)$order['user_id'] !== $userId) {
+            return $this->json(['success' => false, 'message' => 'Order not found or unauthorized.'], 404);
+        }
+
+        $proof = $this->orderRepo->getRefundProof($orderId);
+
+        return $this->json([
+            'success' => true,
+            'order' => [
+                'id' => $order['id'],
+                'order_number' => $order['order_number'],
+                'total_amount' => $order['total_amount'],
+                'refunded_at' => $order['refunded_at'],
+                'payment_method' => $order['payment_method'],
+            ],
+            'proof' => $proof,
         ]);
     }
 
@@ -1200,12 +1683,19 @@ class AccountController extends Controller
 
         // Verify order ownership
         $db = \App\Core\Database::getConnection();
-        $stmt = $db->prepare("SELECT id, order_number, order_status FROM `orders` WHERE `id` = ? AND `user_id` = ? LIMIT 1");
+        $stmt = $db->prepare("SELECT id, order_number, order_status, delivered_at, updated_at FROM `orders` WHERE `id` = ? AND `user_id` = ? LIMIT 1");
         $stmt->execute([$orderId, $userId]);
         $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$order || $order['order_status'] !== 'delivered') {
             Session::flash('error', 'Only delivered orders can be requested for return.');
+            return $this->redirect('/account/returns');
+        }
+
+        // Real-world 7-day return window validation
+        $deliveredTime = !empty($order['delivered_at']) ? strtotime($order['delivered_at']) : strtotime($order['updated_at'] ?? 'now');
+        if ((time() - $deliveredTime) > (7 * 86400)) {
+            Session::flash('error', 'The return window for this order has expired. According to store policy, products can only be returned within 7 days of delivery.');
             return $this->redirect('/account/returns');
         }
 
@@ -1277,6 +1767,118 @@ class AccountController extends Controller
         }
 
         return $this->json(['success' => true, 'return' => $returnRequest]);
+    }
+
+    /**
+     * Submit an appeal for refund on a returned order.
+     * Enforces that order must have status 'returned' and was paid
+     * (online payment completed OR Cash on Delivery completed upon delivery).
+     */
+    public function appealRefund(Request $request, ?string $orderNumber = null): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            if ($request->isAjax()) {
+                return $this->json(['success' => false, 'message' => 'Please log in to appeal for a refund.'], 401);
+            }
+            Session::flash('error', 'Please log in to submit a refund appeal.');
+            return $this->redirect('/login');
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $ordNum = $orderNumber ?? (string) ($request->param('orderNumber') ?? $request->post('order_number', ''));
+
+        if (empty($ordNum)) {
+            Session::flash('error', 'Valid order number is required to appeal for refund.');
+            return $this->redirect('/account/orders');
+        }
+
+        $order = $this->orderRepo->findCustomerOrderByNumber($userId, $ordNum);
+        if (!$order) {
+            Session::flash('error', 'Order not found or unauthorized.');
+            return $this->redirect('/account/orders');
+        }
+
+        $orderStatus = strtolower((string) ($order['order_status'] ?? ''));
+        $paymentStatus = strtolower((string) ($order['payment_status'] ?? ''));
+        $paymentMethod = strtolower((string) ($order['payment_method'] ?? ''));
+
+        // 1. Must be strictly 'returned'
+        if ($orderStatus !== 'returned') {
+            Session::flash('error', 'A refund appeal can only be submitted after your returned product has been received and verified by admin (status: Returned).');
+            return $this->redirect('/account/track-order?order=' . urlencode($ordNum));
+        }
+
+        // 2. Must be paid (Online paid completed, or COD completed upon delivery)
+        $isOnlinePaid = ($paymentMethod !== 'cod' && in_array($paymentStatus, ['completed', 'paid'], true));
+        $isCodPaid = ($paymentMethod === 'cod' && in_array($paymentStatus, ['completed', 'paid'], true));
+
+        if (!$isOnlinePaid && !$isCodPaid) {
+            Session::flash('error', 'This order is not eligible for a refund appeal as no product payment was collected.');
+            return $this->redirect('/account/track-order?order=' . urlencode($ordNum));
+        }
+
+        // 3. Validation
+        $refundMethod = strtolower(trim((string) $request->post('refund_method', '')));
+        $accountDetails = trim((string) $request->post('refund_account_details', ''));
+        $reason = trim((string) $request->post('reason', ''));
+        $description = trim((string) $request->post('description', ''));
+
+        $allowedMethods = ['bkash', 'nagad', 'rocket', 'bank'];
+        if (!in_array($refundMethod, $allowedMethods, true)) {
+            Session::flash('error', 'Please select a valid refund payment method (bKash, Nagad, Rocket, or Bank Transfer).');
+            return $this->redirect('/account/track-order?order=' . urlencode($ordNum));
+        }
+
+        if (empty($accountDetails) || empty($reason)) {
+            Session::flash('error', 'Please provide your account details and the reason for product return.');
+            return $this->redirect('/account/track-order?order=' . urlencode($ordNum));
+        }
+
+        $appealNumber = $this->returnRepo->submitRefundAppeal([
+            'user_id' => $userId,
+            'order_id' => (int) $order['id'],
+            'refund_method' => $refundMethod,
+            'refund_account_details' => $accountDetails,
+            'reason' => $reason,
+            'description' => $description,
+            'refund_amount' => (float) ($order['total_amount'] ?? 0),
+        ]);
+
+        // Customer notification
+        $this->notificationRepo->createNotification(
+            $userId,
+            'order',
+            "Refund Appeal Submitted",
+            "Your refund appeal for Order #{$ordNum} has been received and is under review by admin.",
+            "/account/track-order?order=" . urlencode($ordNum)
+        );
+
+        // Admin notification (Order tab)
+        try {
+            $customerName = (string) ($order['customer_name'] ?? 'Customer');
+            $methodUpper = strtoupper($refundMethod);
+            $this->notificationRepo->createNotification(
+                null,
+                'order',
+                'Refund Appeal Submitted',
+                "Customer {$customerName} submitted a refund appeal for returned Order #{$ordNum} ({$methodUpper}: {$accountDetails}).",
+                "/admin/orders/" . (int) $order['id']
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        if ($request->isAjax()) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Refund appeal submitted successfully. Admin will review and process your refund.',
+                'appeal_number' => $appealNumber,
+            ]);
+        }
+
+        Session::flash('success', "Your refund appeal for Order #{$ordNum} has been submitted successfully. Admin will process your refund.");
+        return $this->redirect('/account/track-order?order=' . urlencode($ordNum));
     }
 
     // =========================================================================
@@ -1378,6 +1980,7 @@ class AccountController extends Controller
         $tickets = $this->supportRepo->getByUserId($userId);
         $userOrders = $this->orderRepo->getRecentOrdersByUser($userId, 10);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
+        $liveStores = $this->liveStoreRepo->getActiveStores();
 
         return $this->accountView('customer/account/support', [
             'pageTitle' => 'Support Center — My Account — ' . config('app.name', 'TechStore'),
@@ -1385,6 +1988,7 @@ class AccountController extends Controller
             'tickets' => $tickets,
             'orders' => $userOrders,
             'wishlistCount' => $wishlistCount,
+            'liveStores' => $liveStores,
             'activeTab' => 'support',
             'breadcrumbs' => [
                 ['name' => 'Home', 'url' => '/'],
@@ -1582,6 +2186,17 @@ class AccountController extends Controller
             return $this->redirect('/account/settings#danger-zone');
         }
 
+        $userEmail = (string) (is_array($user) ? ($user['email'] ?? '') : ($user->email ?? ''));
+        $userName = (string) (is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer'));
+        if (!empty($userEmail)) {
+            try {
+                $mailService = new \App\Services\Mail\MailService();
+                $mailService->sendAccountDeleted($userEmail, $userName);
+            } catch (\Throwable $e) {
+                // Non-blocking
+            }
+        }
+
         $this->userRepo->deleteAccount($userId);
 
         // Clear user session completely
@@ -1591,6 +2206,130 @@ class AccountController extends Controller
         Session::start();
         Session::flash('success', 'Your account has been permanently removed.');
         return $this->redirect('/');
+    }
+
+    /**
+     * Request 6-digit email verification code.
+     */
+    public function sendVerificationCode(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Unauthorized. Please log in.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $userEmail = (string) (is_array($user) ? ($user['email'] ?? '') : ($user->email ?? ''));
+        $userName = (string) (is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer'));
+        $isVerified = !empty(is_array($user) ? ($user['email_verified_at'] ?? null) : ($user->email_verified_at ?? null));
+
+        if ($isVerified) {
+            return $this->json([
+                'success' => true,
+                'already_verified' => true,
+                'message' => 'Your account is already verified! All VIP features are active.',
+            ]);
+        }
+
+        // Throttle: minimum 60 seconds between resend requests
+        $lastSent = Session::get('last_verification_code_sent_at', 0);
+        if (time() - $lastSent < 60) {
+            $remaining = 60 - (time() - $lastSent);
+            return $this->json([
+                'success' => false,
+                'message' => "Please wait {$remaining} seconds before requesting a new verification code.",
+            ], 429);
+        }
+
+        // Generate cryptographic 6-digit code
+        $code = (string) random_int(100000, 999999);
+        $ttlMinutes = 15;
+
+        $stored = $this->userRepo->setVerificationCode($userId, $code, $ttlMinutes);
+        if (!$stored) {
+            return $this->json(['success' => false, 'message' => 'Failed to initialize verification. Please try again.'], 500);
+        }
+
+        Session::set('last_verification_code_sent_at', time());
+
+        // Dispatch 6-digit verification code email
+        try {
+            $mailService = new \App\Services\Mail\MailService();
+            $mailService->sendVerificationCode($userEmail, $userName, $code, $ttlMinutes);
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        // Add real-time notification
+        try {
+            $this->notificationRepo->createNotification(
+                $userId,
+                'security',
+                'Verification Code Dispatched',
+                "A 6-digit verification code has been dispatched to {$userEmail}. Valid for {$ttlMinutes} minutes.",
+                '/account?verify=1'
+            );
+        } catch (\Throwable $e) {}
+
+        return $this->json([
+            'success' => true,
+            'message' => "A 6-digit verification code has been sent to {$userEmail}. Please check your inbox or spam folder.",
+            'email' => $userEmail,
+            'ttl_minutes' => $ttlMinutes,
+        ]);
+    }
+
+    /**
+     * Submit and validate 6-digit email verification code.
+     */
+    public function confirmVerificationCode(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        if (!$user) {
+            return $this->json(['success' => false, 'message' => 'Unauthorized. Please log in.'], 401);
+        }
+
+        $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
+        $code = trim((string) $request->post('code', ''));
+
+        if (empty($code) || strlen($code) !== 6 || !ctype_digit($code)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Please enter a valid 6-digit verification code.',
+            ], 422);
+        }
+
+        $result = $this->userRepo->verifyCode($userId, $code);
+
+        if (!$result['success']) {
+            return $this->json($result, 422);
+        }
+
+        // Update active session user data so UI immediately recognizes verification
+        $sessionUser = Session::get('user');
+        if (is_array($sessionUser)) {
+            $sessionUser['email_verified_at'] = date('Y-m-d H:i:s');
+            Session::set('user', $sessionUser);
+        } elseif (is_object($sessionUser)) {
+            $sessionUser->email_verified_at = date('Y-m-d H:i:s');
+            Session::set('user', $sessionUser);
+        }
+
+        // Dispatch in-app notification
+        try {
+            $this->notificationRepo->createNotification(
+                $userId,
+                'account',
+                'Account Verified Successfully',
+                'Congratulations! Your account has been verified. VIP privileges and priority support are now active.',
+                '/account'
+            );
+        } catch (\Throwable $e) {}
+
+        return $this->json([
+            'success' => true,
+            'message' => $result['message'] ?? 'Account successfully verified! Full VIP member privileges unlocked.',
+        ]);
     }
 }
 

@@ -62,45 +62,133 @@
     // Active nav detection
     $rawUri = $_SERVER['REQUEST_URI'] ?? '/';
     $currentUri = parse_url($rawUri, PHP_URL_PATH) ?? '/';
+    $basePath = function_exists('base_path_url') ? base_path_url() : '';
+    $relativeUri = $currentUri;
+    if ($basePath !== '' && str_starts_with($relativeUri, $basePath)) {
+        $relativeUri = substr($relativeUri, strlen($basePath)) ?: '/';
+    }
+    $isHome = ($relativeUri === '/' || $relativeUri === '' || $relativeUri === '/index.php');
+    $isShop = (str_starts_with($relativeUri, '/products') && !str_contains($rawUri, 'category='));
+    $isCategories = str_contains($rawUri, 'category=') || str_starts_with($relativeUri, '/category');
+    $isAbout = str_starts_with($relativeUri, '/about');
+    $isContact = str_starts_with($relativeUri, '/contact');
 ?>
 
 <!-- Sticky Main Header -->
-<header id="site-header" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 100;">
-    <div class="container" style="display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px;">
+<header id="site-header" class="ubuyee-site-header">
+    <div class="container ubuyee-header-container">
         
         <!-- Mobile Menu Toggle -->
-        <button type="button" class="btn-icon btn-ghost show-mobile" id="mobile-nav-toggle" onclick="window.MobileNav.toggle()" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog" style="display: none;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="btn-icon btn-ghost show-mobile" id="mobile-nav-toggle" onclick="window.MobileNav.toggle()" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-drawer" aria-haspopup="dialog" style="display: none; align-items: center; justify-content: center;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <line x1="3" y1="12" x2="21" y2="12"/>
                 <line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
         </button>
 
-        <!-- Brand Logo -->
-        <a href="<?= url('/') ?>" style="display: flex; align-items: center; gap: 8px; text-decoration: none; flex-shrink: 0;" aria-label="<?= \App\Core\View::e(config('app.name', 'Nexora')) ?> Home">
-            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
-                <span style="color: #FFF; font-weight: 800; font-size: 18px; line-height: 1;">N</span>
-            </div>
-            <span style="font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); font-family: var(--font-display);">
-                <?= \App\Core\View::e(config('app.name', 'Nexora')) ?><span style="color: var(--accent-primary);">.</span>
-            </span>
+        <!-- Brand Logo (Left Side) -->
+        <a href="<?= url('/') ?>" class="ubuyee-header-logo-link" aria-label="<?= \App\Core\View::e(setting('store_name', config('app.name', 'ubuyee'))) ?> Home" data-brand="techstore ubuyee">
+            <?php 
+                $headerLogo = function_exists('setting') ? setting('site_logo') : null;
+                $storeName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
+            ?>
+            <?php if (!empty($headerLogo)): ?>
+                <img src="<?= \App\Core\View::e(asset($headerLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="ubuyee-header-logo-img">
+            <?php else: ?>
+                <span class="ubuyee-header-logo-fallback">
+                    <?= \App\Core\View::e($storeName) ?><span>.</span>
+                </span>
+            <?php endif; ?>
         </a>
 
-        <!-- Desktop Navigation Links -->
-        <nav class="hide-tablet" style="display: flex; gap: 28px;" aria-label="Main Navigation">
-            <a href="<?= url('/products') ?>" class="nav-link<?= (str_starts_with($currentUri, '/products') && !str_contains($rawUri, 'category=')) ? ' active' : '' ?>">All Tech</a>
-            <a href="<?= url('/products?category=laptops') ?>" class="nav-link<?= str_contains($rawUri, 'category=laptops') ? ' active' : '' ?>">Laptops</a>
-            <a href="<?= url('/products?category=smartphones') ?>" class="nav-link<?= str_contains($rawUri, 'category=smartphones') ? ' active' : '' ?>">Phones</a>
-            <a href="<?= url('/products?category=accessories') ?>" class="nav-link<?= str_contains($rawUri, 'category=accessories') ? ' active' : '' ?>">Accessories</a>
+        <!-- Desktop Navigation Links (Home, Shop, Categories ⌵, About, Contact) -->
+        <nav class="hide-tablet ubuyee-desktop-nav" aria-label="Main Navigation">
+            <a href="<?= url('/') ?>" class="ubuyee-nav-link<?= $isHome ? ' active' : '' ?>">Home</a>
+            <a href="<?= url('/products') ?>" class="ubuyee-nav-link<?= $isShop ? ' active' : '' ?>">Shop</a>
+            
+            <!-- Categories Dropdown Trigger (Click to Open) -->
+            <div class="ubuyee-dropdown-wrap" id="header-cat-wrap">
+                <button type="button" 
+                        class="ubuyee-nav-link ubuyee-cat-btn<?= $isCategories ? ' active' : '' ?>" 
+                        id="header-cat-btn" 
+                        onclick="window.UbuyeeCategories.toggle(event)" 
+                        aria-haspopup="true" 
+                        aria-expanded="false" 
+                        aria-label="Product Categories">
+                    <span>Categories</span>
+                    <svg class="cat-caret-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+
+                <!-- Premium Categories Dropdown Menu (Mobile, Laptop, Accessories) -->
+                <div class="header-dropdown-popover ubuyee-cat-dropdown" id="header-cat-dropdown" style="display: none;">
+                    <div class="ubuyee-cat-menu">
+                        <!-- 1. Mobile -->
+                        <a href="<?= url('/products?category=mobile') ?>" class="ubuyee-cat-item">
+                            <div class="ubuyee-cat-icon icon-mobile">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"/>
+                                </svg>
+                            </div>
+                            <div class="ubuyee-cat-text">
+                                <span class="ubuyee-cat-title">Mobile</span>
+                                <span class="ubuyee-cat-subtitle">Smartphones &amp; devices</span>
+                            </div>
+                            <svg class="ubuyee-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </a>
+
+                        <!-- 2. Laptop -->
+                        <a href="<?= url('/products?category=laptop') ?>" class="ubuyee-cat-item">
+                            <div class="ubuyee-cat-icon icon-laptop">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="4" width="20" height="14" rx="2"/>
+                                    <line x1="2" y1="20" x2="22" y2="20"/>
+                                </svg>
+                            </div>
+                            <div class="ubuyee-cat-text">
+                                <span class="ubuyee-cat-title">Laptop</span>
+                                <span class="ubuyee-cat-subtitle">MacBooks &amp; workstations</span>
+                            </div>
+                            <svg class="ubuyee-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </a>
+
+                        <!-- 3. Accessories -->
+                        <a href="<?= url('/products?category=accessories') ?>" class="ubuyee-cat-item">
+                            <div class="ubuyee-cat-icon icon-accessories">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                                </svg>
+                            </div>
+                            <div class="ubuyee-cat-text">
+                                <span class="ubuyee-cat-title">Accessories</span>
+                                <span class="ubuyee-cat-subtitle">Audio, power &amp; gear</span>
+                            </div>
+                            <svg class="ubuyee-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="<?= url('/about') ?>" class="ubuyee-nav-link<?= $isAbout ? ' active' : '' ?>">About</a>
+            <a href="<?= url('/contact') ?>" class="ubuyee-nav-link<?= $isContact ? ' active' : '' ?>">Contact</a>
         </nav>
 
-        <!-- Search Bar (PRD Section 12) -->
-        <div style="flex: 1; max-width: 420px;" class="hide-mobile search-container" id="header-search-container">
+        <!-- Pill Search Bar (PRD Section 12) -->
+        <div class="hide-mobile search-container ubuyee-search-wrap" id="header-search-container">
             <form action="<?= url('/search') ?>" method="GET" style="margin: 0;" id="header-search-form" role="search">
-                <div class="input-with-icon search-input-wrap">
-                    <span class="input-icon" aria-hidden="true">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="input-with-icon search-input-wrap ubuyee-search-pill-box">
+                    <span class="input-icon ubuyee-search-icon-span" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
                         </svg>
                     </span>
@@ -108,9 +196,8 @@
                         type="search" 
                         name="q" 
                         id="header-search-input"
-                        placeholder="Search products, brands, or specifications..." 
-                        class="form-input" 
-                        style="height: 40px; font-size: 13px; border-radius: var(--radius-pill); background: var(--color-surface); padding-right: 16px;"
+                        placeholder="Search for products, brands..." 
+                        class="form-input ubuyee-search-pill-input" 
                         autocomplete="off"
                         aria-label="Search products"
                         aria-autocomplete="list"
@@ -125,44 +212,18 @@
             <div id="header-search-suggestions" class="search-suggest-popover" role="listbox" aria-label="Search suggestions"></div>
         </div>
 
-        <!-- Right Header Actions -->
-        <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-            <!-- Wishlist -->
-            <a href="/wishlist" class="btn-icon btn-ghost" title="My Wishlist" style="position: relative;" id="header-wishlist-link" aria-label="Wishlist (<?= (int) $wishlistCount ?> items)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
-                <span id="header-wishlist-badge" class="header-wishlist-badge" style="position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9999px; background: var(--status-danger); color: #FFF; font-size: 10px; font-weight: 700; display: <?= $wishlistCount > 0 ? 'flex' : 'none' ?>; align-items: center; justify-content: center; line-height: 1;" aria-hidden="true">
-                    <?= (int) $wishlistCount ?>
-                </span>
-            </a>
-
-            <!-- Cart -->
-            <a href="/cart" class="btn-icon btn-secondary" title="Shopping Cart" style="position: relative;" aria-label="Shopping Cart (<?= (int) $cartCount ?> items)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
-                </svg>
-                <span id="header-cart-badge" style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-primary); color: #FFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;" aria-hidden="true">
-                    <?= (int) $cartCount ?>
-                </span>
-            </a>
-
-            <!-- Customer Account & Notifications (PRD Section 2 & 3) -->
+        <!-- Right Header Actions (Human, Wishlist, Cart) -->
+        <div class="ubuyee-right-action-group">
+            
+            <!-- 1. Human / Account Icon -->
             <?php if ($customerId): ?>
-                <!-- 1. Customer User Dropdown Button (Directly next to Cart) -->
                 <div class="header-dropdown-wrap" id="header-user-wrap" style="position: relative;">
-                    <button type="button" class="header-user-btn" id="header-user-btn" onclick="TechHeaderDropdown.toggle('header-user-dropdown')" aria-label="User Account Menu" aria-haspopup="true">
-                        <div class="header-avatar-small">
-                            <?php if (!empty($customerAvatar)): ?>
-                                <img src="<?= url($customerAvatar) ?>" alt="<?= \App\Core\View::e($customerName) ?>" />
-                            <?php else: ?>
-                                <span><?= \App\Core\View::e($customerInitials) ?></span>
-                            <?php endif; ?>
-                        </div>
-                        <span class="header-user-name"><?= \App\Core\View::e($customerName) ?></span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="header-user-caret">
-                            <polyline points="6 9 12 15 18 9"/>
+                    <button type="button" class="ubuyee-action-btn" id="header-user-btn" onclick="TechHeaderDropdown.toggle('header-user-dropdown')" aria-label="User Account Menu" aria-haspopup="true" title="<?= \App\Core\View::e($customerName) ?>">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
                         </svg>
+                        <span class="avatar-online-dot-mini" aria-hidden="true"></span>
                     </button>
 
                     <!-- Dropdown Menu Popover -->
@@ -238,10 +299,10 @@
                     </div>
                 </div>
 
-                <!-- 2. Notification Bell Popover -->
+                <!-- Notification Bell Popover -->
                 <div class="header-dropdown-wrap" id="header-notif-wrap" style="position: relative;">
-                    <button type="button" class="btn-icon btn-ghost" id="header-notif-btn" onclick="TechHeaderDropdown.toggle('header-notif-dropdown')" aria-label="Notifications" title="Notifications">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" class="ubuyee-action-btn" id="header-notif-btn" onclick="TechHeaderDropdown.toggle('header-notif-dropdown')" aria-label="Notifications" title="Notifications">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                         </svg>
@@ -284,13 +345,37 @@
                     </div>
                 </div>
             <?php else: ?>
-                <a href="<?= url('/login') ?>" class="btn btn-ghost btn-sm" style="color: var(--text-secondary); font-weight: 600; padding: 0 10px;">
-                    Sign In
-                </a>
-                <a href="<?= url('/register') ?>" class="btn btn-primary btn-sm" id="header-register-btn" style="white-space: nowrap; font-weight: 600;">
-                    Create Account
+                <!-- Guest Human Icon directly navigating to Sign In page -->
+                <a href="<?= url('/login') ?>" class="ubuyee-action-btn" id="header-user-btn" title="Sign In / Register" aria-label="Sign In">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
                 </a>
             <?php endif; ?>
+
+            <!-- 2. Wishlist Heart Icon -->
+            <a href="<?= url('/wishlist') ?>" class="ubuyee-action-btn" title="My Wishlist" id="header-wishlist-link" aria-label="Wishlist (<?= (int) $wishlistCount ?> items)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span id="header-wishlist-badge" class="ubuyee-wishlist-badge-circle" style="display: <?= $wishlistCount > 0 ? 'flex' : 'none' ?>;" aria-hidden="true">
+                    <?= (int) $wishlistCount ?>
+                </span>
+            </a>
+
+            <!-- 3. Cart Icon with Orange Badge -->
+            <a href="<?= url('/cart') ?>" class="ubuyee-action-btn ubuyee-cart-btn" title="Shopping Cart" id="header-cart-link" aria-label="Shopping Cart (<?= (int) $cartCount ?> items)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span id="header-cart-badge" class="ubuyee-cart-badge-circle" aria-hidden="true">
+                    <?= (int) $cartCount ?>
+                </span>
+            </a>
+
         </div>
     </div>
 </header>
@@ -299,7 +384,13 @@
 <div id="mobile-drawer-overlay" onclick="window.MobileNav.close()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 998; backdrop-filter: blur(4px);" aria-hidden="true"></div>
 <aside id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true" style="position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--color-surface-elevated); border-right: 1px solid var(--color-border); z-index: 999; transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; padding: 24px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border);">
-        <span style="font-weight: 800; color: var(--text-primary); font-size: 18px; font-family: var(--font-display);"><?= \App\Core\View::e(config('app.name', 'Nexora')) ?>.</span>
+        <div style="display: flex; justify-content: center; align-items: center; flex: 1;">
+            <?php if (!empty($headerLogo)): ?>
+                <img src="<?= \App\Core\View::e(asset($headerLogo)) ?>" alt="<?= \App\Core\View::e($storeName) ?>" style="height: 42px; max-height: 46px; width: auto; max-width: 180px; object-fit: contain; display: block; margin: 0 auto;">
+            <?php else: ?>
+                <span style="font-weight: 800; color: var(--text-primary); font-size: 18px; font-family: var(--font-display);"><?= \App\Core\View::e($storeName) ?>.</span>
+            <?php endif; ?>
+        </div>
         <button type="button" onclick="window.MobileNav.close()" aria-label="Close Navigation" style="background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; display: flex; align-items: center;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -318,9 +409,9 @@
                     type="search" 
                     name="q" 
                     id="mobile-search-input"
-                    placeholder="Search products, brands..." 
+                    placeholder="Search for products, brands..." 
                     class="form-input" 
-                    style="font-size: 13px; padding-right: 16px;"
+                    style="font-size: 13px; padding-right: 16px; border-radius: 9999px;"
                     autocomplete="off"
                     aria-label="Search products"
                     aria-autocomplete="list"
@@ -334,21 +425,33 @@
     </div>
 
     <nav style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+        <a href="<?= url('/') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Home
+        </a>
         <a href="<?= url('/products') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="7" height="7"/><rect x="15" y="3" width="7" height="7"/><rect x="15" y="14" width="7" height="7"/><rect x="2" y="14" width="7" height="7"/></svg>
-            All Products
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="7"/><rect x="15" y="3" width="7" height="7"/><rect x="15" y="14" width="7" height="7"/><rect x="2" y="14" width="7" height="7"/></svg>
+            Shop
         </a>
-        <a href="<?= url('/products?category=laptops') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8m-4-2v2"/></svg>
-            Laptops &amp; MacBooks
+        <a href="<?= url('/products?category=mobile') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            Mobile
         </a>
-        <a href="<?= url('/products?category=smartphones') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-            Flagship Smartphones
+        <a href="<?= url('/products?category=laptop') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8m-4-2v2"/></svg>
+            Laptop
         </a>
         <a href="<?= url('/products?category=accessories') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 1.41 13.56"/><path d="m3.51 3.51 16.97 16.97"/><path d="M4.93 4.93A10 10 0 0 0 19.07 19.07"/></svg>
-            MagSafe &amp; Power
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            Accessories
+        </a>
+        <a href="<?= url('/about') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            About
+        </a>
+        <a href="<?= url('/contact') ?>" class="btn btn-ghost" style="justify-content: flex-start; gap: 10px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Contact
         </a>
         <a href="/wishlist" class="btn btn-ghost" style="justify-content: space-between; gap: 10px;">
             <span style="display: flex; align-items: center; gap: 10px;">
@@ -387,4 +490,369 @@
         .hide-mobile { display: none !important; }
         .show-mobile { display: inline-flex !important; }
     }
+
+    /* Ubuyee Custom Header Styles */
+    .ubuyee-site-header {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid #EEF2F6;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .ubuyee-header-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 72px;
+        gap: 22px;
+    }
+    .ubuyee-header-logo-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        flex-shrink: 0;
+        height: 100%;
+    }
+    .ubuyee-header-logo-img {
+        height: 50px;
+        max-height: 52px;
+        width: auto;
+        max-width: 220px;
+        object-fit: contain;
+        display: block;
+        vertical-align: middle;
+        transform: translateY(-2px);
+    }
+    .ubuyee-header-logo-fallback {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        display: flex;
+        align-items: center;
+    }
+    .ubuyee-header-logo-fallback span {
+        color: #FF6A00;
+    }
+
+    /* Desktop Navigation */
+    .ubuyee-desktop-nav {
+        display: flex;
+        gap: 26px;
+        align-items: center;
+        white-space: nowrap;
+    }
+    .ubuyee-nav-link {
+        position: relative;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #334155;
+        text-decoration: none;
+        padding: 6px 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: color 0.18s ease;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        line-height: 1.2;
+    }
+    .ubuyee-nav-link:hover {
+        color: #FF6A00;
+    }
+    .ubuyee-nav-link.active {
+        color: #0F172A;
+        font-weight: 700;
+    }
+    .ubuyee-nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #FF6A00;
+        border-radius: 99px;
+    }
+
+    /* Categories Dropdown */
+    .ubuyee-dropdown-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .cat-caret-icon {
+        transition: transform 0.22s ease;
+        color: #64748B;
+    }
+    .ubuyee-dropdown-wrap.open .cat-caret-icon {
+        transform: rotate(180deg);
+        color: #FF6A00;
+    }
+    .ubuyee-cat-dropdown {
+        position: absolute;
+        top: calc(100% + 14px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: 270px;
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.12), 0 6px 14px -3px rgba(15, 23, 42, 0.05);
+        padding: 8px;
+        z-index: 105;
+        animation: ubuyeePopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes ubuyeePopIn {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(8px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+    }
+    .ubuyee-cat-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .ubuyee-cat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.16s ease;
+    }
+    .ubuyee-cat-item:hover {
+        background: #F8FAFC;
+        transform: translateX(2px);
+    }
+    .ubuyee-cat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+    }
+    .ubuyee-cat-item:hover .ubuyee-cat-icon {
+        transform: scale(1.06);
+    }
+    .icon-mobile {
+        background: rgba(255, 106, 0, 0.1);
+        color: #FF6A00;
+    }
+    .icon-laptop {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563EB;
+    }
+    .icon-accessories {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10B981;
+    }
+    .ubuyee-cat-text {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+    .ubuyee-cat-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0F172A;
+        line-height: 1.25;
+        transition: color 0.16s ease;
+    }
+    .ubuyee-cat-item:hover .ubuyee-cat-title {
+        color: #FF6A00;
+    }
+    .ubuyee-cat-subtitle {
+        font-size: 11.5px;
+        color: #64748B;
+        line-height: 1.2;
+    }
+    .ubuyee-cat-chevron {
+        color: #CBD5E1;
+        transition: all 0.18s ease;
+        opacity: 0;
+        transform: translateX(-3px);
+    }
+    .ubuyee-cat-item:hover .ubuyee-cat-chevron {
+        opacity: 1;
+        transform: translateX(0);
+        color: #FF6A00;
+    }
+
+    /* Pill Search Bar */
+    .ubuyee-search-wrap {
+        flex: 1;
+        max-width: 440px;
+        position: relative;
+    }
+    .ubuyee-search-input {
+        height: 42px !important;
+        font-size: 13.5px !important;
+        border-radius: 9999px !important;
+        background: #F8FAFC !important;
+        border: 1px solid #E2E8F0 !important;
+        padding-left: 44px !important;
+        padding-right: 18px !important;
+        transition: all 0.2s ease !important;
+        color: #1E293B !important;
+    }
+    .ubuyee-search-input::placeholder {
+        color: #94A3B8;
+    }
+    .ubuyee-search-input:focus {
+        background: #FFFFFF !important;
+        border-color: #FF6A00 !important;
+        box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.12) !important;
+    }
+    .ubuyee-search-icon-span {
+        left: 16px;
+        color: #64748B;
+    }
+
+    /* Right Action Icons */
+    .ubuyee-right-action-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+    }
+    .ubuyee-action-btn {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #334155;
+        background: transparent;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        padding: 0;
+    }
+    .ubuyee-action-btn:hover {
+        color: #FF6A00;
+        background: #F8FAFC;
+    }
+    .ubuyee-cart-badge-circle {
+        position: absolute;
+        top: -2px;
+        right: -3px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background: #FF6A00;
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 4px;
+        box-shadow: 0 2px 4px rgba(255, 106, 0, 0.35);
+    }
+    .ubuyee-wishlist-badge-circle {
+        position: absolute;
+        top: -2px;
+        right: -3px;
+        min-width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: #EF4444;
+        color: #FFFFFF;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 3px;
+    }
+    .avatar-online-dot-mini {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10B981;
+        border: 2px solid #FFFFFF;
+    }
 </style>
+
+<script>
+    window.UbuyeeCategories = {
+        toggle: function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            var dropdown = document.getElementById('header-cat-dropdown');
+            var wrap = document.getElementById('header-cat-wrap');
+            var btn = document.getElementById('header-cat-btn');
+            if (!dropdown || !wrap) return;
+
+            var isCurrentlyOpen = dropdown.style.display === 'block';
+
+            // Close other popovers if open
+            document.querySelectorAll('.header-dropdown-popover').forEach(function(pop) {
+                if (pop !== dropdown) pop.style.display = 'none';
+            });
+            document.querySelectorAll('.ubuyee-dropdown-wrap').forEach(function(w) {
+                if (w !== wrap) w.classList.remove('open');
+            });
+
+            if (isCurrentlyOpen) {
+                dropdown.style.display = 'none';
+                wrap.classList.remove('open');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            } else {
+                dropdown.style.display = 'block';
+                wrap.classList.add('open');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            }
+        },
+        close: function() {
+            var dropdown = document.getElementById('header-cat-dropdown');
+            var wrap = document.getElementById('header-cat-wrap');
+            var btn = document.getElementById('header-cat-btn');
+            if (dropdown) dropdown.style.display = 'none';
+            if (wrap) wrap.classList.remove('open');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+    };
+
+    // Close on outside click
+    document.addEventListener('click', function(e) {
+        var wrap = document.getElementById('header-cat-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+            window.UbuyeeCategories.close();
+        }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.UbuyeeCategories.close();
+        }
+    });
+</script>

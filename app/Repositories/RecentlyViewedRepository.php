@@ -82,7 +82,6 @@ class RecentlyViewedRepository extends BaseRepository
                 LEFT JOIN `brands` b ON p.brand_id = b.id
                 WHERE rv.user_id = :uid 
                   AND p.status = 'published'
-                  AND rv.viewed_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
                   {$excludeSql}
                 ORDER BY rv.viewed_at DESC
                 LIMIT {$limit}";
@@ -95,7 +94,7 @@ class RecentlyViewedRepository extends BaseRepository
     }
 
     /**
-     * Fetch raw IDs of recently viewed products (last 24 hours).
+     * Fetch raw IDs of recently viewed products.
      */
     public function getRecentProductIdsForUser(int $userId, int $limit = 8): array
     {
@@ -109,7 +108,6 @@ class RecentlyViewedRepository extends BaseRepository
                 JOIN `products` p ON rv.product_id = p.id
                 WHERE rv.user_id = :uid 
                   AND p.status = 'published'
-                  AND rv.viewed_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
                 ORDER BY rv.viewed_at DESC
                 LIMIT {$limit}";
 

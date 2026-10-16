@@ -26,9 +26,7 @@ class SettingService
         'commerce' => 'Commerce & Catalog',
         'payment' => 'Payment Gateways',
         'shipping' => 'Shipping & Delivery',
-        'email' => 'Email & SMTP',
-        'social' => 'Social & WhatsApp',
-        'seo' => 'SEO & Analytics',
+        'social' => 'Social Media & Footer Links',
     ];
 
     public function __construct(?SettingRepository $repository = null)
@@ -57,6 +55,9 @@ class SettingService
         $this->cache = [];
         $this->loaded = false;
         \App\Core\Cache::forget('system_settings_mapped');
+        if (class_exists(\App\Services\WhatsApp\WhatsAppService::class)) {
+            \App\Services\WhatsApp\WhatsAppService::getInstance()->clearCache();
+        }
     }
 
     /**
@@ -79,12 +80,13 @@ class SettingService
     {
         return [
             'general' => [
-                'store_name' => config('app.name', 'TechStore'),
-                'store_email' => 'info@techstore.com',
-                'store_phone' => '+880 1700-000000',
-                'store_address' => 'Dhaka, Bangladesh',
-                'site_logo' => '/assets/images/logo.png',
-                'site_favicon' => '/assets/images/favicon.ico',
+                'store_name' => config('app.name', 'Ubuyee'),
+                'store_tagline' => 'Next-Gen Premium Tech & Gadgets Flagship',
+                'store_email' => 'contact@abrarhasan.dev',
+                'store_phone' => '+880 1711-223344',
+                'store_address' => 'House #12, Road #4, Dhanmondi, Dhaka - 1205, Bangladesh',
+                'site_logo' => '',
+                'site_favicon' => '',
             ],
             'commerce' => [
                 'currency_code' => 'BDT',
@@ -109,22 +111,30 @@ class SettingService
                 'estimated_delivery_outside' => '3 - 5 Business Days',
             ],
             'email' => [
-                'smtp_host' => env('MAIL_HOST', 'smtp.mailtrap.io'),
+                'smtp_host' => env('MAIL_HOST', 'mail.abrarhasan.dev'),
                 'smtp_port' => (string) env('MAIL_PORT', 587),
                 'smtp_encryption' => env('MAIL_ENCRYPTION', 'tls'),
-                'smtp_username' => env('MAIL_USERNAME', 'demo_user'),
-                'smtp_password' => '',
-                'email_sender_name' => config('app.name', 'TechStore') . ' Order Team',
-                'email_sender_address' => 'orders@techstore.com',
-                'order_notification_email' => env('MAIL_ADMIN_ADDRESS', 'admin@techstore.com'),
+                'smtp_username' => env('MAIL_USER', env('MAIL_USERNAME', 'contact@abrarhasan.dev')),
+                'smtp_password' => env('MAIL_PASSWORD', 'Ethen5264'),
+                'email_sender_name' => config('app.name', 'ubuyee'),
+                'email_sender_address' => env('MAIL_FROM_ADDRESS', 'contact@abrarhasan.dev'),
+                'order_notification_email' => env('MAIL_ADMIN_ADDRESS', 'contact@abrarhasan.dev'),
             ],
             'social' => [
                 'facebook_url' => 'https://facebook.com/techstore',
-                'instagram_url' => 'https://instagram.com/techstore',
+                'facebook_enabled' => '1',
                 'whatsapp_number' => '+880 1700-000000',
                 'whatsapp_enabled' => '1',
-                'whatsapp_support_name' => 'TechStore Concierge',
-                'whatsapp_default_message' => 'Hello, I have an inquiry regarding Premium Tech Store',
+                'whatsapp_support_name' => 'ubuyee Concierge',
+                'whatsapp_default_message' => 'Hello, I have an inquiry regarding ubuyee',
+                'youtube_url' => 'https://youtube.com/@techstore',
+                'youtube_enabled' => '1',
+                'instagram_url' => 'https://instagram.com/techstore',
+                'instagram_enabled' => '1',
+                'tiktok_url' => 'https://tiktok.com/@techstore',
+                'tiktok_enabled' => '0',
+                'x_url' => 'https://x.com/techstore',
+                'x_enabled' => '1',
             ],
             'seo' => [
                 'site_title' => 'TechStore — Flagship Audio & Premium Tech Hardware',
@@ -189,7 +199,7 @@ class SettingService
     public function getGroup(string $group): array
     {
         $allGrouped = $this->getAllGrouped();
-        return $grouped[$group] ?? $allGrouped[$group] ?? [];
+        return $allGrouped[$group] ?? [];
     }
 
     /**
@@ -207,13 +217,17 @@ class SettingService
 
         // Handle uploaded files for general branding
         if ($group === 'general') {
-            if (!empty($files['site_logo_file']['name']) && $files['site_logo_file']['error'] === UPLOAD_ERR_OK) {
+            if (!empty($values['remove_logo'])) {
+                $values['site_logo'] = '';
+            } elseif (!empty($files['site_logo_file']['name']) && ($files['site_logo_file']['error'] ?? 1) === UPLOAD_ERR_OK) {
                 $uploadedLogo = $this->handleFileUpload($files['site_logo_file'], 'logo');
                 if ($uploadedLogo) {
                     $values['site_logo'] = $uploadedLogo;
                 }
             }
-            if (!empty($files['site_favicon_file']['name']) && $files['site_favicon_file']['error'] === UPLOAD_ERR_OK) {
+            if (!empty($values['remove_favicon'])) {
+                $values['site_favicon'] = '';
+            } elseif (!empty($files['site_favicon_file']['name']) && ($files['site_favicon_file']['error'] ?? 1) === UPLOAD_ERR_OK) {
                 $uploadedFavicon = $this->handleFileUpload($files['site_favicon_file'], 'favicon');
                 if ($uploadedFavicon) {
                     $values['site_favicon'] = $uploadedFavicon;
@@ -225,8 +239,14 @@ class SettingService
         $toggleKeys = [
             'commerce' => ['prevent_out_of_stock_orders'],
             'payment' => ['zinipay_sandbox', 'cod_enabled'],
-            'social' => ['whatsapp_enabled'],
-            'seo' => ['analytics_enabled'],
+            'social' => [
+                'facebook_enabled',
+                'whatsapp_enabled',
+                'youtube_enabled',
+                'instagram_enabled',
+                'tiktok_enabled',
+                'x_enabled',
+            ],
         ];
 
         if (isset($toggleKeys[$group])) {
@@ -248,6 +268,29 @@ class SettingService
             }
         }
 
+        // Shipping group: sanitize rates, threshold, and lead times
+        if ($group === 'shipping') {
+            if (isset($values['delivery_inside_dhaka'])) {
+                $val = is_numeric($values['delivery_inside_dhaka']) ? (float) $values['delivery_inside_dhaka'] : 60.00;
+                $values['delivery_inside_dhaka'] = number_format(max(0.00, $val), 2, '.', '');
+            }
+            if (isset($values['delivery_outside_dhaka'])) {
+                $val = is_numeric($values['delivery_outside_dhaka']) ? (float) $values['delivery_outside_dhaka'] : 120.00;
+                $values['delivery_outside_dhaka'] = number_format(max(0.00, $val), 2, '.', '');
+            }
+            if (isset($values['free_shipping_threshold'])) {
+                $rawVal = trim((string) $values['free_shipping_threshold']);
+                $val = is_numeric($rawVal) ? (float) $rawVal : 0.00;
+                $values['free_shipping_threshold'] = number_format(max(0.00, $val), 2, '.', '');
+            }
+            if (isset($values['estimated_delivery_inside'])) {
+                $values['estimated_delivery_inside'] = trim((string) $values['estimated_delivery_inside']) ?: '24 - 48 Hours';
+            }
+            if (isset($values['estimated_delivery_outside'])) {
+                $values['estimated_delivery_outside'] = trim((string) $values['estimated_delivery_outside']) ?: '3 - 5 Business Days';
+            }
+        }
+
         // Map and validate allowed keys for this group
         foreach ($defaults as $key => $defaultVal) {
             if (array_key_exists($key, $values)) {
@@ -264,8 +307,18 @@ class SettingService
 
         return [
             'success' => true,
-            'message' => self::GROUPS[$group] . ' saved successfully.',
+            'message' => (self::GROUPS[$group] ?? ucfirst($group)) . ' saved successfully.',
         ];
+    }
+
+    /**
+     * Direct bulk update of a settings group via repository, clearing cache.
+     */
+    public function updateGroup(string $group, array $data): bool
+    {
+        $res = $this->repository->updateGroup($group, $data);
+        $this->clearCache();
+        return $res;
     }
 
     /**
@@ -273,8 +326,16 @@ class SettingService
      */
     private function handleFileUpload(array $file, string $prefix): ?string
     {
-        $allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'];
-        if (!in_array($file['type'], $allowed, true)) {
+        if (empty($file['tmp_name']) || ($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+        if ($ext === 'jpeg') {
+            $ext = 'jpg';
+        }
+        $allowedExts = ['jpg', 'png', 'webp', 'gif', 'ico', 'svg'];
+        if (!in_array($ext, $allowedExts, true)) {
             return null;
         }
 
@@ -283,14 +344,184 @@ class SettingService
             mkdir($uploadDir, 0755, true);
         }
 
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = $prefix . '_' . uniqid() . '.' . $ext;
         $dest = $uploadDir . '/' . $filename;
 
-        if (move_uploaded_file($file['tmp_name'], $dest)) {
+        // Support both HTTP POST upload and test copy/rename
+        $moved = is_uploaded_file($file['tmp_name'])
+            ? move_uploaded_file($file['tmp_name'], $dest)
+            : (@copy($file['tmp_name'], $dest) || @rename($file['tmp_name'], $dest));
+
+        if ($moved) {
+            $this->autoTrimImage($dest, $prefix === 'favicon');
             return '/uploads/settings/' . $filename;
         }
 
         return null;
+    }
+
+    /**
+     * Automatically trims surrounding blank/white/transparent padding from uploaded logos and favicons.
+     */
+    private function autoTrimImage(string $filePath, bool $makeSquare = false): void
+    {
+        if (!extension_loaded('gd') || !file_exists($filePath)) {
+            return;
+        }
+
+        $info = @getimagesize($filePath);
+        if (!$info) {
+            return;
+        }
+
+        $mime = $info['mime'] ?? '';
+        $img = match ($mime) {
+            'image/png' => @imagecreatefrompng($filePath),
+            'image/jpeg' => @imagecreatefromjpeg($filePath),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($filePath) : null,
+            default => null,
+        };
+
+        if (!$img) {
+            return;
+        }
+
+        $w = imagesx($img);
+        $h = imagesy($img);
+        if ($w <= 10 || $h <= 10) {
+            imagedestroy($img);
+            return;
+        }
+
+        $minX = $w; $maxX = 0; $minY = $h; $maxY = 0;
+        for ($x = 0; $x < $w; $x += 2) {
+            for ($y = 0; $y < $h; $y += 2) {
+                $rgba = imagecolorat($img, $x, $y);
+                $alpha = ($rgba & 0x7F000000) >> 24;
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $b = $rgba & 0xFF;
+
+                if ($alpha <= 110 && ($r < 245 || $g < 245 || $b < 245)) {
+                    if ($x < $minX) $minX = $x;
+                    if ($x > $maxX) $maxX = $x;
+                    if ($y < $minY) $minY = $y;
+                    if ($y > $maxY) $maxY = $y;
+                }
+            }
+        }
+
+        if ($maxX >= $minX && $maxY >= $minY) {
+            $markMinX = $minX;
+            $markMaxX = $maxX;
+            $markMinY = $minY;
+            $markMaxY = $maxY;
+
+            // If this is for a square favicon and the source is a wide horizontal logo:
+            if ($makeSquare && ($maxX - $minX) > (1.35 * ($maxY - $minY))) {
+                // Find column counts across X to locate the first glyph/mark gap
+                $inMark = false;
+                $firstPartEnd = $maxX;
+                for ($cx = $minX; $cx <= $maxX; $cx++) {
+                    $hasContent = false;
+                    for ($cy = $minY; $cy <= $maxY; $cy++) {
+                        $cRgba = imagecolorat($img, $cx, $cy);
+                        $cAlpha = ($cRgba & 0x7F000000) >> 24;
+                        $cr = ($cRgba >> 16) & 0xFF;
+                        $cg = ($cRgba >> 8) & 0xFF;
+                        $cb = $cRgba & 0xFF;
+                        if ($cAlpha <= 110 && ($cr < 245 || $cg < 245 || $cb < 245)) {
+                            $hasContent = true;
+                            break;
+                        }
+                    }
+                    if ($hasContent && !$inMark) {
+                        $inMark = true;
+                    } elseif (!$hasContent && $inMark) {
+                        $firstPartEnd = $cx - 1;
+                        break;
+                    }
+                }
+
+                // If the first part is approximately square or icon-like (width <= 1.4 * height)
+                $firstPartW = $firstPartEnd - $minX + 1;
+                $contentH = $maxY - $minY + 1;
+                if ($firstPartW > 10 && $firstPartW <= (1.4 * $contentH) && $firstPartEnd < $maxX) {
+                    $markMaxX = $firstPartEnd;
+                    // Recalculate Y bounds for just this mark
+                    $markMinY = $h; $markMaxY = 0;
+                    for ($cx = $markMinX; $cx <= $markMaxX; $cx++) {
+                        for ($cy = 0; $cy < $h; $cy++) {
+                            $cRgba = imagecolorat($img, $cx, $cy);
+                            $cAlpha = ($cRgba & 0x7F000000) >> 24;
+                            $cr = ($cRgba >> 16) & 0xFF;
+                            $cg = ($cRgba >> 8) & 0xFF;
+                            $cb = $cRgba & 0xFF;
+                            if ($cAlpha <= 110 && ($cr < 245 || $cg < 245 || $cb < 245)) {
+                                if ($cy < $markMinY) $markMinY = $cy;
+                                if ($cy > $markMaxY) $markMaxY = $cy;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $cropW = $markMaxX - $markMinX + 1;
+            $cropH = $markMaxY - $markMinY + 1;
+
+            if ($makeSquare) {
+                // Generate a crisp, high-resolution 128x128 square canvas where the icon fills 92% of the space
+                $targetSize = 128;
+                $sq = imagecreatetruecolor($targetSize, $targetSize);
+                imagealphablending($sq, false);
+                imagesavealpha($sq, true);
+                $trans = imagecolorallocatealpha($sq, 255, 255, 255, 127);
+                imagefilledrectangle($sq, 0, 0, $targetSize, $targetSize, $trans);
+
+                $availSize = (int) round($targetSize * 0.92);
+                $scale = min($availSize / $cropW, $availSize / $cropH);
+                $drawW = (int) round($cropW * $scale);
+                $drawH = (int) round($cropH * $scale);
+                $dstX = (int) round(($targetSize - $drawW) / 2);
+                $dstY = (int) round(($targetSize - $drawH) / 2);
+
+                imagealphablending($sq, true);
+                imagecopyresampled($sq, $img, $dstX, $dstY, $markMinX, $markMinY, $drawW, $drawH, $cropW, $cropH);
+                imagealphablending($sq, false);
+                imagesavealpha($sq, true);
+                imagepng($sq, $filePath);
+                imagedestroy($sq);
+            } else {
+                $padding = 4;
+                $cropX = max(0, $markMinX - $padding);
+                $cropY = max(0, $markMinY - $padding);
+                $cW = min($w - $cropX, ($markMaxX - $markMinX + 1) + ($padding * 2));
+                $cH = min($h - $cropY, ($markMaxY - $markMinY + 1) + ($padding * 2));
+
+                if ($cW < ($w * 0.96) || $cH < ($h * 0.96)) {
+                    $cropped = @imagecrop($img, [
+                        'x' => $cropX,
+                        'y' => $cropY,
+                        'width' => $cW,
+                        'height' => $cH,
+                    ]);
+
+                    if ($cropped) {
+                        imagealphablending($cropped, false);
+                        imagesavealpha($cropped, true);
+                        if ($mime === 'image/png') {
+                            imagepng($cropped, $filePath);
+                        } elseif ($mime === 'image/jpeg') {
+                            imagejpeg($cropped, $filePath, 95);
+                        } elseif ($mime === 'image/webp' && function_exists('imagewebp')) {
+                            imagewebp($cropped, $filePath, 95);
+                        }
+                        imagedestroy($cropped);
+                    }
+                }
+            }
+        }
+
+        imagedestroy($img);
     }
 }

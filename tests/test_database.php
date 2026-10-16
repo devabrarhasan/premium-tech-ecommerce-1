@@ -65,7 +65,7 @@ try {
 try {
     $count = (int) \App\Core\Database::fetchColumn("SELECT COUNT(*) FROM `settings`");
     $storeName = \App\Core\Database::fetchColumn("SELECT `value` FROM `settings` WHERE `key` = 'store_name'");
-    if ($count >= 5 && $storeName === 'TechStore') {
+    if ($count >= 5 && in_array(strtolower((string) $storeName), ['ubuyee', 'techstore'], true)) {
         echo "[PASS] Test 3: Seeder verified ({$count} settings rows seeded, store_name='{$storeName}').\n";
     } else {
         $errors[] = "Test 3 Failed: Unexpected seeder count ({$count}) or store name ({$storeName}).";

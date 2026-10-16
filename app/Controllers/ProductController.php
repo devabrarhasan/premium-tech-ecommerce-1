@@ -247,6 +247,20 @@ class ProductController extends Controller
             'status' => 'pending',
         ]);
 
+        // Dispatch activity notification to Admin Notifications Center (Review tab)
+        try {
+            $notifRepo = new \App\Repositories\NotificationRepository();
+            $notifRepo->createNotification(
+                null,
+                'review',
+                'Review Pending',
+                "Review pending from {$customerName} for product '{$product->name}'.",
+                "/admin/reviews?status=pending"
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
         if ($request->isAjax()) {
             return $this->json([
                 'success' => true,

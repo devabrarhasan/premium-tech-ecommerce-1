@@ -60,7 +60,19 @@ class ReturnRequestRepository extends BaseRepository
     }
 
     /**
-     * Create a new return request.
+     * Get the latest return/refund appeal for an order.
+     */
+    public function getByOrderId(int $orderId): ?array
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("SELECT * FROM `return_requests` WHERE `order_id` = ? ORDER BY id DESC LIMIT 1");
+        $stmt->execute([$orderId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /**
+     * Create a new return request or refund appeal.
      */
     public function createReturnRequest(array $data): string
     {
@@ -68,8 +80,8 @@ class ReturnRequestRepository extends BaseRepository
         $returnNumber = 'RET-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
 
         $stmt = $db->prepare("INSERT INTO `return_requests` 
-            (`return_number`, `user_id`, `order_id`, `order_item_id`, `product_id`, `reason`, `quantity`, `description`, `image_url`, `status`, `refund_amount`)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'requested', ?)");
+            (`return_number`, `user_id`, `order_id`, `order_item_id`, `product_id`, `reason`, `quantity`, `description`, `image_url`, `status`, `refund_method`, `refund_account_details`, `refund_amount`, `created_at`, `updated_at`)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'requested', ?, ?, ?, NOW(), NOW())");
 
         $stmt->execute([
             $returnNumber,
@@ -79,12 +91,49 @@ class ReturnRequestRepository extends BaseRepository
             $data['product_id'] ?? null,
             $data['reason'] ?? 'other',
             $data['quantity'] ?? 1,
-            $data['description'],
+            $data['description'] ?? '',
             $data['image_url'] ?? null,
+            $data['refund_method'] ?? null,
+            $data['refund_account_details'] ?? null,
             $data['refund_amount'] ?? 0.00,
         ]);
 
         return $returnNumber;
+    }
+
+    /**
+     * Submit or update a customer refund appeal for a returned order.
+     */
+    public function submitRefundAppeal(array $data): string
+    {
+        $db = $this->getConnection();
+        $orderId = (int) $data['order_id'];
+        $existing = $this->getByOrderId($orderId);
+
+        if ($existing) {
+            $stmt = $db->prepare("
+                UPDATE `return_requests`
+                SET `refund_method` = :method,
+                    `refund_account_details` = :details,
+                    `reason` = :reason,
+                    `description` = :desc,
+                    `refund_amount` = :amount,
+                    `status` = 'requested',
+                    `updated_at` = NOW()
+                WHERE `id` = :id
+            ");
+            $stmt->execute([
+                'method' => $data['refund_method'] ?? 'bkash',
+                'details' => $data['refund_account_details'] ?? '',
+                'reason' => $data['reason'] ?? 'Customer refund appeal',
+                'desc' => $data['description'] ?? '',
+                'amount' => $data['refund_amount'] ?? 0.00,
+                'id' => (int) $existing['id'],
+            ]);
+            return (string) $existing['return_number'];
+        }
+
+        return $this->createReturnRequest($data);
     }
 
     /**

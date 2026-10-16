@@ -45,6 +45,13 @@ class WhatsAppService
      */
     public function getSetting(string $key, ?string $default = null): ?string
     {
+        if (function_exists('setting')) {
+            $val = setting($key, null);
+            if ($val !== null && $val !== '') {
+                return (string) $val;
+            }
+        }
+
         if (isset($this->settingsCache[$key])) {
             return $this->settingsCache[$key];
         }
@@ -63,6 +70,14 @@ class WhatsAppService
         }
 
         return $default;
+    }
+
+    /**
+     * Clear cached settings.
+     */
+    public function clearCache(): void
+    {
+        $this->settingsCache = [];
     }
 
     /**

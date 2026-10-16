@@ -63,8 +63,9 @@ use App\Core\Session;
             </div>
             <select name="status" id="coupon-status-select" class="filter-select" data-no-auto-submit="true">
                 <option value="">All Statuses</option>
-                <option value="active"   <?= ($filters['status'] ?? '') === 'active'   ? 'selected' : '' ?>>Active Only</option>
-                <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive Only</option>
+                <option value="active"   <?= ($filters['status'] ?? '') === 'active'   ? 'selected' : '' ?>>Active</option>
+                <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
+                <option value="expired"  <?= ($filters['status'] ?? '') === 'expired'  ? 'selected' : '' ?>>Expired</option>
             </select>
             <button type="submit" class="btn-apply">Apply</button>
             <?php $hasFilterActive = !empty($filters['search']) || !empty($filters['status']); ?>
@@ -178,13 +179,13 @@ use App\Core\Session;
 
                                 <!-- Status -->
                                 <td style="text-align: center;">
-                                    <?php if ($c['status'] === 'inactive'): ?>
-                                        <span class="status-pill pill-inactive">
-                                            <span class="status-dot"></span>Inactive
-                                        </span>
-                                    <?php elseif ($isExpired): ?>
+                                    <?php if ($isExpired): ?>
                                         <span class="status-pill pill-expired">
                                             <span class="status-dot"></span>Expired
+                                        </span>
+                                    <?php elseif ($c['status'] === 'inactive'): ?>
+                                        <span class="status-pill pill-inactive">
+                                            <span class="status-dot"></span>Inactive
                                         </span>
                                     <?php elseif ($isExhausted): ?>
                                         <span class="status-pill pill-exhausted">
@@ -206,12 +207,14 @@ use App\Core\Session;
                                     <div class="actions-group">
                                         <a href="<?= url('/admin/coupons/' . $c['id'] . '/edit') ?>" class="btn-edit" data-tooltip="Edit Coupon">Edit</a>
 
-                                        <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/toggle-status') ?>" style="display: inline;">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" class="btn-toggle" data-tooltip="<?= $c['status'] === 'active' ? 'Disable Coupon' : 'Enable Coupon' ?>">
-                                                <?= $c['status'] === 'active' ? 'Disable' : 'Enable' ?>
-                                            </button>
-                                        </form>
+                                        <?php if (!$isExpired): ?>
+                                            <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/toggle-status') ?>" style="display: inline;">
+                                                <?= csrf_field() ?>
+                                                <button type="submit" class="btn-toggle" data-tooltip="<?= $c['status'] === 'active' ? 'Disable Coupon' : 'Enable Coupon' ?>">
+                                                    <?= $c['status'] === 'active' ? 'Disable' : 'Enable' ?>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
 
                                         <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/delete') ?>" style="display: inline;"
                                               onsubmit="return confirm('Delete coupon <?= View::e($c['code']) ?>? This cannot be undone.');">

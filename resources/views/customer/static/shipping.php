@@ -6,7 +6,7 @@
  * @var array $breadcrumbs
  */
 use App\Core\View;
-$storeName = config('app.name', 'Nexora');
+$storeName = config('app.name', 'ubuyee');
 ?>
 
 <style>
@@ -76,6 +76,13 @@ $storeName = config('app.name', 'Nexora');
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 Delivery Zones &amp; Rates
             </h2>
+            <?php
+            $insideRate = (float) (function_exists('setting') ? setting('delivery_inside_dhaka', 60.00) : 60.00);
+            $outsideRate = (float) (function_exists('setting') ? setting('delivery_outside_dhaka', 120.00) : 120.00);
+            $freeThreshold = (float) (function_exists('setting') ? setting('free_shipping_threshold', 50000.00) : 50000.00);
+            $insideLeadTime = (string) (function_exists('setting') ? setting('estimated_delivery_inside', '24 - 48 Hours') : '24 - 48 Hours');
+            $outsideLeadTime = (string) (function_exists('setting') ? setting('estimated_delivery_outside', '3 - 5 Business Days') : '3 - 5 Business Days');
+            ?>
             <table class="zone-table">
                 <thead>
                     <tr>
@@ -87,44 +94,65 @@ $storeName = config('app.name', 'Nexora');
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong style="color: #FFF;">Dhaka City</strong></td>
-                        <td>Within Dhaka Metropolitan Area</td>
-                        <td>Same Day – Next Day</td>
-                        <td><span class="zone-badge badge-free">Free over ৳5,000</span> <span style="margin-left: 4px; font-size: 12px;">/ ৳80 below</span></td>
+                        <td><strong style="color: var(--text-primary, #FFF);">Dhaka Metropolitan</strong></td>
+                        <td>Within Dhaka City Corporation Area</td>
+                        <td><?= View::e($insideLeadTime) ?></td>
+                        <td>
+                            <?php if ($freeThreshold > 0): ?>
+                                <span class="zone-badge badge-free">Free over ৳<?= number_format($freeThreshold, 0) ?></span>
+                                <span style="margin-left: 4px; font-size: 12px;">/ ৳<?= number_format($insideRate, 0) ?> below</span>
+                            <?php else: ?>
+                                <span class="zone-badge badge-std">৳<?= number_format($insideRate, 0) ?> Flat</span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <tr>
-                        <td><strong style="color: #FFF;">Dhaka Division</strong></td>
-                        <td>Narayanganj, Gazipur, Manikganj, Munshiganj</td>
-                        <td>1–2 Business Days</td>
-                        <td><span class="zone-badge badge-std">৳120</span></td>
+                        <td><strong style="color: var(--text-primary, #FFF);">Dhaka Division (Suburbs)</strong></td>
+                        <td>Gazipur, Narayanganj, Manikganj, Munshiganj, Tangail, Narsingdi</td>
+                        <td><?= View::e($outsideLeadTime) ?></td>
+                        <td>
+                            <span class="zone-badge badge-std">৳<?= number_format($outsideRate, 0) ?></span>
+                            <?php if ($freeThreshold > 0): ?>
+                                <span class="zone-badge badge-free" style="margin-left: 4px;">Free over ৳<?= number_format($freeThreshold, 0) ?></span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <tr>
-                        <td><strong style="color: #FFF;">Chittagong</strong></td>
-                        <td>Chittagong City &amp; surrounding areas</td>
-                        <td>2–3 Business Days</td>
-                        <td><span class="zone-badge badge-std">৳150</span></td>
+                        <td><strong style="color: var(--text-primary, #FFF);">Chattogram Division</strong></td>
+                        <td>Chattogram Metro, Cox's Bazar, Cumilla, Feni, Brahmanbaria</td>
+                        <td><?= View::e($outsideLeadTime) ?></td>
+                        <td>
+                            <span class="zone-badge badge-std">৳<?= number_format($outsideRate, 0) ?></span>
+                            <?php if ($freeThreshold > 0): ?>
+                                <span class="zone-badge badge-free" style="margin-left: 4px;">Free over ৳<?= number_format($freeThreshold, 0) ?></span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <tr>
-                        <td><strong style="color: #FFF;">Sylhet</strong></td>
-                        <td>Sylhet City &amp; Division</td>
-                        <td>2–3 Business Days</td>
-                        <td><span class="zone-badge badge-std">৳150</span></td>
+                        <td><strong style="color: var(--text-primary, #FFF);">Sylhet Division</strong></td>
+                        <td>Sylhet City, Moulvibazar, Habiganj, Sunamganj</td>
+                        <td><?= View::e($outsideLeadTime) ?></td>
+                        <td>
+                            <span class="zone-badge badge-std">৳<?= number_format($outsideRate, 0) ?></span>
+                            <?php if ($freeThreshold > 0): ?>
+                                <span class="zone-badge badge-free" style="margin-left: 4px;">Free over ৳<?= number_format($freeThreshold, 0) ?></span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <tr>
-                        <td><strong style="color: #FFF;">Rest of Bangladesh</strong></td>
-                        <td>All other districts &amp; upazilas</td>
-                        <td>3–5 Business Days</td>
-                        <td><span class="zone-badge badge-std">৳180</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong style="color: #FFF;">Express (Dhaka)</strong></td>
-                        <td>Dhaka Metropolitan Area only</td>
-                        <td>4–6 Hours</td>
-                        <td><span class="zone-badge badge-express">৳200</span></td>
+                        <td><strong style="color: var(--text-primary, #FFF);">Nationwide (All 64 Districts)</strong></td>
+                        <td>Rajshahi, Khulna, Barishal, Rangpur, Mymensingh &amp; all other districts</td>
+                        <td><?= View::e($outsideLeadTime) ?></td>
+                        <td>
+                            <span class="zone-badge badge-std">৳<?= number_format($outsideRate, 0) ?></span>
+                            <?php if ($freeThreshold > 0): ?>
+                                <span class="zone-badge badge-free" style="margin-left: 4px;">Free over ৳<?= number_format($freeThreshold, 0) ?></span>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 </tbody>
             </table>
-            <p style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">* Delivery rates are reviewed periodically. Rates shown at checkout are final. Free shipping thresholds apply to a single order.</p>
+            <p style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">* Delivery rates and lead times are configured directly by store administrators. Rates shown at checkout are final. Free shipping threshold (৳<?= number_format($freeThreshold, 0) ?>) applies to total cart subtotal.</p>
         </div>
 
         <!-- How Delivery Works -->

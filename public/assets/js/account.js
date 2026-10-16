@@ -67,6 +67,7 @@
         open(id) {
             const modal = document.getElementById(id);
             if (!modal) return;
+            modal.style.display = 'flex';
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
 
@@ -90,6 +91,7 @@
         close(id) {
             const modal = document.getElementById(id);
             if (!modal) return;
+            modal.style.display = 'none';
             modal.classList.remove('active');
             document.body.style.overflow = '';
         }

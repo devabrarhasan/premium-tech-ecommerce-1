@@ -1,34 +1,53 @@
-<h1 style="font-size: 20px; font-weight: 700; color: #FFFFFF; margin: 0 0 16px 0;">
-    Welcome to <?= htmlspecialchars($storeName ?? 'Nexora') ?>, <?= htmlspecialchars($name ?? 'Valued Customer') ?>!
-</h1>
-
-<p style="margin: 0 0 16px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    Your customer account has been created successfully. You now have privileged access to curated computing workstations, esports peripherals, and studio acoustic monitoring hardware.
-</p>
-
-<div class="info-box">
-    <div style="font-weight: 600; color: #38BDF8; font-size: 13px; margin-bottom: 8px;">
-        🌟 Exclusive Customer Advantages:
-    </div>
-    <ul style="margin: 0; padding-left: 20px; color: #94A3B8; font-size: 13px; line-height: 1.6;">
-        <li>100% genuine products backed by official manufacturer warranty.</li>
-        <li>Rapid same-day dispatch and delivery across Dhaka metropolitan area.</li>
-        <li>Instant escrow-protected digital checkout via ZiniPay (bKash, Nagad, Cards).</li>
-        <li>30-day hardware replacement coverage on all flagship devices.</li>
-    </ul>
+<div style="margin-bottom: 20px;">
+    <span style="background: #FDF2F8; color: #DB2777; border: 1px solid #FCE7F3; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+        ✨ Official Member Welcome
+    </span>
 </div>
 
-<p style="margin: 0 0 24px 0; color: #CBD5E1; font-size: 14px;">
-    Get started by configuring your workstation or browsing our newly seeded flagship inventory.
+<h1 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 12px 0; letter-spacing: -0.02em;">
+    Welcome to <?= htmlspecialchars($storeName ?? 'ubuyee') ?>, <?= htmlspecialchars($name ?? 'Valued Customer') ?>!
+</h1>
+
+<p style="margin: 0 0 18px 0; color: #334155; font-size: 14px; line-height: 1.65;">
+    Your official customer account has been created successfully. You now have privileged access to authentic premium hardware, high-performance computing components, flagship acoustics, and esports grade peripherals.
 </p>
 
-<div style="text-align: center; margin: 28px 0;">
-    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/shop" class="btn-primary">
+<!-- Exclusive Member Advantages -->
+<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #DB2777; background: #F8FAFC; border: 1px solid #E2E8F0;">
+    <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 12px;">
+        🌟 Your Official Member Advantages:
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 13px; color: #475569; line-height: 1.7;">
+        <tr>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">🛡️</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">100% Authentic Hardware:</strong> Sourced directly from certified brand distributors with valid manufacturer warranty.</td>
+        </tr>
+        <tr>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">⚡</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Dhaka Direct Same-Day Dispatch:</strong> Express doorstep delivery across metropolitan zones with live courier GPS tracking.</td>
+        </tr>
+        <tr>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">🔒</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Escrow-Protected Checkout:</strong> Secure digital payments via ZiniPay (bKash, Nagad, Cards) and Cash on Delivery.</td>
+        </tr>
+        <tr>
+            <td style="vertical-align: top; width: 24px;">🔄</td>
+            <td><strong style="color: #0F172A;">30-Day Replacement Guarantee:</strong> Hassle-free replacement claim portal for all flagship devices.</td>
+        </tr>
+    </table>
+</div>
+
+<p style="margin: 0 0 24px 0; color: #475569; font-size: 13.5px; line-height: 1.6;">
+    Get started by setting up your delivery addresses, exploring newly arrived inventory, or configuring your custom setup.
+</p>
+
+<div style="text-align: center; margin: 30px 0 24px 0;">
+    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/shop" class="btn-primary" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); padding: 14px 34px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
         Explore Flagship Hardware &rarr;
     </a>
 </div>
 
-<p style="margin: 24px 0 0 0; font-size: 12px; color: #64748B;">
-    Need tailored hardware consultation? Reply directly to this email or contact our Dhaka engineering desk at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'support@techstore.com') ?>" style="color: #38BDF8;"><?= htmlspecialchars($supportEmail ?? 'support@techstore.com') ?></a>.
-</p>
+<div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
+    💬 <strong>Hardware Consultation:</strong> Need assistance picking the right components? Reply directly to this email or contact our Dhaka engineering concierge desk at 
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+</div>

@@ -30,6 +30,17 @@
     $payment = $order['payment'] ?? null;
     $stages = $timeline['stages'] ?? [];
     $isCancelled = $timeline['is_cancelled'] ?? false;
+    $isReturned = ($ordStatus === 'returned');
+    $isRefunded = ($ordStatus === 'refunded');
+    $isOnlinePaid = ($payMethod !== 'cod' && in_array($payStatus, ['completed', 'paid'], true));
+    $isCodPaid = ($payMethod === 'cod' && in_array($payStatus, ['completed', 'paid'], true));
+    $isEligibleForRefund = ($isReturned && ($isOnlinePaid || $isCodPaid));
+    $isCodUnpaidReturn = ($isReturned && $payMethod === 'cod' && !in_array($payStatus, ['completed', 'paid'], true));
+
+    $deliveredTime = !empty($order['delivered_at']) ? strtotime($order['delivered_at']) : strtotime($order['updated_at'] ?? 'now');
+    $daysSinceDelivery = (int) floor((time() - $deliveredTime) / 86400);
+    $returnDaysRemaining = max(0, 7 - $daysSinceDelivery);
+    $isWithinReturnWindow = ($daysSinceDelivery <= 7);
 ?>
 
 <div class="account-page-container">
@@ -66,8 +77,10 @@
                             <span class="order-status-pill status-<?= View::e($ordStatus) ?>">
                                 <?= ucfirst(View::e($ordStatus)) ?>
                             </span>
-                            <?php if ($payStatus === 'completed'): ?>
+                            <?php if ($payStatus === 'completed' || $payStatus === 'paid'): ?>
                                 <span class="status-badge badge-success">Paid</span>
+                            <?php elseif ($payStatus === 'refunded'): ?>
+                                <span class="status-badge" style="background: #e0e7ff; color: #4338ca;">Refunded</span>
                             <?php elseif ($payStatus === 'failed'): ?>
                                 <span class="status-badge badge-danger">Payment Failed</span>
                             <?php else: ?>
@@ -104,9 +117,11 @@
                             </button>
                         <?php elseif ($ordStatus === 'delivered'): ?>
                             <!-- Return & Review Actions for Delivered Products (Section 9) -->
-                            <a href="<?= url('/account/returns') ?>" class="btn btn-secondary btn-sm">
-                                <span>Request Return</span>
-                            </a>
+                            <?php if ($isWithinReturnWindow): ?>
+                                <a href="<?= url('/account/returns') ?>" class="btn btn-secondary btn-sm" title="Return eligible within 7-day window">
+                                    <span>Request Return (<?= $returnDaysRemaining ?>d left)</span>
+                                </a>
+                            <?php endif; ?>
                             <a href="<?= url('/account/reviews') ?>" class="btn btn-secondary btn-sm">
                                 <span>Write Review</span>
                             </a>
@@ -153,7 +168,11 @@
                             <span>Shipment & Delivery Timeline</span>
                         </h2>
                         <?php if ($isCancelled): ?>
-                            <span class="timeline-status-badge badge-cancelled">Order <?= ucfirst(View::e($ordStatus)) ?></span>
+                            <span class="timeline-status-badge badge-cancelled">Order Cancelled</span>
+                        <?php elseif ($isReturned): ?>
+                            <span class="timeline-status-badge" style="background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;">Order Returned</span>
+                        <?php elseif ($isRefunded): ?>
+                            <span class="timeline-status-badge badge-success">Order Refunded</span>
                         <?php else: ?>
                             <span class="timeline-status-badge badge-active">Current: <?= ucfirst(View::e($ordStatus)) ?></span>
                         <?php endif; ?>
@@ -167,8 +186,33 @@
                                 <line x1="9" y1="9" x2="15" y2="15"/>
                             </svg>
                             <div>
-                                <strong>This order is <?= ucfirst(View::e($ordStatus)) ?>.</strong>
+                                <strong>This order has been cancelled.</strong>
                                 <p>This order will no longer progress through shipping stages. If you require further assistance or a refund inquiry, please contact our support team.</p>
+                            </div>
+                        </div>
+                    <?php elseif ($isReturned): ?>
+                        <div style="background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 12px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px;">
+                            <div style="font-size: 20px;">📦</div>
+                            <div>
+                                <strong style="color: #9a3412; font-size: 14.5px;">Product Returned to Store</strong>
+                                <p style="margin: 3px 0 0; font-size: 13.5px; color: #7c2d12;">
+                                    This product has been returned to our warehouse and recorded as <strong>Returned</strong>.
+                                    <?php if ($isEligibleForRefund): ?>
+                                        You can appeal for a refund below using your payment account details.
+                                    <?php elseif ($isCodUnpaidReturn): ?>
+                                        As this was a Cash on Delivery order returned without collecting payment, no refund appeal is applicable.
+                                    <?php endif; ?>
+                                </p>
+                            </div>
+                        </div>
+                    <?php elseif ($isRefunded): ?>
+                        <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px;">
+                            <div style="font-size: 20px;">✅</div>
+                            <div>
+                                <strong style="color: #065f46; font-size: 14.5px;">Refund Completed</strong>
+                                <p style="margin: 3px 0 0; font-size: 13.5px; color: #047857;">
+                                    Payment refund of <strong>৳<?= number_format((float)($order['total_amount'] ?? 0), 2) ?></strong> has been successfully processed and disbursed.
+                                </p>
                             </div>
                         </div>
                     <?php endif; ?>

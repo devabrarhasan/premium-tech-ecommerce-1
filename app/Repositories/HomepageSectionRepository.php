@@ -214,10 +214,10 @@ class HomepageSectionRepository extends BaseRepository
             ],
             [
                 'section_key' => 'categories',
-                'title' => 'Engineered Across Every Workflow',
-                'subtitle' => 'Explore purpose-built workstations, mobile flagships, studio acoustics, and gaming peripherals.',
+                'title' => 'Find What You Need',
+                'subtitle' => 'Explore our wide range of tech products, from laptops to smartphones.',
                 'content' => json_encode([
-                    'badge_text' => 'Featured Categories',
+                    'badge_text' => 'SHOP BY CATEGORY',
                     'selected_category_ids' => [],
                     'max_display' => 12,
                 ]),

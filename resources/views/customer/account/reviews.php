@@ -1,13 +1,14 @@
 <?php
     /**
-     * Customer Reviews View (PRD Section 72 & Worklog Page 19)
-     * Sections:
-     * 1. Eligible Products Awaiting Review
-     * 2. Submitted Customer Reviews with Star Ratings & Moderation Status
+     * Customer Reviews View (User Panel)
+     * Exactly 2 System Tabs:
+     * 1. Pending Review (Awaiting admin approval)
+     * 2. Approved Review (Approved and live on store)
      * 
      * @var object|array $user
-     * @var array $submittedReviews
-     * @var array $pendingProducts
+     * @var array $allReviews
+     * @var array $pendingReviews
+     * @var array $approvedReviews
      * @var int $wishlistCount
      * @var int $unreadNotificationsCount
      * @var string $activeTab
@@ -17,8 +18,31 @@
     use App\Core\View;
     use App\Core\Session;
 
-    $reviewsCount = count($submittedReviews);
-    $pendingCount = count($pendingProducts);
+    $allReviews = $allReviews ?? $submittedReviews ?? [];
+    $pendingReviews = $pendingReviews ?? [];
+    $approvedReviews = $approvedReviews ?? [];
+
+    // Fallback if not partitioned by controller
+    if (empty($pendingReviews) && empty($approvedReviews) && !empty($allReviews)) {
+        foreach ($allReviews as $r) {
+            $st = strtolower(is_object($r) ? ($r->status ?? 'pending') : ($r['status'] ?? 'pending'));
+            if ($st === 'approved') {
+                $approvedReviews[] = $r;
+            } else {
+                $pendingReviews[] = $r;
+            }
+        }
+    }
+
+    $cPending = count($pendingReviews);
+    $cApproved = count($approvedReviews);
+    $totalSubmitted = count($allReviews);
+
+    // Initial Tab Selection: Query parameter or sensible default
+    $currentSubTab = $_GET['tab'] ?? 'pending';
+    if (!in_array($currentSubTab, ['pending', 'approved'], true)) {
+        $currentSubTab = ($cPending === 0 && $cApproved > 0) ? 'approved' : 'pending';
+    }
 ?>
 
 <div class="account-page-container">
@@ -41,23 +65,39 @@
 
         <div class="account-layout-grid">
 
-            <!-- Sidebar Partial (PRD Section 65) -->
+            <!-- Sidebar Partial -->
             <?php require __DIR__ . '/partials/sidebar.php'; ?>
 
-            <!-- Main Reviews Content (PRD Section 72) -->
+            <!-- Main Reviews Content -->
             <main class="account-main-content">
 
                 <!-- Section Header -->
-                <div class="account-section-header">
+                <div class="account-section-header reviews-header-flex">
                     <div class="section-title-wrap">
-                        <h1 class="page-main-heading">My Reviews & Ratings</h1>
-                        <p class="section-subtitle">Share your authentic experience on delivered tech gear and help the community make informed decisions.</p>
+                        <div class="reviews-title-row">
+                            <h1 class="page-main-heading">My Reviews & Ratings</h1>
+                            <span class="user-orders-total-badge" id="reviews-total-badge">
+                                <?= $totalSubmitted ?> <?= $totalSubmitted === 1 ? 'Review' : 'Reviews' ?>
+                            </span>
+                        </div>
+                        <p class="section-subtitle">
+                            View and manage all your submitted product reviews and ratings across your account.
+                        </p>
+                    </div>
+
+                    <div class="header-actions">
+                        <a href="<?= url('/shop') ?>" class="btn btn-secondary btn-sm browse-catalog-btn">
+                            <span>Browse Shop</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </a>
                     </div>
                 </div>
 
                 <!-- Flash Notifications -->
                 <?php if ($flashSuccess = Session::getFlash('success')): ?>
-                    <div class="alert-box alert-success" role="alert">
+                    <div class="account-alert alert-success" role="alert" style="margin-bottom: 20px;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                             <polyline points="22 4 12 14.01 9 11.01"/>
@@ -67,7 +107,7 @@
                 <?php endif; ?>
 
                 <?php if ($flashError = Session::getFlash('error')): ?>
-                    <div class="alert-box alert-danger" role="alert">
+                    <div class="account-alert alert-danger" role="alert" style="margin-bottom: 20px;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="12" y1="8" x2="12" y2="12"/>
@@ -78,7 +118,7 @@
                 <?php endif; ?>
 
                 <?php if ($flashInfo = Session::getFlash('info')): ?>
-                    <div class="alert-box alert-info" role="alert">
+                    <div class="account-alert alert-info" role="alert" style="margin-bottom: 20px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="12" y1="16" x2="12" y2="12"/>
@@ -88,212 +128,108 @@
                     </div>
                 <?php endif; ?>
 
-                <!-- Section 1: Eligible Products Awaiting Review (PRD Section 72) -->
-                <section class="awaiting-reviews-section">
-                    <div class="section-subheading-bar">
-                        <h2 class="subheading-title">
-                            Delivered Items Awaiting Review
-                            <span class="count-pill"><?= $pendingCount ?></span>
-                        </h2>
-                        <span class="subheading-desc">Only verified delivered purchases are eligible for product reviews.</span>
+                <!-- 2 Exactly Required Review Tabs -->
+                <div class="orders-filter-bar" style="margin-bottom: 24px;">
+                    <div class="order-filter-tabs">
+                        <button type="button" 
+                                class="order-filter-pill <?= $currentSubTab === 'pending' ? 'active' : '' ?>" 
+                                id="tab-btn-pending"
+                                onclick="switchReviewTab('pending', this)">
+                            <span class="tab-label-text">Pending Review</span>
+                            <span class="pill-count pill-amber" id="count-pending"><?= $cPending ?></span>
+                        </button>
+                        <button type="button" 
+                                class="order-filter-pill <?= $currentSubTab === 'approved' ? 'active' : '' ?>" 
+                                id="tab-btn-approved"
+                                onclick="switchReviewTab('approved', this)">
+                            <span class="tab-label-text">Approved Review</span>
+                            <span class="pill-count pill-green" id="count-approved"><?= $cApproved ?></span>
+                        </button>
                     </div>
-
-                    <?php if ($pendingCount > 0): ?>
-                        <div class="awaiting-products-grid">
-                            <?php foreach ($pendingProducts as $item): ?>
-                                <div class="awaiting-product-card" id="awaiting-product-<?= (int) $item['id'] ?>">
-                                    <div class="awaiting-prod-thumb">
-                                        <img src="<?= View::e($item['thumbnail'] ?: '/assets/images/placeholder-product.png') ?>" 
-                                             alt="<?= View::e($item['name']) ?>" 
-                                             loading="lazy" />
-                                    </div>
-                                    <div class="awaiting-prod-info">
-                                        <h3 class="awaiting-prod-title">
-                                            <a href="/product/<?= View::e($item['slug']) ?>"><?= View::e($item['name']) ?></a>
-                                        </h3>
-                                        <div class="awaiting-prod-meta">
-                                            <span class="order-ref-badge">Delivered with Order #<?= View::e($item['order_number']) ?></span>
-                                            <span class="price-tag">৳<?= number_format((float) $item['price'], 0) ?></span>
-                                        </div>
-                                    </div>
-                                    <div class="awaiting-prod-action">
-                                        <button type="button" 
-                                                class="btn btn-primary btn-sm btn-open-review" 
-                                                data-product-id="<?= (int) $item['id'] ?>"
-                                                data-product-name="<?= View::e($item['name']) ?>"
-                                                onclick="selectReviewProduct(<?= (int) $item['id'] ?>, '<?= addslashes(View::e($item['name'])) ?>')">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                            </svg>
-                                            <span>Rate & Review</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php else: ?>
-                        <div class="account-empty-inline">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12 6 12 12 14 14"/>
-                            </svg>
-                            <span>No pending reviews. Items from completed and delivered orders will automatically appear here.</span>
-                        </div>
-                    <?php endif; ?>
-                </section>
-
-                <!-- Review Submission Modal / Card Form (PRD Section 72) -->
-                <div class="account-card review-composer-card" id="review-form-section" style="<?= $pendingCount > 0 ? '' : 'display: none;' ?>">
-                    <div class="card-header-clean">
-                        <div class="card-title-wrap">
-                            <h2 class="card-title-clean" id="composer-title">Write a Product Review</h2>
-                            <span class="card-desc-clean" id="composer-desc">Your rating will contribute to the verified buyer community score.</span>
-                        </div>
-                    </div>
-
-                    <form action="/account/reviews" method="POST" class="account-form" id="review-submission-form">
-                        <?= csrf_field() ?>
-
-                        <!-- Product Selection -->
-                        <div class="form-group-custom">
-                            <label for="review_product_id" class="form-label-custom">
-                                Selected Product <span class="required-mark">*</span>
-                            </label>
-                            <select id="review_product_id" name="product_id" class="input-custom select-custom" required>
-                                <?php if ($pendingCount === 0): ?>
-                                    <option value="">No eligible delivered products awaiting review</option>
-                                <?php else: ?>
-                                    <?php foreach ($pendingProducts as $i => $item): ?>
-                                        <option value="<?= (int) $item['id'] ?>" <?= $i === 0 ? 'selected' : '' ?>>
-                                            <?= View::e($item['name']) ?> (Order #<?= View::e($item['order_number']) ?>)
-                                        </option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </div>
-
-                        <!-- 5-Star Rating Selector -->
-                        <div class="form-group-custom">
-                            <label class="form-label-custom">
-                                Your Overall Rating <span class="required-mark">*</span>
-                            </label>
-                            <div class="star-rating-selector" role="radiogroup" aria-label="Rating Stars">
-                                <?php for ($s = 5; $s >= 1; $s--): ?>
-                                    <input type="radio" id="star-<?= $s ?>" name="rating" value="<?= $s ?>" <?= $s === 5 ? 'checked' : '' ?> />
-                                    <label for="star-<?= $s ?>" title="<?= $s ?> out of 5 stars">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                        </svg>
-                                    </label>
-                                <?php endfor; ?>
-                            </div>
-                        </div>
-
-                        <!-- Review Headline / Title -->
-                        <div class="form-group-custom">
-                            <label for="review_title" class="form-label-custom">
-                                Review Headline <span class="helper-text">(e.g. Exceptional sound and battery life)</span>
-                            </label>
-                            <input type="text" 
-                                   id="review_title" 
-                                   name="title" 
-                                   class="input-custom" 
-                                   placeholder="Summarize your experience in one sentence" />
-                        </div>
-
-                        <!-- Detailed Review Comments -->
-                        <div class="form-group-custom">
-                            <label for="review_comment" class="form-label-custom">
-                                Detailed Review Comments <span class="required-mark">*</span>
-                            </label>
-                            <textarea id="review_comment" 
-                                      name="comment" 
-                                      rows="4" 
-                                      class="input-custom textarea-custom" 
-                                      required 
-                                      placeholder="What did you like or dislike? How does it perform in daily tech workflows?"></textarea>
-                            <span class="input-hint">Focus on product build, features, and actual usage experience.</span>
-                        </div>
-
-                        <div class="form-actions-bar">
-                            <button type="submit" class="btn btn-primary" <?= $pendingCount === 0 ? 'disabled' : '' ?>>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
-                                <span>Publish Verified Review</span>
-                            </button>
-                        </div>
-                    </form>
                 </div>
 
-                <!-- Section 2: Submitted Customer Reviews (PRD Section 72) -->
-                <section class="submitted-reviews-section" style="margin-top: 36px;">
-                    <div class="section-subheading-bar">
-                        <h2 class="subheading-title">
-                            My Submitted Reviews
-                            <span class="count-pill"><?= $reviewsCount ?></span>
-                        </h2>
-                        <span class="subheading-desc">Track review moderation status and community visibility.</span>
-                    </div>
-
-                    <?php if ($reviewsCount === 0): ?>
-                        <div class="account-empty-state">
-                            <div class="empty-icon-wrap">
-                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                <!-- ======================================================== -->
+                <!-- TAB 1: PENDING REVIEW                                    -->
+                <!-- ======================================================== -->
+                <div class="tab-content-panel" id="panel-pending" style="<?= $currentSubTab === 'pending' ? 'display: block;' : 'display: none;' ?>">
+                    <?php if ($cPending === 0): ?>
+                        <div class="account-empty-card account-empty-state">
+                            <div class="empty-state-icon review-empty-icon amber-light">
+                                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
                                 </svg>
                             </div>
-                            <h3>No Reviews Submitted Yet</h3>
-                            <p>You haven't written any product reviews. When your tech purchases arrive, share your thoughts here!</p>
+                            <h2 class="empty-state-title">No Pending Reviews</h2>
+                            <p class="empty-state-desc">
+                                You do not have any reviews awaiting moderation. All your submitted reviews have either been approved or you haven't written any new ones yet.
+                            </p>
+                            <a href="<?= url('/shop') ?>" class="btn btn-secondary">
+                                <span>Explore Tech Products</span>
+                            </a>
                         </div>
                     <?php else: ?>
                         <div class="customer-reviews-list">
-                            <?php foreach ($submittedReviews as $rev): ?>
+                            <?php foreach ($pendingReviews as $rev): ?>
                                 <?php 
-                                    $revStatus = strtolower($rev->status ?? 'pending');
-                                    $ratingVal = (int) ($rev->rating ?? 5);
-                                    $createdDate = date('M d, Y', strtotime($rev->created_at ?? 'now'));
-                                    $prodName = $rev->product_name ?? 'Tech Product';
-                                    $prodSlug = $rev->product_slug ?? '';
-                                    $prodThumb = $rev->product_thumbnail ?? '/assets/images/placeholder-product.png';
+                                    $revId = is_object($rev) ? (int) $rev->id : (int) ($rev['id'] ?? 0);
+                                    $ratingVal = is_object($rev) ? (int) ($rev->rating ?? 5) : (int) ($rev['rating'] ?? 5);
+                                    $createdAt = is_object($rev) ? ($rev->created_at ?? '') : ($rev['created_at'] ?? '');
+                                    $createdDate = !empty($createdAt) ? date('M d, Y', strtotime($createdAt)) : 'Recent';
+                                    $prodName = is_object($rev) ? ($rev->product_name ?? 'Tech Product') : ($rev['product_name'] ?? 'Tech Product');
+                                    $prodSlug = is_object($rev) ? ($rev->product_slug ?? '') : ($rev['product_slug'] ?? '');
+                                    $prodThumb = is_object($rev) ? ($rev->product_thumbnail ?? '') : ($rev['product_thumbnail'] ?? '');
+                                    $revTitle = is_object($rev) ? ($rev->title ?? '') : ($rev['title'] ?? '');
+                                    $revComment = is_object($rev) ? ($rev->comment ?? '') : ($rev['comment'] ?? '');
+                                    $revStatus = is_object($rev) ? ($rev->status ?? 'pending') : ($rev['status'] ?? 'pending');
                                 ?>
-                                <div class="review-display-card" id="review-card-<?= (int) $rev->id ?>">
+                                <div class="review-display-card review-card-pending" id="review-pending-<?= $revId ?>">
+                                    
                                     <div class="review-card-product-header">
                                         <div class="review-product-item">
-                                            <img src="<?= View::e($prodThumb) ?>" alt="<?= View::e($prodName) ?>" class="review-thumb-mini" />
+                                            <?php if (!empty($prodThumb)): ?>
+                                                <img src="<?= View::e($prodThumb) ?>" alt="<?= View::e($prodName) ?>" class="review-thumb-mini" loading="lazy" />
+                                            <?php else: ?>
+                                                <div class="review-thumb-fallback">
+                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                        <rect width="20" height="14" x="2" y="3" rx="2"/>
+                                                        <line x1="8" x2="16" y1="21" y2="21"/>
+                                                        <line x1="12" x2="12" y1="17" y2="21"/>
+                                                    </svg>
+                                                </div>
+                                            <?php endif; ?>
+
                                             <div class="review-prod-details">
                                                 <h3 class="review-prod-title">
                                                     <?php if (!empty($prodSlug)): ?>
-                                                        <a href="/product/<?= View::e($prodSlug) ?>"><?= View::e($prodName) ?></a>
+                                                        <a href="<?= url('/products/' . $prodSlug) ?>"><?= View::e($prodName) ?></a>
                                                     <?php else: ?>
                                                         <?= View::e($prodName) ?>
                                                     <?php endif; ?>
                                                 </h3>
                                                 <div class="review-date-meta">
-                                                    <span>Reviewed on <?= View::e($createdDate) ?></span>
-                                                    <?php if ($rev->isVerified()): ?>
-                                                        <span class="badge-verified-purchase">
-                                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
-                                                            Verified Buyer
-                                                        </span>
-                                                    <?php endif; ?>
+                                                    <span>Submitted on <?= View::e($createdDate) ?></span>
+                                                    <span class="badge-verified-purchase">
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                            <polyline points="20 6 9 17 4 12"/>
+                                                        </svg>
+                                                        <span>Verified Buyer</span>
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- Moderation Status Badge (PRD Section 72) -->
+                                        <!-- Pending Moderation Badge -->
                                         <div class="review-status-wrap">
-                                            <?php if ($revStatus === 'approved'): ?>
-                                                <span class="badge-moderation badge-approved" title="Live on product page">
-                                                    <span class="dot-green"></span> Approved & Published
-                                                </span>
-                                            <?php elseif ($revStatus === 'rejected'): ?>
-                                                <span class="badge-moderation badge-rejected" title="Not published">
-                                                    <span class="dot-red"></span> Rejected
+                                            <?php if ($revStatus === 'rejected'): ?>
+                                                <span class="badge-moderation badge-rejected" title="Review was rejected by administrator">
+                                                    <span class="dot-status dot-red"></span>
+                                                    <span>Needs Revision</span>
                                                 </span>
                                             <?php else: ?>
-                                                <span class="badge-moderation badge-pending" title="Awaiting moderation">
-                                                    <span class="dot-amber"></span> Pending Moderation
+                                                <span class="badge-moderation badge-pending" title="Awaiting administrator moderation and publication">
+                                                    <span class="dot-status dot-amber dot-pulse"></span>
+                                                    <span>Pending Moderation</span>
                                                 </span>
                                             <?php endif; ?>
                                         </div>
@@ -301,67 +237,580 @@
 
                                     <!-- Review Content Body -->
                                     <div class="review-card-body">
-                                        <!-- Stars Display -->
                                         <div class="review-stars-row">
                                             <div class="stars-gold" aria-label="<?= $ratingVal ?> out of 5 stars">
                                                 <?php for ($i = 1; $i <= 5; $i++): ?>
                                                     <span class="star-icon <?= $i <= $ratingVal ? 'filled' : 'empty' ?>">&#9733;</span>
                                                 <?php endfor; ?>
                                             </div>
-                                            <span class="rating-number"><?= $ratingVal ?>.0</span>
+                                            <span class="rating-number font-mono font-bold"><?= number_format($ratingVal, 1) ?></span>
                                         </div>
 
-                                        <?php if (!empty($rev->title)): ?>
-                                            <h4 class="review-headline"><?= View::e($rev->title) ?></h4>
+                                        <?php if (!empty($revTitle)): ?>
+                                            <h4 class="review-headline"><?= View::e($revTitle) ?></h4>
                                         <?php endif; ?>
 
-                                        <p class="review-comment-text"><?= nl2br(View::e($rev->comment)) ?></p>
+                                        <p class="review-comment-text"><?= nl2br(View::e($revComment)) ?></p>
                                     </div>
 
-                                    <!-- Review Footer Actions -->
+                                    <!-- Footer Actions -->
                                     <div class="review-card-footer">
-                                        <form action="/account/reviews/<?= (int) $rev->id ?>/delete" method="POST" class="inline-action-form" onsubmit="return confirm('Are you sure you want to delete your review?');">
+                                        <div class="footer-hint-note">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                            </svg>
+                                            <span>Under review by store moderators. Will appear live upon approval.</span>
+                                        </div>
+
+                                        <form action="<?= url('/account/reviews/' . $revId . '/delete') ?>" method="POST" class="inline-action-form" onsubmit="return confirm('Are you sure you want to cancel and remove this pending review?');" style="margin: 0;">
                                             <?= csrf_field() ?>
-                                            <button type="submit" class="btn-card-action btn-delete-review" title="Remove this review">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <button type="submit" class="btn-delete-review" title="Remove this pending review">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <polyline points="3 6 5 6 21 6"/>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                                 </svg>
-                                                Delete Review
+                                                <span>Delete</span>
                                             </button>
                                         </form>
                                     </div>
+
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
-                </section>
+                </div>
+
+                <!-- ======================================================== -->
+                <!-- TAB 2: APPROVED REVIEW                                   -->
+                <!-- ======================================================== -->
+                <div class="tab-content-panel" id="panel-approved" style="<?= $currentSubTab === 'approved' ? 'display: block;' : 'display: none;' ?>">
+                    <?php if ($cApproved === 0): ?>
+                        <div class="account-empty-card account-empty-state">
+                            <div class="empty-state-icon review-empty-icon green-light">
+                                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <h2 class="empty-state-title">No Approved Reviews Yet</h2>
+                            <p class="empty-state-desc">
+                                Once your submitted reviews are verified and approved by the store team, they will be published live on product pages and listed here.
+                            </p>
+                            <a href="<?= url('/shop') ?>" class="btn btn-secondary">
+                                <span>Browse Catalog</span>
+                            </a>
+                        </div>
+                    <?php else: ?>
+                        <div class="customer-reviews-list">
+                            <?php foreach ($approvedReviews as $rev): ?>
+                                <?php 
+                                    $revId = is_object($rev) ? (int) $rev->id : (int) ($rev['id'] ?? 0);
+                                    $ratingVal = is_object($rev) ? (int) ($rev->rating ?? 5) : (int) ($rev['rating'] ?? 5);
+                                    $createdAt = is_object($rev) ? ($rev->created_at ?? '') : ($rev['created_at'] ?? '');
+                                    $createdDate = !empty($createdAt) ? date('M d, Y', strtotime($createdAt)) : 'Recent';
+                                    $prodName = is_object($rev) ? ($rev->product_name ?? 'Tech Product') : ($rev['product_name'] ?? 'Tech Product');
+                                    $prodSlug = is_object($rev) ? ($rev->product_slug ?? '') : ($rev['product_slug'] ?? '');
+                                    $prodThumb = is_object($rev) ? ($rev->product_thumbnail ?? '') : ($rev['product_thumbnail'] ?? '');
+                                    $revTitle = is_object($rev) ? ($rev->title ?? '') : ($rev['title'] ?? '');
+                                    $revComment = is_object($rev) ? ($rev->comment ?? '') : ($rev['comment'] ?? '');
+                                ?>
+                                <div class="review-display-card review-card-approved" id="review-approved-<?= $revId ?>">
+                                    
+                                    <div class="review-card-product-header">
+                                        <div class="review-product-item">
+                                            <?php if (!empty($prodThumb)): ?>
+                                                <img src="<?= View::e($prodThumb) ?>" alt="<?= View::e($prodName) ?>" class="review-thumb-mini" loading="lazy" />
+                                            <?php else: ?>
+                                                <div class="review-thumb-fallback">
+                                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                        <rect width="20" height="14" x="2" y="3" rx="2"/>
+                                                        <line x1="8" x2="16" y1="21" y2="21"/>
+                                                        <line x1="12" x2="12" y1="17" y2="21"/>
+                                                    </svg>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <div class="review-prod-details">
+                                                <h3 class="review-prod-title">
+                                                    <?php if (!empty($prodSlug)): ?>
+                                                        <a href="<?= url('/products/' . $prodSlug) ?>"><?= View::e($prodName) ?></a>
+                                                    <?php else: ?>
+                                                        <?= View::e($prodName) ?>
+                                                    <?php endif; ?>
+                                                </h3>
+                                                <div class="review-date-meta">
+                                                    <span>Published on <?= View::e($createdDate) ?></span>
+                                                    <span class="badge-verified-purchase">
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                            <polyline points="20 6 9 17 4 12"/>
+                                                        </svg>
+                                                        <span>Verified Buyer</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Approved Status Badge -->
+                                        <div class="review-status-wrap">
+                                            <span class="badge-moderation badge-approved" title="Live and visible publicly on product page">
+                                                <span class="dot-status dot-green"></span>
+                                                <span>Approved &amp; Published</span>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Review Content Body -->
+                                    <div class="review-card-body">
+                                        <div class="review-stars-row">
+                                            <div class="stars-gold" aria-label="<?= $ratingVal ?> out of 5 stars">
+                                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                                    <span class="star-icon <?= $i <= $ratingVal ? 'filled' : 'empty' ?>">&#9733;</span>
+                                                <?php endfor; ?>
+                                            </div>
+                                            <span class="rating-number font-mono font-bold"><?= number_format($ratingVal, 1) ?></span>
+                                        </div>
+
+                                        <?php if (!empty($revTitle)): ?>
+                                            <h4 class="review-headline"><?= View::e($revTitle) ?></h4>
+                                        <?php endif; ?>
+
+                                        <p class="review-comment-text"><?= nl2br(View::e($revComment)) ?></p>
+                                    </div>
+
+                                    <!-- Footer Actions -->
+                                    <div class="review-card-footer">
+                                        <?php if (!empty($prodSlug)): ?>
+                                            <a href="<?= url('/products/' . $prodSlug) ?>#reviews" class="btn-view-live" target="_blank" rel="noopener">
+                                                <span>View on Product Page</span>
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                                    <polyline points="15 3 21 3 21 9"/>
+                                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                                </svg>
+                                            </a>
+                                        <?php endif; ?>
+
+                                        <form action="<?= url('/account/reviews/' . $revId . '/delete') ?>" method="POST" class="inline-action-form" onsubmit="return confirm('Are you sure you want to delete this approved review? This will recalculate the product rating.');" style="margin: 0;">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn-delete-review" title="Remove this review">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="3 6 5 6 21 6"/>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                </svg>
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
 
             </main>
 
         </div>
-
     </div>
 </div>
 
+<style>
+/* Total Badge & Header */
+.reviews-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.reviews-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.user-orders-total-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+}
+
+/* Tabs Bar */
+.orders-filter-bar {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.order-filter-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+}
+.order-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748B;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+.order-filter-pill:hover {
+    color: #0F172A;
+    background: #F8FAFC;
+}
+.order-filter-pill.active {
+    background: #0F172A;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+.pill-count {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    font-weight: 700;
+}
+.order-filter-pill .pill-amber {
+    background: #FEF3C7;
+    color: #B45309;
+}
+.order-filter-pill.active .pill-amber {
+    background: #D97706;
+    color: #FFFFFF;
+}
+.order-filter-pill .pill-green {
+    background: #DCFCE7;
+    color: #15803D;
+}
+.order-filter-pill.active .pill-green {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+/* Reviews List & Cards */
+.customer-reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.review-display-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
+}
+.review-display-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.review-card-pending {
+    border-left: 4px solid #F59E0B;
+}
+.review-card-approved {
+    border-left: 4px solid #10B981;
+}
+
+/* Card Header */
+.review-card-product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F1F5F9;
+    flex-wrap: wrap;
+}
+.review-product-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+.review-thumb-mini {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    object-fit: contain;
+    border: 1px solid #E2E8F0;
+    flex-shrink: 0;
+    padding: 2px;
+}
+.review-thumb-fallback {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94A3B8;
+    flex-shrink: 0;
+}
+.review-prod-details {
+    min-width: 0;
+}
+.review-prod-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+.review-prod-title a {
+    color: #0F172A;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.review-prod-title a:hover {
+    color: #2563EB;
+}
+.review-date-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #64748B;
+    flex-wrap: wrap;
+}
+
+/* Badges */
+.badge-verified-purchase {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #059669;
+    background: #ECFDF5;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    border: 1px solid #A7F3D0;
+}
+.badge-moderation {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 9999px;
+}
+.badge-moderation.badge-approved {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+.badge-moderation.badge-pending {
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+}
+.badge-moderation.badge-rejected {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+.dot-status {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dot-green { background: #10B981; }
+.dot-amber { background: #F59E0B; }
+.dot-red { background: #EF4444; }
+.dot-pulse {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+    animation: pulseAmber 1.8s infinite;
+}
+@keyframes pulseAmber {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+/* Card Body & Stars */
+.review-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.review-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.stars-gold {
+    display: inline-flex;
+    gap: 2px;
+    font-size: 18px;
+    line-height: 1;
+}
+.star-icon.filled {
+    color: #F59E0B;
+}
+.star-icon.empty {
+    color: #CBD5E1;
+}
+.rating-number {
+    font-size: 13.5px;
+    color: #334155;
+}
+.review-headline {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 4px 0 0;
+}
+.review-comment-text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0;
+}
+
+/* Footer Actions */
+.review-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #F8FAFC;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.footer-hint-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #94A3B8;
+}
+.btn-view-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563EB;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.btn-view-live:hover {
+    color: #1D4ED8;
+    text-decoration: underline;
+}
+.btn-delete-review {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid #F1F5F9;
+    color: #94A3B8;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-delete-review:hover {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #EF4444;
+}
+
+/* Empty State Card */
+.account-empty-card {
+    background: #FFFFFF;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 48px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.review-empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.review-empty-icon.amber-light {
+    background: #FEF3C7;
+    color: #D97706;
+}
+.review-empty-icon.green-light {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+.empty-state-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0 0 8px 0;
+}
+.empty-state-desc {
+    font-size: 13.5px;
+    color: #64748B;
+    max-width: 440px;
+    margin: 0 0 20px 0;
+    line-height: 1.5;
+}
+</style>
+
 <script>
-function selectReviewProduct(productId, productName) {
-    const formSection = document.getElementById('review-form-section');
-    if (formSection) {
-        formSection.style.display = 'block';
+/**
+ * Switch between the 2 system tabs: 'pending' and 'approved'
+ */
+function switchReviewTab(tabName, btnElement) {
+    const panelPending = document.getElementById('panel-pending');
+    const panelApproved = document.getElementById('panel-approved');
+    if (panelPending) panelPending.style.display = 'none';
+    if (panelApproved) panelApproved.style.display = 'none';
+
+    document.querySelectorAll('.order-filter-pill').forEach(btn => btn.classList.remove('active'));
+
+    if (tabName === 'pending') {
+        if (panelPending) panelPending.style.display = 'block';
+        if (btnElement) btnElement.classList.add('active');
+    } else {
+        if (panelApproved) panelApproved.style.display = 'block';
+        if (btnElement) btnElement.classList.add('active');
     }
-    const select = document.getElementById('review_product_id');
-    if (select) {
-        select.value = productId;
+
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', tabName);
+        window.history.replaceState({}, '', url.toString());
+    } catch (e) {
+        // Fallback
     }
-    const title = document.getElementById('composer-title');
-    if (title && productName) {
-        title.innerText = 'Reviewing: ' + productName;
-    }
-    const commentField = document.getElementById('review_comment');
-    if (commentField) {
-        commentField.focus();
-    }
-    formSection.scrollIntoView({ behavior: 'smooth' });
 }
 </script>

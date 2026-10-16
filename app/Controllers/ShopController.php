@@ -170,10 +170,10 @@ class ShopController extends Controller
         }
 
         $pageTitle = $currentCategory 
-            ? (!empty($currentCategory->meta_title) ? $currentCategory->meta_title : ($currentCategory->name . ' - ' . config('app.name', 'Nexora'))) 
-            : 'Shop All Flagship Tech - ' . config('app.name', 'Nexora');
+            ? (!empty($currentCategory->meta_title) ? $currentCategory->meta_title : ($currentCategory->name . ' - ' . config('app.name', 'ubuyee'))) 
+            : 'Shop All Flagship Tech - ' . config('app.name', 'ubuyee');
         $metaDescription = $currentCategory 
-            ? (!empty($currentCategory->meta_description) ? $currentCategory->meta_description : ($currentCategory->description ?? "Explore {$currentCategory->name} at Nexora.")) 
+            ? (!empty($currentCategory->meta_description) ? $currentCategory->meta_description : ($currentCategory->description ?? "Explore {$currentCategory->name} at ubuyee.")) 
             : 'Discover flagship laptops, smartphones, acoustics, and accessories with official warranty and rapid delivery.';
 
         // SEO canonical URL & Structured Data (Phase 13 — Step 41)
@@ -305,7 +305,7 @@ class ShopController extends Controller
     private function renderNotFound(string $message): Response
     {
         return $this->view('customer/errors/404', [
-            'pageTitle' => 'Page Not Found - ' . config('app.name', 'Nexora'),
+            'pageTitle' => 'Page Not Found - ' . config('app.name', 'ubuyee'),
             'message' => $message,
         ], 'layouts/main');
     }

@@ -189,7 +189,9 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
                 <thead>
                     <tr>
                         <th style="padding-left: 20px;">Customer</th>
-                        <th style="text-align: center;">Account Status</th>
+                        <th style="text-align: center;">Account</th>
+                        <th style="text-align: center;">VIP</th>
+                        <th style="text-align: center;">Status</th>
                         <th style="text-align: center;">Total Orders</th>
                         <th style="text-align: right;">Lifetime Spend</th>
                         <th>Joined Date</th>
@@ -199,7 +201,7 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
                 <tbody>
                     <?php if (empty($customers)): ?>
                         <tr>
-                            <td colspan="6" class="empty-state-cell">
+                            <td colspan="8" class="empty-state-cell">
                                 <div class="empty-box">
                                     <div class="empty-icon-wrap">
                                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -272,6 +274,43 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
                                             </div>
                                         </div>
                                     </div>
+                                </td>
+
+                                <!-- Account Verification Column -->
+                                <td style="text-align: center;">
+                                    <?php if (!empty($c['email_verified_at'])): ?>
+                                        <span class="pill-verified" title="Verified: <?= date('M j, Y', strtotime($c['email_verified_at'])) ?>">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"></polyline>
+                                            </svg>
+                                            <span>Verified</span>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="pill-unverified" title="Email pending verification">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                            </svg>
+                                            <span>Not Verified</span>
+                                        </span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <!-- VIP Subscriber Column -->
+                                <td style="text-align: center;">
+                                    <?php if (!empty($c['is_vip'])): ?>
+                                        <span class="pill-vip-yes" title="Subscribed to VIP Newsletter">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                            </svg>
+                                            <span>Yes</span>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="pill-vip-no" title="Not subscribed to VIP Newsletter">
+                                            <span>No</span>
+                                        </span>
+                                    <?php endif; ?>
                                 </td>
 
                                 <!-- Status Badge -->
@@ -752,6 +791,64 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     border: 1px solid #FECACA;
 }
 .pill-banned .status-dot { background: #DC2626; }
+
+/* Account Verification Pill */
+.pill-verified {
+    background: #ECFDF5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.pill-verified svg { color: #059669; }
+
+.pill-unverified {
+    background: #FFFBEB;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.pill-unverified svg { color: #D97706; }
+
+/* VIP Subscribers Pill */
+.pill-vip-yes {
+    background: linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 100%);
+    color: #7E22CE;
+    border: 1px solid #D8B4FE;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(126, 34, 206, 0.08);
+}
+.pill-vip-yes svg { color: #9333EA; }
+
+.pill-vip-no {
+    background: #F8FAFC;
+    color: #94A3B8;
+    border: 1px solid #E2E8F0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+}
 
 /* Orders Pill */
 .order-count-pill {

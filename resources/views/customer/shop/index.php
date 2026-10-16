@@ -76,7 +76,7 @@
             <div>
                 <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); color: var(--accent-primary); font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
                     <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary);"></span>
-                    Nexora Official Catalog
+                    ubuyee Official Catalog
                 </div>
                 <h1 style="font-size: 32px; font-weight: 900; color: var(--text-primary); margin: 0 0 8px 0; letter-spacing: -0.03em;">
                     <?php if ($search !== ''): ?>

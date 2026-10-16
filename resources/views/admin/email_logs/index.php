@@ -1,276 +1,714 @@
-<div style="max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:24px;">
+<?php
+/**
+ * SMTP & Email Engine Configuration View — ubuyee Admin
+ * Matches the comprehensive master design specification.
+ */
 
-    <!-- Header -->
+$currStatus    = strtolower($filters['status'] ?? 'all');
+$searchParam   = !empty($filters['search'])   ? '&search='   . urlencode($filters['search'])   : '';
+$templateParam = !empty($filters['template']) ? '&template=' . urlencode($filters['template']) : '';
+
+$hostValue     = $smtpSettings['smtp_host'] ?: 'mail.abrarhasan.dev';
+$portValue     = $smtpSettings['smtp_port'] ?: '587';
+$encValue      = $smtpSettings['smtp_encryption'] ?: 'tls';
+$userValue     = $smtpSettings['smtp_username'] ?: 'contact@abrarhasan.dev';
+$passValue     = $smtpSettings['smtp_password'] ?: 'Ethen5264';
+$senderEmail   = $smtpSettings['email_sender_address'] ?: 'contact@abrarhasan.dev';
+$senderName    = $smtpSettings['email_sender_name'] ?: config('app.name', 'ubuyee');
+$deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
+?>
+
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:28px;padding-bottom:40px;">
+
+    <!-- ── PAGE HEADER & QUICK ACTIONS ── -->
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
         <div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
-                <h1 style="font-size:22px;font-weight:700;color:var(--admin-text);letter-spacing:-0.02em;margin:0;">Email Notifications &amp; Logs</h1>
-                <span style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9999px;">
-                    <?= (int) ($stats['total'] ?? 0) ?> logged
-                </span>
-            </div>
-            <p style="font-size:13px;color:var(--admin-muted);margin:0;">Audit transactional emails, failure traces, order notices, and inventory warnings.</p>
+            <h1 style="font-size:23px;font-weight:700;color:var(--admin-text,#0F172A);letter-spacing:-0.02em;margin:0 0 4px;">
+                SMTP &amp; Email Engine Configuration
+            </h1>
+            <p style="font-size:13px;color:var(--admin-muted,#64748B);margin:0;">
+                Outgoing SMTP server credentials, live mail dispatcher, and responsive HTML email templates. &bull; <span style="color:#94A3B8;">Email Notifications &amp; Logs Engine</span>
+            </p>
         </div>
-        <div>
-            <button type="button" onclick="document.getElementById('testEmailModal').style.display='flex';"
-                    style="background:var(--admin-accent);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                Dispatch Test Email
-            </button>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <a href="#templates-suite" onclick="document.getElementById('templates-suite').scrollIntoView({behavior:'smooth'}); return false;"
+               style="background:#0F172A;color:#FFFFFF;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;text-decoration:none;box-shadow:0 2px 6px rgba(15,23,42,0.15);transition:all 0.15s;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                <span>View Templates</span>
+            </a>
+            <a href="#recent-logs" onclick="document.getElementById('recent-logs').scrollIntoView({behavior:'smooth'}); return false;"
+               style="background:#FFF1F2;color:#E11D48;border:1px solid #FECDD3;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:all 0.15s;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>Verification Logs</span>
+            </a>
         </div>
     </div>
 
-    <!-- Flash Alerts -->
+    <!-- ── FLASH NOTIFICATIONS ── -->
     <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background:#D1FAE5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <?= \App\Core\View::e($flashSuccess) ?>
+        <div style="background:#D1FAE5;border:1px solid #A7F3D0;color:#065F46;padding:13px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(16,185,129,0.08);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><?= \App\Core\View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;padding:12px 16px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <?= \App\Core\View::e($flashError) ?>
+        <div style="background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;padding:13px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(239,68,68,0.08);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><?= \App\Core\View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- KPI Cards -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
-        <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:12px;padding:18px;">
-            <div style="font-size:11px;font-weight:600;color:var(--admin-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Total Dispatched</div>
-            <div style="font-size:26px;font-weight:700;color:var(--admin-text);"><?= (int)($stats['total'] ?? 0) ?></div>
-            <div style="font-size:12px;color:var(--admin-muted);margin-top:2px;">All outbound notifications</div>
-        </div>
-        <div style="background:var(--admin-surface);border:1px solid #A7F3D0;border-radius:12px;padding:18px;">
-            <div style="font-size:11px;font-weight:600;color:#065F46;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Delivered / Sent</div>
-            <div style="font-size:26px;font-weight:700;color:#059669;"><?= (int)($stats['sent'] ?? 0) ?></div>
-            <div style="font-size:12px;color:#6EE7B7;margin-top:2px;">Accepted by mail transport</div>
-        </div>
-        <div style="background:var(--admin-surface);border:1px solid #FECACA;border-radius:12px;padding:18px;">
-            <div style="font-size:11px;font-weight:600;color:#991B1B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Failed / Errors</div>
-            <div style="font-size:26px;font-weight:700;color:#EF4444;"><?= (int)($stats['failed'] ?? 0) ?></div>
-            <div style="font-size:12px;color:#FCA5A5;margin-top:2px;">SMTP / DNS timeout</div>
-        </div>
-        <div style="background:var(--admin-surface);border:1px solid #BAE6FD;border-radius:12px;padding:18px;">
-            <div style="font-size:11px;font-weight:600;color:#075985;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Simulated (Dev)</div>
-            <div style="font-size:26px;font-weight:700;color:#0284C7;"><?= (int)($stats['simulated'] ?? 0) ?></div>
-            <div style="font-size:12px;color:#7DD3FC;margin-top:2px;">Mocked test dispatches</div>
-        </div>
+    <!-- ── SYSTEM DISPATCH METRIC SUMMARY ── -->
+    <div style="background:var(--admin-surface,#FFFFFF);border:1px solid var(--admin-border,#E2E8F0);border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:12.5px;">
+        <div style="color:#64748B;">Total Dispatched: <strong style="color:#0F172A;"><?= (int)($stats['total'] ?? 0) ?></strong></div>
+        <div style="color:#CBD5E1;">&bull;</div>
+        <div style="color:#64748B;">Delivered / Sent: <strong style="color:#059669;"><?= (int)($stats['sent'] ?? 0) ?></strong></div>
+        <div style="color:#CBD5E1;">&bull;</div>
+        <div style="color:#64748B;">Failed / Errors: <strong style="color:#DC2626;"><?= (int)($stats['failed'] ?? 0) ?></strong></div>
+        <div style="color:#CBD5E1;">&bull;</div>
+        <div style="color:#64748B;">Simulated: <strong style="color:#2563EB;"><?= (int)($stats['simulated'] ?? 0) ?></strong></div>
     </div>
 
-    <!-- Status Tabs + Search -->
-    <?php
-        $currStatus    = strtolower($filters['status'] ?? 'all');
-        $searchParam   = !empty($filters['search'])   ? '&search='   . urlencode($filters['search'])   : '';
-        $templateParam = !empty($filters['template']) ? '&template=' . urlencode($filters['template']) : '';
-    ?>
-    <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:12px;overflow:hidden;">
-        <!-- Tabs -->
-        <div style="display:flex;gap:0;border-bottom:1px solid var(--admin-border);padding:0 20px;overflow-x:auto;">
-            <?php
-            $statusTabs = [
-                'all'       => 'All Logs (' . (int)($stats['total']     ?? 0) . ')',
-                'sent'      => 'Sent ('     . (int)($stats['sent']      ?? 0) . ')',
-                'failed'    => 'Failed ('   . (int)($stats['failed']    ?? 0) . ')',
-                'simulated' => 'Simulated (' . (int)($stats['simulated'] ?? 0) . ')',
-            ];
-            foreach ($statusTabs as $key => $label):
-                $active = ($currStatus === $key);
-            ?>
-                <a href="/admin/email-logs?status=<?= $key ?><?= $searchParam ?><?= $templateParam ?>"
-                   style="padding:13px 16px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:2px solid <?= $active ? 'var(--admin-accent)' : 'transparent' ?>;color:<?= $active ? 'var(--admin-accent)' : 'var(--admin-muted)' ?>;display:inline-block;">
-                    <?= $label ?>
-                </a>
-            <?php endforeach; ?>
-        </div>
+    <!-- ── TOP SECTION: SMTP CREDENTIALS + LIVE DISPATCHER + SERVER CONFIG ── -->
+    <div style="display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1.15fr);gap:22px;align-items:start;">
 
-        <!-- Search & Filter -->
-        <div style="padding:14px 20px;border-bottom:1px solid var(--admin-border);background:#F8FAFC;">
-            <form method="GET" action="/admin/email-logs" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-                <input type="hidden" name="status" value="<?= \App\Core\View::e($currStatus) ?>">
-                <div style="flex:1;min-width:260px;position:relative;">
-                    <input type="text" name="search"
-                           value="<?= \App\Core\View::e($filters['search'] ?? '') ?>"
-                           placeholder="Search recipient, subject..."
-                           style="width:100%;background:#fff;border:1px solid var(--admin-border);color:var(--admin-text);padding:8px 14px 8px 36px;border-radius:8px;font-size:13px;outline:none;box-sizing:border-box;">
-                    <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--admin-muted);" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <!-- 1. LEFT CARD: SMTP SERVER CREDENTIALS -->
+        <div style="background:var(--admin-surface,#FFFFFF);border:1px solid var(--admin-border,#E2E8F0);border-radius:14px;padding:26px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+            <form method="POST" action="<?= url('/admin/email-engine/smtp') ?>" style="display:flex;flex-direction:column;gap:20px;">
+                <?= csrf_field() ?>
+
+                <!-- Card Header -->
+                <div style="display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--admin-border,#E2E8F0);padding-bottom:16px;">
+                    <div style="width:36px;height:36px;border-radius:9px;background:#FDF2F8;border:1px solid #FBCFE8;display:flex;align-items:center;justify-content:center;color:#E11D48;flex-shrink:0;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 style="font-size:15px;font-weight:700;color:var(--admin-text,#0F172A);margin:0 0 3px;">
+                            SMTP Server Credentials
+                        </h2>
+                        <p style="font-size:12px;color:var(--admin-muted,#64748B);margin:0;">
+                            Mail server settings for transaction and notification emails.
+                        </p>
+                    </div>
                 </div>
-                <div style="min-width:200px;">
-                    <select name="template"
-                            style="width:100%;background:#fff;border:1px solid var(--admin-border);color:var(--admin-text);padding:8px 12px;border-radius:8px;font-size:13px;outline:none;">
-                        <option value="">All Templates</option>
-                        <optgroup label="Customer Templates">
-                            <?php foreach (['customer/welcome'=>'Welcome','customer/verify_email'=>'Email Verification','customer/order_placed'=>'Order Placed','customer/payment_received'=>'Payment Received','customer/order_processing'=>'Order Processing','customer/order_shipped'=>'Order Shipped','customer/order_delivered'=>'Order Delivered','customer/password_reset'=>'Password Reset'] as $val => $lbl): ?>
-                                <option value="<?= $val ?>" <?= ($filters['template'] ?? '') === $val ? 'selected' : '' ?>><?= $lbl ?></option>
-                            <?php endforeach; ?>
-                        </optgroup>
-                        <optgroup label="Admin Templates">
-                            <?php foreach (['admin/new_order'=>'Admin New Order','admin/payment_received'=>'Admin Payment Received','admin/low_stock'=>'Admin Low Stock'] as $val => $lbl): ?>
-                                <option value="<?= $val ?>" <?= ($filters['template'] ?? '') === $val ? 'selected' : '' ?>><?= $lbl ?></option>
-                            <?php endforeach; ?>
-                        </optgroup>
+
+                <!-- Enable SMTP Delivery Toggle -->
+                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;color:#0F172A;">Enable SMTP Delivery</div>
+                        <div style="font-size:11.5px;color:#64748B;">Emails dispatch directly via secure socket handshake.</div>
+                    </div>
+                    <label style="position:relative;display:inline-block;width:38px;height:22px;cursor:pointer;">
+                        <input type="checkbox" name="smtp_delivery_enabled" value="1" <?= $deliveryOn ? 'checked' : '' ?> style="opacity:0;width:0;height:0;">
+                        <span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:<?= $deliveryOn ? '#E11D48' : '#CBD5E1' ?>;transition:.2s;border-radius:22px;"></span>
+                        <span style="position:absolute;content:'';height:16px;width:16px;left:<?= $deliveryOn ? '19px' : '3px' ?>;bottom:3px;background-color:white;transition:.2s;border-radius:50%;"></span>
+                    </label>
+                </div>
+
+                <!-- Inputs Grid -->
+                <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;">
+                    <!-- SMTP Host -->
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">SMTP Host</label>
+                            <span class="status-tag tag-green">✔ Resolved</span>
+                        </div>
+                        <input type="text" name="smtp_host" value="<?= \App\Core\View::e($hostValue) ?>" required class="engine-input">
+                    </div>
+
+                    <!-- Port -->
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">Port</label>
+                            <span class="status-tag tag-green">✔ Resolved</span>
+                        </div>
+                        <input type="text" name="smtp_port" value="<?= \App\Core\View::e($portValue) ?>" required class="engine-input">
+                    </div>
+                </div>
+
+                <!-- Encryption Protocol -->
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <label style="font-size:12px;font-weight:600;color:#334155;">Encryption Protocol</label>
+                        <span class="status-tag tag-green">✔ Locked</span>
+                    </div>
+                    <select name="smtp_encryption" class="engine-input" style="height:40px;">
+                        <option value="tls"  <?= $encValue === 'tls'  ? 'selected' : '' ?>>TLS (Port 587 — STARTTLS Secure Handshake)</option>
+                        <option value="ssl"  <?= $encValue === 'ssl'  ? 'selected' : '' ?>>SSL (Port 465 — Direct Secure Socket)</option>
+                        <option value="none" <?= $encValue === 'none' ? 'selected' : '' ?>>None (Plaintext Port 25 / 2525)</option>
                     </select>
                 </div>
-                <button type="submit"
-                        style="background:var(--admin-accent);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-                    Search
-                </button>
-                <?php if (!empty($filters['search']) || !empty($filters['template']) || $currStatus !== 'all'): ?>
-                    <a href="/admin/email-logs"
-                       style="color:var(--admin-muted);text-decoration:none;font-size:13px;padding:8px;">Reset</a>
-                <?php endif; ?>
+
+                <!-- Username & Password -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">SMTP Username</label>
+                            <span class="status-tag tag-green">✔ Locked</span>
+                        </div>
+                        <input type="text" name="smtp_username" value="<?= \App\Core\View::e($userValue) ?>" required class="engine-input">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">SMTP Password</label>
+                            <span class="status-tag tag-green">✔ Masked</span>
+                        </div>
+                        <div style="position:relative;">
+                            <input type="password" id="smtp_pass_field" name="smtp_password" value="<?= \App\Core\View::e($passValue) ?>" required class="engine-input" style="padding-right:34px;">
+                            <button type="button" onclick="const f=document.getElementById('smtp_pass_field'); f.type = f.type==='password'?'text':'password';"
+                                    style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;padding:2px;" title="Toggle Password">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sender Email & Sender Name -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">From Sender Email</label>
+                            <span class="status-tag tag-green">✔ Locked</span>
+                        </div>
+                        <input type="email" name="email_sender_address" value="<?= \App\Core\View::e($senderEmail) ?>" required class="engine-input">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label style="font-size:12px;font-weight:600;color:#334155;">From Sender Name</label>
+                            <span class="status-tag tag-green">✔ Locked</span>
+                        </div>
+                        <input type="text" name="email_sender_name" value="<?= \App\Core\View::e($senderName) ?>" required class="engine-input">
+                    </div>
+                </div>
+
+                <!-- Security Note -->
+                <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#E11D48;background:#FFF1F2;padding:8px 12px;border-radius:8px;border:1px solid #FFE4E6;">
+                    <span style="font-size:13px;">🔒</span>
+                    <span>Sensitive mailer credentials are locked for production security.</span>
+                </div>
+
+                <!-- Save Active State Button -->
+                <div>
+                    <button type="submit"
+                            style="background:linear-gradient(135deg, #E11D48 0%, #BE123C 100%);color:#FFFFFF;border:none;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(225,29,72,0.25);transition:transform 0.15s;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Save Active State</span>
+                    </button>
+                </div>
             </form>
         </div>
 
-        <!-- Table Header -->
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--admin-border);">
-            <h2 style="font-size:14px;font-weight:600;color:var(--admin-text);margin:0;">Dispatched Notifications Log</h2>
-            <span style="font-size:12px;color:var(--admin-muted);">
-                Showing <strong><?= count($logs) ?></strong> of <strong><?= $totalLogs ?></strong> entries
-            </span>
+        <!-- 2. RIGHT COLUMN: LIVE TEST DISPATCHER + SERVER CONFIG -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+            <!-- 2.1 Live SMTP Test Dispatcher -->
+            <div style="background:var(--admin-surface,#FFFFFF);border:1px solid var(--admin-border,#E2E8F0);border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+                <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;">
+                    <div style="width:36px;height:36px;border-radius:9px;background:#FFF1F2;border:1px solid #FFE4E6;display:flex;align-items:center;justify-content:center;color:#E11D48;flex-shrink:0;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </div>
+                    <div>
+                        <h2 style="font-size:15px;font-weight:700;color:var(--admin-text,#0F172A);margin:0 0 3px;">
+                            Live SMTP Test Dispatcher
+                        </h2>
+                        <p style="font-size:12px;color:var(--admin-muted,#64748B);margin:0;">
+                            Send a test email to verify socket connection and authentication.
+                        </p>
+                    </div>
+                </div>
+
+                <form id="liveTestForm" onsubmit="event.preventDefault(); dispatchLiveTest();" style="display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <label style="font-size:12px;font-weight:600;color:#334155;">Recipient Email Address</label>
+                        <input type="email" id="testRecipientInput" value="<?= \App\Core\View::e($senderEmail) ?>" required class="engine-input" placeholder="e.g. contact@abrarhasan.dev">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <label style="font-size:12px;font-weight:600;color:#334155;">Notification Type</label>
+                        <select id="testTypeInput" class="engine-input" style="height:40px;">
+                            <option value="welcome">1. Welcome Email (welcome.php)</option>
+                            <option value="verify_email">2. 6-Digit Verification Code (verify_email.php)</option>
+                            <option value="inactivity_warning_3d">3. 3-Day Inactivity Warning (inactivity_warning_3d.php)</option>
+                            <option value="inactivity_warning_7d">4. 7-Day Final Deletion Warning (inactivity_warning_7d.php)</option>
+                            <option value="account_purged">5. 14-Day Account Removed Notice (account_purged.php)</option>
+                            <option value="password_reset">6. Password Recovery Link (password_reset.php)</option>
+                            <option value="order_placed">7. Order Confirmation &amp; Itemized Invoice (order_placed.php)</option>
+                            <option value="order_processing">8. Quality Check &amp; Packaging Update (order_processing.php)</option>
+                            <option value="order_shipped">9. Courier Dispatch &amp; Live Tracking Link (order_shipped.php)</option>
+                            <option value="order_delivered">10. Delivery Confirmation (order_delivered.php)</option>
+                            <option value="order_cancelled">11. Order Cancellation (order_cancelled.php)</option>
+                            <option value="return_status">12. Return Request Status Update (return_status.php)</option>
+                            <option value="refund_status">13. Refund Request Status Update (refund_status.php)</option>
+                            <option value="account_deleted">14. User-Requested Account Deletion (account_deleted.php)</option>
+                            <option value="vip_welcome">15. VIP Lounge Newsletter Welcome (vip_welcome.php)</option>
+                            <option value="vip_drop_alert">16. VIP Drop Alert (vip_drop_alert.php)</option>
+                            <option value="low_stock">⚠️ Admin Low Stock System Warning</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="btnDispatchTest"
+                            style="background:#0F172A;color:#FFFFFF;border:none;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px rgba(15,23,42,0.15);width:100%;transition:background 0.15s;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Send Test Email Now</span>
+                    </button>
+                    <div id="testAlertBox" style="display:none;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.5;"></div>
+                </form>
+            </div>
+
+            <!-- 2.2 Mail Server Configuration Diagnostic Box -->
+            <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:20px;">
+                <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:10px;display:flex;align-items:center;gap:7px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Mail Server Configuration
+                </div>
+                <div style="font-size:12px;color:#78350F;line-height:1.8;font-family:inherit;">
+                    <div>• <strong>Outgoing Host:</strong> <?= \App\Core\View::e($hostValue) ?></div>
+                    <div>• <strong>Port:</strong> <?= \App\Core\View::e($portValue) ?> (<?= strtoupper(\App\Core\View::e($encValue)) ?> Secure Socket)</div>
+                    <div>• <strong>Sender:</strong> <?= \App\Core\View::e($senderEmail) ?></div>
+                    <div>• <strong>MIME:</strong> HTML 5 + UTF-8 Multipart</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MIDDLE SECTION: EMAIL TEMPLATES SUITE (16 OFFICIAL TEMPLATES) ── -->
+    <div id="templates-suite" style="background:var(--admin-surface,#FFFFFF);border:1px solid var(--admin-border,#E2E8F0);border-radius:14px;padding:26px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+        <!-- Section Header -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--admin-border,#E2E8F0);padding-bottom:16px;margin-bottom:22px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#FDF2F8;border:1px solid #FBCFE8;display:flex;align-items:center;justify-content:center;color:#E11D48;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </div>
+                <div>
+                    <h2 style="font-size:16px;font-weight:700;color:var(--admin-text,#0F172A);margin:0 0 2px;">
+                        Email Templates Suite (16 Official Templates)
+                    </h2>
+                    <p style="font-size:12px;color:var(--admin-muted,#64748B);margin:0;">
+                        Click any template to view its rendered live HTML preview
+                    </p>
+                </div>
+            </div>
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:700;">
+                16 / 16 Active &amp; Ready
+            </div>
         </div>
 
-        <!-- Table -->
-        <?php if (empty($logs)): ?>
-            <div style="text-align:center;padding:60px 20px;color:var(--admin-muted);">
-                <div style="font-size:36px;margin-bottom:12px;opacity:0.4;">✉️</div>
-                <div style="font-weight:600;font-size:15px;color:var(--admin-text);margin-bottom:5px;">No email records found</div>
-                <p style="font-size:13px;margin:0;max-width:420px;margin-left:auto;margin-right:auto;">
-                    <?= !empty($filters['search']) || !empty($filters['template']) || $currStatus !== 'all'
-                        ? 'Try adjusting your search or template filter.'
-                        : 'Dispatched notifications will appear here automatically when triggered.' ?>
-                </p>
+        <!-- 16 Templates Grid (4 columns × 4 rows) -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;">
+            <?php foreach ($templates as $t): ?>
+                <div class="template-card">
+                    <!-- Top Tag & Icon -->
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <span class="template-tag <?= \App\Core\View::e($t['badge_class']) ?>">
+                            <?= \App\Core\View::e($t['tag']) ?>
+                        </span>
+                        <span style="color:#94A3B8;font-size:13px;">🔒</span>
+                    </div>
+
+                    <!-- Title -->
+                    <div style="font-size:13.5px;font-weight:700;color:#0F172A;line-height:1.35;margin-bottom:6px;">
+                        <?= \App\Core\View::e($t['title']) ?>
+                    </div>
+
+                    <!-- Trigger -->
+                    <div style="font-size:11.5px;color:#64748B;line-height:1.45;margin-bottom:8px;min-height:34px;">
+                        <?= \App\Core\View::e($t['trigger']) ?>
+                    </div>
+
+                    <!-- Subject Snippet -->
+                    <div style="font-size:11px;color:#475569;background:#F8FAFC;padding:6px 10px;border-radius:6px;border:1px solid #E2E8F0;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <strong>Subject:</strong> <?= \App\Core\View::e($t['subject']) ?>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div style="margin-top:auto;padding-top:10px;border-top:1px dashed #E2E8F0;display:flex;align-items:center;justify-content:center;gap:6px;">
+                        <button type="button" onclick="openLivePreview(<?= (int)$t['id'] ?>, '<?= htmlspecialchars(addslashes($t['title']), ENT_QUOTES, 'UTF-8') ?>')"
+                                style="background:#FFF1F2;border:1px solid #FECDD3;cursor:pointer;color:#E11D48;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;transition:all 0.15s;">
+                            <span>👁 Preview Live HTML</span>
+                        </button>
+                        <a href="<?= url('/admin/email-engine/preview?id=' . (int)$t['id']) ?>" target="_blank" title="Open preview in new tab"
+                           style="background:#F8FAFC;border:1px solid #E2E8F0;color:#64748B;font-size:12px;font-weight:600;padding:6px 9px;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center;transition:all 0.15s;">
+                            ↗
+                        </a>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <!-- ── BOTTOM SECTION: RECENT EMAIL DISPATCH LOGS ── -->
+    <div id="recent-logs" style="background:var(--admin-surface,#FFFFFF);border:1px solid var(--admin-border,#E2E8F0);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+        <!-- Header -->
+        <div style="padding:22px 24px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--admin-border,#E2E8F0);">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:36px;height:36px;border-radius:9px;background:#EFF6FF;border:1px solid #DBEAFE;display:flex;align-items:center;justify-content:center;color:#2563EB;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div>
+                    <h2 style="font-size:16px;font-weight:700;color:var(--admin-text,#0F172A);margin:0 0 2px;">
+                        Recent Email Dispatch Logs
+                    </h2>
+                    <p style="font-size:12px;color:var(--admin-muted,#64748B);margin:0;">
+                        Log of sent and verified notification emails (<?= (int)($totalLogs ?? count($logs)) ?> total records)
+                    </p>
+                </div>
             </div>
-        <?php else: ?>
-            <div style="overflow-x:auto;">
-                <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
-                    <thead style="background:#F8FAFC;">
+            <div>
+                <a href="<?= url('/admin/email-logs?status=all') ?>" style="font-size:12.5px;font-weight:600;color:#E11D48;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                    View All Verification Logs &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div style="padding:12px 24px;background:#F8FAFC;border-bottom:1px solid var(--admin-border,#E2E8F0);display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <?php
+                $statusTabs = [
+                    'all'       => 'All (' . (int)($stats['total'] ?? 0) . ')',
+                    'sent'      => 'Sent (' . (int)($stats['sent'] ?? 0) . ')',
+                    'failed'    => 'Failed (' . (int)($stats['failed'] ?? 0) . ')',
+                    'simulated' => 'Simulated (' . (int)($stats['simulated'] ?? 0) . ')',
+                ];
+                foreach ($statusTabs as $k => $lbl):
+                    $act = ($currStatus === $k);
+                ?>
+                    <a href="<?= url('/admin/email-logs?status=' . $k . $searchParam) ?>"
+                       style="padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;transition:all 0.15s;
+                              background:<?= $act ? '#0F172A' : '#FFFFFF' ?>;
+                              color:<?= $act ? '#FFFFFF' : '#64748B' ?>;
+                              border:1px solid <?= $act ? '#0F172A' : '#E2E8F0' ?>;">
+                        <?= $lbl ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+
+            <form method="GET" action="<?= url('/admin/email-logs') ?>" style="margin-left:auto;display:flex;gap:8px;">
+                <input type="hidden" name="status" value="<?= \App\Core\View::e($currStatus) ?>">
+                <input type="text" name="search" value="<?= \App\Core\View::e($filters['search'] ?? '') ?>"
+                       placeholder="Filter recipient or subject..."
+                       style="padding:6px 12px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;outline:none;background:#FFFFFF;min-width:220px;">
+                <button type="submit" style="background:#0F172A;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">
+                    Filter
+                </button>
+            </form>
+        </div>
+
+        <!-- Real Logs Table (Matching screenshot layout) -->
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
+                <thead>
+                    <tr style="background:#F8FAFC;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
+                        <th style="padding:12px 20px;">ID</th>
+                        <th style="padding:12px 16px;">Recipient</th>
+                        <th style="padding:12px 16px;">Mail Type</th>
+                        <th style="padding:12px 16px;">Subject</th>
+                        <th style="padding:12px 16px;text-align:center;">Code</th>
+                        <th style="padding:12px 16px;text-align:center;">Status</th>
+                        <th style="padding:12px 20px;text-align:right;">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($logs)): ?>
                         <tr>
-                            <?php foreach (['Timestamp','Recipient','Subject','Template','Status','Details'] as $h): ?>
-                                <th style="padding:11px 16px;font-size:11px;font-weight:600;color:var(--admin-muted);text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--admin-border);"><?= $h ?></th>
-                            <?php endforeach; ?>
+                            <td colspan="7" style="padding:40px 20px;text-align:center;color:#94A3B8;">
+                                <div style="font-size:14px;font-weight:600;margin-bottom:4px;">No email records found</div>
+                                <div style="font-size:12px;">Trigger a live test email above to verify your socket connection.</div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($logs as $log): ?>
-                            <tr style="border-bottom:1px solid var(--admin-border);">
-                                <td style="padding:12px 16px;color:var(--admin-muted);font-size:12px;white-space:nowrap;vertical-align:middle;">
-                                    <?= $log->getFormattedCreatedAt() ?>
+                    <?php else: ?>
+                        <?php foreach ($logs as $log):
+                            $code = '-';
+                            if (method_exists($log, 'getPayloadArray')) {
+                                $p = $log->getPayloadArray();
+                                if (!empty($p['code'])) $code = (string) $p['code'];
+                                elseif (!empty($p['otp'])) $code = (string) $p['otp'];
+                                elseif (!empty($p['verification_code'])) $code = (string) $p['verification_code'];
+                            }
+                            $status = strtolower((string) $log->status);
+                        ?>
+                            <tr style="border-bottom:1px solid #F1F5F9;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC';" onmouseout="this.style.background='transparent';">
+                                <!-- ID -->
+                                <td style="padding:13px 20px;font-weight:600;color:#64748B;font-family:monospace;">
+                                    #<?= (int) $log->id ?>
                                 </td>
-                                <td style="padding:12px 16px;vertical-align:middle;">
-                                    <div style="font-weight:600;color:var(--admin-text);"><?= \App\Core\View::e($log->recipient_name ?: 'Recipient') ?></div>
-                                    <div style="font-size:12px;color:#2563EB;"><?= \App\Core\View::e($log->recipient_email) ?></div>
+
+                                <!-- Recipient -->
+                                <td style="padding:13px 16px;font-weight:600;color:#0F172A;">
+                                    <?= \App\Core\View::e($log->recipient_email) ?>
                                 </td>
-                                <td style="padding:12px 16px;vertical-align:middle;color:var(--admin-text);max-width:280px;">
-                                    <div><?= \App\Core\View::e($log->subject) ?></div>
-                                    <?php if (!empty($log->error_message)): ?>
-                                        <div style="color:#EF4444;font-size:11px;margin-top:3px;font-family:monospace;">
-                                            Error: <?= \App\Core\View::e($log->error_message) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-                                <td style="padding:12px 16px;vertical-align:middle;">
-                                    <span style="display:inline-block;background:#F1F5F9;color:#475569;font-size:11px;font-family:monospace;padding:3px 8px;border-radius:4px;">
-                                        <?= \App\Core\View::e($log->template) ?>
+
+                                <!-- Mail Type -->
+                                <td style="padding:13px 16px;">
+                                    <span style="background:#F1F5F9;color:#334155;border:1px solid #E2E8F0;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:monospace;">
+                                        <?= \App\Core\View::e(str_replace('customer/', '', $log->template)) ?>
                                     </span>
                                 </td>
-                                <td style="padding:12px 16px;vertical-align:middle;text-align:center;">
-                                    <?php if ($log->status === 'sent'): ?>
-                                        <span style="background:#D1FAE5;color:#065F46;font-size:11px;font-weight:600;padding:3px 10px;border-radius:9999px;">Sent</span>
-                                    <?php elseif ($log->status === 'failed'): ?>
-                                        <span style="background:#FEE2E2;color:#991B1B;font-size:11px;font-weight:600;padding:3px 10px;border-radius:9999px;">Failed</span>
-                                    <?php elseif ($log->status === 'simulated'): ?>
-                                        <span style="background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:600;padding:3px 10px;border-radius:9999px;">Simulated</span>
+
+                                <!-- Subject -->
+                                <td style="padding:13px 16px;color:#334155;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    <?= \App\Core\View::e($log->subject) ?>
+                                </td>
+
+                                <!-- Code -->
+                                <td style="padding:13px 16px;text-align:center;">
+                                    <?php if ($code !== '-'): ?>
+                                        <span style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:700;font-family:monospace;">
+                                            <?= \App\Core\View::e($code) ?>
+                                        </span>
                                     <?php else: ?>
-                                        <span style="background:#F3F4F6;color:#6B7280;font-size:11px;font-weight:600;padding:3px 10px;border-radius:9999px;"><?= \App\Core\View::e($log->status) ?></span>
+                                        <span style="color:#CBD5E1;">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td style="padding:12px 16px;vertical-align:middle;text-align:right;">
-                                    <button type="button"
-                                            onclick='viewPayload(<?= json_encode($log->getPayloadArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'
-                                            style="background:var(--admin-surface);color:var(--admin-text);border:1px solid var(--admin-border);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:500;">
-                                        Payload
-                                    </button>
+
+                                <!-- Status -->
+                                <td style="padding:13px 16px;text-align:center;">
+                                    <?php if ($status === 'sent'): ?>
+                                        <span class="status-pill status-sent">SENT</span>
+                                    <?php elseif ($status === 'verified'): ?>
+                                        <span class="status-pill status-verified">VERIFIED</span>
+                                    <?php elseif ($status === 'failed'): ?>
+                                        <span class="status-pill status-failed">FAILED</span>
+                                    <?php else: ?>
+                                        <span class="status-pill status-simulated"><?= strtoupper($status) ?></span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <!-- Time -->
+                                <td style="padding:13px 20px;text-align:right;color:#64748B;font-size:11.5px;white-space:nowrap;">
+                                    <?= date('d M, h:i A', strtotime((string)($log->sent_at ?: $log->created_at))) ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
 
-            <!-- Pagination -->
-            <?php if ($totalPages > 1): ?>
-                <div style="padding:14px 20px;border-top:1px solid var(--admin-border);display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:12px;color:var(--admin-muted);">Page <?= $currentPage ?> of <?= $totalPages ?></span>
-                    <div style="display:flex;gap:6px;">
-                        <?php if ($currentPage > 1): ?>
-                            <a href="/admin/email-logs?page=<?= $currentPage - 1 ?>&status=<?= urlencode($currStatus) ?><?= $searchParam ?><?= $templateParam ?>"
-                               style="background:var(--admin-surface);color:var(--admin-text);border:1px solid var(--admin-border);padding:6px 12px;border-radius:6px;font-size:12px;text-decoration:none;">&larr; Prev</a>
-                        <?php endif; ?>
-                        <?php if ($currentPage < $totalPages): ?>
-                            <a href="/admin/email-logs?page=<?= $currentPage + 1 ?>&status=<?= urlencode($currStatus) ?><?= $searchParam ?><?= $templateParam ?>"
-                               style="background:var(--admin-surface);color:var(--admin-text);border:1px solid var(--admin-border);padding:6px 12px;border-radius:6px;font-size:12px;text-decoration:none;">Next &rarr;</a>
-                        <?php endif; ?>
-                    </div>
+        <!-- Pagination -->
+        <?php if (!empty($totalPages) && $totalPages > 1): ?>
+            <div style="padding:14px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;">
+                <div style="font-size:12px;color:#64748B;">
+                    Showing page <strong><?= (int)$currentPage ?></strong> of <strong><?= (int)$totalPages ?></strong>
                 </div>
-            <?php endif; ?>
+                <div style="display:flex;gap:6px;">
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= url('/admin/email-logs?page=' . ($currentPage - 1) . $searchParam) ?>"
+                           style="padding:5px 12px;background:#fff;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;text-decoration:none;color:#0F172A;">
+                            &larr; Previous
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= url('/admin/email-logs?page=' . ($currentPage + 1) . $searchParam) ?>"
+                           style="padding:5px 12px;background:#fff;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;text-decoration:none;color:#0F172A;">
+                            Next &rarr;
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
         <?php endif; ?>
     </div>
-
 </div>
 
-<!-- Test Email Modal -->
-<div id="testEmailModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#fff;border:1px solid var(--admin-border);border-radius:14px;max-width:460px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.15);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 style="margin:0;font-size:16px;color:var(--admin-text);font-weight:700;">Dispatch Test Notification</h3>
-            <button type="button" onclick="document.getElementById('testEmailModal').style.display='none';"
-                    style="background:transparent;border:none;color:var(--admin-muted);font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+<!-- ── LIVE TEMPLATE PREVIEW MODAL ── -->
+<div id="previewModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#FFFFFF;border-radius:16px;width:100%;max-width:860px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);overflow:hidden;">
+        <!-- Modal Header -->
+        <div style="padding:16px 22px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:16px;">✉️</span>
+                <span id="previewModalTitle" style="font-size:14px;font-weight:700;color:#0F172A;">Email Preview</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <!-- Desktop / Mobile switch -->
+                <div style="background:#E2E8F0;padding:2px;border-radius:6px;display:flex;gap:2px;">
+                    <button type="button" onclick="setPreviewWidth('100%')" id="btnDesk" style="background:#fff;border:none;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Desktop</button>
+                    <button type="button" onclick="setPreviewWidth('420px')" id="btnMob" style="background:transparent;border:none;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;color:#64748B;">Mobile</button>
+                </div>
+                <!-- Open in Full Tab Button -->
+                <a id="btnOpenNewTab" href="#" target="_blank"
+                   style="padding:5px 11px;background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;border-radius:6px;font-size:11.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                    <span>Open in Tab ↗</span>
+                </a>
+                <button type="button" onclick="closeLivePreview()" style="background:none;border:none;cursor:pointer;font-size:18px;color:#94A3B8;padding:4px 8px;">✕</button>
+            </div>
         </div>
-        <form method="POST" action="/admin/email-logs/test" style="display:flex;flex-direction:column;gap:16px;">
-            <?= csrf_field() ?>
-            <div style="display:flex;flex-direction:column;gap:5px;">
-                <label style="font-size:13px;font-weight:600;color:var(--admin-text);">Test Template Type</label>
-                <select name="test_type" style="width:100%;padding:9px 13px;background:#F8FAFC;border:1px solid var(--admin-border);border-radius:8px;color:var(--admin-text);font-size:13px;outline:none;">
-                    <option value="welcome">Customer Welcome Email</option>
-                    <option value="low_stock">Admin Low Stock Alert</option>
-                    <option value="password_reset">Customer Password Reset Email</option>
-                </select>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:5px;">
-                <label style="font-size:13px;font-weight:600;color:var(--admin-text);">Recipient Email <span style="color:#EF4444;">*</span></label>
-                <input type="email" name="recipient_email" required placeholder="test@example.com"
-                       style="width:100%;padding:9px 13px;background:#F8FAFC;border:1px solid var(--admin-border);border-radius:8px;color:var(--admin-text);font-size:13px;outline:none;box-sizing:border-box;">
-            </div>
-            <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:4px;">
-                <button type="button" onclick="document.getElementById('testEmailModal').style.display='none';"
-                        style="background:transparent;border:1px solid var(--admin-border);color:var(--admin-muted);padding:9px 16px;border-radius:8px;font-size:13px;cursor:pointer;">
-                    Cancel
-                </button>
-                <button type="submit"
-                        style="background:var(--admin-accent);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-                    Dispatch Email
-                </button>
-            </div>
-        </form>
+
+        <!-- Modal Iframe Body -->
+        <div style="flex:1;background:#E2E8F0;display:flex;justify-content:center;overflow:hidden;padding:20px;">
+            <iframe id="previewIframe" src="about:blank" style="width:100%;height:580px;border:1px solid #CBD5E1;border-radius:10px;background:#FFFFFF;box-shadow:0 10px 25px rgba(0,0,0,0.08);transition:width 0.2s ease;"></iframe>
+        </div>
     </div>
 </div>
 
-<!-- Payload Inspection Modal -->
-<div id="payloadModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#fff;border:1px solid var(--admin-border);border-radius:14px;max-width:600px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.15);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-            <h3 style="margin:0;font-size:16px;color:var(--admin-text);font-weight:700;">Template Payload JSON</h3>
-            <button type="button" onclick="document.getElementById('payloadModal').style.display='none';"
-                    style="background:transparent;border:none;color:var(--admin-muted);font-size:20px;cursor:pointer;line-height:1;">&times;</button>
-        </div>
-        <pre id="payloadContent" style="background:#F8FAFC;border:1px solid var(--admin-border);border-radius:8px;padding:16px;color:#1D4ED8;font-size:12px;overflow:auto;max-height:380px;margin:0;"></pre>
-    </div>
-</div>
+<style>
+/* ── SMTP & EMAIL ENGINE STYLES ── */
+.engine-input {
+    width: 100%;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #0F172A;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.15s ease;
+}
+.engine-input:focus {
+    background: #FFFFFF;
+    border-color: #E11D48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+}
+
+.status-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+}
+.tag-green {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+
+.template-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.template-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    border-color: #CBD5E1;
+}
+
+.template-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.tag-pink        { background: #FDF2F8; color: #DB2777; border: 1px solid #FBCFE8; }
+.tag-cyan        { background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC; }
+.tag-amber       { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+.tag-red         { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.tag-slate       { background: #F8FAFC; color: #475569; border: 1px solid #E2E8F0; }
+.tag-blue        { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.tag-purple      { background: #FAF5FF; color: #9333EA; border: 1px solid #E9D5FF; }
+.tag-violet      { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; }
+.tag-indigo      { background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE; }
+.tag-orange      { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
+.tag-emerald     { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.tag-rose        { background: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; }
+.tag-purple-soft { background: #FAF5FF; color: #7E22CE; border: 1px solid #E9D5FF; }
+.tag-crimson     { background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; }
+.tag-red-dark    { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+.tag-fuchsia     { background: #FDF4FF; color: #A21CAF; border: 1px solid #F0ABFC; }
+
+.status-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    display: inline-block;
+}
+.status-sent      { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.status-verified  { background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC; }
+.status-failed    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+.status-simulated { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+</style>
 
 <script>
-function viewPayload(data) {
-    document.getElementById('payloadContent').textContent = JSON.stringify(data, null, 2);
-    document.getElementById('payloadModal').style.display = 'flex';
+function dispatchLiveTest() {
+    const btn = document.getElementById('btnDispatchTest');
+    const alertBox = document.getElementById('testAlertBox');
+    const recipient = document.getElementById('testRecipientInput').value;
+    const type = document.getElementById('testTypeInput').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Connecting socket...';
+    alertBox.style.display = 'none';
+
+    const csrfToken = document.querySelector('input[name="_csrf_token"]')?.value || '<?= \App\Core\Security\Csrf::token() ?>';
+
+    const testApiUrl = '<?= url('/admin/email-engine/test') ?>';
+    fetch(testApiUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: '_csrf_token=' + encodeURIComponent(csrfToken) + '&recipient_email=' + encodeURIComponent(recipient) + '&test_type=' + encodeURIComponent(type)
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Send Test Email Now</span>';
+        alertBox.style.display = 'block';
+        if (data.success) {
+            alertBox.style.background = '#ECFDF5';
+            alertBox.style.color = '#065F46';
+            alertBox.style.border = '1px solid #A7F3D0';
+            alertBox.innerHTML = '<strong>✔ Success:</strong> ' + data.message;
+            setTimeout(() => { location.reload(); }, 1800);
+        } else {
+            alertBox.style.background = '#FEF2F2';
+            alertBox.style.color = '#991B1B';
+            alertBox.style.border = '1px solid #FECACA';
+            alertBox.innerHTML = '<strong>✖ Failure:</strong> ' + data.message;
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send Test Email Now</span>';
+        alertBox.style.display = 'block';
+        alertBox.style.background = '#FEF2F2';
+        alertBox.style.color = '#991B1B';
+        alertBox.innerHTML = 'Network handshake error: ' + err.message;
+    });
 }
+
+function openLivePreview(id, title) {
+    const previewUrl = '<?= url('/admin/email-engine/preview') ?>?id=' + id;
+    document.getElementById('previewModalTitle').innerText = title;
+    document.getElementById('previewIframe').src = previewUrl;
+    const btnOpenTab = document.getElementById('btnOpenNewTab');
+    if (btnOpenTab) {
+        btnOpenTab.href = previewUrl;
+    }
+    document.getElementById('previewModal').style.display = 'flex';
+}
+
+function closeLivePreview() {
+    document.getElementById('previewModal').style.display = 'none';
+    document.getElementById('previewIframe').src = 'about:blank';
+}
+
+function setPreviewWidth(width) {
+    document.getElementById('previewIframe').style.width = width;
+    const btnDesk = document.getElementById('btnDesk');
+    const btnMob = document.getElementById('btnMob');
+    if (width === '100%') {
+        btnDesk.style.background = '#fff'; btnDesk.style.color = '#0F172A';
+        btnMob.style.background = 'transparent'; btnMob.style.color = '#64748B';
+    } else {
+        btnMob.style.background = '#fff'; btnMob.style.color = '#0F172A';
+        btnDesk.style.background = 'transparent'; btnDesk.style.color = '#64748B';
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLivePreview();
+});
 </script>

@@ -109,6 +109,20 @@ class AdminPromotionController extends Controller
             return $this->handleError($request, 'End date must be chronologically after the start date.', '/admin/promotions/create');
         }
 
+        // Validate ending alert date & time (Requirement 2)
+        $alertBeforeEndAt = !empty($data['alert_before_end_at']) ? trim((string) $data['alert_before_end_at']) : '';
+        if ($alertBeforeEndAt === '') {
+            $endTs = strtotime($endDate);
+            $startTs = strtotime($startDate);
+            if ($endTs - $startTs > 86400) {
+                $alertBeforeEndAt = date('Y-m-d H:i:s', $endTs - 86400);
+            } else {
+                $alertBeforeEndAt = date('Y-m-d H:i:s', max($startTs, $endTs - 3600));
+            }
+        } elseif (strtotime($alertBeforeEndAt) >= strtotime($endDate)) {
+            return $this->handleError($request, 'Ending alert date & time must be strictly before the promotion end date & time.', '/admin/promotions/create');
+        }
+
         // Optional banner image reference if provided via API
         $bannerUrl = !empty($data['banner_image']) ? trim((string) $data['banner_image']) : null;
 
@@ -127,11 +141,26 @@ class AdminPromotionController extends Controller
             'discount_value' => $discountValue,
             'start_date' => $startDate,
             'end_date' => $endDate,
+            'alert_before_end_at' => $alertBeforeEndAt,
             'is_flash_sale' => !empty($data['is_flash_sale']) ? 1 : 0,
             'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
         ];
 
         $promotionId = $this->promotionRepo->createPromotion($payload, $productIds);
+
+        // Dispatch Admin Notification for Promotion Added
+        try {
+            $notifRepo = new \App\Repositories\NotificationRepository();
+            $notifRepo->createNotification(
+                null,
+                'promotions',
+                'Promotion Added',
+                "Promotion campaign '{$name}' has been added (Valid: " . date('d M Y, h:i A', strtotime($startDate)) . " to " . date('d M Y, h:i A', strtotime($endDate)) . "). Alert set for: " . date('d M Y, h:i A', strtotime($alertBeforeEndAt)) . ".",
+                "/admin/promotions"
+            );
+        } catch (\Throwable $ne) {
+            // Non-blocking
+        }
 
         if ($this->wantsJson($request)) {
             return $this->json([
@@ -225,6 +254,20 @@ class AdminPromotionController extends Controller
             return $this->handleError($request, 'End date must be chronologically after the start date.', "/admin/promotions/{$promoId}/edit");
         }
 
+        // Validate ending alert date & time (Requirement 2)
+        $alertBeforeEndAt = !empty($data['alert_before_end_at']) ? trim((string) $data['alert_before_end_at']) : (!empty($promotion['alert_before_end_at']) ? $promotion['alert_before_end_at'] : '');
+        if ($alertBeforeEndAt === '') {
+            $endTs = strtotime($endDate);
+            $startTs = strtotime($startDate);
+            if ($endTs - $startTs > 86400) {
+                $alertBeforeEndAt = date('Y-m-d H:i:s', $endTs - 86400);
+            } else {
+                $alertBeforeEndAt = date('Y-m-d H:i:s', max($startTs, $endTs - 3600));
+            }
+        } elseif (strtotime($alertBeforeEndAt) >= strtotime($endDate)) {
+            return $this->handleError($request, 'Ending alert date & time must be strictly before the promotion end date & time.', "/admin/promotions/{$promoId}/edit");
+        }
+
         // Retain existing banner or update if explicitly provided via API
         $bannerUrl = !empty($data['banner_image']) ? trim((string) $data['banner_image']) : ($promotion['banner_image'] ?? null);
 
@@ -243,6 +286,7 @@ class AdminPromotionController extends Controller
             'discount_value' => $discountValue,
             'start_date' => $startDate,
             'end_date' => $endDate,
+            'alert_before_end_at' => $alertBeforeEndAt,
             'is_flash_sale' => !empty($data['is_flash_sale']) ? 1 : 0,
             'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
         ];

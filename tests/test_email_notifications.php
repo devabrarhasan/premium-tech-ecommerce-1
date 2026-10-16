@@ -271,6 +271,14 @@ $deliveredHtml = $mailService->renderTemplate('customer/order_delivered', [
 ]);
 assertCondition(str_contains($deliveredHtml, 'Delivery Completed') && str_contains($deliveredHtml, '30-Day Hardware Replacement'), "Template [customer/order_delivered] renders warranty guarantee and review invitation");
 
+// 7.1 Customer Order Cancelled
+$cancelledHtml = $mailService->renderTemplate('customer/order_cancelled', [
+    'order' => $dummyOrder,
+    'orderNumber' => 'TN-998877',
+    'reason' => 'Customer requested cancellation via portal',
+]);
+assertCondition(str_contains($cancelledHtml, 'Cancellation Notice') && str_contains($cancelledHtml, 'TN-998877'), "Template [customer/order_cancelled] renders order cancellation notice");
+
 // 8. Customer Password Reset
 $resetHtml = $mailService->renderTemplate('customer/password_reset', [
     'name' => 'Tahmid Rahman',

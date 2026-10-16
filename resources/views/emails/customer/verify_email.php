@@ -1,26 +1,60 @@
-<h1 style="font-size: 20px; font-weight: 700; color: #FFFFFF; margin: 0 0 16px 0;">
-    Verify Your Email Address
+<?php
+$verificationOtp = $code ?? ($otp ?? ($verification_code ?? '416915'));
+$expirationTime = (int) ($ttlMinutes ?? 15);
+$verifyUrl = $verificationUrl ?? (($storeUrl ?? 'http://localhost') . '/account?verify=1');
+?>
+<div style="margin-bottom: 20px;">
+    <span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+        🛡️ Account Verification Required
+    </span>
+</div>
+
+<h1 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 12px 0; letter-spacing: -0.02em;">
+    Your 6-Digit Verification Code (OTP)
 </h1>
 
-<p style="margin: 0 0 16px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    Hello <?= htmlspecialchars($name ?? 'Customer') ?>,
+<p style="margin: 0 0 18px 0; color: #334155; font-size: 14px; line-height: 1.65;">
+    Hello <strong style="color: #0F172A;"><?= htmlspecialchars($name ?? 'Valued Customer') ?></strong>,<br>
+    You recently requested verification for your official <?= htmlspecialchars($storeName ?? 'ubuyee') ?> member account. Use the official 6-digit confirmation code below to complete your identity verification:
 </p>
 
-<p style="margin: 0 0 20px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    Thank you for choosing <?= htmlspecialchars($storeName ?? 'Nexora') ?>. Please verify your email address to ensure full account access, real-time dispatch tracking, and expedited checkout.
-</p>
+<!-- Clean White/Light OTP Code Box -->
+<div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 26px 20px; text-align: center; margin: 26px 0;">
+    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #64748B; font-weight: 700; margin-bottom: 12px;">
+        Official 6-Digit Verification Code
+    </div>
+    
+    <div style="display: inline-block; background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 12px; padding: 14px 34px; margin: 0 auto; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);">
+        <span style="font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 36px; font-weight: 900; letter-spacing: 12px; color: #0F172A; display: inline-block; padding-left: 12px;">
+            <?= htmlspecialchars((string) $verificationOtp) ?>
+        </span>
+    </div>
 
-<div style="text-align: center; margin: 32px 0;">
-    <a href="<?= htmlspecialchars($verificationUrl ?? '#') ?>" class="btn-primary">
-        Verify Account Now &rarr;
+    <div style="margin-top: 14px; font-size: 12.5px; color: #B45309; font-weight: 700;">
+        ⏱️ Code strictly expires in <strong><?= $expirationTime ?> minutes</strong>
+    </div>
+</div>
+
+<!-- Step Instructions -->
+<div class="info-box" style="margin-bottom: 24px; background: #F8FAFC; border: 1px solid #E2E8F0;">
+    <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 10px;">
+        📌 How to complete your verification:
+    </div>
+    <ol style="margin: 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.7;">
+        <li>Return to your <?= htmlspecialchars($storeName ?? 'ubuyee') ?> customer dashboard tab or click the button below.</li>
+        <li>Enter the 6-digit verification code shown above into the verification modal.</li>
+        <li>Your account will be instantly upgraded to <strong>Verified Member</strong> with full order warranty benefits.</li>
+    </ol>
+</div>
+
+<!-- CTA Button -->
+<div style="text-align: center; margin: 30px 0 22px 0;">
+    <a href="<?= htmlspecialchars($verifyUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); padding: 14px 36px; font-size: 14px; letter-spacing: 0.5px; color: #FFFFFF !important;">
+        Verify Account on Dashboard &rarr;
     </a>
 </div>
 
-<div class="info-box" style="font-size: 12px; color: #94A3B8;">
-    🔒 <strong>Security Notice:</strong> This verification link is valid for 24 hours. If you did not create an account on <?= htmlspecialchars($storeName ?? 'Nexora') ?>, please disregard this email.
+<!-- Security Reminder -->
+<div style="background: #FFFBEB; border-left: 3px solid #F59E0B; padding: 14px 18px; border-radius: 6px; margin-top: 24px; font-size: 12px; color: #78350F; line-height: 1.65;">
+    🔒 <strong>Security Warning:</strong> Never disclose this 6-digit code to anyone. Official <?= htmlspecialchars($storeName ?? 'ubuyee') ?> representatives will never ask for your verification code or password. If you did not initiate this request, your account remains secure and you can safely disregard this email.
 </div>
-
-<p style="margin: 20px 0 0 0; font-size: 12px; color: #64748B; word-break: break-all;">
-    If the button above does not work, copy and paste this link into your browser:<br>
-    <a href="<?= htmlspecialchars($verificationUrl ?? '#') ?>" style="color: #38BDF8;"><?= htmlspecialchars($verificationUrl ?? '#') ?></a>
-</p>

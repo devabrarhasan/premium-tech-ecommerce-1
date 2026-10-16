@@ -178,9 +178,19 @@ class CartRepository extends BaseRepository
                 }
             }
 
-            // If variant price is defined, use it
+            // If variant price is defined, calculate promotional price from it
             if (!empty($r['variant_price']) && (float) $r['variant_price'] > 0) {
-                $unitPrice = (float) $r['variant_price'];
+                $varPrice = (float) $r['variant_price'];
+                $unitPrice = $varPrice;
+                if ($promo) {
+                    $varPromoPrice = (new \App\Repositories\PromotionRepository())->calculatePromotionalPrice($varPrice, $promo);
+                    if ($varPromoPrice < $unitPrice) {
+                        $unitPrice = $varPromoPrice;
+                        $hasDiscount = true;
+                        $salePrice = $varPromoPrice;
+                        $promoName = $promo['name'];
+                    }
+                }
             }
 
             // Available stock check
@@ -227,8 +237,12 @@ class CartRepository extends BaseRepository
         }
 
         // Financial Calculations
-        $shipping = ($subtotal > 0 && $subtotal < self::FREE_SHIPPING_THRESHOLD)
-            ? self::STANDARD_SHIPPING_FEE
+        $freeShippingThreshold = (float) (function_exists('setting') ? setting('free_shipping_threshold', config('shipping.free_threshold', self::FREE_SHIPPING_THRESHOLD)) : config('shipping.free_threshold', self::FREE_SHIPPING_THRESHOLD));
+        $standardShippingFee = (float) (function_exists('setting') ? setting('delivery_outside_dhaka', config('shipping.outside_dhaka', self::STANDARD_SHIPPING_FEE)) : config('shipping.outside_dhaka', self::STANDARD_SHIPPING_FEE));
+
+        $isFreeShipping = ($freeShippingThreshold > 0 && $subtotal >= $freeShippingThreshold);
+        $shipping = ($subtotal > 0 && !$isFreeShipping)
+            ? $standardShippingFee
             : 0.00;
 
         // Auto-revalidate coupon against current subtotal
@@ -258,8 +272,12 @@ class CartRepository extends BaseRepository
 
         $total = max(0.00, round($subtotal - $discount + $shipping, 2));
 
-        $amountToFreeShipping = max(0.00, round(self::FREE_SHIPPING_THRESHOLD - $subtotal, 2));
-        $freeShippingPct = min(100, (int) round(($subtotal / self::FREE_SHIPPING_THRESHOLD) * 100));
+        $amountToFreeShipping = ($freeShippingThreshold > 0)
+            ? max(0.00, round($freeShippingThreshold - $subtotal, 2))
+            : 0.00;
+        $freeShippingPct = ($freeShippingThreshold > 0)
+            ? min(100, (int) round(($subtotal / $freeShippingThreshold) * 100))
+            : ($subtotal > 0 ? 100 : 0);
 
         return [
             'cart_id' => $cartId,
@@ -273,10 +291,10 @@ class CartRepository extends BaseRepository
             'total' => $total,
             'has_stock_issues' => $hasStockIssues,
             'is_empty' => count($items) === 0,
-            'free_shipping_threshold' => self::FREE_SHIPPING_THRESHOLD,
+            'free_shipping_threshold' => $freeShippingThreshold,
             'amount_to_free_shipping' => $amountToFreeShipping,
             'free_shipping_pct' => $freeShippingPct,
-            'is_free_shipping' => $shipping === 0.00 && $subtotal > 0,
+            'is_free_shipping' => $isFreeShipping,
         ];
     }
 
@@ -345,6 +363,12 @@ class CartRepository extends BaseRepository
 
         if (isset($variant) && !empty($variant['price']) && (float) $variant['price'] > 0) {
             $unitPrice = (float) $variant['price'];
+            if ($promo) {
+                $varPromoPrice = (new \App\Repositories\PromotionRepository())->calculatePromotionalPrice($unitPrice, $promo);
+                if ($varPromoPrice < $unitPrice) {
+                    $unitPrice = $varPromoPrice;
+                }
+            }
         }
 
         // 3. Check if this product/variant is already in the cart
@@ -750,6 +774,8 @@ class CartRepository extends BaseRepository
      */
     private function emptyCartSummary(): array
     {
+        $freeShippingThreshold = (float) (function_exists('setting') ? setting('free_shipping_threshold', config('shipping.free_threshold', self::FREE_SHIPPING_THRESHOLD)) : config('shipping.free_threshold', self::FREE_SHIPPING_THRESHOLD));
+
         return [
             'cart_id' => 0,
             'items' => [],
@@ -762,8 +788,8 @@ class CartRepository extends BaseRepository
             'total' => 0.00,
             'has_stock_issues' => false,
             'is_empty' => true,
-            'free_shipping_threshold' => self::FREE_SHIPPING_THRESHOLD,
-            'amount_to_free_shipping' => self::FREE_SHIPPING_THRESHOLD,
+            'free_shipping_threshold' => $freeShippingThreshold,
+            'amount_to_free_shipping' => $freeShippingThreshold,
             'free_shipping_pct' => 0,
             'is_free_shipping' => false,
         ];

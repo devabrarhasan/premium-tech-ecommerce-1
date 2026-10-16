@@ -211,20 +211,11 @@ class ReviewRepository extends BaseRepository
 
         $db = $this->getConnection();
 
-        // 2. Check if user has already submitted a review for this product
-        $revStmt = $db->prepare("SELECT id, rating, title, comment, status, created_at FROM `{$this->table}` WHERE `user_id` = :uid AND `product_id` = :pid LIMIT 1");
+        // 2. Customer can submit review as many times as they want for delivered products ("jotobar issa dewa jabe")
+        // We do not block by existingReview here, but fetch existing review if needed for reference
+        $revStmt = $db->prepare("SELECT id, rating, title, comment, status, created_at FROM `{$this->table}` WHERE `user_id` = :uid AND `product_id` = :pid ORDER BY id DESC LIMIT 1");
         $revStmt->execute(['uid' => $userId, 'pid' => $productId]);
         $existingReview = $revStmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($existingReview) {
-            return [
-                'can_review' => false,
-                'status' => 'already_reviewed',
-                'message' => 'You have already submitted a review for this product.',
-                'order_number' => null,
-                'review' => $existingReview,
-            ];
-        }
 
         // 3. Find all orders by this user containing this product
         $orderSql = "
@@ -441,13 +432,10 @@ class ReviewRepository extends BaseRepository
                         AND (rr.product_id = p.id OR rr.order_item_id = oi.id)
                         AND rr.status NOT IN ('rejected')
                   )
-                  AND p.id NOT IN (
-                      SELECT product_id FROM `{$this->table}` WHERE user_id = :uid3
-                  )
                 ORDER BY o.id DESC";
 
         $stmt = $this->getConnection()->prepare($sql);
-        $stmt->execute(['uid' => $userId, 'uid2' => $userId, 'uid3' => $userId]);
+        $stmt->execute(['uid' => $userId, 'uid2' => $userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

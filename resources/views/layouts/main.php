@@ -22,8 +22,17 @@
         ];
     }
     ?>
-    <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'Nexora')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
+    <?= function_exists('seo') ? seo()->renderHeadTags($seoPayload) : '<title>' . \App\Core\View::e($pageTitle ?? config('app.name', 'ubuyee')) . '</title><meta name="description" content="' . \App\Core\View::e($metaDescription ?? '') . '">' ?>
     <meta name="csrf-token" content="<?= csrf_token() ?>">
+    <?php
+        $siteFavicon = function_exists('setting') ? setting('site_favicon') : null;
+        $favVer = time();
+    ?>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= \App\Core\View::e(!empty($siteFavicon) ? asset($siteFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= \App\Core\View::e(!empty($siteFavicon) ? asset($siteFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= \App\Core\View::e(!empty($siteFavicon) ? asset($siteFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= \App\Core\View::e(!empty($siteFavicon) ? asset($siteFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
+    <link rel="shortcut icon" href="<?= \App\Core\View::e(!empty($siteFavicon) ? asset($siteFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
 
     <!-- JSON-LD Structured Data (PRD Section 105 & Step 41) -->
     <?= function_exists('seo') ? seo()->renderJsonLd($activeSchemas) : '' ?>
@@ -40,15 +49,13 @@
     
     <!-- Base URL Configuration for Client Routing & Assets -->
     <meta name="base-url" content="<?= base_path_url() ?>">
-    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl;</script>
+    <script>window.TechStoreBaseUrl = <?= json_encode(base_path_url()) ?>; window.NexoraBaseUrl = window.TechStoreBaseUrl; window.UbuyeeBaseUrl = window.TechStoreBaseUrl;</script>
 
     <!-- Optional Page Specific Styles -->
     <?php if (!empty($extraCss)): ?>
         <style><?= $extraCss ?></style>
     <?php endif; ?>
 
-    <!-- Google Analytics Head Script (PRD Section 106 & Step 40) -->
-    <?= function_exists('analytics') ? analytics()->renderHeadScript() : '' ?>
 </head>
 <body>
     <!-- Global Storefront Header -->

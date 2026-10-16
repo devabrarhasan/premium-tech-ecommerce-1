@@ -33,11 +33,17 @@ class AdminReportController extends Controller
      */
     public function analytics(Request $request): Response
     {
-        $overview = $this->reportService->getAnalyticsOverview();
+        $filters = [
+            'period' => $request->query('period', 'all'),
+            'start_date' => $request->query('start_date', ''),
+            'end_date' => $request->query('end_date', ''),
+        ];
+        $overview = $this->reportService->getAnalyticsOverview($filters);
 
         return $this->view('admin/analytics/index', [
-            'pageTitle' => 'Store Analytics — ' . config('app.name', 'TechStore') . ' Admin',
+            'pageTitle' => 'Store Analytics — ' . config('app.name', 'ubuyee') . ' Admin',
             'overview' => $overview,
+            'filters' => $filters,
         ]);
     }
 
@@ -86,7 +92,7 @@ class AdminReportController extends Controller
         ];
 
         return $this->view('admin/reports/index', [
-            'pageTitle' => ($reportTitles[$type] ?? 'Reports') . ' — ' . config('app.name', 'TechStore') . ' Admin',
+            'pageTitle' => ($reportTitles[$type] ?? 'Reports') . ' — ' . config('app.name', 'ubuyee') . ' Admin',
             'activeType' => $type,
             'reportData' => $reportData,
             'filters' => $filters,
