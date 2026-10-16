@@ -1930,12 +1930,12 @@
                     </div>
                 </div>
                 <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_laptop.jpg')) ?>" alt="Laptops" class="bestselling-cat-img" loading="lazy">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_laptop.png')) ?>" alt="Laptops" class="bestselling-cat-img" loading="lazy">
                 </div>
             </a>
 
             <!-- 2. Smartphones -->
-            <a href="<?= url('/products?category=mobile') ?>" class="bestselling-cat-card">
+            <a href="<?= url('/category/smartphone') ?>" class="bestselling-cat-card">
                 <div class="bestselling-cat-info">
                     <div>
                         <h3 class="bestselling-cat-title">Smartphones</h3>
@@ -1946,7 +1946,7 @@
                     </div>
                 </div>
                 <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_smartphone.jpg')) ?>" alt="Smartphones" class="bestselling-cat-img" loading="lazy">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_smartphone.png')) ?>" alt="Smartphones" class="bestselling-cat-img" loading="lazy">
                 </div>
             </a>
 
@@ -1962,7 +1962,7 @@
                     </div>
                 </div>
                 <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_accessories.jpg')) ?>" alt="Accessories" class="bestselling-cat-img" loading="lazy">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_accessories.png')) ?>" alt="Accessories" class="bestselling-cat-img" loading="lazy">
                 </div>
             </a>
 
@@ -1978,7 +1978,7 @@
                     </div>
                 </div>
                 <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_tv.jpg')) ?>" alt="TV's" class="bestselling-cat-img" loading="lazy">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_tv.png')) ?>" alt="TV's" class="bestselling-cat-img" loading="lazy">
                 </div>
             </a>
         </div>
