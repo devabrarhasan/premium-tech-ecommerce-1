@@ -1785,6 +1785,206 @@
 </section>
 <?php endif; ?>
 
+<!-- 6.5 BESTSELLING CATEGORIES SHOWCASE -->
+<section style="padding: 72px 0; background: #FFFFFF;" id="bestselling-categories">
+    <div class="container">
+        <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 44px;">
+            <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
+                TOP CATEGORIES
+            </div>
+            <h2 class="section-title" style="font-size: 34px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1.25;">
+                Bestselling Categories
+            </h2>
+            <p class="section-subtitle" style="font-size: 15px; color: #64748B; margin: 0 auto; max-width: 620px; line-height: 1.55;">
+                Explore our most popular tech categories, handpicked for you.
+            </p>
+        </div>
+
+        <style>
+        .bestselling-cat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .bestselling-cat-card {
+            background: #FFFFFF;
+            border: 1px solid #EDF2F7;
+            border-radius: 20px;
+            padding: 24px 20px 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bestselling-cat-card:hover {
+            transform: translateY(-4px);
+            border-color: #CBD5E1;
+            box-shadow: 0 14px 30px -4px rgba(15, 23, 42, 0.08);
+        }
+        .bestselling-cat-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 110px;
+            z-index: 2;
+        }
+        .bestselling-cat-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.015em;
+            transition: color 0.2s ease;
+        }
+        .bestselling-cat-card:hover .bestselling-cat-title {
+            color: #FF6B00;
+        }
+        .bestselling-cat-desc {
+            font-size: 12.5px;
+            color: #64748B;
+            margin: 0;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+        .bestselling-cat-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1px solid #F1F5F9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 16px;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #FF6B00;
+        }
+        .bestselling-cat-card:hover .bestselling-cat-btn {
+            background: #FF6B00;
+            border-color: #FF6B00;
+            color: #FFFFFF;
+            transform: scale(1.08) translateX(2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.35);
+        }
+        .bestselling-cat-btn svg {
+            transition: stroke 0.25s ease;
+        }
+        .bestselling-cat-card:hover .bestselling-cat-btn svg {
+            stroke: #FFFFFF;
+        }
+        .bestselling-cat-img-wrap {
+            width: 125px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .bestselling-cat-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.06));
+        }
+        .bestselling-cat-card:hover .bestselling-cat-img {
+            transform: scale(1.08);
+        }
+        @media (max-width: 1100px) {
+            .bestselling-cat-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+        }
+        @media (max-width: 640px) {
+            .bestselling-cat-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .bestselling-cat-card {
+                padding: 20px 16px;
+            }
+            .bestselling-cat-img-wrap {
+                width: 100px;
+                height: 100px;
+            }
+        }
+        </style>
+
+        <div class="bestselling-cat-grid">
+            <!-- 1. Laptops -->
+            <a href="<?= url('/products?category=laptop') ?>" class="bestselling-cat-card">
+                <div class="bestselling-cat-info">
+                    <div>
+                        <h3 class="bestselling-cat-title">Laptops</h3>
+                        <p class="bestselling-cat-desc">Work. Create. Play.</p>
+                    </div>
+                    <div class="bestselling-cat-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+                <div class="bestselling-cat-img-wrap">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_laptop.jpg')) ?>" alt="Laptops" class="bestselling-cat-img" loading="lazy">
+                </div>
+            </a>
+
+            <!-- 2. Smartphones -->
+            <a href="<?= url('/products?category=mobile') ?>" class="bestselling-cat-card">
+                <div class="bestselling-cat-info">
+                    <div>
+                        <h3 class="bestselling-cat-title">Smartphones</h3>
+                        <p class="bestselling-cat-desc">Capture. Connect. Do more.</p>
+                    </div>
+                    <div class="bestselling-cat-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+                <div class="bestselling-cat-img-wrap">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_smartphone.jpg')) ?>" alt="Smartphones" class="bestselling-cat-img" loading="lazy">
+                </div>
+            </a>
+
+            <!-- 3. Accessories -->
+            <a href="<?= url('/products?category=accessories') ?>" class="bestselling-cat-card">
+                <div class="bestselling-cat-info">
+                    <div>
+                        <h3 class="bestselling-cat-title">Accessories</h3>
+                        <p class="bestselling-cat-desc">Small things. Big difference.</p>
+                    </div>
+                    <div class="bestselling-cat-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+                <div class="bestselling-cat-img-wrap">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_accessories.jpg')) ?>" alt="Accessories" class="bestselling-cat-img" loading="lazy">
+                </div>
+            </a>
+
+            <!-- 4. TV's -->
+            <a href="<?= url('/products?category=tv') ?>" class="bestselling-cat-card">
+                <div class="bestselling-cat-info">
+                    <div>
+                        <h3 class="bestselling-cat-title">TV's</h3>
+                        <p class="bestselling-cat-desc">Cinematic view. Pure clarity.</p>
+                    </div>
+                    <div class="bestselling-cat-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+                <div class="bestselling-cat-img-wrap">
+                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_tv.jpg')) ?>" alt="TV's" class="bestselling-cat-img" loading="lazy">
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
 <!-- 7. TRUST & SOCIAL PROOF METRICS -->
 <section style="padding: 64px 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);" id="trust">
     <div class="container">
