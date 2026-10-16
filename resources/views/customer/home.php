@@ -61,7 +61,7 @@
     width: 100%;
     position: relative;
     overflow: hidden;
-    padding: 72px 0 60px;
+    padding: 56px 0 48px;
     background: transparent;
     border: none !important;
     display: flex;
@@ -71,7 +71,7 @@
 @media (min-width: 1400px) {
     .ubuyee-hero-section {
         min-height: 597px;
-        padding: 76px 0 64px;
+        padding: 58px 0 50px;
     }
 }
 @media (max-width: 992px) {
@@ -163,7 +163,7 @@
     color: #0F172A;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     font-family: 'Inter', -apple-system, sans-serif;
 }
 [data-theme="dark"] .ubuyee-hero-eyebrow {
@@ -175,7 +175,7 @@
     color: #0F172A;
     line-height: 1.12;
     letter-spacing: -0.025em;
-    margin: 0 0 20px 0;
+    margin: 0 0 16px 0;
     font-family: 'Manrope', 'Inter', -apple-system, sans-serif;
 }
 [data-theme="dark"] .ubuyee-hero-title {
@@ -188,7 +188,7 @@
     font-size: 16px;
     line-height: 1.6;
     color: #475569;
-    margin: 0 0 36px 0;
+    margin: 0 0 24px 0;
     font-weight: 450;
     font-family: 'Inter', -apple-system, sans-serif;
 }
@@ -199,7 +199,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 48px;
+    margin-bottom: 18px;
     flex-wrap: wrap;
 }
 .ubuyee-btn-primary {
@@ -246,17 +246,19 @@
 .ubuyee-trust-row {
     display: inline-flex;
     align-items: center;
-    gap: 28px;
+    gap: 20px;
     flex-wrap: wrap;
+    position: relative;
+    z-index: 5;
 }
 .ubuyee-trust-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 .ubuyee-trust-icon-box {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background: #FFFFFF;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
@@ -273,7 +275,7 @@
     line-height: 1.25;
 }
 .ubuyee-trust-title {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #0F172A;
     margin: 0;
@@ -282,7 +284,7 @@
     color: #F1F5F9;
 }
 .ubuyee-trust-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: #64748B;
     margin: 2px 0 0 0;
 }
@@ -291,7 +293,7 @@
 }
 .ubuyee-trust-divider {
     width: 1px;
-    height: 32px;
+    height: 28px;
     background: #E2E8F0;
 }
 @media (max-width: 768px) {
