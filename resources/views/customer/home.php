@@ -1642,218 +1642,143 @@
 
 <?php if ($isWhyUsActive): ?>
 <!-- 6. WHY CHOOSE US / VALUE PROPOSITION -->
-<section style="padding: 72px 0; background: var(--color-bg);" id="why-us">
+<section style="padding: 72px 0; background: #FFFFFF;" id="why-us">
     <div class="container">
-        <div class="section-head animate-reveal">
-            <div class="section-badge"><?= htmlspecialchars($whyUsSec['content_data']['badge_text'] ?? 'Why Choose ubuyee') ?></div>
-            <h2 class="section-title"><?= htmlspecialchars($whyUsSec['title'] ?? 'The Gold Standard in Tech Commerce') ?></h2>
-            <p class="section-subtitle">
-                <?= htmlspecialchars($whyUsSec['subtitle'] ?? 'We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.') ?>
+        <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 48px;">
+            <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
+                <?= htmlspecialchars(!empty($whyUsSec['content_data']['badge_text']) && $whyUsSec['content_data']['badge_text'] !== 'Why Choose TechStore' && $whyUsSec['content_data']['badge_text'] !== 'Why Choose ubuyee' && $whyUsSec['content_data']['badge_text'] !== 'The Nexora Standard' ? $whyUsSec['content_data']['badge_text'] : 'WHY CHOOSE US') ?>
+            </div>
+            <h2 class="section-title" style="font-size: 34px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1.25;">
+                <?= htmlspecialchars(!empty($whyUsSec['title']) && $whyUsSec['title'] !== 'The Gold Standard in Tech Commerce' ? $whyUsSec['title'] : 'A Better Way to Buy Tech') ?>
+            </h2>
+            <p class="section-subtitle" style="font-size: 15px; color: #64748B; margin: 0 auto; max-width: 620px; line-height: 1.55;">
+                <?= htmlspecialchars(!empty($whyUsSec['subtitle']) && $whyUsSec['subtitle'] !== 'We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.' ? $whyUsSec['subtitle'] : 'We make your shopping experience simple, secure and satisfying.') ?>
             </p>
         </div>
 
         <style>
-        .values-grid {
+        .ubuyee-whyus-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 22px;
-        }
-        .value-card {
             background: #FFFFFF;
-            border: 1px solid var(--color-border, #E2E8F0);
-            border-radius: var(--radius-lg, 16px);
-            padding: 30px 22px 24px;
+            position: relative;
+        }
+        .ubuyee-whyus-item {
+            text-align: center;
+            padding: 12px 28px;
+            position: relative;
             display: flex;
             flex-direction: column;
-            position: relative;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-            overflow: hidden;
+            align-items: center;
         }
-        .value-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
-            border-color: rgba(26, 26, 46, 0.25);
-        }
-        .value-top-accent {
+        .ubuyee-whyus-item:not(:last-child)::after {
+            content: '';
             position: absolute;
-            top: 0;
-            left: 0;
             right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #1A1A2E, #2563EB);
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: #EDF2F7;
         }
-        .value-card:hover .value-top-accent {
-            opacity: 1;
-        }
-        .value-icon-box {
-            width: 58px;
-            height: 58px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(26, 26, 46, 0.04) 0%, rgba(37, 99, 235, 0.08) 100%);
-            border: 1px solid rgba(26, 26, 46, 0.08);
-            display: flex;
+        .ubuyee-whyus-halo {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.14) 0%, rgba(255, 107, 0, 0.05) 55%, transparent 72%);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 18px;
-            transition: transform 0.3s ease;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .value-card:hover .value-icon-box {
-            transform: scale(1.1);
+        .ubuyee-whyus-item:hover .ubuyee-whyus-halo {
+            transform: scale(1.12);
         }
-        .value-flaticon-img {
-            width: 38px;
-            height: 38px;
-            object-fit: contain;
-            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.08));
-        }
-        .value-badge-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 11px;
+        .ubuyee-whyus-title {
+            font-size: 16.5px;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 3px 8px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            align-self: flex-start;
+            color: #0F172A;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
         }
-        .value-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-            letter-spacing: -0.02em;
+        .ubuyee-whyus-desc {
+            font-size: 13.5px;
+            color: #64748B;
+            margin: 0;
+            line-height: 1.45;
+            font-weight: 400;
         }
-        .value-desc {
-            font-size: 13px;
-            line-height: 1.6;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-            flex-grow: 1;
-        }
-        .value-bullets {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding-top: 14px;
-            border-top: 1px dashed var(--color-border, #E2E8F0);
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-        .value-bullet-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .value-bullet-item svg {
-            color: #10B981;
-            flex-shrink: 0;
-        }
-        @media (max-width: 1024px) {
-            .values-grid {
+        @media (max-width: 992px) {
+            .ubuyee-whyus-grid {
                 grid-template-columns: repeat(2, 1fr);
+                row-gap: 36px;
+            }
+            .ubuyee-whyus-item:nth-child(2)::after {
+                display: none;
             }
         }
         @media (max-width: 640px) {
-            .values-grid {
+            .ubuyee-whyus-grid {
                 grid-template-columns: 1fr;
+                row-gap: 32px;
+            }
+            .ubuyee-whyus-item::after {
+                display: none !important;
             }
         }
         </style>
 
-        <div class="values-grid">
-            <div class="value-card">
-                <div class="value-top-accent"></div>
-                <div class="value-icon-box">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/features/warranty.png')) ?>" alt="100% Official Warranty" class="value-flaticon-img" width="38" height="38" loading="lazy">
+        <div class="ubuyee-whyus-grid">
+            <!-- 1. Original Products -->
+            <div class="ubuyee-whyus-item">
+                <div class="ubuyee-whyus-halo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
                 </div>
-                <span class="value-badge-pill" style="color: #2563EB; background: rgba(37, 99, 235, 0.08);">Certified Authentic</span>
-                <h3 class="value-title">100% Official Warranty</h3>
-                <p class="value-desc">
-                    Sealed factory boxes with verifiable serial numbers. Direct support coverage through Apple, Sony, ASUS & official distributor channels.
-                </p>
-                <div class="value-bullets">
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Serial Verifiable on Official Portal
-                    </span>
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        30 Days Replacement Guarantee
-                    </span>
-                </div>
+                <h3 class="ubuyee-whyus-title">Original Products</h3>
+                <p class="ubuyee-whyus-desc">100% genuine & brand new</p>
             </div>
 
-            <div class="value-card">
-                <div class="value-top-accent"></div>
-                <div class="value-icon-box">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/features/delivery.png')) ?>" alt="Rapid Same-Day Delivery" class="value-flaticon-img" width="38" height="38" loading="lazy">
+            <!-- 2. Secure Checkout -->
+            <div class="ubuyee-whyus-item">
+                <div class="ubuyee-whyus-halo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                        <line x1="12" y1="12" x2="12" y2="12.01"></line>
+                    </svg>
                 </div>
-                <span class="value-badge-pill" style="color: #D97706; background: rgba(245, 158, 11, 0.1);">6-Hour Express</span>
-                <h3 class="value-title">Rapid Same-Day Delivery</h3>
-                <p class="value-desc">
-                    6-hour express dispatch within Dhaka metropolitan area. Real-time GPS tracking and careful tamper-evident handling nationwide.
-                </p>
-                <div class="value-bullets">
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Live GPS Delivery Tracking
-                    </span>
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Tamper-Evident Security Seal
-                    </span>
-                </div>
+                <h3 class="ubuyee-whyus-title">Secure Checkout</h3>
+                <p class="ubuyee-whyus-desc">Multiple payment options</p>
             </div>
 
-            <div class="value-card">
-                <div class="value-top-accent"></div>
-                <div class="value-icon-box">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/features/escrow.png')) ?>" alt="ZiniPay Escrow Checkout" class="value-flaticon-img" width="38" height="38" loading="lazy">
+            <!-- 3. Fast Shipping -->
+            <div class="ubuyee-whyus-item">
+                <div class="ubuyee-whyus-halo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
                 </div>
-                <span class="value-badge-pill" style="color: #059669; background: rgba(16, 185, 129, 0.1);">Zero Buyer Risk</span>
-                <h3 class="value-title">ZiniPay Escrow Checkout</h3>
-                <p class="value-desc">
-                    Frictionless bKash, Nagad, Rocket, Visa & Mastercard checkout protected by automated bank-grade escrow security with zero fraud risk.
-                </p>
-                <div class="value-bullets">
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Funds Released Post Inspection
-                    </span>
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Instant Automated Escrow Refund
-                    </span>
-                </div>
+                <h3 class="ubuyee-whyus-title">Fast Shipping</h3>
+                <p class="ubuyee-whyus-desc">Reliable express delivery</p>
             </div>
 
-            <div class="value-card">
-                <div class="value-top-accent"></div>
-                <div class="value-icon-box">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/features/support.png')) ?>" alt="Dedicated Tech Support" class="value-flaticon-img" width="38" height="38" loading="lazy">
+            <!-- 4. Easy Returns -->
+            <div class="ubuyee-whyus-item">
+                <div class="ubuyee-whyus-halo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <polyline points="23 20 23 14 17 14"></polyline>
+                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                    </svg>
                 </div>
-                <span class="value-badge-pill" style="color: #7C3AED; background: rgba(139, 92, 246, 0.1);">Level-3 Techs</span>
-                <h3 class="value-title">Dedicated Tech Support</h3>
-                <p class="value-desc">
-                    Direct hardware diagnostics, BIOS optimization & post-purchase support by experienced system architects 7 days a week.
-                </p>
-                <div class="value-bullets">
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        7 Days Dedicated WhatsApp Hotline
-                    </span>
-                    <span class="value-bullet-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Remote BIOS Tuning & Diagnostics
-                    </span>
-                </div>
+                <h3 class="ubuyee-whyus-title">Easy Returns</h3>
+                <p class="ubuyee-whyus-desc">Hassle-free within 7 days</p>
             </div>
         </div>
     </div>

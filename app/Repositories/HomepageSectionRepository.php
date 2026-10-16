@@ -275,10 +275,10 @@ class HomepageSectionRepository extends BaseRepository
             ],
             [
                 'section_key' => 'why_us',
-                'title' => 'The Gold Standard in Tech Commerce',
-                'subtitle' => 'We eliminate gray-market uncertainty with certified manufacturer stock, transparent escrow, and rapid dispatch.',
+                'title' => 'A Better Way to Buy Tech',
+                'subtitle' => 'We make your shopping experience simple, secure and satisfying.',
                 'content' => json_encode([
-                    'badge_text' => 'Why Choose TechStore',
+                    'badge_text' => 'WHY CHOOSE US',
                 ]),
                 'is_active' => 1,
                 'sort_order' => 7,
