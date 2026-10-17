@@ -2154,14 +2154,14 @@
                 ],
                 [
                     'customer_name' => 'Samiya Akter',
-                    'rating' => 4,
+                    'rating' => 5,
                     'comment' => 'Best tech store in BD. Genuine products and excellent customer support. Highly recommended!',
                     'avatar' => asset('/assets/images/reviews/avatar_samiya.jpg'),
                     'is_real' => false,
                 ],
                 [
                     'customer_name' => 'Tariq Ahmed',
-                    'rating' => 3,
+                    'rating' => 5,
                     'comment' => 'Love the clean design and easy checkout process. Will definitely shop again.',
                     'avatar' => asset('/assets/images/reviews/avatar_tariq.jpg'),
                     'is_real' => false,
