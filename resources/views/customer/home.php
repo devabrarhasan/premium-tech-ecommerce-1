@@ -1986,45 +1986,153 @@
 </section>
 
 <!-- 7. TRUST & SOCIAL PROOF METRICS -->
-<section style="padding: 64px 0; background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);" id="trust">
+<section style="padding: 10px 0 60px 0; background: #FFFFFF;" id="trust">
     <div class="container">
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-number">15,000+</div>
-                <div class="stat-label">High-Performance Orders Delivered</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number">4.95 / 5</div>
-                <div class="stat-label">Verified Customer Satisfaction</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">Authentic Factory-Sealed Stock</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number">30 Days</div>
-                <div class="stat-label">Direct Replacement Guarantee</div>
-            </div>
-        </div>
+        <style>
+        .trust-feature-banner {
+            background: #FFFDF8;
+            border: 1px solid #F6EBE2;
+            border-radius: 22px;
+            padding: 30px 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px -2px rgba(255, 107, 0, 0.04), 0 2px 8px rgba(15, 23, 42, 0.02);
+        }
+        .trust-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            justify-content: center;
+        }
+        .trust-feature-icon {
+            width: 58px;
+            height: 58px;
+            min-width: 58px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1px solid #FDF0E6;
+            box-shadow: 0 6px 18px rgba(255, 107, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+        }
+        .trust-feature-item:hover .trust-feature-icon {
+            transform: scale(1.08);
+            box-shadow: 0 8px 22px rgba(255, 107, 0, 0.18);
+        }
+        .trust-feature-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .trust-feature-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            font-family: var(--font-display, inherit);
+        }
+        .trust-feature-desc {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748B;
+            margin-top: 4px;
+            line-height: 1.25;
+        }
+        .trust-feature-divider {
+            width: 1px;
+            height: 48px;
+            background: #EFE4D8;
+            margin: 0 16px;
+            flex-shrink: 0;
+        }
+        @media (max-width: 1024px) {
+            .trust-feature-banner {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px 20px;
+                padding: 24px 20px;
+            }
+            .trust-feature-divider {
+                display: none;
+            }
+            .trust-feature-item {
+                justify-content: flex-start;
+            }
+        }
+        @media (max-width: 600px) {
+            .trust-feature-banner {
+                grid-template-columns: 1fr;
+                gap: 18px;
+                padding: 20px 16px;
+            }
+        }
+        </style>
 
-        <div style="text-align: center; margin-top: 24px;">
-            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 16px;">
-                Authorized Hardware & Ecosystem Partners
+        <div class="trust-feature-banner">
+            <!-- 1. Happy Customers -->
+            <div class="trust-feature-item">
+                <div class="trust-feature-icon">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="trust-feature-text">
+                    <div class="trust-feature-title">15,000+</div>
+                    <div class="trust-feature-desc">Happy Customers</div>
+                </div>
             </div>
-            <div class="brand-ticker">
-                <span class="brand-ticker-item">APPLE</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">ASUS ROG</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">SONY AUDIO</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">SAMSUNG DISPLAY</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">KEYCHRON</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">RAZER</span>
-                <span class="brand-ticker-item">&bull;</span>
-                <span class="brand-ticker-item">ANKER PRIME</span>
+
+            <div class="trust-feature-divider"></div>
+
+            <!-- 2. Customer Rating -->
+            <div class="trust-feature-item">
+                <div class="trust-feature-icon">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                </div>
+                <div class="trust-feature-text">
+                    <div class="trust-feature-title">4.9/5</div>
+                    <div class="trust-feature-desc">Customer Rating</div>
+                </div>
+            </div>
+
+            <div class="trust-feature-divider"></div>
+
+            <!-- 3. Original Products -->
+            <div class="trust-feature-item">
+                <div class="trust-feature-icon">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="trust-feature-text">
+                    <div class="trust-feature-title">100%</div>
+                    <div class="trust-feature-desc">Original Products</div>
+                </div>
+            </div>
+
+            <div class="trust-feature-divider"></div>
+
+            <!-- 4. Easy Returns -->
+            <div class="trust-feature-item">
+                <div class="trust-feature-icon">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <polyline points="21 3 21 8 16 8"/>
+                    </svg>
+                </div>
+                <div class="trust-feature-text">
+                    <div class="trust-feature-title">7 Days</div>
+                    <div class="trust-feature-desc">Easy Returns</div>
+                </div>
             </div>
         </div>
     </div>
