@@ -15,11 +15,11 @@
             </p>
         </div>
         <div class="header-actions">
-            <a href="/" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px;">
+            <a href="<?= url('/') ?>" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 <span>View Homepage</span>
             </a>
-            <a href="/admin/products" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
+            <a href="<?= url('/admin/products') ?>" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
                 <span>Add More from Products</span>
             </a>
@@ -80,13 +80,15 @@
                     $realRating = (float) ($item['real_rating'] ?? 0);
                     $realReviewsCount = (int) ($item['real_review_count'] ?? 0);
                     $hasApprovedReviews = $realReviewsCount > 0;
+                    $currencySymbol = function_exists('setting') ? (string) setting('currency_symbol', '৳') : '৳';
+                    $itemThumb = !empty($item['thumbnail']) ? asset($item['thumbnail']) : '';
                 ?>
                 <div class="featured-card-full" id="featured-card-<?= $item['id'] ?>">
                     <div class="featured-card-inner">
                         <!-- 1. Product Image -->
                         <div class="featured-card-media">
-                            <?php if (!empty($item['thumbnail'])): ?>
-                                <img src="<?= htmlspecialchars($item['thumbnail']) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="featured-img" onerror="this.onerror=null; this.src='/assets/images/placeholder.png';">
+                            <?php if (!empty($itemThumb)): ?>
+                                <img src="<?= htmlspecialchars($itemThumb) ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="featured-img" onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';">
                             <?php else: ?>
                                 <div class="featured-img-placeholder">
                                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
@@ -107,7 +109,7 @@
                                     <?php endif; ?>
                                 </div>
                                 <h2 class="featured-product-name">
-                                    <a href="/product/<?= htmlspecialchars($item['slug']) ?>" target="_blank" title="View product storefront page">
+                                    <a href="<?= url('/product/' . htmlspecialchars($item['slug'])) ?>" target="_blank" title="View product storefront page">
                                         <?= htmlspecialchars($item['name']) ?>
                                     </a>
                                 </h2>
@@ -123,10 +125,10 @@
                                     <div class="info-label">Pricing</div>
                                     <div class="price-wrap">
                                         <?php if ($salePrice !== null && $salePrice < $regularPrice): ?>
-                                            <span class="price-sale">$<?= number_format($salePrice, 2) ?></span>
-                                            <span class="price-regular has-sale">$<?= number_format($regularPrice, 2) ?></span>
+                                            <span class="price-sale"><?= $currencySymbol ?><?= number_format($salePrice, (floor($salePrice) == $salePrice ? 0 : 2)) ?></span>
+                                            <span class="price-regular has-sale"><?= $currencySymbol ?><?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
                                         <?php else: ?>
-                                            <span class="price-sale">$<?= number_format($regularPrice, 2) ?></span>
+                                            <span class="price-sale"><?= $currencySymbol ?><?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
                                             <span class="price-regular">Regular Price</span>
                                         <?php endif; ?>
                                     </div>
@@ -168,9 +170,10 @@
                                         <div class="feature-mini-pill <?= $hasFeature ? 'configured' : 'empty' ?>">
                                             <div class="feature-mini-icon">
                                                 <?php if (!empty($fIcon)): ?>
-                                                    <img src="<?= htmlspecialchars($fIcon) ?>" alt="Icon <?= $i ?>" onerror="this.onerror=null; this.src='/assets/images/placeholder.png';">
+                                                    <img src="<?= htmlspecialchars(asset($fIcon)) ?>" alt="Icon <?= $i ?>" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
+                                                    <span class="fallback-icon-num" style="display: none;"><?= $i ?></span>
                                                 <?php else: ?>
-                                                    <span><?= $i ?></span>
+                                                    <span class="fallback-icon-num"><?= $i ?></span>
                                                 <?php endif; ?>
                                             </div>
                                             <div class="feature-mini-text">
@@ -198,20 +201,20 @@
                                     'tagline' => $item['tagline'] ?? '',
                                     'feature1_title' => $item['feature1_title'] ?? '',
                                     'feature1_subtitle' => $item['feature1_subtitle'] ?? '',
-                                    'feature1_icon' => $item['feature1_icon'] ?? '',
+                                    'feature1_icon' => !empty($item['feature1_icon']) ? asset($item['feature1_icon']) : '',
                                     'feature2_title' => $item['feature2_title'] ?? '',
                                     'feature2_subtitle' => $item['feature2_subtitle'] ?? '',
-                                    'feature2_icon' => $item['feature2_icon'] ?? '',
+                                    'feature2_icon' => !empty($item['feature2_icon']) ? asset($item['feature2_icon']) : '',
                                     'feature3_title' => $item['feature3_title'] ?? '',
                                     'feature3_subtitle' => $item['feature3_subtitle'] ?? '',
-                                    'feature3_icon' => $item['feature3_icon'] ?? '',
+                                    'feature3_icon' => !empty($item['feature3_icon']) ? asset($item['feature3_icon']) : '',
                                 ]), ENT_QUOTES, 'UTF-8') ?>)"
                             >
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                                 <span>Edit Features</span>
                             </button>
 
-                            <form action="/admin/featured-products/<?= $item['id'] ?>/toggle" method="POST" onsubmit="return confirm('Remove \'<?= addslashes($item['name']) ?>\' from featured products?');">
+                            <form action="<?= url('/admin/featured-products/' . $item['id'] . '/toggle') ?>" method="POST" onsubmit="return confirm('Remove \'<?= addslashes($item['name']) ?>\' from featured products?');">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-danger-soft">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -219,7 +222,7 @@
                                 </button>
                             </form>
 
-                            <a href="/product/<?= htmlspecialchars($item['slug']) ?>" target="_blank" class="btn btn-light-soft">
+                            <a href="<?= url('/product/' . htmlspecialchars($item['slug'])) ?>" target="_blank" class="btn btn-light-soft">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 <span>Preview</span>
                             </a>
@@ -1351,7 +1354,7 @@ function openFeatureModal(data) {
 
     if (!modal || !form) return;
 
-    form.action = '/admin/featured-products/' + data.id + '/highlights';
+    form.action = (window.TechStoreBaseUrl || '') + '/admin/featured-products/' + data.id + '/highlights';
     titleEl.textContent = 'Edit Features — ' + data.name;
     taglineInput.value = data.tagline || '';
 
@@ -1389,6 +1392,7 @@ function openFeatureModal(data) {
             currWrap.dataset.initial = existingIcon;
             if (existingIcon && currImg) {
                 currImg.src = existingIcon;
+                currImg.style.display = 'block';
                 currWrap.style.display = 'flex';
                 if (currSub) currSub.textContent = 'Currently saved for this feature';
             } else {

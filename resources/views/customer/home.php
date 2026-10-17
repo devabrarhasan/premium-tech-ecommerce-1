@@ -1608,25 +1608,26 @@
                         $realRating = (float) ($product->real_rating ?? 0);
                         $realReviewsCount = (int) ($product->real_review_count ?? 0);
                         $hasApprovedReviews = $realReviewsCount > 0;
+                        $currencySymbol = function_exists('setting') ? (string) setting('currency_symbol', '৳') : '৳';
 
                         // 3 Key Features
                         $f1_title = !empty($product->feature1_title) ? $product->feature1_title : 'Ultra Performance';
                         $f1_sub   = !empty($product->feature1_subtitle) ? $product->feature1_subtitle : 'Engineered for extreme speed & efficiency.';
-                        $f1_icon  = $product->feature1_icon;
+                        $f1_icon  = !empty($product->feature1_icon) ? asset($product->feature1_icon) : null;
 
                         $f2_title = !empty($product->feature2_title) ? $product->feature2_title : 'All-Day Battery';
                         $f2_sub   = !empty($product->feature2_subtitle) ? $product->feature2_subtitle : 'Up to 18 hours endurance.';
-                        $f2_icon  = $product->feature2_icon;
+                        $f2_icon  = !empty($product->feature2_icon) ? asset($product->feature2_icon) : null;
 
                         $f3_title = !empty($product->feature3_title) ? $product->feature3_title : 'Retina Display';
                         $f3_sub   = !empty($product->feature3_subtitle) ? $product->feature3_subtitle : 'True-to-life color & stunning visuals.';
-                        $f3_icon  = $product->feature3_icon;
+                        $f3_icon  = !empty($product->feature3_icon) ? asset($product->feature3_icon) : null;
 
                         $tagline = !empty($product->tagline) 
                             ? $product->tagline 
                             : (!empty($product->short_description) ? $product->short_description : 'Supercharged performance. Built for what\'s next.');
 
-                        $mainImage = !empty($product->thumbnail) ? $product->thumbnail : '/assets/images/placeholder.png';
+                        $mainImage = !empty($product->thumbnail) ? asset($product->thumbnail) : asset('/assets/images/placeholder.png');
                         $gallery = !empty($product->gallery_images) ? $product->gallery_images : [];
                     ?>
                     <div 
@@ -1650,10 +1651,10 @@
 
                                 <div class="featured-price-row">
                                     <?php if ($salePrice !== null && $salePrice < $regularPrice): ?>
-                                        <span class="featured-price-sale">$<?= number_format($salePrice, (floor($salePrice) == $salePrice ? 0 : 2)) ?></span>
-                                        <span class="featured-price-regular">$<?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
+                                        <span class="featured-price-sale"><?= $currencySymbol ?><?= number_format($salePrice, (floor($salePrice) == $salePrice ? 0 : 2)) ?></span>
+                                        <span class="featured-price-regular"><?= $currencySymbol ?><?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
                                     <?php else: ?>
-                                        <span class="featured-price-sale">$<?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
+                                        <span class="featured-price-sale"><?= $currencySymbol ?><?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
                                     <?php endif; ?>
                                 </div>
 
@@ -1760,7 +1761,7 @@
                                         <?php if (count($featuredProducts) > 1): ?>
                                             <!-- Multiple Featured Products: Thumbnails switch products -->
                                             <?php foreach ($featuredProducts as $tIndex => $tProd): ?>
-                                                <?php $tThumb = !empty($tProd->thumbnail) ? $tProd->thumbnail : '/assets/images/placeholder.png'; ?>
+                                                <?php $tThumb = !empty($tProd->thumbnail) ? asset($tProd->thumbnail) : asset('/assets/images/placeholder.png'); ?>
                                                 <button 
                                                     type="button" 
                                                     class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 
@@ -1768,7 +1769,7 @@
                                                     title="<?= htmlspecialchars($tProd->name ?? '') ?>"
                                                     aria-label="View <?= htmlspecialchars($tProd->name ?? '') ?>"
                                                 >
-                                                    <img src="<?= htmlspecialchars($tThumb) ?>" alt="Thumb" onerror="this.onerror=null; this.src='/assets/images/placeholder.png';">
+                                                    <img src="<?= htmlspecialchars($tThumb) ?>" alt="Thumb" onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';">
                                                 </button>
                                             <?php endforeach; ?>
                                         <?php elseif (!empty($gallery)): ?>
@@ -1777,8 +1778,8 @@
                                                 <img src="<?= htmlspecialchars($mainImage) ?>" alt="Main">
                                             </button>
                                             <?php foreach (array_slice($gallery, 0, 3) as $gImg): ?>
-                                                <button type="button" class="f-thumb-btn" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars($gImg['image_url']) ?>', this)">
-                                                    <img src="<?= htmlspecialchars($gImg['image_url']) ?>" alt="Angle">
+                                                <button type="button" class="f-thumb-btn" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars(asset($gImg['image_url'])) ?>', this)">
+                                                    <img src="<?= htmlspecialchars(asset($gImg['image_url'])) ?>" alt="Angle">
                                                 </button>
                                             <?php endforeach; ?>
                                         <?php else: ?>
