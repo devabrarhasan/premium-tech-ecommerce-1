@@ -209,10 +209,136 @@ class AdminFeaturedProductController extends Controller
 
         $target = $uploadDir . '/' . $filename;
         if (move_uploaded_file($file['tmp_name'], $target)) {
+            if (str_starts_with($prefix, 'showcase_')) {
+                $this->standardizeShowcaseImage($target, $mime);
+            }
             return '/uploads/featured/' . $filename;
         }
 
         return null;
+    }
+
+    /**
+     * Standardize showcase image: Auto-trim excess transparent or white padding
+     * and scale the product content to a crisp showcase resolution matching catalog images.
+     */
+    private function standardizeShowcaseImage(string $filePath, string $mime): void
+    {
+        if (!extension_loaded('gd') || !file_exists($filePath)) {
+            return;
+        }
+
+        $src = match ($mime) {
+            'image/png'  => @imagecreatefrompng($filePath),
+            'image/jpeg' => @imagecreatefromjpeg($filePath),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($filePath) : null,
+            'image/gif'  => @imagecreatefromgif($filePath),
+            default      => null,
+        };
+
+        if (!$src) {
+            return;
+        }
+
+        $w = imagesx($src);
+        $h = imagesy($src);
+
+        if ($w <= 0 || $h <= 0) {
+            imagedestroy($src);
+            return;
+        }
+
+        // Detect content bounding box (skip transparent or near-white canvas borders)
+        $minX = $w; $maxX = 0; $minY = $h; $maxY = 0;
+        $step = max(1, (int) floor(min($w, $h) / 200));
+
+        for ($x = 0; $x < $w; $x += $step) {
+            for ($y = 0; $y < $h; $y += $step) {
+                $rgba = imagecolorat($src, $x, $y);
+                $alpha = ($rgba & 0x7F000000) >> 24;
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $b = $rgba & 0xFF;
+
+                // Content pixel: has opacity and not purely white background
+                if ($alpha < 115 && ($r < 250 || $g < 250 || $b < 250)) {
+                    if ($x < $minX) $minX = $x;
+                    if ($x > $maxX) $maxX = $x;
+                    if ($y < $minY) $minY = $y;
+                    if ($y > $maxY) $maxY = $y;
+                }
+            }
+        }
+
+        if ($minX >= $maxX || $minY >= $maxY) {
+            imagedestroy($src);
+            return;
+        }
+
+        $contentW = $maxX - $minX + 1;
+        $contentH = $maxY - $minY + 1;
+        $contentAreaRatio = ($contentW * $contentH) / ($w * $h);
+
+        // If content already fills >= 80% and has good resolution, keep as is
+        if ($contentAreaRatio >= 0.80 && $contentW >= 550 && $contentH >= 350) {
+            imagedestroy($src);
+            return;
+        }
+
+        // Add proportional breathing margin around product (e.g. 4%)
+        $padX = (int) max(8, round($contentW * 0.04));
+        $padY = (int) max(8, round($contentH * 0.04));
+
+        $croppedW = $contentW + ($padX * 2);
+        $croppedH = $contentH + ($padY * 2);
+
+        // Target crisp showcase size (min 700px width)
+        $targetW = max(700, $croppedW);
+        $scale = $targetW / $croppedW;
+        $targetH = (int) round($croppedH * $scale);
+
+        if ($targetH > 650) {
+            $targetH = 650;
+            $targetW = (int) round($croppedW * (650 / $croppedH));
+        }
+
+        $dest = imagecreatetruecolor($targetW, $targetH);
+        imagealphablending($dest, false);
+        imagesavealpha($dest, true);
+
+        $transColor = imagecolorallocatealpha($dest, 0, 0, 0, 127);
+        imagefilledrectangle($dest, 0, 0, $targetW, $targetH, $transColor);
+
+        $destPadX = (int) round($padX * $scale);
+        $destPadY = (int) round($padY * $scale);
+        $destContentW = (int) round($contentW * $scale);
+        $destContentH = (int) round($contentH * $scale);
+
+        imagecopyresampled(
+            $dest,
+            $src,
+            $destPadX,
+            $destPadY,
+            $minX,
+            $minY,
+            $destContentW,
+            $destContentH,
+            $contentW,
+            $contentH
+        );
+
+        if ($mime === 'image/png') {
+            imagepng($dest, $filePath, 6);
+        } elseif ($mime === 'image/jpeg') {
+            imagejpeg($dest, $filePath, 92);
+        } elseif ($mime === 'image/webp' && function_exists('imagewebp')) {
+            imagewebp($dest, $filePath, 90);
+        } else {
+            imagepng($dest, $filePath);
+        }
+
+        imagedestroy($src);
+        imagedestroy($dest);
     }
 
     /**

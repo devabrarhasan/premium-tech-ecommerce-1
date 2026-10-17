@@ -2026,23 +2026,32 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 320px;
+    min-height: 340px;
+    padding: 10px;
 }
 .featured-hero-img {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
     max-height: 360px;
-    max-width: 100%;
+    min-height: 260px;
     object-fit: contain;
     z-index: 2;
     filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.12));
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: block;
+    margin: 0 auto;
 }
 .featured-showcase-card:hover .featured-hero-img {
-    transform: scale(1.03);
+    transform: scale(1.04);
 }
 .featured-img-shadow {
     position: absolute;
-    bottom: 8px;
-    width: 75%;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    max-width: 360px;
     height: 22px;
     background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0) 70%);
     border-radius: 50%;
