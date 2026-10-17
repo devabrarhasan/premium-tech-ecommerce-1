@@ -81,9 +81,10 @@ class SettingService
         return [
             'general' => [
                 'store_name' => config('app.name', 'Ubuyee'),
-                'store_tagline' => 'Next-Gen Premium Tech & Gadgets Flagship',
+                'store_tagline' => 'Premium Tech. Better Tomorrow.',
                 'store_email' => 'contact@abrarhasan.dev',
                 'store_phone' => '+880 1711-223344',
+                'whatsapp_number' => '+880 1700-000000',
                 'store_address' => 'House #12, Road #4, Dhanmondi, Dhaka - 1205, Bangladesh',
                 'site_logo' => '',
                 'site_favicon' => '',
@@ -137,7 +138,6 @@ class SettingService
                 'tiktok_enabled' => '0',
                 'x_url' => 'https://x.com/techstore',
                 'x_enabled' => '1',
-                'store_email' => 'contact@abrarhasan.dev',
             ],
             'seo' => [
                 'site_title' => 'TechStore — Flagship Audio & Premium Tech Hardware',
@@ -261,6 +261,16 @@ class SettingService
                 } elseif ($isFormSubmission) {
                     $values[$toggleKey] = '0';
                 }
+            }
+        }
+
+        // General group: whatsapp_number, store_name, and store_email are required
+        if ($group === 'general') {
+            if (isset($values['whatsapp_number']) && trim((string) $values['whatsapp_number']) === '') {
+                return [
+                    'success' => false,
+                    'message' => 'Customer Support WhatsApp number is required.',
+                ];
             }
         }
 

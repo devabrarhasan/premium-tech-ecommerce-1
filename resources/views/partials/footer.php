@@ -97,7 +97,6 @@
                     <li><a href="<?= url('/') ?>">Home</a></li>
                     <li><a href="<?= url('/products') ?>">Shop</a></li>
                     <li><a href="<?= url('/categories') ?>">Categories</a></li>
-                    <li><a href="<?= url('/deals') ?>">Deals</a></li>
                     <li><a href="<?= url('/about') ?>">About Us</a></li>
                     <li><a href="<?= url('/contact') ?>">Contact</a></li>
                 </ul>

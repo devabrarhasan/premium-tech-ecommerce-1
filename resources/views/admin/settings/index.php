@@ -110,12 +110,15 @@ if (!function_exists('settingsField')) {
                         <?php settingsField('Customer Support Email', 'email', 'store_email', $currentGroupSettings['store_email'] ?? 'contact@abrarhasan.dev', 'Direct support email shown across contact & order channels.', true, false); ?>
                     </div>
 
-                    <!-- Row 2: Customer Support Phone, Live Store Address (2 fields in one line) -->
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;">
+                    <!-- Row 2: Customer Support Phone, Customer Support WhatsApp (Required), Live Store Address -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;">
                         <!-- 4. Customer Support Phone -->
                         <?php settingsField('Customer Support Phone', 'text', 'store_phone', $currentGroupSettings['store_phone'] ?? '+880 1711-223344', 'Displayed in top header and order support channels.', false, false); ?>
 
-                        <!-- 5. Live Store Address -->
+                        <!-- 5. Customer Support WhatsApp (Required) -->
+                        <?php settingsField('Customer Support WhatsApp', 'text', 'whatsapp_number', $currentGroupSettings['whatsapp_number'] ?? (function_exists('setting') ? setting('whatsapp_number', '+880 1700-000000') : '+880 1700-000000'), 'Official WhatsApp support number with country code (e.g. +880 1700-000000). Direct click opens wa.me in storefront footer.', true, false); ?>
+
+                        <!-- 6. Live Store Address -->
                         <?php settingsField('Live Store Address', 'text', 'store_address', $currentGroupSettings['store_address'] ?? 'House #12, Road #4, Dhanmondi, Dhaka - 1205, Bangladesh', 'Official physical store & fulfillment dispatch center.', false, false); ?>
                     </div>
 
@@ -449,33 +452,6 @@ if (!function_exists('settingsField')) {
                     </div>
                 </div>
 
-                <!-- Footer Direct Inquiries Section (Contact Email & WhatsApp) -->
-                <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);margin-bottom:22px;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-size:18px;">📞</span>
-                        <div>
-                            <strong style="font-size:14px;color:var(--admin-text);display:block;">Storefront Footer Direct Contact Info</strong>
-                            <span style="font-size:11.5px;color:var(--admin-muted);">These details appear directly below the newsletter subscription in the storefront footer.</span>
-                        </div>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;">
-                        <div style="display:flex;flex-direction:column;gap:5px;">
-                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Contact Email Address <span style="color:#EF4444;">*</span></label>
-                            <input type="email" name="store_email" value="<?= \App\Core\View::e($currentGroupSettings['store_email'] ?? (function_exists('setting') ? setting('store_email', 'contact@abrarhasan.dev') : 'contact@abrarhasan.dev')) ?>"
-                                   placeholder="contact@abrarhasan.dev" required
-                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            <span style="font-size:11px;color:var(--admin-muted);">Official customer support email shown below the newsletter in the footer.</span>
-                        </div>
-                        <div style="display:flex;flex-direction:column;gap:5px;">
-                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">WhatsApp Support Number <span style="color:#EF4444;">*</span></label>
-                            <input type="text" name="whatsapp_number" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_number'] ?? (function_exists('setting') ? setting('whatsapp_number', '+880 1700-000000') : '+880 1700-000000')) ?>"
-                                   placeholder="+880 1700-000000" required
-                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            <span style="font-size:11px;color:var(--admin-muted);">Must include country code (e.g. +880 1700-000000). Direct click opens wa.me.</span>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- 7 Platforms Grid — Exactly 2 fields per row -->
                 <div class="admin-social-2col-grid" style="display:grid;grid-template-columns:repeat(2, 1fr);gap:20px;">
 
@@ -483,8 +459,8 @@ if (!function_exists('settingsField')) {
                     <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
                                         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                                     </svg>
                                 </div>
@@ -509,86 +485,12 @@ if (!function_exists('settingsField')) {
                         </div>
                     </div>
 
-                    <!-- 2. WhatsApp -->
+                    <!-- 2. Instagram -->
                     <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">WhatsApp</strong>
-                                    <span style="font-size:11px;color:var(--admin-muted);">Direct Chat &amp; Concierge</span>
-                                </div>
-                            </div>
-                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="whatsapp_enabled" value="1"
-                                       <?= ($currentGroupSettings['whatsapp_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
-                                <span>Show in Footer &amp; Chat</span>
-                            </label>
-                        </div>
-                        <div style="display:flex;flex-direction:column;gap:5px;">
-                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">WhatsApp Phone Number <span style="color:#EF4444;">*</span></label>
-                            <input type="text" name="whatsapp_number" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_number'] ?? '+880 1700-000000') ?>"
-                                   placeholder="+880 1700-000000" required
-                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            <span style="font-size:11px;color:var(--admin-muted);">Must include country code (e.g. +880 1700-000000). Automatically opens wa.me link.</span>
-                        </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <div style="display:flex;flex-direction:column;gap:5px;">
-                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Concierge Name</label>
-                                <input type="text" name="whatsapp_support_name" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_support_name'] ?? 'ubuyee Concierge') ?>"
-                                       placeholder="ubuyee Concierge"
-                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            </div>
-                            <div style="display:flex;flex-direction:column;gap:5px;">
-                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Default Inquiry Greeting</label>
-                                <input type="text" name="whatsapp_default_message" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_default_message'] ?? 'Hello, I have an inquiry regarding ubuyee') ?>"
-                                       placeholder="Hello, I have an inquiry..."
-                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. YouTube -->
-                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">YouTube</strong>
-                                    <span style="font-size:11px;color:var(--admin-muted);">Official Video Channel</span>
-                                </div>
-                            </div>
-                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="youtube_enabled" value="1"
-                                       <?= ($currentGroupSettings['youtube_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
-                                <span>Show in Footer</span>
-                            </label>
-                        </div>
-                        <div style="display:flex;flex-direction:column;gap:5px;">
-                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">YouTube Channel URL</label>
-                            <input type="url" name="youtube_url" value="<?= \App\Core\View::e($currentGroupSettings['youtube_url'] ?? '') ?>"
-                                   placeholder="https://youtube.com/@yourchannel"
-                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the YouTube icon in the footer.</span>
-                        </div>
-                    </div>
-
-                    <!-- 4. Instagram -->
-                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
                                         <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
                                         <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
@@ -615,12 +517,72 @@ if (!function_exists('settingsField')) {
                         </div>
                     </div>
 
+                    <!-- 3. X (Twitter) -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">X (Twitter)</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official X Broadcasts</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="x_enabled" value="1"
+                                       <?= ($currentGroupSettings['x_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">X (Twitter) Profile URL</label>
+                            <input type="url" name="x_url" value="<?= \App\Core\View::e($currentGroupSettings['x_url'] ?? '') ?>"
+                                   placeholder="https://x.com/yourbrand"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the X icon in the footer.</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. YouTube -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
+                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">YouTube</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Official Video Channel</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="youtube_enabled" value="1"
+                                       <?= ($currentGroupSettings['youtube_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">YouTube Channel URL</label>
+                            <input type="url" name="youtube_url" value="<?= \App\Core\View::e($currentGroupSettings['youtube_url'] ?? '') ?>"
+                                   placeholder="https://youtube.com/@yourchannel"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the YouTube icon in the footer.</span>
+                        </div>
+                    </div>
+
                     <!-- 5. LinkedIn -->
                     <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="21" height="21" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
                                         <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
                                     </svg>
                                 </div>
@@ -645,15 +607,57 @@ if (!function_exists('settingsField')) {
                         </div>
                     </div>
 
-                    <!-- 6. TikTok -->
+                    <!-- 6. WhatsApp Concierge -->
                     <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#000000;display:flex;align-items:center;justify-content:center;border:1px solid #334155;box-shadow:0 2px 8px rgba(0,0,0,0.5);flex-shrink:0;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24">
-                                        <path fill="#25F4EE" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0-4.86 4.86 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/>
-                                        <path fill="#FE2C55" d="M17.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-1.18v.98a4.54 4.54 0 0 0 1.08 2.52 4.49 4.49 0 0 0 2.92 1.3v2.18c-1.47-.05-2.82-.52-3.92-1.3v4.58a4.86 4.86 0 0 1-4.86 4.86c-.98 0-1.9-.3-2.66-.8a4.85 4.85 0 0 0 3.66 1.8 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V7.82z"/>
-                                        <path fill="#FFFFFF" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0-4.86 4.86 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/>
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
+                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">WhatsApp Concierge</strong>
+                                    <span style="font-size:11px;color:var(--admin-muted);">Direct Chat &amp; Concierge</span>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
+                                <input type="checkbox" name="whatsapp_enabled" value="1"
+                                       <?= ($currentGroupSettings['whatsapp_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                <span>Show in Footer &amp; Chat</span>
+                            </label>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:5px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">WhatsApp Phone Number</label>
+                            <input type="text" name="whatsapp_number" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_number'] ?? (function_exists('setting') ? setting('whatsapp_number', '+880 1700-000000') : '+880 1700-000000')) ?>"
+                                   placeholder="+880 1700-000000"
+                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            <span style="font-size:11px;color:var(--admin-muted);">Synced with Customer Support WhatsApp in General Settings. Automatically opens wa.me link.</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Concierge Name</label>
+                                <input type="text" name="whatsapp_support_name" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_support_name'] ?? 'ubuyee Concierge') ?>"
+                                       placeholder="ubuyee Concierge"
+                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <label style="font-size:12px;font-weight:600;color:var(--admin-text);">Default Inquiry Greeting</label>
+                                <input type="text" name="whatsapp_default_message" value="<?= \App\Core\View::e($currentGroupSettings['whatsapp_default_message'] ?? 'Hello, I have an inquiry regarding ubuyee') ?>"
+                                       placeholder="Hello, I have an inquiry..."
+                                       style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. TikTok -->
+                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div style="width:40px;height:40px;border-radius:10px;background:#F8FAFC;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.04);">
+                                    <svg width="21" height="21" viewBox="0 0 24 24" fill="#1E293B" aria-hidden="true">
+                                        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
                                     </svg>
                                 </div>
                                 <div>
@@ -674,36 +678,6 @@ if (!function_exists('settingsField')) {
                                    placeholder="https://tiktok.com/@yourbrand"
                                    style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
                             <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the TikTok icon in the footer.</span>
-                        </div>
-                    </div>
-
-                    <!-- 6. X (Twitter) -->
-                    <div style="background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:38px;height:38px;border-radius:10px;background:#0F172A;border:1px solid #1E293B;display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,0.15);">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <strong style="font-size:14px;color:var(--admin-text);display:block;">X (Twitter)</strong>
-                                    <span style="font-size:11px;color:var(--admin-muted);">Official X Broadcasts</span>
-                                </div>
-                            </div>
-                            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="x_enabled" value="1"
-                                       <?= ($currentGroupSettings['x_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
-                                <span>Show in Footer</span>
-                            </label>
-                        </div>
-                        <div style="display:flex;flex-direction:column;gap:5px;">
-                            <label style="font-size:12px;font-weight:600;color:var(--admin-text);">X (Twitter) Profile URL</label>
-                            <input type="url" name="x_url" value="<?= \App\Core\View::e($currentGroupSettings['x_url'] ?? '') ?>"
-                                   placeholder="https://x.com/yourbrand"
-                                   style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">
-                            <span style="font-size:11px;color:var(--admin-muted);">Direct link opened when visitors click the X icon in the footer.</span>
                         </div>
                     </div>
 
