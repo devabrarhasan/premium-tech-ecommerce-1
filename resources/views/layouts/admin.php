@@ -990,6 +990,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 <span>Hero BG Image</span>
             </a>
+            <a href="<?= url('/admin/top-categories') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/top-categories') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Top Categories</span>
+            </a>
             <a href="<?= url('/admin/live-stores') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/live-stores') ? 'active' : '' ?>">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3"/><path d="M19 7l-2-4H7L5 7"/><path d="M5 21v-7m14 7v-7"/><path d="M9 21v-4a2 2 0 0 1 4 0v4"/></svg>
                 <span>Live Stores</span>
@@ -1264,6 +1268,14 @@
                     keywords: 'hero bg background image wallpapers sliders slides banner',
                     badge: 'CMS',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'
+                },
+                {
+                    title: 'Top Categories',
+                    section: 'Content & SEO › Top Categories',
+                    route: '/admin/top-categories',
+                    keywords: 'top categories bestselling homepage cards showcase bestselling categories',
+                    badge: 'CMS',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>'
                 },
                 {
                     title: 'Add Hero BG Image',

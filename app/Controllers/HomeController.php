@@ -14,6 +14,7 @@ use App\Repositories\HomepageSectionRepository;
 use App\Repositories\NewsletterRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ReviewRepository;
+use App\Repositories\TopCategoryRepository;
 use App\Services\Mail\MailService;
 
 class HomeController extends Controller
@@ -25,6 +26,7 @@ class HomeController extends Controller
     private NewsletterRepository $newsletterRepository;
     private HomepageSectionRepository $sectionRepository;
     private BannerRepository $bannerRepository;
+    private TopCategoryRepository $topCategoryRepository;
     private MailService $mailService;
 
     public function __construct(
@@ -35,6 +37,7 @@ class HomeController extends Controller
         ?NewsletterRepository $newsletterRepository = null,
         ?HomepageSectionRepository $sectionRepository = null,
         ?BannerRepository $bannerRepository = null,
+        ?TopCategoryRepository $topCategoryRepository = null,
         ?MailService $mailService = null
     ) {
         $this->categoryRepository = $categoryRepository ?? new CategoryRepository();
@@ -44,6 +47,7 @@ class HomeController extends Controller
         $this->newsletterRepository = $newsletterRepository ?? new NewsletterRepository();
         $this->sectionRepository = $sectionRepository ?? new HomepageSectionRepository();
         $this->bannerRepository = $bannerRepository ?? new BannerRepository();
+        $this->topCategoryRepository = $topCategoryRepository ?? new TopCategoryRepository();
         $this->mailService = $mailService ?? new MailService();
     }
 
@@ -153,6 +157,9 @@ class HomeController extends Controller
         // 9. Retrieve All Active Flash Sales, Promotions & Coupons for Running Marquee Ticker
         $marqueeOffers = $promoRepo->getActiveOffersForTicker();
 
+        // 10. Retrieve Top Categories (Bestselling Categories Showcase - Max 4)
+        $topCategories = $this->topCategoryRepository->getActive(4);
+
         return $this->view('customer/home', [
             'pageTitle' => config('app.name', 'TechStore') . ' - High Performance Tech Hardware & Audio',
             'metaDescription' => 'Engineered for extreme performance. Official Apple, ASUS ROG, Sony, and Razer flagship hardware with authentic warranty and same-day delivery in Bangladesh.',
@@ -162,6 +169,7 @@ class HomeController extends Controller
                 seo()->generateOrganizationSchema(),
             ],
             'categories' => $categories,
+            'topCategories' => $topCategories,
             'featuredProducts' => $featuredProducts,
             'bestSellers' => $bestSellers,
             'brands' => $brands,

@@ -1918,69 +1918,92 @@
         </style>
 
         <div class="bestselling-cat-grid">
-            <!-- 1. Laptops -->
-            <a href="<?= url('/products?category=laptop') ?>" class="bestselling-cat-card">
-                <div class="bestselling-cat-info">
-                    <div>
-                        <h3 class="bestselling-cat-title">Laptops</h3>
-                        <p class="bestselling-cat-desc">Work. Create. Play.</p>
+            <?php if (!empty($topCategories)): ?>
+                <?php foreach ($topCategories as $card): ?>
+                    <?php 
+                        $cardTitle = !empty($card->title) ? $card->title : ($card->category_name ?? 'Category');
+                        $cardSubtitle = $card->subtitle ?? '';
+                        $cardUrl = !empty($card->custom_url) 
+                            ? $card->custom_url 
+                            : (!empty($card->category_slug) ? url('/products?category=' . urlencode($card->category_slug)) : url('/products'));
+                        $cardImage = !empty($card->image) ? asset($card->image) : asset('/assets/images/bestselling/cat_laptop.png');
+                    ?>
+                    <a href="<?= htmlspecialchars($cardUrl) ?>" class="bestselling-cat-card">
+                        <div class="bestselling-cat-info">
+                            <div>
+                                <h3 class="bestselling-cat-title"><?= htmlspecialchars($cardTitle) ?></h3>
+                                <?php if (!empty($cardSubtitle)): ?>
+                                    <p class="bestselling-cat-desc"><?= htmlspecialchars($cardSubtitle) ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <div class="bestselling-cat-btn" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            </div>
+                        </div>
+                        <div class="bestselling-cat-img-wrap">
+                            <img src="<?= htmlspecialchars($cardImage) ?>" alt="<?= htmlspecialchars($cardTitle) ?>" class="bestselling-cat-img" loading="lazy">
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <!-- Fallback defaults if top_categories is empty -->
+                <a href="<?= url('/products?category=laptop') ?>" class="bestselling-cat-card">
+                    <div class="bestselling-cat-info">
+                        <div>
+                            <h3 class="bestselling-cat-title">Laptops</h3>
+                            <p class="bestselling-cat-desc">Work. Create. Play.</p>
+                        </div>
+                        <div class="bestselling-cat-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </div>
                     </div>
-                    <div class="bestselling-cat-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    <div class="bestselling-cat-img-wrap">
+                        <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_laptop.png')) ?>" alt="Laptops" class="bestselling-cat-img" loading="lazy">
                     </div>
-                </div>
-                <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_laptop.png')) ?>" alt="Laptops" class="bestselling-cat-img" loading="lazy">
-                </div>
-            </a>
-
-            <!-- 2. Smartphones -->
-            <a href="<?= url('/products?category=smartphone') ?>" class="bestselling-cat-card">
-                <div class="bestselling-cat-info">
-                    <div>
-                        <h3 class="bestselling-cat-title">Smartphones</h3>
-                        <p class="bestselling-cat-desc">Capture. Connect. Do more.</p>
+                </a>
+                <a href="<?= url('/products?category=smartphone') ?>" class="bestselling-cat-card">
+                    <div class="bestselling-cat-info">
+                        <div>
+                            <h3 class="bestselling-cat-title">Smartphones</h3>
+                            <p class="bestselling-cat-desc">Capture. Connect. Do more.</p>
+                        </div>
+                        <div class="bestselling-cat-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </div>
                     </div>
-                    <div class="bestselling-cat-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    <div class="bestselling-cat-img-wrap">
+                        <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_smartphone.png')) ?>" alt="Smartphones" class="bestselling-cat-img" loading="lazy">
                     </div>
-                </div>
-                <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_smartphone.png')) ?>" alt="Smartphones" class="bestselling-cat-img" loading="lazy">
-                </div>
-            </a>
-
-            <!-- 3. Accessories -->
-            <a href="<?= url('/products?category=accessories') ?>" class="bestselling-cat-card">
-                <div class="bestselling-cat-info">
-                    <div>
-                        <h3 class="bestselling-cat-title">Accessories</h3>
-                        <p class="bestselling-cat-desc">Small things. Big difference.</p>
+                </a>
+                <a href="<?= url('/products?category=accessories') ?>" class="bestselling-cat-card">
+                    <div class="bestselling-cat-info">
+                        <div>
+                            <h3 class="bestselling-cat-title">Accessories</h3>
+                            <p class="bestselling-cat-desc">Small things. Big difference.</p>
+                        </div>
+                        <div class="bestselling-cat-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </div>
                     </div>
-                    <div class="bestselling-cat-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    <div class="bestselling-cat-img-wrap">
+                        <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_accessories.png')) ?>" alt="Accessories" class="bestselling-cat-img" loading="lazy">
                     </div>
-                </div>
-                <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_accessories.png')) ?>" alt="Accessories" class="bestselling-cat-img" loading="lazy">
-                </div>
-            </a>
-
-            <!-- 4. TV's -->
-            <a href="<?= url('/products?category=tv') ?>" class="bestselling-cat-card">
-                <div class="bestselling-cat-info">
-                    <div>
-                        <h3 class="bestselling-cat-title">TV's</h3>
-                        <p class="bestselling-cat-desc">Cinematic view. Pure clarity.</p>
+                </a>
+                <a href="<?= url('/products?category=tv') ?>" class="bestselling-cat-card">
+                    <div class="bestselling-cat-info">
+                        <div>
+                            <h3 class="bestselling-cat-title">TV's</h3>
+                            <p class="bestselling-cat-desc">Cinematic view. Pure clarity.</p>
+                        </div>
+                        <div class="bestselling-cat-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </div>
                     </div>
-                    <div class="bestselling-cat-btn">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    <div class="bestselling-cat-img-wrap">
+                        <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_tv.png')) ?>" alt="TV's" class="bestselling-cat-img" loading="lazy">
                     </div>
-                </div>
-                <div class="bestselling-cat-img-wrap">
-                    <img src="<?= htmlspecialchars(asset('/assets/images/bestselling/cat_tv.png')) ?>" alt="TV's" class="bestselling-cat-img" loading="lazy">
-                </div>
-            </a>
+                </a>
+            <?php endif; ?>
         </div>
     </div>
 </section>

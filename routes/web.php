@@ -18,6 +18,7 @@ use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
 use App\Controllers\Admin\AdminCustomerController;
 use App\Controllers\Admin\AdminBannerController;
+use App\Controllers\Admin\AdminTopCategoryController;
 use App\Controllers\Admin\AdminLiveStoreController;
 use App\Controllers\Admin\AdminEmailLogController;
 use App\Controllers\Admin\AdminNotificationController;
@@ -581,6 +582,14 @@ $router->get('/admin/banners/{id}/edit', [AdminBannerController::class, 'edit'],
 $router->post('/admin/banners/{id}', [AdminBannerController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/banners/{id}/delete', [AdminBannerController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/banners/{id}/toggle-status', [AdminBannerController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Top Categories Management (Homepage Bestselling Categories)
+// ----------------------------------------------------
+$router->get('/admin/top-categories', [AdminTopCategoryController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/top-categories/save', [AdminTopCategoryController::class, 'save'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/top-categories/save-slot', [AdminTopCategoryController::class, 'saveSlot'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/top-categories/toggle-status', [AdminTopCategoryController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Live Store Locations Management
