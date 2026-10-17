@@ -2139,300 +2139,337 @@
 </section>
 
 <?php if ($isReviewsActive): ?>
-<!-- 8. CUSTOMER REVIEWS & TESTIMONIALS -->
-<section style="padding: 72px 0; background: var(--color-bg);" id="reviews">
+<!-- 8. CUSTOMER REVIEWS & FEEDBACK -->
+<section style="padding: 72px 0; background: #FFFFFF;" id="reviews">
     <div class="container">
-        <div class="section-head animate-reveal">
-            <div class="section-badge"><?= htmlspecialchars($reviewsSec['content_data']['badge_text'] ?? 'Verified Feedback') ?></div>
-            <h2 class="section-title"><?= htmlspecialchars($reviewsSec['title'] ?? 'What Flagship Owners Say') ?></h2>
-            <p class="section-subtitle">
-                <?= htmlspecialchars($reviewsSec['subtitle'] ?? 'Real experiences from developers, digital creators, and studio producers across Bangladesh.') ?>
-            </p>
-            <div style="margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); background: rgba(26, 26, 46, 0.04); padding: 6px 16px; border-radius: var(--radius-pill); border: 1px solid var(--color-border);">
-                <span style="color: #F59E0B; letter-spacing: 1px;">★★★★★</span>
-                <span style="color: var(--text-primary); font-weight: 700;">4.95 / 5.0</span>
-                <span>•</span>
-                <span>1,240+ Verified Buyers Across Bangladesh</span>
+        <?php
+            // 1. Initial 4 fake reviews matching user's design & screenshot (no DB storage required)
+            $fakeReviews = [
+                [
+                    'customer_name' => 'Rohit Hasan',
+                    'rating' => 5,
+                    'comment' => 'Amazing experience! The product arrived earlier than expected and works perfectly.',
+                    'avatar' => asset('/assets/images/reviews/avatar_rohit.jpg'),
+                    'is_real' => false,
+                ],
+                [
+                    'customer_name' => 'Samiya Akter',
+                    'rating' => 4,
+                    'comment' => 'Best tech store in BD. Genuine products and excellent customer support. Highly recommended!',
+                    'avatar' => asset('/assets/images/reviews/avatar_samiya.jpg'),
+                    'is_real' => false,
+                ],
+                [
+                    'customer_name' => 'Tariq Ahmed',
+                    'rating' => 3,
+                    'comment' => 'Love the clean design and easy checkout process. Will definitely shop again.',
+                    'avatar' => asset('/assets/images/reviews/avatar_tariq.jpg'),
+                    'is_real' => false,
+                ],
+                [
+                    'customer_name' => 'Fahim Rahman',
+                    'rating' => 5,
+                    'comment' => 'Super fast delivery and great prices. My MacBook works perfectly!',
+                    'avatar' => asset('/assets/images/reviews/avatar_fahim.jpg'),
+                    'is_real' => false,
+                ],
+            ];
+
+            // 2. Real approved reviews from database (approved by admin)
+            $realReviewsList = [];
+            if (!empty($reviews)) {
+                foreach ($reviews as $rev) {
+                    $realReviewsList[] = [
+                        'customer_name' => $rev->customer_name ?: 'Verified Customer',
+                        'rating' => min(5, max(1, (int) ($rev->rating ?: 5))),
+                        'comment' => $rev->comment ?: 'Great product and quick delivery.',
+                        'avatar' => !empty($rev->user_avatar) ? asset($rev->user_avatar) : null,
+                        'is_real' => true,
+                    ];
+                }
+            }
+
+            $realCount = count($realReviewsList);
+
+            // 3. Dynamic replacement logic:
+            // - Initially 4 fake reviews show
+            // - When 1 real review is approved, it replaces 1 fake review (1 real + 3 fake)
+            // - When 2 real reviews are approved, they replace 2 fake reviews (2 real + 2 fake)
+            // - When 3 real reviews are approved, they replace 3 fake reviews (3 real + 1 fake)
+            // - When 4 real reviews are approved, all 4 fake reviews are replaced (4 real + 0 fake)
+            // - When > 4 real reviews are approved, all real reviews are shown with smooth infinite moving animation!
+            $displayReviews = [];
+            $isMarqueeActive = false;
+
+            if ($realCount === 0) {
+                $displayReviews = $fakeReviews;
+            } elseif ($realCount === 1) {
+                $displayReviews = [
+                    $realReviewsList[0],
+                    $fakeReviews[1],
+                    $fakeReviews[2],
+                    $fakeReviews[3]
+                ];
+            } elseif ($realCount === 2) {
+                $displayReviews = [
+                    $realReviewsList[0],
+                    $realReviewsList[1],
+                    $fakeReviews[2],
+                    $fakeReviews[3]
+                ];
+            } elseif ($realCount === 3) {
+                $displayReviews = [
+                    $realReviewsList[0],
+                    $realReviewsList[1],
+                    $realReviewsList[2],
+                    $fakeReviews[3]
+                ];
+            } elseif ($realCount === 4) {
+                $displayReviews = array_slice($realReviewsList, 0, 4);
+            } else {
+                $displayReviews = $realReviewsList;
+                $isMarqueeActive = true;
+            }
+
+            $avatarGradients = [
+                'linear-gradient(135deg, #FF6B00 0%, #FF8A00 100%)',
+                'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)',
+                'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)',
+                'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                'linear-gradient(135deg, #EC4899 0%, #BE185D 100%)',
+            ];
+        ?>
+
+        <!-- Section Header Matching Screenshot -->
+        <div style="text-align: center; margin-bottom: 42px;">
+            <div style="color: #FF6B00; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
+                WHAT OUR CUSTOMERS SAY
             </div>
+            <h2 style="font-size: 34px; font-weight: 800; color: #0F172A; margin: 0 0 10px 0; letter-spacing: -0.02em;">
+                Trusted by Thousands
+            </h2>
+            <p style="font-size: 15px; color: #64748B; margin: 0 auto; max-width: 620px; line-height: 1.5; font-weight: 500;">
+                Real reviews from real customers, because your trust matters.
+            </p>
         </div>
 
         <style>
-        .reviews-grid {
+        .customer-feedback-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 22px;
         }
-        .review-card {
+        .customer-feedback-card {
             background: #FFFFFF;
-            border: 1px solid var(--color-border, #E2E8F0);
-            border-radius: var(--radius-lg, 16px);
-            padding: 26px;
+            border: 1px solid #EDF2F7;
+            border-radius: 20px;
+            padding: 28px 24px 22px 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            min-height: 220px;
         }
-        .review-card:hover {
+        .customer-feedback-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
-            border-color: rgba(26, 26, 46, 0.25);
+            border-color: #CBD5E1;
+            box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.08);
         }
-        .review-header {
+        .customer-feedback-stars {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-        .review-stars {
-            color: #F59E0B;
-            letter-spacing: 2px;
-            font-size: 14px;
-        }
-        .review-product-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            background: rgba(26, 26, 46, 0.04);
-            border: 1px solid var(--color-border, #E2E8F0);
-            padding: 3px 10px;
-            border-radius: var(--radius-pill);
-            color: var(--text-secondary);
+            gap: 4px;
             margin-bottom: 14px;
-            align-self: flex-start;
         }
-        .review-product-icon {
-            width: 15px;
-            height: 15px;
-            object-fit: contain;
-        }
-        .review-title {
-            font-size: 15.5px;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-            line-height: 1.35;
-            letter-spacing: -0.01em;
-        }
-        .review-comment {
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            margin-bottom: 20px;
+        .customer-feedback-text {
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.6;
+            margin: 0 0 24px 0;
+            font-weight: 450;
             flex-grow: 1;
-            font-style: italic;
         }
-        .review-author {
+        .customer-feedback-author {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding-top: 16px;
-            border-top: 1px solid var(--color-border, #E2E8F0);
+            margin-top: auto;
         }
-        .review-avatar {
-            width: 42px;
-            height: 42px;
+        .customer-feedback-avatar {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
             border-radius: 50%;
             overflow: hidden;
-            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             border: 2px solid #FFFFFF;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            background: rgba(26, 26, 46, 0.08);
+            background: #F1F5F9;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            color: var(--accent-primary);
         }
-        .review-avatar-img {
+        .customer-feedback-avatar-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
+        }
+        .customer-feedback-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .customer-feedback-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        /* Marquee Ticker Moving Animation (> 4 Real Reviews) */
+        .customer-feedback-marquee-wrap {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            padding: 10px 0;
+            mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+        }
+        .customer-feedback-marquee-track {
+            display: flex;
+            gap: 22px;
+            width: max-content;
+            animation: feedbackAutoScroll 38s linear infinite;
+        }
+        .customer-feedback-marquee-wrap:hover .customer-feedback-marquee-track {
+            animation-play-state: paused;
+        }
+        .customer-feedback-marquee-track .customer-feedback-card {
+            width: 310px;
+            flex-shrink: 0;
+        }
+        @keyframes feedbackAutoScroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .customer-feedback-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+        }
+        @media (max-width: 640px) {
+            .customer-feedback-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
         }
         </style>
 
-        <div class="reviews-grid">
-            <?php if (!empty($reviews)): ?>
-                <?php 
-                    $avatarMap = [
-                        'Tanvir Ahmed' => '/assets/images/reviews/tanvir.jpg',
-                        'Dr. Nusrat Jahan' => '/assets/images/reviews/nusrat.jpg',
-                        'Fahim Rahman' => '/assets/images/reviews/fahim.jpg',
-                        'Shakil Mahmud' => '/assets/images/reviews/shakil.jpg',
-                    ];
-                    $sampleAvatars = [
-                        '/assets/images/reviews/tanvir.jpg',
-                        '/assets/images/reviews/nusrat.jpg',
-                        '/assets/images/reviews/fahim.jpg',
-                        '/assets/images/reviews/shakil.jpg',
-                    ];
-                    $categoryIconMap = [
-                        'laptop' => '/assets/images/categories/laptop.png',
-                        'macbook' => '/assets/images/categories/laptop.png',
-                        'sony' => '/assets/images/categories/ear-buds.png',
-                        'wh-1000' => '/assets/images/categories/ear-buds.png',
-                        'audio' => '/assets/images/categories/ear-buds.png',
-                        'headphones' => '/assets/images/categories/ear-buds.png',
-                        'rog' => '/assets/images/categories/gaming.png',
-                        'zephyrus' => '/assets/images/categories/gaming.png',
-                        'gaming' => '/assets/images/categories/gaming.png',
-                        'keychron' => '/assets/images/categories/keyboard.png',
-                        'keyboard' => '/assets/images/categories/keyboard.png',
-                    ];
-                ?>
-                <?php foreach ($reviews as $idx => $rev): ?>
-                    <?php
-                        $cName = $rev->customer_name ?? 'Customer';
-                        $avatarImg = $avatarMap[$cName] ?? $sampleAvatars[$idx % count($sampleAvatars)];
-                        $prodLower = strtolower(($rev->product_name ?? '') . ' ' . ($rev->title ?? ''));
-                        $iconPath = '/assets/images/categories/laptop.png';
-                        foreach ($categoryIconMap as $key => $p) {
-                            if (str_contains($prodLower, $key)) {
-                                $iconPath = $p;
-                                break;
-                            }
-                        }
+        <?php if ($isMarqueeActive): ?>
+            <!-- Continuous Moving Marquee Animation (Triggered when real reviews > 4) -->
+            <div class="customer-feedback-marquee-wrap">
+                <div class="customer-feedback-marquee-track">
+                    <?php 
+                        // Duplicate array once for seamless infinite loop
+                        $loopReviews = array_merge($displayReviews, $displayReviews);
                     ?>
-                    <div class="review-card">
-                        <div>
-                            <div class="review-header">
-                                <div class="review-stars">★★★★★</div>
-                                <span class="badge badge-success" style="font-size: 11px;">✓ Verified Buyer</span>
+                    <?php foreach ($loopReviews as $idx => $revItem): 
+                        $rRating = (int) ($revItem['rating'] ?? 5);
+                        $rName = $revItem['customer_name'] ?? 'Customer';
+                        $rComment = $revItem['comment'] ?? '';
+                        $rAvatar = $revItem['avatar'] ?? null;
+                    ?>
+                        <div class="customer-feedback-card">
+                            <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
+                                <?php for ($s = 1; $s <= 5; $s++): ?>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                <?php endfor; ?>
                             </div>
-                            <div class="review-product-tag">
-                                <img src="<?= htmlspecialchars(asset($iconPath)) ?>" alt="Hardware" class="review-product-icon">
-                                <span><?= \App\Core\View::e($rev->product_name ?? 'Flagship Hardware') ?></span>
-                            </div>
-                            <h4 class="review-title"><?= \App\Core\View::e($rev->title) ?></h4>
-                            <p class="review-comment">
-                                "<?= \App\Core\View::e($rev->comment) ?>"
+
+                            <p class="customer-feedback-text">
+                                &ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;
                             </p>
-                        </div>
-                        <div class="review-author">
-                            <div class="review-avatar">
-                                <img src="<?= htmlspecialchars(asset($avatarImg)) ?>" alt="<?= \App\Core\View::e($cName) ?>" class="review-avatar-img" width="42" height="42" loading="lazy" onerror="this.style.display='none'; this.parentElement.innerText='<?= strtoupper(substr($cName, 0, 1)) ?>';">
+
+                            <div class="customer-feedback-author">
+                                <div class="customer-feedback-avatar">
+                                    <?php if (!empty($rAvatar)): ?>
+                                        <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                            <?= strtoupper(substr($rName, 0, 1)) ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                            <?= strtoupper(substr($rName, 0, 1)) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="customer-feedback-name">
+                                    <?= htmlspecialchars($rName) ?>
+                                </div>
                             </div>
-                            <div>
-                                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">
-                                    <?= \App\Core\View::e($rev->customer_name) ?>
-                                </div>
-                                <div style="font-size: 11px; color: var(--text-muted);">
-                                    Verified Hardware Owner • Dhaka
-                                </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php else: ?>
+            <!-- Static 4 Cards Grid (Matching Screenshot) -->
+            <div class="customer-feedback-grid">
+                <?php foreach ($displayReviews as $idx => $revItem): 
+                    $rRating = (int) ($revItem['rating'] ?? 5);
+                    $rName = $revItem['customer_name'] ?? 'Customer';
+                    $rComment = $revItem['comment'] ?? '';
+                    $rAvatar = $revItem['avatar'] ?? null;
+                ?>
+                    <div class="customer-feedback-card">
+                        <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
+                            <?php for ($s = 1; $s <= 5; $s++): ?>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            <?php endfor; ?>
+                        </div>
+
+                        <p class="customer-feedback-text">
+                            &ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;
+                        </p>
+
+                        <div class="customer-feedback-author">
+                            <div class="customer-feedback-avatar">
+                                <?php if (!empty($rAvatar)): ?>
+                                    <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                        <?= strtoupper(substr($rName, 0, 1)) ?>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                        <?= strtoupper(substr($rName, 0, 1)) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="customer-feedback-name">
+                                <?= htmlspecialchars($rName) ?>
                             </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
-            <?php else: ?>
-                <!-- Default Realistic Verified Reviews -->
-                <div class="review-card">
-                    <div>
-                        <div class="review-header">
-                            <div class="review-stars">★★★★★</div>
-                            <span class="badge badge-success" style="font-size: 11px;">✓ Verified Buyer</span>
-                        </div>
-                        <div class="review-product-tag">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/categories/laptop.png')) ?>" alt="Laptop" class="review-product-icon">
-                            <span>MacBook Pro M3 Max • 64GB</span>
-                        </div>
-                        <h4 class="review-title">Absolute Monster for 3D & Flutter Dev</h4>
-                        <p class="review-comment">
-                            "Received the sealed MacBook Pro unit within 4 hours in Dhanmondi. Apple warranty verified on Apple Support site instantly. Unreal battery life and thermal stability."
-                        </p>
-                    </div>
-                    <div class="review-author">
-                        <div class="review-avatar">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/reviews/tanvir.jpg')) ?>" alt="Tanvir Ahmed" class="review-avatar-img" width="42" height="42" loading="lazy">
-                        </div>
-                        <div>
-                            <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Tanvir Ahmed</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">Senior Flutter Architect, Dhanmondi</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="review-card">
-                    <div>
-                        <div class="review-header">
-                            <div class="review-stars">★★★★★</div>
-                            <span class="badge badge-success" style="font-size: 11px;">✓ Verified Buyer</span>
-                        </div>
-                        <div class="review-product-tag">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/categories/ear-buds.png')) ?>" alt="Audio" class="review-product-icon">
-                            <span>Sony WH-1000XM5 ANC</span>
-                        </div>
-                        <h4 class="review-title">Silence in the middle of Dhaka traffic</h4>
-                        <p class="review-comment">
-                            "The Sony WH-1000XM5 noise cancellation is magical. ZiniPay bKash checkout was smooth with instant SMS confirmation. Genuine distributor unit."
-                        </p>
-                    </div>
-                    <div class="review-author">
-                        <div class="review-avatar">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/reviews/nusrat.jpg')) ?>" alt="Dr. Nusrat Jahan" class="review-avatar-img" width="42" height="42" loading="lazy">
-                        </div>
-                        <div>
-                            <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Dr. Nusrat Jahan</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">Consultant Radiologist, Uttara</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="review-card">
-                    <div>
-                        <div class="review-header">
-                            <div class="review-stars">★★★★★</div>
-                            <span class="badge badge-success" style="font-size: 11px;">✓ Verified Buyer</span>
-                        </div>
-                        <div class="review-product-tag">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/categories/gaming.png')) ?>" alt="Gaming" class="review-product-icon">
-                            <span>ROG Zephyrus G16 RTX 4080</span>
-                        </div>
-                        <h4 class="review-title">OLED 240Hz is mind-blowing</h4>
-                        <p class="review-comment">
-                            "Black levels are true pitch black and gaming at 1440p ultra hits maximum frames without throttling. Best tech purchase of 2026."
-                        </p>
-                    </div>
-                    <div class="review-author">
-                        <div class="review-avatar">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/reviews/fahim.jpg')) ?>" alt="Fahim Rahman" class="review-avatar-img" width="42" height="42" loading="lazy">
-                        </div>
-                        <div>
-                            <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Fahim Rahman</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">Lead Game Developer, Banani</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="review-card">
-                    <div>
-                        <div class="review-header">
-                            <div class="review-stars">★★★★★</div>
-                            <span class="badge badge-success" style="font-size: 11px;">✓ Verified Buyer</span>
-                        </div>
-                        <div class="review-product-tag">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/categories/keyboard.png')) ?>" alt="Keyboard" class="review-product-icon">
-                            <span>Keychron Q1 Pro Wireless</span>
-                        </div>
-                        <h4 class="review-title">The acoustic thock is perfection</h4>
-                        <p class="review-comment">
-                            "Double-gasket aluminum body feels indestructible. VIA keymapping on macOS worked right out of the box. Super fast dispatch."
-                        </p>
-                    </div>
-                    <div class="review-author">
-                        <div class="review-avatar">
-                            <img src="<?= htmlspecialchars(asset('/assets/images/reviews/shakil.jpg')) ?>" alt="Shakil Mahmud" class="review-avatar-img" width="42" height="42" loading="lazy">
-                        </div>
-                        <div>
-                            <div style="font-size: 13.5px; font-weight: 700; color: var(--text-primary);">Shakil Mahmud</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">Sound Engineer, Gulshan</div>
-                        </div>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>

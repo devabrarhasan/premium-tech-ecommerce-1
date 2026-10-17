@@ -86,8 +86,8 @@ class HomeController extends Controller
 
         // 5. Reviews
         $reviewsLimit = !empty($activeSections['reviews']['content_data']['max_display']) 
-            ? (int) $activeSections['reviews']['content_data']['max_display'] 
-            : 4;
+            ? max(20, (int) $activeSections['reviews']['content_data']['max_display']) 
+            : 20;
         $selectedReviewIds = $activeSections['reviews']['content_data']['selected_review_ids'] ?? [];
         if (!empty($selectedReviewIds)) {
             $reviews = [];

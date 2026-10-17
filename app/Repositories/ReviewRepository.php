@@ -15,13 +15,15 @@ class ReviewRepository extends BaseRepository
     /**
      * Get approved reviews for homepage social proof.
      */
-    public function getApprovedReviews(int $limit = 6): array
+    public function getApprovedReviews(int $limit = 20): array
     {
-        $sql = "SELECT r.*, p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail
+        $sql = "SELECT r.*, p.name AS product_name, p.slug AS product_slug, p.thumbnail AS product_thumbnail,
+                       u.avatar AS user_avatar
                 FROM `{$this->table}` r
-                JOIN `products` p ON r.product_id = p.id
+                LEFT JOIN `products` p ON r.product_id = p.id
+                LEFT JOIN `users` u ON r.user_id = u.id
                 WHERE r.status = 'approved'
-                ORDER BY r.rating DESC, r.id DESC
+                ORDER BY r.id DESC
                 LIMIT :limit";
 
         $stmt = $this->getConnection()->prepare($sql);
