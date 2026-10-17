@@ -2520,23 +2520,26 @@
         .brands-static-grid {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 44px;
-            flex-wrap: wrap;
-            padding: 10px 0;
+            justify-content: space-between;
+            gap: clamp(16px, 3vw, 48px);
+            flex-wrap: nowrap;
+            padding: 16px 0;
+            max-width: 1080px;
+            margin: 0 auto;
+            width: 100%;
         }
         .brands-marquee-wrap {
             overflow: hidden;
             position: relative;
             width: 100%;
-            padding: 12px 0;
+            padding: 16px 0;
             mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
             -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
         }
         .brands-marquee-track {
             display: flex;
             align-items: center;
-            gap: 56px;
+            gap: 48px;
             width: max-content;
             animation: brandsAutoScroll 30s linear infinite;
         }
@@ -2555,50 +2558,61 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 68px;
-            min-width: 130px;
-            padding: 8px 18px;
-            border-radius: 14px;
+            height: 36px;
+            padding: 4px 6px;
             cursor: default;
             user-select: none;
-            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.25s ease;
             flex-shrink: 0;
-            opacity: 0.85;
+            opacity: 0.72;
         }
         .brand-showcase-item:hover {
             opacity: 1;
-            transform: translateY(-3px) scale(1.08);
+            transform: translateY(-2px);
         }
         .brand-showcase-img {
-            max-height: 48px;
-            max-width: 160px;
+            max-height: 24px;
+            max-width: 90px;
             width: auto;
             height: auto;
             object-fit: contain;
             display: block;
             pointer-events: none;
             user-select: none;
-            filter: brightness(0.38) contrast(1.15);
-            transition: filter 0.25s ease;
+            filter: brightness(0.48) contrast(1.1);
+            transition: filter 0.25s ease, opacity 0.25s ease;
         }
         .brand-showcase-item:hover .brand-showcase-img {
-            filter: brightness(0.12) contrast(1.25);
+            filter: brightness(0.18) contrast(1.2);
+        }
+        @media (max-width: 992px) {
+            .brands-static-grid {
+                gap: 24px;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-left: 16px;
+                padding-right: 16px;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .brands-static-grid::-webkit-scrollbar {
+                display: none;
+            }
         }
         @media (max-width: 768px) {
             .brands-static-grid {
-                gap: 28px;
+                gap: 20px;
             }
             .brands-marquee-track {
-                gap: 36px;
+                gap: 32px;
             }
             .brand-showcase-item {
-                height: 52px;
-                min-width: 100px;
-                padding: 6px 12px;
+                height: 30px;
+                padding: 2px 4px;
             }
             .brand-showcase-img {
-                max-height: 38px;
-                max-width: 120px;
+                max-height: 20px;
+                max-width: 75px;
             }
         }
         </style>
