@@ -1,560 +1,546 @@
-<!-- Storefront Global Footer (PRD Section 29 & 30) - Premium Minimalist Edition -->
-<footer class="storefront-footer-premium">
-    <div class="footer-ambient-glow"></div>
-    <div class="container">
-        <!-- Main 4-Column Grid -->
-        <div class="footer-grid-wrapper">
+<!-- Storefront Global Footer — Minimalist Light Edition (Matches Exact Design) -->
+<?php
+    $footerLogo     = function_exists('setting') ? setting('site_logo') : null;
+    $storeName      = function_exists('setting') ? setting('store_name', config('app.name', 'Ubuyee')) : config('app.name', 'Ubuyee');
+    $storeTagline   = function_exists('setting') && !empty(setting('store_tagline')) ? setting('store_tagline') : 'Premium Tech. Better Tomorrow.';
+    $contactEmail    = function_exists('setting') && !empty(setting('store_email')) ? setting('store_email') : 'contact@abrarhasan.dev';
+    $whatsappNumber  = function_exists('setting') && !empty(setting('whatsapp_number')) ? setting('whatsapp_number') : '+880 1700-000000';
+    $whatsappEnabled = (function_exists('setting') ? setting('whatsapp_enabled', '1') : '1') === '1';
+
+    // Official 5 Social Channels matching the screenshot
+    $footerSocialChannels = [
+        'facebook' => [
+            'name'    => 'Facebook',
+            'enabled' => (function_exists('setting') ? setting('facebook_enabled', '1') : '1') === '1',
+            'url'     => function_exists('setting') && !empty(setting('facebook_url')) ? setting('facebook_url') : 'https://facebook.com/ubuyee',
+            'svg'     => '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>',
+        ],
+        'instagram' => [
+            'name'    => 'Instagram',
+            'enabled' => (function_exists('setting') ? setting('instagram_enabled', '1') : '1') === '1',
+            'url'     => function_exists('setting') && !empty(setting('instagram_url')) ? setting('instagram_url') : 'https://instagram.com/ubuyee',
+            'svg'     => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+        ],
+        'x' => [
+            'name'    => 'X (Twitter)',
+            'enabled' => (function_exists('setting') ? setting('x_enabled', '1') : '1') === '1',
+            'url'     => function_exists('setting') && !empty(setting('x_url')) ? setting('x_url') : 'https://x.com/ubuyee',
+            'svg'     => '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+        ],
+        'youtube' => [
+            'name'    => 'YouTube',
+            'enabled' => (function_exists('setting') ? setting('youtube_enabled', '1') : '1') === '1',
+            'url'     => function_exists('setting') && !empty(setting('youtube_url')) ? setting('youtube_url') : 'https://youtube.com/@ubuyee',
+            'svg'     => '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+        ],
+        'linkedin' => [
+            'name'    => 'LinkedIn',
+            'enabled' => (function_exists('setting') ? setting('linkedin_enabled', '1') : '1') === '1',
+            'url'     => function_exists('setting') && !empty(setting('linkedin_url')) ? setting('linkedin_url') : 'https://linkedin.com/company/ubuyee',
+            'svg'     => '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>',
+        ],
+        'tiktok' => [
+            'name'    => 'TikTok',
+            'enabled' => (function_exists('setting') ? setting('tiktok_enabled', '0') : '0') === '1',
+            'url'     => function_exists('setting') && !empty(setting('tiktok_url')) ? setting('tiktok_url') : '',
+            'svg'     => '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.97-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+        ],
+    ];
+
+    $activeSocials = array_filter($footerSocialChannels, function($item) {
+        return $item['enabled'] && !empty($item['url']);
+    });
+?>
+
+<footer class="ubuyee-storefront-footer" role="contentinfo">
+    <div class="ubuyee-footer-container">
+        
+        <!-- Main 4-Column Section -->
+        <div class="ubuyee-footer-grid">
             
-            <!-- Column 1: Brand & Philosophy -->
-            <div class="footer-col-brand">
-                <?php
-                    $footerLogo = function_exists('setting') ? setting('site_logo') : null;
-                    $storeName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
-                    $storeTagline = function_exists('setting') ? setting('store_tagline') : null;
-                    if (empty($storeTagline)) {
-                        $storeTagline = 'Curated flagship technology engineered for power users, developers, and creative visionaries. Every unit factory-sealed with official distributor warranty.';
-                    }
-                ?>
-                <a href="<?= url('/') ?>" class="footer-brand-link" aria-label="<?= \App\Core\View::e($storeName) ?>">
+            <!-- Column 1: Brand, Tagline & Social Icons -->
+            <div class="ubuyee-footer-col ubuyee-footer-brand-col">
+                <a href="<?= url('/') ?>" class="ubuyee-footer-logo-link" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
                     <?php if (!empty($footerLogo)): ?>
-                        <img src="<?= \App\Core\View::e(asset($footerLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="footer-brand-img" style="height: 54px; max-height: 60px; width: auto; max-width: 250px; object-fit: contain; display: block;">
+                        <img src="<?= \App\Core\View::e(asset($footerLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="ubuyee-footer-logo-img">
                     <?php else: ?>
-                        <span class="footer-brand-text">
-                            <?= \App\Core\View::e($storeName) ?><span>.</span>
-                        </span>
+                        <div class="ubuyee-footer-logo-fallback">
+                            <span class="ubuyee-logo-u-badge">u</span>buyee
+                        </div>
                     <?php endif; ?>
                 </a>
-                <p class="footer-philosophy">
+
+                <p class="ubuyee-footer-tagline">
                     <?= \App\Core\View::e($storeTagline) ?>
                 </p>
-                <div class="footer-status-pills">
-                    <div class="footer-live-status">
-                        <span class="footer-pulsing-dot"></span>
-                        <span><?= \App\Core\View::e(function_exists('setting') ? setting('store_address', 'Gulshan-2, Dhaka, Bangladesh') : 'Gulshan-2, Dhaka, Bangladesh') ?></span>
-                    </div>
-                    <div class="footer-trust-tags">
-                        <span class="footer-pill-tag tag-auth">✓ Authorized Retailer</span>
-                        <span class="footer-pill-tag tag-escrow">🛡️ ZiniPay Secure</span>
-                    </div>
-                </div>
 
-                <!-- Official Social Media Channels (Managed via Admin Settings) -->
-                <?php
-                    $footerSocialPlatforms = [
-                        'facebook' => [
-                            'name'    => 'Facebook',
-                            'enabled' => (function_exists('setting') ? setting('facebook_enabled', '1') : '1') === '1',
-                            'url'     => function_exists('setting') ? setting('facebook_url', '') : '',
-                            'svg'     => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#FFFFFF" d="M16.671 15.469l.532-3.47h-3.328v-2.25c0-.949.465-1.874 1.956-1.874h1.543V4.922s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.569H7.078v3.47h3.047v8.385h3.75v-8.385h2.796z"/></svg>',
-                        ],
-                        'whatsapp' => [
-                            'name'    => 'WhatsApp',
-                            'enabled' => (function_exists('setting') ? setting('whatsapp_enabled', '1') : '1') === '1',
-                            'url'     => function_exists('whatsapp') ? whatsapp()->getGeneralSupportUrl() : (function_exists('setting') && setting('whatsapp_number') ? 'https://wa.me/' . preg_replace('/[^0-9]/', '', setting('whatsapp_number')) : ''),
-                            'svg'     => '<svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
-                        ],
-                        'youtube' => [
-                            'name'    => 'YouTube',
-                            'enabled' => (function_exists('setting') ? setting('youtube_enabled', '1') : '1') === '1',
-                            'url'     => function_exists('setting') ? setting('youtube_url', '') : '',
-                            'svg'     => '<svg width="18" height="18" viewBox="0 0 24 24"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><polygon fill="#FFFFFF" points="9.545,15.568 9.545,8.432 15.818,12"/></svg>',
-                        ],
-                        'instagram' => [
-                            'name'    => 'Instagram',
-                            'enabled' => (function_exists('setting') ? setting('instagram_enabled', '1') : '1') === '1',
-                            'url'     => function_exists('setting') ? setting('instagram_url', '') : '',
-                            'svg'     => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><defs><radialGradient id="igFootGrad" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#igFootGrad)"/><path fill="#ffffff" d="M12 5.838c2.007 0 2.245.008 3.037.044.734.034 1.132.156 1.397.26.35.137.6.3.864.564.264.264.427.514.564.864.104.265.226.663.26 1.397.036.792.044 1.03.044 3.037 0 2.007-.008 2.245-.044 3.037-.034.734-.156 1.132-.26 1.397a2.388 2.388 0 0 1-.564.864c-.264.264-.514.427-.864.564-.265.104-.663.226-1.397.26-.792.036-1.03.044-3.037.044-2.007 0-2.245-.008-3.037-.044-.734-.034-1.132-.156-1.397-.26a2.388 2.388 0 0 1-.864-.564 2.388 2.388 0 0 1-.564-.864c-.104-.265-.226-.663-.26-1.397-.036-.792-.044-1.03-.044-3.037 0-2.007.008-2.245.044-3.037.034-.734.156-1.132.26-1.397.137-.35.3-.6.564-.864.264-.264.514-.427.864-.564.265-.104.663-.226 1.397-.26.792-.036 1.03-.044 3.037-.044M12 4.341c-2.041 0-2.296.009-3.098.045-.8.037-1.35.163-1.83.35a3.888 3.888 0 0 0-1.405.915 3.888 3.888 0 0 0-.915 1.405c-.187.48-.313 1.03-.35 1.83-.036.802-.045 1.057-.045 3.098 0 2.041.009 2.296.045 3.098.037.8.163 1.35.35 1.83.18.47.41.87.915 1.405.535.505.935.735 1.405.915.48.187 1.03.313 1.83.35.802.036 1.057.045 3.098.045 2.041 0 2.296-.009 3.098-.045.8-.037 1.35-.163 1.83-.35a3.888 3.888 0 0 0 1.405-.915 3.888 3.888 0 0 0 .915-1.405c.187-.48.313-1.03.35-1.83.036-.802.045-1.057.045-3.098 0-2.041-.009-2.296-.045-3.098-.037-.8-.163-1.35-.35-1.83a3.888 3.888 0 0 0-.915-1.405 3.888 3.888 0 0 0-1.405-.915c-.48-.187-1.03-.313-1.83-.35-.802-.036-1.057-.045-3.098-.045zm0 3.727a3.932 3.932 0 1 0 0 7.864 3.932 3.932 0 0 0 0-7.864zm0 6.368a2.436 2.436 0 1 1 0-4.872 2.436 2.436 0 0 1 0 4.872zm4.088-6.98a.919.919 0 1 0 0 1.838.919.919 0 0 0 0-1.838z"/></svg>',
-                        ],
-                        'tiktok' => [
-                            'name'    => 'TikTok',
-                            'enabled' => (function_exists('setting') ? setting('tiktok_enabled', '0') : '0') === '1',
-                            'url'     => function_exists('setting') ? setting('tiktok_url', '') : '',
-                            'svg'     => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path fill="#25F4EE" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0-4.86 4.86 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/><path fill="#FE2C55" d="M17.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-1.18v.98a4.54 4.54 0 0 0 1.08 2.52 4.49 4.49 0 0 0 2.92 1.3v2.18c-1.47-.05-2.82-.52-3.92-1.3v4.58a4.86 4.86 0 0 1-4.86 4.86c-.98 0-1.9-.3-2.66-.8a4.85 4.85 0 0 0 3.66 1.8 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V7.82z"/><path fill="#FFFFFF" d="M16.5 7.82a4.49 4.49 0 0 1-2.92-1.3 4.54 4.54 0 0 1-1.08-2.52h-2.18v9.98a2.6 2.6 0 0 1-2.6 2.6 2.6 2.6 0 0 1 2.6-2.6c.3 0 .58.05.84.14V9.24a4.85 4.85 0 0 0-.84-.07 4.86 4.86 0 0 0 4.86 4.86 4.86 4.86 0 0 0 4.86-4.86V9.45c1.1.78 2.45 1.25 3.92 1.3V8.57c-.6-.04-1.22-.29-1.84-.75z"/></svg>',
-                        ],
-                        'x' => [
-                            'name'    => 'X (Twitter)',
-                            'enabled' => (function_exists('setting') ? setting('x_enabled', '1') : '1') === '1',
-                            'url'     => function_exists('setting') ? setting('x_url', '') : '',
-                            'svg'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-                        ],
-                    ];
-
-                    $activeFooterSocials = array_filter($footerSocialPlatforms, function($channel) {
-                        return $channel['enabled'] && !empty(trim((string)$channel['url']));
-                    });
-                ?>
-                <?php if (!empty($activeFooterSocials)): ?>
-                    <div class="footer-social-section">
-                        <span class="footer-social-heading">Connect With Us</span>
-                        <div class="footer-social-links-grid">
-                            <?php foreach ($activeFooterSocials as $sKey => $sData): ?>
-                                <a href="<?= \App\Core\View::e($sData['url']) ?>"
-                                   target="_blank"
-                                   rel="noopener noreferrer"
-                                   class="footer-social-btn footer-social-btn-<?= \App\Core\View::e($sKey) ?>"
-                                   title="<?= \App\Core\View::e($sData['name']) ?>"
-                                   aria-label="<?= \App\Core\View::e($sData['name']) ?>">
-                                    <?= $sData['svg'] ?>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
+                <?php if (!empty($activeSocials)): ?>
+                    <div class="ubuyee-footer-social-row footer-social-section" aria-label="Social Media Links">
+                        <?php foreach ($activeSocials as $sKey => $sData): ?>
+                            <a href="<?= \App\Core\View::e($sData['url']) ?>" 
+                               target="_blank" 
+                               rel="noopener noreferrer" 
+                               class="ubuyee-footer-social-btn" 
+                               title="<?= \App\Core\View::e($sData['name']) ?>"
+                               aria-label="<?= \App\Core\View::e($sData['name']) ?>">
+                                <?= $sData['svg'] ?>
+                            </a>
+                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             </div>
 
-            <!-- Column 2: Tech Categories -->
-            <div class="footer-col">
-                <h4 class="footer-col-title">Flagship Catalog</h4>
-                <ul class="footer-links-list">
-                    <li><a href="<?= url('/products?category=laptop') ?>" class="footer-nav-link">Pro Laptops &amp; MacBooks</a></li>
-                    <li><a href="<?= url('/products?category=mobile') ?>" class="footer-nav-link">Flagship Smartphones</a></li>
-                    <li><a href="<?= url('/products?category=ear-buds') ?>" class="footer-nav-link">Studio Audio &amp; Acoustics</a></li>
-                    <li><a href="<?= url('/products') ?>" class="footer-nav-link">Flagship Hardware</a></li>
-                    <li><a href="<?= url('/compare') ?>" class="footer-nav-link">⚖️ Compare Hardware</a></li>
+            <!-- Column 2: Quick Links -->
+            <div class="ubuyee-footer-col">
+                <h3 class="ubuyee-footer-title">Quick Links</h3>
+                <ul class="ubuyee-footer-links-list">
+                    <li><a href="<?= url('/') ?>">Home</a></li>
+                    <li><a href="<?= url('/products') ?>">Shop</a></li>
+                    <li><a href="<?= url('/categories') ?>">Categories</a></li>
+                    <li><a href="<?= url('/deals') ?>">Deals</a></li>
+                    <li><a href="<?= url('/about') ?>">About Us</a></li>
+                    <li><a href="<?= url('/contact') ?>">Contact</a></li>
                 </ul>
             </div>
 
-            <!-- Column 3: Customer Care & Policies -->
-            <div class="footer-col">
-                <h4 class="footer-col-title">Customer Care</h4>
-                <ul class="footer-links-list">
-                    <li><a href="<?= url('/tracking') ?>" class="footer-nav-link">Track Order Status</a></li>
-                    <li><a href="<?= url('/warranty') ?>" class="footer-nav-link">Official Warranty Policy</a></li>
-                    <li><a href="<?= url('/shipping') ?>" class="footer-nav-link">Express Courier Delivery</a></li>
-                    <li><a href="<?= url('/returns') ?>" class="footer-nav-link">7-Day Replacement Policy</a></li>
-                    <li><a href="<?= url('/support') ?>" class="footer-nav-link">24/7 Dedicated Support</a></li>
+            <!-- Column 3: Customer Care -->
+            <div class="ubuyee-footer-col">
+                <h3 class="ubuyee-footer-title">Customer Care</h3>
+                <ul class="ubuyee-footer-links-list">
+                    <li><a href="<?= url('/faq') ?>">FAQ</a></li>
+                    <li><a href="<?= url('/shipping') ?>">Shipping Policy</a></li>
+                    <li><a href="<?= url('/returns') ?>">Return &amp; Refund Policy</a></li>
+                    <li><a href="<?= url('/track-order') ?>">Track Order</a></li>
+                    <li><a href="<?= url('/terms') ?>">Terms &amp; Conditions</a></li>
+                    <li><a href="<?= url('/privacy') ?>">Privacy Policy</a></li>
                 </ul>
             </div>
 
-            <!-- Column 4: Newsletter & Direct Hotline -->
-            <div class="footer-col">
-                <h4 class="footer-col-title">Stay Updated</h4>
-                <p class="footer-col-subtitle">
-                    Receive direct drop alerts for new hardware arrivals, flash allocations, and restocks.
+            <!-- Column 4: Newsletter & Direct Contact (Email & WhatsApp - No Payment Badges) -->
+            <div class="ubuyee-footer-col ubuyee-footer-news-col">
+                <h3 class="ubuyee-footer-title">Subscribe to Our Newsletter</h3>
+                <p class="ubuyee-footer-news-desc">
+                    Get the latest updates on new products and exclusive offers.
                 </p>
-                <form action="<?= url('/newsletter') ?>" method="POST" class="footer-mini-form">
+
+                <form action="<?= url('/newsletter') ?>" method="POST" class="ubuyee-newsletter-pill" id="ubuyeeNewsletterForm">
                     <?= csrf_field() ?>
                     <input 
                         type="email" 
                         name="email" 
                         required 
-                        placeholder="Enter your email..." 
-                        class="footer-mini-input"
-                        aria-label="Email for newsletter"
+                        placeholder="Your email address" 
+                        class="ubuyee-newsletter-input" 
+                        aria-label="Your email address for newsletter"
                     >
-                    <button type="submit" class="footer-mini-btn">
-                        Join
+                    <button type="submit" class="ubuyee-newsletter-btn" aria-label="Subscribe to newsletter">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
                     </button>
                 </form>
 
-                <div class="footer-hotline-wrap">
-                    <div class="footer-hotline-text">
-                        Direct Line: <strong class="footer-hotline-num"><?= \App\Core\View::e(function_exists('setting') ? setting('store_phone', whatsapp()->getFormattedNumber()) : whatsapp()->getFormattedNumber()) ?></strong>
-                    </div>
-                    <?php if (whatsapp()->isEnabled()): ?>
-                        <div>
-                            <a href="<?= \App\Core\View::e(whatsapp()->getGeneralSupportUrl()) ?>" target="_blank" rel="noopener noreferrer" id="footer-whatsapp-chat" class="footer-whatsapp-pill" aria-label="Chat on WhatsApp">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                <!-- Dynamic Contact Email & WhatsApp set from Admin Settings (Replacing payment icons) -->
+                <div class="ubuyee-footer-contact-block" aria-label="Store Direct Contact">
+                    <?php if (!empty($contactEmail)): ?>
+                        <a href="mailto:<?= \App\Core\View::e($contactEmail) ?>" class="ubuyee-contact-item" title="Contact Email">
+                            <span class="ubuyee-contact-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
                                 </svg>
-                                <span>WhatsApp Concierge Chat</span>
-                            </a>
-                        </div>
+                            </span>
+                            <span class="ubuyee-contact-text"><?= \App\Core\View::e($contactEmail) ?></span>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if (!empty($whatsappNumber) && $whatsappEnabled): ?>
+                        <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $whatsappNumber) ?>" target="_blank" rel="noopener noreferrer" class="ubuyee-contact-item" title="WhatsApp" id="footer-whatsapp-chat">
+                            <span class="ubuyee-contact-icon ubuyee-whatsapp-icon">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                </svg>
+                            </span>
+                            <span class="ubuyee-contact-text"><?= \App\Core\View::e($whatsappNumber) ?></span>
+                        </a>
                     <?php endif; ?>
                 </div>
             </div>
 
         </div>
 
-        <!-- Bottom Bar: Minimalist Copyright & Payments -->
-        <div class="footer-bottom-bar">
-            <div class="footer-copyright-wrap">
-                <span>&copy; <?= date('Y') ?> <?= \App\Core\View::e(function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee')) ?>. All Rights Reserved.</span>
-                <span class="footer-divider-dot">•</span>
-                <span class="footer-motto">Official Hardware Distribution</span>
+        <!-- Bottom Bar: Copyright, Legal Links & Back to Top Button -->
+        <div class="ubuyee-footer-bottom">
+            <div class="ubuyee-footer-copy">
+                &copy; <?= date('Y') ?> <?= \App\Core\View::e($storeName) ?>. All rights reserved.
             </div>
-            
-            <div class="footer-payments-wrap">
-                <span class="footer-sec-label">Secured by:</span>
-                <div class="footer-badges-cluster">
-                    <span class="footer-pay-badge">ZiniPay</span>
-                    <span class="footer-pay-badge">bKash</span>
-                    <span class="footer-pay-badge">Nagad</span>
-                    <span class="footer-pay-badge">Rocket</span>
-                    <span class="footer-pay-badge">Visa / MC</span>
-                </div>
+
+            <div class="ubuyee-footer-bottom-links">
+                <a href="<?= url('/privacy') ?>">Privacy Policy</a>
+                <a href="<?= url('/terms') ?>">Terms of Service</a>
+                <a href="<?= url('/contact') ?>">Contact</a>
             </div>
+
+            <!-- Scroll to top button (Matches orange circular button from screenshot) -->
+            <button type="button" class="ubuyee-back-to-top" id="ubuyeeBackToTop" aria-label="Back to top" title="Scroll to top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 19V5M5 12l7-7 7 7"/>
+                </svg>
+            </button>
         </div>
+
     </div>
 </footer>
 
 <style>
-.storefront-footer-premium {
+/* ─────────────────────────────────────────────────────────────
+   Ubuyee Clean Minimalist Storefront Footer Styles
+   ───────────────────────────────────────────────────────────── */
+.ubuyee-storefront-footer {
     position: relative;
-    background: #0A0D14;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    color: #94A3B8;
-    padding-top: 68px;
+    background: #FFFFFF !important;
+    border-top: 1px solid #E2E8F0;
+    color: #64748B;
     margin-top: auto;
-    overflow: hidden;
     font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
 }
-.footer-ambient-glow {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 600px;
-    height: 1px;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.5) 0%, rgba(37, 99, 235, 0.2) 40%, transparent 80%);
-    box-shadow: 0 0 35px 8px rgba(59, 130, 246, 0.15);
-    pointer-events: none;
+
+.ubuyee-footer-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 72px 28px 36px;
+    box-sizing: border-box;
+    position: relative;
 }
-.footer-grid-wrapper {
+
+/* 4-Column Grid */
+.ubuyee-footer-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    grid-template-columns: 1.35fr 1fr 1.15fr 1.5fr;
     gap: 48px;
-    padding-bottom: 52px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 56px;
+    border-bottom: 1px solid #F1F5F9;
 }
-.footer-brand-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    margin-bottom: 14px;
-}
-.footer-brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-}
-.footer-brand-icon span {
-    color: #FFFFFF;
-    font-weight: 900;
-    font-size: 16px;
-    line-height: 1;
-}
-.footer-brand-text {
-    font-size: 20px;
-    font-weight: 800;
-    color: #FFFFFF;
-    letter-spacing: -0.03em;
-    font-family: var(--font-display, inherit);
-}
-.footer-brand-text span {
-    color: #3B82F6;
-}
-.footer-philosophy {
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: #94A3B8;
-    margin-bottom: 18px;
-    max-width: 340px;
-}
-.footer-status-pills {
+
+/* Column 1: Brand & Social */
+.ubuyee-footer-brand-col {
     display: flex;
     flex-direction: column;
-    gap: 10px;
 }
-.footer-live-status {
+
+.ubuyee-footer-logo-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #E2E8F0;
+    text-decoration: none;
+    margin-bottom: 16px;
 }
-.footer-pulsing-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10B981;
-    box-shadow: 0 0 10px #10B981;
-    animation: footerPulse 2s infinite ease-in-out;
-}
-@keyframes footerPulse {
-    0% { transform: scale(0.95); opacity: 0.8; }
-    50% { transform: scale(1.25); opacity: 1; }
-    100% { transform: scale(0.95); opacity: 0.8; }
-}
-.footer-trust-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.footer-pill-tag {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 6px;
-    backdrop-filter: blur(4px);
-}
-.tag-auth {
-    background: rgba(16, 185, 129, 0.08);
-    color: #34D399;
-    border: 1px solid rgba(16, 185, 129, 0.2);
-}
-.tag-escrow {
-    background: rgba(59, 130, 246, 0.08);
-    color: #93C5FD;
-    border: 1px solid rgba(59, 130, 246, 0.2);
-}
-.footer-social-section {
-    margin-top: 22px;
-}
-.footer-social-heading {
+
+.ubuyee-footer-logo-img {
+    height: 38px;
+    max-height: 44px;
+    width: auto;
+    max-width: 200px;
+    object-fit: contain;
     display: block;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #64748B;
-    margin-bottom: 11px;
 }
-.footer-social-links-grid {
+
+.ubuyee-footer-logo-fallback {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.ubuyee-logo-u-badge {
+    color: #FF6B00;
+}
+
+.ubuyee-footer-tagline {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #64748B;
+    margin: 0 0 22px 0;
+    max-width: 290px;
+}
+
+.ubuyee-footer-social-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 16px;
     flex-wrap: wrap;
 }
-.footer-social-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+
+.ubuyee-footer-social-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #1E293B;
+    transition: color 0.2s ease, transform 0.2s ease;
     text-decoration: none;
-    color: #FFFFFF;
-    flex-shrink: 0;
+    line-height: 1;
 }
-.footer-social-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.25);
+
+.ubuyee-footer-social-btn:hover {
+    color: #FF6B00;
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
-.footer-social-btn svg {
-    display: block;
-    transition: transform 0.2s ease;
-}
-.footer-social-btn:hover svg {
-    transform: scale(1.12);
-}
-.footer-social-btn-facebook:hover {
-    border-color: rgba(24, 119, 242, 0.5);
-    background: rgba(24, 119, 242, 0.15);
-}
-.footer-social-btn-whatsapp:hover {
-    border-color: rgba(37, 211, 102, 0.5);
-    background: rgba(37, 211, 102, 0.15);
-}
-.footer-social-btn-youtube:hover {
-    border-color: rgba(255, 0, 0, 0.5);
-    background: rgba(255, 0, 0, 0.15);
-}
-.footer-social-btn-instagram:hover {
-    border-color: rgba(225, 48, 108, 0.5);
-    background: rgba(225, 48, 108, 0.15);
-}
-.footer-social-btn-tiktok:hover {
-    border-color: rgba(37, 244, 238, 0.5);
-    background: rgba(1, 1, 1, 0.4);
-}
-.footer-social-btn-x:hover {
-    border-color: rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.15);
-}
-.footer-col-title {
-    font-size: 11.5px;
+
+/* Columns 2 & 3: Titles & Lists */
+.ubuyee-footer-title {
+    font-size: 15px;
     font-weight: 700;
-    color: #F1F5F9;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 20px;
-    font-family: var(--font-display, inherit);
+    color: #0F172A;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px 0;
 }
-.footer-col-subtitle {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #94A3B8;
-    margin-bottom: 14px;
-}
-.footer-links-list {
+
+.ubuyee-footer-links-list {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 11px;
 }
-.footer-nav-link {
-    color: #94A3B8;
-    text-decoration: none;
-    font-size: 13px;
-    transition: color 0.2s ease, transform 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-}
-.footer-nav-link:hover {
-    color: #FFFFFF;
-    transform: translateX(3px);
-}
-.link-highlight {
-    color: #F59E0B !important;
-    font-weight: 600;
-}
-.link-highlight:hover {
-    color: #FBBF24 !important;
-}
-.footer-mini-form {
-    display: flex;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-pill, 9999px);
-    padding: 4px 4px 4px 14px;
-    transition: border-color 0.2s ease;
-    margin-bottom: 16px;
-}
-.footer-mini-form:focus-within {
-    border-color: rgba(59, 130, 246, 0.6);
-    box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
-}
-.footer-mini-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #FFFFFF;
-    font-size: 12.5px;
-}
-.footer-mini-input::placeholder {
+
+.ubuyee-footer-links-list li a {
     color: #64748B;
-}
-.footer-mini-btn {
-    background: #2563EB;
-    color: #FFFFFF;
-    border: none;
-    border-radius: var(--radius-pill, 9999px);
-    padding: 7px 16px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease;
-    flex-shrink: 0;
-}
-.footer-mini-btn:hover {
-    background: #1D4ED8;
-}
-.footer-hotline-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.08);
-}
-.footer-hotline-text {
-    font-size: 12.5px;
-    color: #94A3B8;
-}
-.footer-hotline-num {
-    color: #F1F5F9;
-    font-weight: 700;
-}
-.footer-whatsapp-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #10B981;
+    font-size: 13.5px;
+    line-height: 1.4;
     text-decoration: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    transition: color 0.2s ease, transform 0.2s ease;
+    transition: color 0.18s ease, transform 0.18s ease;
+    display: inline-block;
 }
-.footer-whatsapp-pill:hover {
-    color: #34D399;
+
+.ubuyee-footer-links-list li a:hover {
+    color: #FF6B00;
     transform: translateX(2px);
 }
-.footer-bottom-bar {
-    padding: 28px 0;
+
+/* Column 4: Newsletter & Contact Details */
+.ubuyee-footer-news-desc {
+    font-size: 13.5px;
+    color: #64748B;
+    line-height: 1.5;
+    margin: 0 0 18px 0;
+    max-width: 360px;
+}
+
+.ubuyee-newsletter-pill {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    padding: 4px 5px 4px 18px;
+    max-width: 380px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 22px;
+}
+
+.ubuyee-newsletter-pill:focus-within {
+    border-color: #FF6B00;
+    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+}
+
+.ubuyee-newsletter-input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13.5px;
+    color: #0F172A;
+    flex: 1;
+    min-width: 0;
+    padding: 7px 0;
+    font-family: inherit;
+}
+
+.ubuyee-newsletter-input::placeholder {
+    color: #94A3B8;
+}
+
+.ubuyee-newsletter-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FF6B00;
+    color: #FFFFFF;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 8px rgba(255, 107, 0, 0.35);
+}
+
+.ubuyee-newsletter-btn:hover {
+    background: #E05D00;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.45);
+}
+
+/* Contact Details replacing payment badges */
+.ubuyee-footer-contact-block {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.ubuyee-contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.18s ease, transform 0.18s ease;
+    width: fit-content;
+}
+
+.ubuyee-contact-item:hover {
+    color: #FF6B00;
+    transform: translateX(2px);
+}
+
+.ubuyee-contact-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #F1F5F9;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ubuyee-contact-item:hover .ubuyee-contact-icon {
+    background: rgba(255, 107, 0, 0.1);
+    color: #FF6B00;
+}
+
+.ubuyee-whatsapp-icon {
+    color: #16A34A;
+}
+
+.ubuyee-contact-item:hover .ubuyee-whatsapp-icon {
+    background: rgba(22, 163, 74, 0.1);
+    color: #16A34A;
+}
+
+/* Bottom Bar */
+.ubuyee-footer-bottom {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding-top: 32px;
     flex-wrap: wrap;
     gap: 20px;
-    font-size: 12px;
-    color: #64748B;
 }
-.footer-copyright-wrap {
+
+.ubuyee-footer-copy {
+    font-size: 13px;
+    color: #64748B;
+    font-weight: 400;
+}
+
+.ubuyee-footer-bottom-links {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 32px;
     flex-wrap: wrap;
 }
-.footer-divider-dot {
-    opacity: 0.4;
-}
-.footer-motto {
+
+.ubuyee-footer-bottom-links a {
+    font-size: 13px;
     color: #64748B;
+    text-decoration: none;
+    transition: color 0.18s ease;
 }
-.footer-payments-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+
+.ubuyee-footer-bottom-links a:hover {
+    color: #FF6B00;
 }
-.footer-sec-label {
-    color: #64748B;
-    font-size: 11.5px;
-}
-.footer-badges-cluster {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-.footer-pay-badge {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 4px 9px;
-    border-radius: 5px;
-    color: #CBD5E1;
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    transition: border-color 0.2s ease, color 0.2s ease;
-}
-.footer-pay-badge:hover {
-    border-color: rgba(255, 255, 255, 0.2);
+
+/* Circular Orange Back to Top Button */
+.ubuyee-back-to-top {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FF6B00;
     color: #FFFFFF;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255, 107, 0, 0.35);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
 }
+
+.ubuyee-back-to-top:hover {
+    background: #E05D00;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.45);
+}
+
+.ubuyee-back-to-top:active {
+    transform: translateY(-1px);
+}
+
+/* Responsive Breakpoints */
 @media (max-width: 1024px) {
-    .footer-grid-wrapper {
+    .ubuyee-footer-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 36px;
+        gap: 40px;
     }
 }
+
 @media (max-width: 640px) {
-    .footer-grid-wrapper {
-        grid-template-columns: 1fr;
-        gap: 32px;
-        padding-bottom: 40px;
+    .ubuyee-footer-container {
+        padding: 48px 20px 28px;
     }
-    .footer-bottom-bar {
+    .ubuyee-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding-bottom: 36px;
+    }
+    .ubuyee-footer-bottom {
         flex-direction: column;
         align-items: flex-start;
-        gap: 14px;
+        gap: 18px;
+    }
+    .ubuyee-footer-bottom-links {
+        gap: 20px;
+    }
+    .ubuyee-back-to-top {
+        align-self: flex-end;
     }
 }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var btt = document.getElementById('ubuyeeBackToTop');
+    if (btt) {
+        btt.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+});
+</script>

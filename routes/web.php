@@ -86,6 +86,8 @@ $router->get('/shop', [ShopController::class, 'index']);
 $router->get('/category/{slug}', [ShopController::class, 'category']);
 $router->get('/category/{parentSlug}/{subSlug}', [ShopController::class, 'subcategory']);
 $router->get('/deals', [ShopController::class, 'index']);
+$router->get('/categories', [ShopController::class, 'index']);
+$router->get('/faq', [StaticPageController::class, 'contact']);
 $router->get('/promotions', function() {
     return (new \App\Core\Response())->redirect('/products', 301);
 });
