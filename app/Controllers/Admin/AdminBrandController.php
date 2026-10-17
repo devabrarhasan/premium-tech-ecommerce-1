@@ -65,8 +65,13 @@ class AdminBrandController extends Controller
             return $this->redirect('/admin/brands');
         }
 
-        // Handle logo file upload
+        // Handle logo: uploaded file OR online image link (URL)
         $logoPath = null;
+        $logoUrl = trim((string) $request->post('logo_url', ''));
+        if (!empty($logoUrl)) {
+            $logoPath = $this->normalizeImageUrl($logoUrl);
+        }
+
         $file = $_FILES['logo'] ?? null;
         if ($file && !empty($file['name']) && $file['error'] === UPLOAD_ERR_OK) {
             $uploaded = $this->handleLogoUpload($file);
@@ -132,8 +137,10 @@ class AdminBrandController extends Controller
             'sort_order' => (int) ($request->post('sort_order') ?? 0),
         ];
 
-        // Handle new logo upload if provided
+        // Handle new logo upload OR online image link (URL) if provided
         $file = $_FILES['logo'] ?? null;
+        $logoUrl = $request->post('logo_url') !== null ? trim((string) $request->post('logo_url')) : null;
+
         if ($file && !empty($file['name']) && $file['error'] === UPLOAD_ERR_OK) {
             $uploaded = $this->handleLogoUpload($file);
             if ($uploaded) {
@@ -144,6 +151,8 @@ class AdminBrandController extends Controller
                 Session::flash('error', $msg);
                 return $this->redirect('/admin/brands');
             }
+        } elseif ($logoUrl !== null && $logoUrl !== '') {
+            $payload['logo'] = $this->normalizeImageUrl($logoUrl);
         } elseif ($request->post('remove_logo')) {
             $payload['logo'] = null;
         }
@@ -293,6 +302,31 @@ class AdminBrandController extends Controller
         } catch (\Throwable $e) {
             // Keep original file safely if processing fails
         }
+    }
+
+    /**
+     * Clean and normalize brand logo image URL.
+     * Automatically converts Flaticon webpage URLs to direct CDN image URLs.
+     */
+    private function normalizeImageUrl(?string $url): ?string
+    {
+        if ($url === null) {
+            return null;
+        }
+
+        $url = trim($url);
+        if ($url === '') {
+            return null;
+        }
+
+        // Flaticon webpage URL auto-converter
+        if (preg_match('/flaticon\.com\/(?:[a-z-]+\/)?(?:free-icon|premium-icon)\/[a-zA-Z0-9_-]+_(\d+)/i', $url, $matches)) {
+            $iconId = $matches[1];
+            $folder = (int) floor(((int) $iconId) / 1000);
+            return "https://cdn-icons-png.flaticon.com/512/{$folder}/{$iconId}.png";
+        }
+
+        return $url;
     }
 
     private function wantsJson(Request $request): bool

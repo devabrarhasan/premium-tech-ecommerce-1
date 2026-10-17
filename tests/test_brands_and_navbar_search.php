@@ -117,10 +117,43 @@ assertCondition(str_contains($adminHtml, 'Add New Brand'), "Admin brands view co
 assertCondition(!str_contains($adminHtml, 'brand-slug-text'), "Admin brands view does not display URL/slug under brand name", $passed, $total);
 assertCondition(str_contains($adminHtml, '<th>Brand Name</th>'), "Admin brands table has clean 'Brand Name' header", $passed, $total);
 
+assertCondition(str_contains($adminHtml, 'id="newBrandLogoUrl"'), "Admin brands view contains 'logo_url' link input for adding brands", $passed, $total);
+assertCondition(str_contains($adminHtml, 'id="editBrandLogoUrl"'), "Admin brands view contains 'editBrandLogoUrl' link input in edit modal", $passed, $total);
+
 // Validation test: empty name
 $emptyNameReq = new \App\Core\Request([], ['name' => ''], [], ['HTTP_ACCEPT' => 'application/json']);
 $emptyResp = $adminCtrl->store($emptyNameReq);
 assertCondition($emptyResp->getStatusCode() === 422, "Empty brand name rejected with HTTP 422", $passed, $total);
+
+// Test creating brand with online logo_url
+$createWithUrlReq = new \App\Core\Request([], [
+    'name' => 'Online Link Brand',
+    'logo_url' => 'https://cdn.example.com/brands/intel.png',
+    'status' => 'active',
+], [], ['HTTP_ACCEPT' => 'application/json']);
+$createWithUrlResp = $adminCtrl->store($createWithUrlReq);
+assertCondition($createWithUrlResp->getStatusCode() === 200, "Brand created with logo_url returns HTTP 200", $passed, $total);
+$createWithUrlData = json_decode($createWithUrlResp->getContent(), true);
+$createdBrandId = (int) ($createWithUrlData['brand_id'] ?? 0);
+assertCondition($createdBrandId > 0, "Brand ID returned from store with logo_url", $passed, $total);
+
+$createdBrand = $brandRepo->find($createdBrandId);
+assertCondition($createdBrand !== null && $createdBrand->logo === 'https://cdn.example.com/brands/intel.png', "Brand logo correctly saved from logo_url link", $passed, $total);
+
+// Test updating brand logo_url
+$updateUrlReq = new \App\Core\Request([], [
+    'name' => 'Online Link Brand Updated',
+    'logo_url' => 'https://cdn.example.com/brands/intel-v2.png',
+    'status' => 'active',
+], [], ['HTTP_ACCEPT' => 'application/json']);
+$updateUrlResp = $adminCtrl->update($updateUrlReq, $createdBrandId);
+assertCondition($updateUrlResp->getStatusCode() === 200, "Brand updated with new logo_url returns HTTP 200", $passed, $total);
+$updatedBrand = $brandRepo->find($createdBrandId);
+assertCondition($updatedBrand !== null && $updatedBrand->logo === 'https://cdn.example.com/brands/intel-v2.png', "Brand logo updated successfully from new logo_url link", $passed, $total);
+
+// Clean up test brand
+$brandRepo->deleteBrand($createdBrandId);
+assertCondition($brandRepo->find($createdBrandId) === null, "Online link test brand cleaned up", $passed, $total);
 
 // --------------------------------------------------------------------------
 // TEST 4: Storefront Homepage Brands Section

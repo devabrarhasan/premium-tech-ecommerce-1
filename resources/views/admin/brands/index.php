@@ -98,24 +98,40 @@ $csrfToken = csrf_token();
                     <input type="text" name="name" class="form-input-custom" placeholder="e.g. Apple, Samsung, ASUS, Dell" required id="newBrandName" autocomplete="off">
                 </div>
 
-                <!-- Field 2: Logo / Icon Upload -->
+                <!-- Field 2: Logo / Icon Upload or Link -->
                 <div class="form-group-custom">
                     <label class="form-label-custom">
                         Brand Logo or Icon
-                        <span class="label-hint">PNG, SVG, or WebP recommended</span>
+                        <span class="label-hint">Upload file or paste link</span>
                     </label>
 
+                    <!-- Option A: File Upload Dropzone -->
                     <div class="logo-upload-dropzone" onclick="document.getElementById('newBrandLogoInput').click()">
                         <div class="logo-preview-box" id="newLogoPreviewBox">
                             <svg class="placeholder-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                             <img src="" id="newLogoPreviewImg" alt="Preview" style="display: none;">
                         </div>
                         <div class="dropzone-text">
-                            <span class="dropzone-prompt">Click to select image</span>
-                            <span class="dropzone-sub" id="newLogoFileName">Transparent SVG or PNG preferred</span>
+                            <span class="dropzone-prompt">Click to select image file</span>
+                            <span class="dropzone-sub" id="newLogoFileName">PNG, SVG, WebP, or JPG</span>
                         </div>
                     </div>
-                    <input type="file" name="logo" id="newBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'newLogoPreviewImg', 'newLogoPreviewBox', 'newLogoFileName')">
+                    <input type="file" name="logo" id="newBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'newLogoPreviewImg', 'newLogoPreviewBox', 'newLogoFileName', 'newBrandLogoUrl')">
+
+                    <!-- Divider: OR -->
+                    <div style="display: flex; align-items: center; gap: 10px; margin: 8px 0 4px 0;">
+                        <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                        <span style="font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">OR PASTE IMAGE LINK</span>
+                        <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                    </div>
+
+                    <!-- Option B: Direct Image Link (URL) -->
+                    <div class="logo-url-input-wrap">
+                        <input type="text" name="logo_url" id="newBrandLogoUrl" class="form-input-custom" placeholder="Paste image address (e.g. https://... or /assets/...)" autocomplete="off" oninput="previewLogoFromUrl(this.value, 'newLogoPreviewImg', 'newLogoPreviewBox', 'newLogoFileName', null, 'newBrandLogoInput')">
+                        <span style="font-size: 11.5px; color: #64748B; margin-top: 4px; display: block; line-height: 1.4;">
+                            💡 <strong>Tip:</strong> Paste any direct image link, CDN link, or Flaticon image address.
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Field 3: Status Toggle -->
@@ -222,6 +238,7 @@ $csrfToken = csrf_token();
                                                 "name" => $brand->name,
                                                 "slug" => $brand->slug,
                                                 "logo" => $brand->logo ? asset($brand->logo) : "",
+                                                "raw_logo" => (string) ($brand->logo ?? ""),
                                                 "status" => $brand->status,
                                             ]) ?>)'>
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -277,20 +294,40 @@ $csrfToken = csrf_token();
                     <input type="text" name="name" id="editBrandName" class="form-input-custom" required>
                 </div>
 
-                <!-- Logo Upload -->
+                <!-- Logo Upload or Link -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom">Brand Logo / Icon</label>
+                    <label class="form-label-custom">
+                        Brand Logo / Icon
+                        <span class="label-hint">Upload file or paste link</span>
+                    </label>
+
+                    <!-- Option A: File Upload Dropzone -->
                     <div class="logo-upload-dropzone" onclick="document.getElementById('editBrandLogoInput').click()">
                         <div class="logo-preview-box" id="editLogoPreviewBox">
                             <img src="" id="editLogoPreviewImg" alt="Preview" style="display: none;">
                             <span id="editLogoFallbackText" style="font-weight: 800; font-size: 14px; color: #64748B;">Logo</span>
                         </div>
                         <div class="dropzone-text">
-                            <span class="dropzone-prompt">Click to replace logo</span>
+                            <span class="dropzone-prompt">Click to replace file</span>
                             <span class="dropzone-sub" id="editLogoFileName">Leave blank to keep existing</span>
                         </div>
                     </div>
-                    <input type="file" name="logo" id="editBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'editLogoPreviewImg', 'editLogoPreviewBox', 'editLogoFileName')">
+                    <input type="file" name="logo" id="editBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'editLogoPreviewImg', 'editLogoPreviewBox', 'editLogoFileName', 'editBrandLogoUrl')">
+
+                    <!-- Divider: OR -->
+                    <div style="display: flex; align-items: center; gap: 10px; margin: 8px 0 4px 0;">
+                        <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                        <span style="font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">OR IMAGE LINK</span>
+                        <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                    </div>
+
+                    <!-- Option B: Direct Image Link (URL) -->
+                    <div class="logo-url-input-wrap">
+                        <input type="text" name="logo_url" id="editBrandLogoUrl" class="form-input-custom" placeholder="Paste image address (e.g. https://... or /assets/...)" autocomplete="off" oninput="previewLogoFromUrl(this.value, 'editLogoPreviewImg', 'editLogoPreviewBox', 'editLogoFileName', 'editLogoFallbackText', 'editBrandLogoInput')">
+                        <span style="font-size: 11.5px; color: #64748B; margin-top: 4px; display: block; line-height: 1.4;">
+                            Paste new image address or leave empty to keep current logo.
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Status -->
@@ -977,10 +1014,15 @@ $csrfToken = csrf_token();
 
 <!-- JS Scripts -->
 <script>
-// Preview selected logo in dropzone
-function previewSelectedLogo(input, imgId, boxId, nameId) {
+// Preview selected logo in dropzone (clears URL input if present)
+function previewSelectedLogo(input, imgId, boxId, nameId, urlInputId) {
     if (!input.files || !input.files[0]) return;
     var file = input.files[0];
+
+    if (urlInputId) {
+        var urlInput = document.getElementById(urlInputId);
+        if (urlInput) urlInput.value = '';
+    }
 
     var nameEl = document.getElementById(nameId);
     if (nameEl) nameEl.textContent = file.name;
@@ -998,6 +1040,56 @@ function previewSelectedLogo(input, imgId, boxId, nameId) {
         }
     };
     reader.readAsDataURL(file);
+}
+
+// Live preview logo from typed/pasted URL
+function previewLogoFromUrl(url, imgId, boxId, nameId, fallbackId, fileInputId) {
+    url = (url || '').trim();
+
+    if (fileInputId) {
+        var fileIn = document.getElementById(fileInputId);
+        if (fileIn) fileIn.value = '';
+    }
+
+    var img = document.getElementById(imgId);
+    var placeholder = document.querySelector('#' + boxId + ' .placeholder-icon');
+    var fallback = fallbackId ? document.getElementById(fallbackId) : null;
+    var nameEl = document.getElementById(nameId);
+
+    // Flaticon webpage URL auto-converter to direct CDN image
+    var flaticonMatch = url.match(/flaticon\.com\/(?:[a-z-]+\/)?(?:free-icon|premium-icon)\/[a-zA-Z0-9_-]+_(\d+)/i);
+    if (flaticonMatch) {
+        var iconId = flaticonMatch[1];
+        var folder = Math.floor(parseInt(iconId, 10) / 1000);
+        url = 'https://cdn-icons-png.flaticon.com/512/' + folder + '/' + iconId + '.png';
+    }
+
+    if (url) {
+        if (!img) return;
+        img.src = url;
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+        if (fallback) fallback.style.display = 'none';
+        if (nameEl) nameEl.textContent = 'Image URL linked';
+
+        img.onerror = function () {
+            img.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'block';
+            if (fallback) fallback.style.display = 'block';
+            if (nameEl) nameEl.textContent = 'Invalid image address';
+        };
+        img.onload = function () {
+            img.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+            if (fallback) fallback.style.display = 'none';
+            if (nameEl) nameEl.textContent = 'Image URL verified ✓';
+        };
+    } else {
+        if (img) img.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'block';
+        if (fallback) fallback.style.display = 'block';
+        if (nameEl) nameEl.textContent = 'No file chosen';
+    }
 }
 
 // Live AJAX toggle brand status
@@ -1060,6 +1152,21 @@ function openEditModal(brand) {
     document.getElementById('editBrandId').value = brand.id;
     document.getElementById('editBrandName').value = brand.name;
     document.getElementById('editBrandStatus').checked = (brand.status === 'active');
+
+    // Reset file input
+    var fileInput = document.getElementById('editBrandLogoInput');
+    if (fileInput) fileInput.value = '';
+
+    // Set URL input if brand.raw_logo or brand.logo is an online URL
+    var urlInput = document.getElementById('editBrandLogoUrl');
+    if (urlInput) {
+        var rawLogo = brand.raw_logo || brand.logo || '';
+        if (rawLogo.startsWith('http://') || rawLogo.startsWith('https://')) {
+            urlInput.value = rawLogo;
+        } else {
+            urlInput.value = '';
+        }
+    }
 
     var img = document.getElementById('editLogoPreviewImg');
     var fallback = document.getElementById('editLogoFallbackText');
