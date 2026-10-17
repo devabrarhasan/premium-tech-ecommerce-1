@@ -725,7 +725,7 @@
         stopAutoBg();
         timer = setInterval(() => {
             showBgSlide(currentIndex + 1);
-        }, 5500);
+        }, 3000); // 3 seconds per user request
     }
 
     function stopAutoBg() {
