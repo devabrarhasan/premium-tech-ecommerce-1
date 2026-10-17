@@ -1695,7 +1695,7 @@
                                         alt="<?= htmlspecialchars($product->name ?? '') ?>" 
                                         class="featured-hero-img" 
                                         id="featured-hero-img-<?= $fIndex ?>"
-                                        onerror="this.onerror=null; this.src='/assets/images/placeholder.png';"
+                                        onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';"
                                     >
                                     <div class="featured-img-shadow"></div>
                                 </div>

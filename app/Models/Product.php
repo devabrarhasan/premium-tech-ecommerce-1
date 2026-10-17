@@ -40,6 +40,7 @@ class Product extends Model
         'brand_name',
         'brand_slug',
         'tagline',
+        'custom_image',
         'feature1_title',
         'feature1_subtitle',
         'feature1_icon',
