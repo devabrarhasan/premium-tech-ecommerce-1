@@ -47,7 +47,7 @@ echo "Test 1: Navbar Search Styling Verification\n";
 $headerFile = file_get_contents(ROOT_PATH . '/resources/views/partials/header.php');
 assertCondition(str_contains($headerFile, 'border-radius: 9999px !important;'), "Search input has border-radius 9999px (pill-rounded)", $passed, $total);
 assertCondition(str_contains($headerFile, 'margin-left: auto;'), "Search wrap has margin-left: auto (aligned to right)", $passed, $total);
-assertCondition(str_contains($headerFile, 'flex: 0 0 240px;'), "Search wrap width is reduced (flex: 0 0 240px)", $passed, $total);
+assertCondition(str_contains($headerFile, 'flex: 0 0 280px;'), "Search wrap width is updated to balanced width (flex: 0 0 280px)", $passed, $total);
 assertCondition(str_contains($headerFile, 'ubuyee-search-pill-input'), "Search input uses pill class", $passed, $total);
 
 // --------------------------------------------------------------------------

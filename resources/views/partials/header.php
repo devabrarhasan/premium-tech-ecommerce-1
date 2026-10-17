@@ -697,9 +697,9 @@
 
     /* Pill Search Bar */
     .ubuyee-search-wrap {
-        flex: 0 0 240px;
-        width: 240px;
-        max-width: 260px;
+        flex: 0 0 280px;
+        width: 280px;
+        max-width: 300px;
         margin-left: auto;
         position: relative;
     }
