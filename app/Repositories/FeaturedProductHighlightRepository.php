@@ -33,17 +33,18 @@ class FeaturedProductHighlightRepository extends BaseRepository
     {
         $db = $this->getConnection();
         $stmt = $db->prepare("INSERT INTO `{$this->table}` (
-            product_id, tagline, 
+            product_id, tagline, custom_image,
             feature1_title, feature1_subtitle, feature1_icon,
             feature2_title, feature2_subtitle, feature2_icon,
             feature3_title, feature3_subtitle, feature3_icon
         ) VALUES (
-            :product_id, :tagline,
+            :product_id, :tagline, :custom_image,
             :f1_title, :f1_subtitle, :f1_icon,
             :f2_title, :f2_subtitle, :f2_icon,
             :f3_title, :f3_subtitle, :f3_icon
         ) ON DUPLICATE KEY UPDATE
             tagline = VALUES(tagline),
+            custom_image = VALUES(custom_image),
             feature1_title = VALUES(feature1_title),
             feature1_subtitle = VALUES(feature1_subtitle),
             feature1_icon = VALUES(feature1_icon),
@@ -58,6 +59,7 @@ class FeaturedProductHighlightRepository extends BaseRepository
         return $stmt->execute([
             ':product_id'   => $productId,
             ':tagline'       => $data['tagline'] ?? null,
+            ':custom_image'  => $data['custom_image'] ?? null,
             ':f1_title'      => $data['feature1_title'] ?? null,
             ':f1_subtitle'   => $data['feature1_subtitle'] ?? null,
             ':f1_icon'       => $data['feature1_icon'] ?? null,
@@ -86,7 +88,7 @@ class FeaturedProductHighlightRepository extends BaseRepository
                        p.short_description,
                        c.name AS category_name, c.slug AS category_slug, 
                        b.name AS brand_name, b.slug AS brand_slug,
-                       fph.id AS highlight_id, fph.tagline,
+                       fph.id AS highlight_id, fph.tagline, fph.custom_image,
                        fph.feature1_title, fph.feature1_subtitle, fph.feature1_icon,
                        fph.feature2_title, fph.feature2_subtitle, fph.feature2_icon,
                        fph.feature3_title, fph.feature3_subtitle, fph.feature3_icon,

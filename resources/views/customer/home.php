@@ -1627,7 +1627,8 @@
                             ? $product->tagline 
                             : (!empty($product->short_description) ? $product->short_description : 'Supercharged performance. Built for what\'s next.');
 
-                        $mainImage = !empty($product->thumbnail) ? asset($product->thumbnail) : asset('/assets/images/placeholder.png');
+                        $customImage = !empty($product->custom_image) ? asset($product->custom_image) : null;
+                        $mainImage = $customImage ?? (!empty($product->thumbnail) ? asset($product->thumbnail) : asset('/assets/images/placeholder.png'));
                         $gallery = !empty($product->gallery_images) ? $product->gallery_images : [];
                     ?>
                     <div 
@@ -1761,7 +1762,10 @@
                                         <?php if (count($featuredProducts) > 1): ?>
                                             <!-- Multiple Featured Products: Thumbnails switch products -->
                                             <?php foreach ($featuredProducts as $tIndex => $tProd): ?>
-                                                <?php $tThumb = !empty($tProd->thumbnail) ? asset($tProd->thumbnail) : asset('/assets/images/placeholder.png'); ?>
+                                                <?php 
+                                                    $tCustomImg = !empty($tProd->custom_image) ? asset($tProd->custom_image) : null;
+                                                    $tThumb = $tCustomImg ?? (!empty($tProd->thumbnail) ? asset($tProd->thumbnail) : asset('/assets/images/placeholder.png')); 
+                                                ?>
                                                 <button 
                                                     type="button" 
                                                     class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 

@@ -13,6 +13,7 @@ class FeaturedProductHighlight extends Model
         'id',
         'product_id',
         'tagline',
+        'custom_image',
         'feature1_title',
         'feature1_subtitle',
         'feature1_icon',

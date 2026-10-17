@@ -66,8 +66,28 @@ class AdminFeaturedProductController extends Controller
 
         $tagline = trim((string) $request->post('tagline', ''));
 
+        // Handle Main Product Featured Showcase Image
+        $customImageFile = $_FILES['custom_image_file'] ?? null;
+        $customImageLink = trim((string) $request->post('custom_image_link', ''));
+        $removeCustomImage = (bool) $request->post('remove_custom_image', false);
+
+        $currentCustomImage = $existing ? ($existing->custom_image ?? null) : null;
+        $customImageVal = $currentCustomImage;
+
+        if ($removeCustomImage) {
+            $customImageVal = null;
+        } elseif ($customImageFile && !empty($customImageFile['name']) && $customImageFile['error'] === UPLOAD_ERR_OK) {
+            $uploadedMain = $this->handleImageUpload($customImageFile, "showcase_{$productId}");
+            if ($uploadedMain) {
+                $customImageVal = $uploadedMain;
+            }
+        } elseif ($customImageLink !== '') {
+            $customImageVal = $this->normalizeImageUrl($customImageLink);
+        }
+
         $data = [
             'tagline' => $tagline !== '' ? $tagline : null,
+            'custom_image' => $customImageVal,
         ];
 
         // Process the 3 features
@@ -151,7 +171,19 @@ class AdminFeaturedProductController extends Controller
      */
     private function handleIconUpload(array $file, string $prefix): ?string
     {
+        return $this->handleImageUpload($file, 'icon_' . $prefix);
+    }
+
+    /**
+     * Handle image upload safely to public/uploads/featured/
+     */
+    private function handleImageUpload(array $file, string $prefix): ?string
+    {
         $allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'];
+        if (empty($file['tmp_name']) || !file_exists($file['tmp_name'])) {
+            return null;
+        }
+
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime = finfo_file($finfo, $file['tmp_name']);
         finfo_close($finfo);
@@ -168,7 +200,7 @@ class AdminFeaturedProductController extends Controller
             'image/gif'     => 'gif',
         ];
         $ext = $extMap[$mime] ?? pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'icon_' . $prefix . '_' . bin2hex(random_bytes(6)) . '.' . strtolower($ext);
+        $filename = $prefix . '_' . bin2hex(random_bytes(6)) . '.' . strtolower($ext);
 
         $uploadDir = ROOT_PATH . '/public/uploads/featured';
         if (!is_dir($uploadDir)) {

@@ -81,7 +81,10 @@
                     $realReviewsCount = (int) ($item['real_review_count'] ?? 0);
                     $hasApprovedReviews = $realReviewsCount > 0;
                     $currencySymbol = function_exists('setting') ? (string) setting('currency_symbol', '৳') : '৳';
-                    $itemThumb = !empty($item['thumbnail']) ? asset($item['thumbnail']) : '';
+                    $itemCustomImg = !empty($item['custom_image']) ? asset($item['custom_image']) : null;
+                    $itemDefaultThumb = !empty($item['thumbnail']) ? asset($item['thumbnail']) : '';
+                    $itemThumb = $itemCustomImg ?? $itemDefaultThumb;
+                    $isCustomImg = !empty($item['custom_image']);
                 ?>
                 <div class="featured-card-full" id="featured-card-<?= $item['id'] ?>">
                     <div class="featured-card-inner">
@@ -95,6 +98,9 @@
                                 </div>
                             <?php endif; ?>
                             <span class="featured-badge-pill">Featured</span>
+                            <?php if ($isCustomImg): ?>
+                                <span class="featured-custom-badge" title="Custom showcase hero image is active">Custom Hero</span>
+                            <?php endif; ?>
                         </div>
 
                         <!-- 2. Product Core Info (Name, Prices, Real Rating, Highlights preview) -->
@@ -199,6 +205,8 @@
                                     'id' => $item['id'],
                                     'name' => $item['name'],
                                     'tagline' => $item['tagline'] ?? '',
+                                    'custom_image' => !empty($item['custom_image']) ? asset($item['custom_image']) : '',
+                                    'default_thumbnail' => !empty($item['thumbnail']) ? asset($item['thumbnail']) : '',
                                     'feature1_title' => $item['feature1_title'] ?? '',
                                     'feature1_subtitle' => $item['feature1_subtitle'] ?? '',
                                     'feature1_icon' => !empty($item['feature1_icon']) ? asset($item['feature1_icon']) : '',
@@ -266,6 +274,63 @@
                         placeholder="e.g. Supercharged by M3. Built for what's next."
                         maxlength="255"
                     >
+                </div>
+
+                <!-- Main Featured Product Image Upload Section -->
+                <div class="form-group-card main-showcase-image-card">
+                    <div class="showcase-img-header">
+                        <div>
+                            <div class="showcase-header-title-row">
+                                <label class="form-label" style="margin-bottom: 2px;">
+                                    <span>Main Showcase Product Image</span>
+                                </label>
+                                <span class="image-type-badge default" id="main_image_source_badge">Default Catalog Image</span>
+                            </div>
+                            <p class="showcase-img-hint">
+                                Upload a dedicated high-resolution or angled image to be showcased on the homepage hero banner. If you don't upload an image here, the primary image from the products page will automatically be used.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="main-image-edit-layout">
+                        <!-- Live Preview Bubble -->
+                        <div class="main-preview-container">
+                            <div class="main-image-bubble">
+                                <img id="main_showcase_preview_img" src="" alt="Main Showcase Preview" onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';">
+                            </div>
+                            <div class="main-preview-info">
+                                <div class="main-preview-status" id="main_preview_status">Currently active image</div>
+                                <div class="main-remove-toggle-wrap" id="main_remove_custom_wrap" style="display: none;">
+                                    <label class="remove-icon-toggle" title="Check this to remove custom image and revert to the catalog main image">
+                                        <input type="checkbox" name="remove_custom_image" value="1" id="remove_custom_image" onchange="toggleRemoveCustomImage(this)">
+                                        <span>Remove custom image (use default)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Upload Input -->
+                        <div class="main-upload-controls">
+                            <div class="upload-field-wrap">
+                                <label class="dual-label" for="custom_image_file">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                    <span>Upload Custom Showcase Image</span>
+                                </label>
+                                <input 
+                                    type="file" 
+                                    name="custom_image_file" 
+                                    id="custom_image_file" 
+                                    class="file-input-field" 
+                                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+                                    onchange="handleMainImageUploadChange(this)"
+                                >
+                            </div>
+                            <div class="upload-sub-help">
+                                <span class="dot-indicator"></span>
+                                <span>Optional. Leave empty to keep using the product's default catalog image.</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="features-edit-grid">
@@ -585,6 +650,20 @@
     padding: 3px 8px;
     border-radius: 6px;
     box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+}
+.featured-custom-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: #0284C7;
+    color: #FFFFFF;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2.5px 7px;
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
 }
 
 /* Content Column */
@@ -1328,6 +1407,121 @@
     cursor: pointer;
 }
 
+/* Main Showcase Image Card */
+.main-showcase-image-card {
+    background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+    border: 1.5px solid #E2E8F0;
+}
+.showcase-img-header {
+    margin-bottom: 14px;
+}
+.showcase-header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.showcase-img-hint {
+    font-size: 12px;
+    color: #64748B;
+    margin: 4px 0 0 0;
+    line-height: 1.5;
+}
+.image-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+.image-type-badge.custom {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+.image-type-badge.default {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+}
+.image-type-badge.pending {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+}
+.main-image-edit-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+@media (max-width: 680px) {
+    .main-image-edit-layout {
+        grid-template-columns: 1fr;
+    }
+}
+.main-preview-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.main-image-bubble {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+.main-image-bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+}
+.main-preview-info {
+    flex: 1;
+    min-width: 0;
+}
+.main-preview-status {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0F172A;
+    margin-bottom: 6px;
+}
+.main-upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.upload-sub-help {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: #64748B;
+}
+.upload-sub-help .dot-indicator {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #94A3B8;
+}
+
 .modal-footer {
     flex-shrink: 0;
     display: flex;
@@ -1357,6 +1551,45 @@ function openFeatureModal(data) {
     form.action = (window.TechStoreBaseUrl || '') + '/admin/featured-products/' + data.id + '/highlights';
     titleEl.textContent = 'Edit Features — ' + data.name;
     taglineInput.value = data.tagline || '';
+
+    // Main Showcase Image Setup
+    var mainCustom = data.custom_image || '';
+    var mainDefault = data.default_thumbnail || '';
+    var mainPreviewImg = document.getElementById('main_showcase_preview_img');
+    var mainBadge = document.getElementById('main_image_source_badge');
+    var mainStatus = document.getElementById('main_preview_status');
+    var mainFileInput = document.getElementById('custom_image_file');
+    var mainRemoveWrap = document.getElementById('main_remove_custom_wrap');
+    var mainRemoveCheck = document.getElementById('remove_custom_image');
+
+    if (mainFileInput) mainFileInput.value = '';
+    if (mainRemoveCheck) mainRemoveCheck.checked = false;
+
+    if (mainCustom) {
+        if (mainPreviewImg) {
+            mainPreviewImg.src = mainCustom;
+            mainPreviewImg.dataset.defaultSrc = mainDefault;
+            mainPreviewImg.dataset.customSrc = mainCustom;
+        }
+        if (mainBadge) {
+            mainBadge.textContent = 'Custom Showcase Active';
+            mainBadge.className = 'image-type-badge custom';
+        }
+        if (mainStatus) mainStatus.textContent = 'Custom showcase image is active on homepage';
+        if (mainRemoveWrap) mainRemoveWrap.style.display = 'block';
+    } else {
+        if (mainPreviewImg) {
+            mainPreviewImg.src = mainDefault || '<?= asset('/assets/images/placeholder.png') ?>';
+            mainPreviewImg.dataset.defaultSrc = mainDefault;
+            mainPreviewImg.dataset.customSrc = '';
+        }
+        if (mainBadge) {
+            mainBadge.textContent = 'Default Catalog Image';
+            mainBadge.className = 'image-type-badge default';
+        }
+        if (mainStatus) mainStatus.textContent = 'Using primary product catalog image';
+        if (mainRemoveWrap) mainRemoveWrap.style.display = 'none';
+    }
 
     // Populate the 3 features
     for (var i = 1; i <= 3; i++) {
@@ -1410,6 +1643,58 @@ function closeFeatureModal() {
     if (modal) {
         modal.style.display = 'none';
         document.body.style.overflow = '';
+    }
+}
+
+/**
+ * Handle new file selection for main showcase product image.
+ */
+function handleMainImageUploadChange(input) {
+    if (!input || !input.files || !input.files[0]) return;
+    var file = input.files[0];
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var img = document.getElementById('main_showcase_preview_img');
+        var badge = document.getElementById('main_image_source_badge');
+        var status = document.getElementById('main_preview_status');
+        var remCheck = document.getElementById('remove_custom_image');
+        if (img) img.src = e.target.result;
+        if (badge) {
+            badge.textContent = 'New Image Selected';
+            badge.className = 'image-type-badge pending';
+        }
+        if (status) status.textContent = 'Selected: ' + file.name + ' (will save upon submit)';
+        if (remCheck) remCheck.checked = false;
+    };
+    reader.readAsDataURL(file);
+}
+
+/**
+ * Toggle removal of custom showcase image to revert to catalog default.
+ */
+function toggleRemoveCustomImage(check) {
+    var img = document.getElementById('main_showcase_preview_img');
+    var badge = document.getElementById('main_image_source_badge');
+    var status = document.getElementById('main_preview_status');
+    var fileInput = document.getElementById('custom_image_file');
+
+    if (!img) return;
+
+    if (check.checked) {
+        if (fileInput) fileInput.value = '';
+        img.src = img.dataset.defaultSrc || '<?= asset('/assets/images/placeholder.png') ?>';
+        if (badge) {
+            badge.textContent = 'Reverting to Default';
+            badge.className = 'image-type-badge default';
+        }
+        if (status) status.textContent = 'Will revert to default product catalog image upon save';
+    } else {
+        img.src = img.dataset.customSrc || img.dataset.defaultSrc || '<?= asset('/assets/images/placeholder.png') ?>';
+        if (badge) {
+            badge.textContent = 'Custom Showcase Active';
+            badge.className = 'image-type-badge custom';
+        }
+        if (status) status.textContent = 'Custom showcase image is active on homepage';
     }
 }
 
