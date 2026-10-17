@@ -952,6 +952,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                 <span>Categories</span>
             </a>
+            <a href="<?= url('/admin/brands') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/brands') ? 'active' : '' ?>">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                <span>Brands</span>
+            </a>
 
             <div class="nav-group-title">Commerce</div>
             <a href="<?= url('/admin/orders') ?>" class="nav-item <?= str_starts_with($currentUri, '/admin/orders') ? 'active' : '' ?>">
@@ -1196,6 +1200,14 @@
                     keywords: 'create add new category subcategory taxonomy grouping',
                     badge: 'Action',
                     icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+                },
+                {
+                    title: 'Brands',
+                    section: 'Catalog › Brands',
+                    route: '/admin/brands',
+                    keywords: 'brands brand logos hardware manufacturers top brands showcase',
+                    badge: 'Catalog',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>'
                 },
                 {
                     title: 'Orders',

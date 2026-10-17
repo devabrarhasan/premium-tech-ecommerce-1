@@ -1,0 +1,245 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Controllers\Controller;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Session;
+use App\Repositories\BrandRepository;
+
+class AdminBrandController extends Controller
+{
+    private BrandRepository $brandRepo;
+
+    public function __construct(?BrandRepository $brandRepo = null)
+    {
+        $this->brandRepo = $brandRepo ?? new BrandRepository();
+    }
+
+    /**
+     * Display all brands and the brand creation workspace.
+     */
+    public function index(Request $request): Response
+    {
+        $search = trim((string) $request->query('search', ''));
+        $status = $request->query('status', null);
+
+        $filters = [];
+        if (!empty($search)) {
+            $filters['search'] = $search;
+        }
+        if (!empty($status) && in_array($status, ['active', 'inactive'], true)) {
+            $filters['status'] = $status;
+        }
+
+        $brands = $this->brandRepo->getAllWithProductCounts($filters);
+        $allActive = $this->brandRepo->getAllActive();
+        $totalActiveCount = count($allActive);
+
+        return $this->view('admin/brands/index', [
+            'pageTitle' => 'Brand Management — ' . config('app.name', 'TechStore') . ' Admin',
+            'brands' => $brands,
+            'filters' => ['search' => $search, 'status' => $status],
+            'totalActive' => $totalActiveCount,
+        ], 'layouts/admin');
+    }
+
+    /**
+     * Store a newly created brand with logo/icon upload.
+     */
+    public function store(Request $request): Response
+    {
+        $name = trim((string) $request->post('name', ''));
+        $status = $request->post('status') === 'inactive' ? 'inactive' : 'active';
+        $isFeatured = $request->post('is_featured') ? 1 : 0;
+        $isAjax = $this->wantsJson($request);
+
+        if (empty($name) || strlen($name) < 2) {
+            $msg = 'Brand name is required and must be at least 2 characters.';
+            if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 422);
+            Session::flash('error', $msg);
+            return $this->redirect('/admin/brands');
+        }
+
+        // Handle logo file upload
+        $logoPath = null;
+        $file = $_FILES['logo'] ?? null;
+        if ($file && !empty($file['name']) && $file['error'] === UPLOAD_ERR_OK) {
+            $uploaded = $this->handleLogoUpload($file);
+            if ($uploaded) {
+                $logoPath = $uploaded;
+            } else {
+                $msg = 'Uploaded logo must be a valid image format (PNG, SVG, JPG, WebP, GIF).';
+                if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 422);
+                Session::flash('error', $msg);
+                return $this->redirect('/admin/brands');
+            }
+        }
+
+        $brandId = $this->brandRepo->createBrand([
+            'name' => $name,
+            'logo' => $logoPath,
+            'status' => $status,
+            'is_featured' => $isFeatured,
+            'sort_order' => (int) ($request->post('sort_order') ?? 0),
+        ]);
+
+        $msg = "Brand '{$name}' created successfully!";
+        if ($isAjax) {
+            return $this->json([
+                'success' => true,
+                'message' => $msg,
+                'brand_id' => $brandId,
+            ]);
+        }
+
+        Session::flash('success', $msg);
+        return $this->redirect('/admin/brands');
+    }
+
+    /**
+     * Update an existing brand.
+     */
+    public function update(Request $request, string|int $id): Response
+    {
+        $brandId = (int) $id;
+        $brand = $this->brandRepo->find($brandId);
+        $isAjax = $this->wantsJson($request);
+
+        if (!$brand) {
+            $msg = 'Brand not found.';
+            if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 404);
+            Session::flash('error', $msg);
+            return $this->redirect('/admin/brands');
+        }
+
+        $name = trim((string) $request->post('name', ''));
+        if (empty($name) || strlen($name) < 2) {
+            $msg = 'Brand name must be at least 2 characters.';
+            if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 422);
+            Session::flash('error', $msg);
+            return $this->redirect('/admin/brands');
+        }
+
+        $payload = [
+            'name' => $name,
+            'status' => $request->post('status') === 'inactive' ? 'inactive' : 'active',
+            'is_featured' => $request->post('is_featured') ? 1 : 0,
+            'sort_order' => (int) ($request->post('sort_order') ?? 0),
+        ];
+
+        // Handle new logo upload if provided
+        $file = $_FILES['logo'] ?? null;
+        if ($file && !empty($file['name']) && $file['error'] === UPLOAD_ERR_OK) {
+            $uploaded = $this->handleLogoUpload($file);
+            if ($uploaded) {
+                $payload['logo'] = $uploaded;
+            } else {
+                $msg = 'Uploaded logo must be a valid image format (PNG, SVG, JPG, WebP, GIF).';
+                if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 422);
+                Session::flash('error', $msg);
+                return $this->redirect('/admin/brands');
+            }
+        } elseif ($request->post('remove_logo')) {
+            $payload['logo'] = null;
+        }
+
+        $this->brandRepo->updateBrand($brandId, $payload);
+
+        $msg = "Brand '{$name}' updated successfully!";
+        if ($isAjax) {
+            return $this->json(['success' => true, 'message' => $msg]);
+        }
+
+        Session::flash('success', $msg);
+        return $this->redirect('/admin/brands');
+    }
+
+    /**
+     * Delete a brand.
+     */
+    public function delete(Request $request, string|int $id): Response
+    {
+        $brandId = (int) $id;
+        $brand = $this->brandRepo->find($brandId);
+        $isAjax = $this->wantsJson($request);
+
+        if (!$brand) {
+            $msg = 'Brand not found.';
+            if ($isAjax) return $this->json(['success' => false, 'error' => $msg], 404);
+            Session::flash('error', $msg);
+            return $this->redirect('/admin/brands');
+        }
+
+        $name = $brand->name;
+        $this->brandRepo->deleteBrand($brandId);
+
+        $msg = "Brand '{$name}' deleted successfully.";
+        if ($isAjax) {
+            return $this->json(['success' => true, 'message' => $msg]);
+        }
+
+        Session::flash('success', $msg);
+        return $this->redirect('/admin/brands');
+    }
+
+    /**
+     * AJAX Live Toggle Brand Status.
+     */
+    public function toggleStatus(Request $request, string|int $id): Response
+    {
+        $brandId = (int) $id;
+        $brand = $this->brandRepo->find($brandId);
+
+        if (!$brand) {
+            return $this->json(['success' => false, 'error' => 'Brand not found.'], 404);
+        }
+
+        $this->brandRepo->toggleStatus($brandId);
+        $updated = $this->brandRepo->find($brandId);
+        $isActive = ($updated->status === 'active');
+
+        return $this->json([
+            'success' => true,
+            'is_active' => $isActive,
+            'status' => $updated->status,
+            'message' => "Brand status updated to {$updated->status}.",
+        ]);
+    }
+
+    /**
+     * Helper to process brand logo uploads into /public/uploads/brands/.
+     */
+    private function handleLogoUpload(array $file): ?string
+    {
+        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+        $allowed = ['png', 'svg', 'jpg', 'jpeg', 'webp', 'gif'];
+
+        if (!in_array($ext, $allowed, true)) {
+            return null;
+        }
+
+        $uploadDir = ROOT_PATH . '/public/uploads/brands';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = 'brand_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $target = $uploadDir . '/' . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $target)) {
+            return '/uploads/brands/' . $filename;
+        }
+
+        return null;
+    }
+
+    private function wantsJson(Request $request): bool
+    {
+        $accept = (string) $request->header('Accept', '');
+        return str_contains($accept, 'application/json') || $request->isAjax();
+    }
+}

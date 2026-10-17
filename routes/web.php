@@ -13,6 +13,7 @@ use App\Controllers\OrderTrackingController;
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\AdminDashboardController;
 use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\AdminBrandController;
 use App\Controllers\Admin\CouponController as AdminCouponController;
 use App\Controllers\Admin\InventoryController;
 use App\Controllers\Admin\AdminOrderController;
@@ -490,6 +491,15 @@ $router->get('/admin/categories/{id}/edit', [CategoryController::class, 'edit'],
 $router->post('/admin/categories/{id}', [CategoryController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/categories/{id}/delete', [CategoryController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/categories/{id}/toggle-status', [CategoryController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Brand Management (Storefront Brands Showcase)
+// ----------------------------------------------------
+$router->get('/admin/brands', [AdminBrandController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/brands', [AdminBrandController::class, 'store'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/{id}', [AdminBrandController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/{id}/delete', [AdminBrandController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/{id}/toggle-status', [AdminBrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Product Management (PRD Section 83 & 84)

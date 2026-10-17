@@ -205,6 +205,105 @@ class BrandRepository extends BaseRepository
 
         return array_map(fn($row) => new Brand($row), $rows);
     }
+
+    /**
+     * Retrieve all active brands for the storefront showcase.
+     *
+     * @return Brand[]
+     */
+    public function getAllActive(): array
+    {
+        $sql = "SELECT b.*,
+                (SELECT COUNT(*) FROM `products` pr WHERE pr.brand_id = b.id AND pr.status != 'archived') AS product_count
+                FROM `{$this->table}` b
+                WHERE b.status = 'active'
+                ORDER BY b.sort_order ASC, b.name ASC";
+
+        $stmt = $this->getConnection()->query($sql);
+        $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+        return array_map(fn($row) => new Brand($row), $rows);
+    }
+
+    /**
+     * Generate a unique slug for a brand.
+     */
+    public function generateUniqueSlug(string $name, ?int $excludeId = null): string
+    {
+        $baseSlug = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', $name), '-'));
+        if ($baseSlug === '') {
+            $baseSlug = 'brand';
+        }
+
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while ($this->slugExists($slug, $excludeId)) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Create a new brand with auto-generated unique slug.
+     */
+    public function createBrand(array $data): int
+    {
+        $name = trim((string) ($data['name'] ?? ''));
+        $rawSlug = !empty($data['slug']) ? trim((string) $data['slug']) : $name;
+        $slug = $this->generateUniqueSlug($rawSlug);
+
+        $payload = [
+            'name' => $name,
+            'slug' => $slug,
+            'logo' => !empty($data['logo']) ? trim((string) $data['logo']) : null,
+            'description' => !empty($data['description']) ? trim((string) $data['description']) : null,
+            'website' => !empty($data['website']) ? trim((string) $data['website']) : null,
+            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
+            'sort_order' => isset($data['sort_order']) && is_numeric($data['sort_order']) ? (int) $data['sort_order'] : 0,
+        ];
+
+        return (int) $this->create($payload);
+    }
+
+    /**
+     * Update an existing brand.
+     */
+    public function updateBrand(int $id, array $data): bool
+    {
+        $name = trim((string) ($data['name'] ?? ''));
+        $payload = [
+            'name' => $name,
+            'description' => !empty($data['description']) ? trim((string) $data['description']) : null,
+            'website' => !empty($data['website']) ? trim((string) $data['website']) : null,
+            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'status' => ($data['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active',
+            'sort_order' => isset($data['sort_order']) && is_numeric($data['sort_order']) ? (int) $data['sort_order'] : 0,
+        ];
+
+        if (!empty($data['slug'])) {
+            $payload['slug'] = $this->generateUniqueSlug(trim((string) $data['slug']), $id);
+        }
+
+        if (array_key_exists('logo', $data)) {
+            $payload['logo'] = !empty($data['logo']) ? trim((string) $data['logo']) : null;
+        }
+
+        return $this->update($id, $payload);
+    }
+
+    /**
+     * Delete a brand and safely unassign products linked to it.
+     */
+    public function deleteBrand(int $id): bool
+    {
+        $db = $this->getConnection();
+        $db->prepare("UPDATE `products` SET `brand_id` = NULL WHERE `brand_id` = :id")->execute([':id' => $id]);
+        return $this->delete($id);
+    }
 }
 
 

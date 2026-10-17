@@ -85,8 +85,8 @@ class HomeController extends Controller
             : 8;
         $bestSellers = $this->productRepository->getBestSellers($bestSellersLimit);
 
-        // 4. Brands
-        $brands = $this->brandRepository->getFeatured(8);
+        // 4. Brands (Storefront Trusted Brands Showcase)
+        $brands = $this->brandRepository->getAllActive();
 
         // 5. Reviews
         $reviewsLimit = !empty($activeSections['reviews']['content_data']['max_display']) 

@@ -1,0 +1,1132 @@
+<?php
+/**
+ * Admin Brand Management View
+ * Manage storefront official brands showcase with logo uploading, status toggles, and live marquee status.
+ * 
+ * @var array $brands
+ * @var array $filters
+ * @var int $totalActive
+ * @var string $pageTitle
+ */
+use App\Core\View;
+use App\Core\Session;
+
+$csrfToken = csrf_token();
+?>
+
+<div class="brands-mgmt-container">
+
+    <!-- 1. Page Header -->
+    <div class="brands-page-header">
+        <div class="header-left">
+            <div class="breadcrumbs">
+                <a href="<?= url('/admin') ?>">Dashboard</a>
+                <span class="sep">/</span>
+                <span>Catalog</span>
+                <span class="sep">/</span>
+                <span class="current">Brands</span>
+            </div>
+            <div class="header-title-row">
+                <h1 class="page-title">Brand Management</h1>
+                <span class="badge-total-count"><?= count($brands) ?> Total Brands</span>
+                <span class="badge-status-live" id="activeBrandsBadge">
+                    <span class="live-dot"></span>
+                    <span id="activeCountText"><?= (int) $totalActive ?> Active</span>
+                </span>
+                <?php if ($totalActive > 8): ?>
+                    <span class="badge-marquee-mode active">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                        Marquee Scrolling Active on Homepage (>8 brands)
+                    </span>
+                <?php else: ?>
+                    <span class="badge-marquee-mode static">
+                        Static Grid Mode (<?= 8 - $totalActive ?> more brand<?= (8 - $totalActive) === 1 ? '' : 's' ?> to enable auto-moving marquee)
+                    </span>
+                <?php endif; ?>
+            </div>
+            <p class="header-subtitle">
+                Manage hardware brand logos and manufacturers displayed in the &ldquo;Shop Top Brands&rdquo; showcase on your storefront homepage. When you have more than 8 active brands, the homepage automatically begins smoothly auto-scrolling in an infinite marquee!
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <a href="<?= url('/#top-brands') ?>" target="_blank" class="btn-preview-storefront">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>View on Homepage</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <?php if ($flashSuccess = Session::getFlash('success')): ?>
+        <div class="flash-alert flash-success">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <div><?= View::e($flashSuccess) ?></div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flashError = Session::getFlash('error')): ?>
+        <div class="flash-alert flash-error">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div><?= View::e($flashError) ?></div>
+        </div>
+    <?php endif; ?>
+
+    <!-- 2. Main Workspace (Split Grid: Add Form on Left, List on Right) -->
+    <div class="brands-workspace-grid">
+
+        <!-- Left Column: Add New Brand Card -->
+        <div class="add-brand-card">
+            <div class="card-head">
+                <div class="card-icon-wrap">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                </div>
+                <div>
+                    <h3 class="card-title">Add New Brand</h3>
+                    <p class="card-subtitle">Quickly register a brand and upload its logo.</p>
+                </div>
+            </div>
+
+            <form action="<?= url('/admin/brands') ?>" method="POST" enctype="multipart/form-data" class="brand-form" id="createBrandForm">
+                <?= csrf_field() ?>
+
+                <!-- Field 1: Brand Name -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Brand Name <span class="req">*</span>
+                    </label>
+                    <input type="text" name="name" class="form-input-custom" placeholder="e.g. Apple, Samsung, ASUS, Dell" required id="newBrandName" autocomplete="off">
+                </div>
+
+                <!-- Field 2: Logo / Icon Upload -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Brand Logo or Icon
+                        <span class="label-hint">PNG, SVG, or WebP recommended</span>
+                    </label>
+
+                    <div class="logo-upload-dropzone" onclick="document.getElementById('newBrandLogoInput').click()">
+                        <div class="logo-preview-box" id="newLogoPreviewBox">
+                            <svg class="placeholder-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            <img src="" id="newLogoPreviewImg" alt="Preview" style="display: none;">
+                        </div>
+                        <div class="dropzone-text">
+                            <span class="dropzone-prompt">Click to select image</span>
+                            <span class="dropzone-sub" id="newLogoFileName">Transparent SVG or PNG preferred</span>
+                        </div>
+                    </div>
+                    <input type="file" name="logo" id="newBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'newLogoPreviewImg', 'newLogoPreviewBox', 'newLogoFileName')">
+                </div>
+
+                <!-- Field 3: Status Toggle -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Display Status</label>
+                    <div class="status-toggle-row">
+                        <label class="switch-control">
+                            <input type="checkbox" name="status" value="active" checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                        <span class="status-toggle-label">Active (Show on Homepage &amp; Catalog)</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-create-brand">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Save Brand</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Column: All Brands Table -->
+        <div class="brands-list-card">
+            <div class="list-head">
+                <div class="list-head-title">
+                    <h3 class="card-title">All Brands</h3>
+                    <span class="list-count-badge"><?= count($brands) ?></span>
+                </div>
+
+                <!-- Search Filter Form -->
+                <form action="<?= url('/admin/brands') ?>" method="GET" class="search-filter-form">
+                    <div class="search-input-wrap-custom">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom">
+                        <?php if (!empty($filters['search'])): ?>
+                            <a href="<?= url('/admin/brands') ?>" class="clear-search-link">&times;</a>
+                        <?php endif; ?>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Brands Table -->
+            <div class="table-responsive">
+                <table class="brands-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Logo</th>
+                            <th>Brand Name &amp; Slug</th>
+                            <th>Products</th>
+                            <th>Status</th>
+                            <th style="width: 140px; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($brands)): ?>
+                            <?php foreach ($brands as $brand): ?>
+                                <tr id="brandRow_<?= $brand->id ?>">
+                                    <!-- Logo Thumbnail -->
+                                    <td>
+                                        <div class="table-brand-logo-box">
+                                            <?php if (!empty($brand->logo)): ?>
+                                                <img src="<?= htmlspecialchars(asset($brand->logo)) ?>" alt="<?= View::e($brand->name) ?>" class="table-brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="table-brand-fallback" style="display: none;">
+                                                    <?= strtoupper(substr($brand->name, 0, 2)) ?>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="table-brand-fallback">
+                                                    <?= strtoupper(substr($brand->name, 0, 2)) ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+
+                                    <!-- Name & Slug -->
+                                    <td>
+                                        <div class="brand-name-text"><?= View::e($brand->name) ?></div>
+                                        <div class="brand-slug-text">
+                                            <code>/products?brand=<?= View::e($brand->slug) ?></code>
+                                        </div>
+                                    </td>
+
+                                    <!-- Products Count -->
+                                    <td>
+                                        <span class="badge-product-count">
+                                            <?= (int) ($brand->product_count ?? 0) ?> product<?= (int) ($brand->product_count ?? 0) === 1 ? '' : 's' ?>
+                                        </span>
+                                    </td>
+
+                                    <!-- Active Status Switch -->
+                                    <td>
+                                        <label class="switch-control" title="Toggle active status">
+                                            <input type="checkbox" <?= $brand->isActive() ? 'checked' : '' ?> onchange="toggleBrandStatus(<?= $brand->id ?>, this)">
+                                            <span class="switch-slider"></span>
+                                        </label>
+                                        <span class="status-indicator-text <?= $brand->isActive() ? 'active' : 'inactive' ?>" id="statusText_<?= $brand->id ?>">
+                                            <?= $brand->isActive() ? 'Active' : 'Inactive' ?>
+                                        </span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td style="text-align: right;">
+                                        <div class="action-buttons-group">
+                                            <!-- Edit Button -->
+                                            <button type="button" class="btn-action-edit" title="Edit Brand" onclick='openEditModal(<?= json_encode([
+                                                "id" => (int) $brand->id,
+                                                "name" => $brand->name,
+                                                "slug" => $brand->slug,
+                                                "logo" => $brand->logo ? asset($brand->logo) : "",
+                                                "status" => $brand->status,
+                                            ]) ?>)'>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                            </button>
+
+                                            <!-- Delete Button -->
+                                            <form action="<?= url('/admin/brands/' . $brand->id . '/delete') ?>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete brand \'<?= addslashes(View::e($brand->name)) ?>\'?');">
+                                                <?= csrf_field() ?>
+                                                <button type="submit" class="btn-action-delete" title="Delete Brand">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="5" class="empty-table-cell">
+                                    <div class="empty-state-wrap">
+                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                                        <div class="empty-title">No Brands Found</div>
+                                        <div class="empty-desc">Use the form on the left to add your first brand with its logo.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- 3. Edit Brand Modal -->
+<div class="modal-backdrop-custom" id="editBrandModal" style="display: none;">
+    <div class="modal-card-custom">
+        <div class="modal-head-custom">
+            <h3 class="modal-title-custom">Edit Brand</h3>
+            <button type="button" class="btn-modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+
+        <form id="editBrandForm" method="POST" enctype="multipart/form-data" class="brand-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" id="editBrandId">
+
+            <div class="modal-body-custom">
+                <!-- Brand Name -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Brand Name <span class="req">*</span></label>
+                    <input type="text" name="name" id="editBrandName" class="form-input-custom" required>
+                </div>
+
+                <!-- Logo Upload -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Brand Logo / Icon</label>
+                    <div class="logo-upload-dropzone" onclick="document.getElementById('editBrandLogoInput').click()">
+                        <div class="logo-preview-box" id="editLogoPreviewBox">
+                            <img src="" id="editLogoPreviewImg" alt="Preview" style="display: none;">
+                            <span id="editLogoFallbackText" style="font-weight: 800; font-size: 14px; color: #64748B;">Logo</span>
+                        </div>
+                        <div class="dropzone-text">
+                            <span class="dropzone-prompt">Click to replace logo</span>
+                            <span class="dropzone-sub" id="editLogoFileName">Leave blank to keep existing</span>
+                        </div>
+                    </div>
+                    <input type="file" name="logo" id="editBrandLogoInput" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif" style="display: none;" onchange="previewSelectedLogo(this, 'editLogoPreviewImg', 'editLogoPreviewBox', 'editLogoFileName')">
+                </div>
+
+                <!-- Status -->
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Status</label>
+                    <div class="status-toggle-row">
+                        <label class="switch-control">
+                            <input type="checkbox" name="status" value="active" id="editBrandStatus">
+                            <span class="switch-slider"></span>
+                        </label>
+                        <span class="status-toggle-label">Active on Storefront</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-foot-custom">
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn-save-all">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stylesheet -->
+<style>
+.brands-mgmt-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 28px 80px 28px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.brands-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #64748B;
+    margin-bottom: 8px;
+}
+.breadcrumbs a {
+    color: #64748B;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.breadcrumbs a:hover {
+    color: #0F172A;
+}
+.breadcrumbs .sep {
+    color: #CBD5E1;
+}
+.breadcrumbs .current {
+    color: #0F172A;
+    font-weight: 600;
+}
+.header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.page-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+.badge-total-count {
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    border: 1px solid #BFDBFE;
+}
+.badge-status-live {
+    background: #ECFDF5;
+    color: #059669;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    border: 1px solid #A7F3D0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+.badge-marquee-mode {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.badge-marquee-mode.active {
+    background: #FFF7ED;
+    color: #C2410C;
+    border: 1px solid #FED7AA;
+}
+.badge-marquee-mode.static {
+    background: #F8FAFC;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+}
+.header-subtitle {
+    font-size: 14.5px;
+    color: #64748B;
+    margin: 0;
+    max-width: 860px;
+    line-height: 1.5;
+}
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.btn-preview-storefront {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    transition: all 0.2s ease;
+}
+.btn-preview-storefront:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+}
+
+/* Flash Messages */
+.flash-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+.flash-success {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #166534;
+}
+.flash-error {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+}
+
+/* Split Workspace Grid */
+.brands-workspace-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 28px;
+    align-items: flex-start;
+}
+@media (max-width: 1024px) {
+    .brands-workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Add Brand Card */
+.add-brand-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    position: sticky;
+    top: 90px;
+}
+.card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #F1F5F9;
+}
+.card-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.card-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 2px 0;
+}
+.card-subtitle {
+    font-size: 12.5px;
+    color: #64748B;
+    margin: 0;
+}
+
+/* Forms */
+.brand-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.form-group-custom {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.form-label-custom {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.form-label-custom .req {
+    color: #EF4444;
+}
+.form-label-custom .label-hint {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748B;
+}
+.form-input-custom {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: #0F172A;
+    background: #FFFFFF;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.form-input-custom:focus {
+    outline: none;
+    border-color: #FF6B00;
+    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+}
+
+/* Logo Upload Dropzone */
+.logo-upload-dropzone {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #F8FAFC;
+    border: 1.5px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.logo-upload-dropzone:hover {
+    border-color: #FF6B00;
+    background: #FFFBF7;
+}
+.logo-preview-box {
+    width: 54px;
+    height: 54px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.logo-preview-box img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+}
+.dropzone-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.dropzone-prompt {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0F172A;
+}
+.dropzone-sub {
+    font-size: 11.5px;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Status Switch */
+.status-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+}
+.status-toggle-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+.switch-control {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+}
+.switch-control input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #CBD5E1;
+    transition: .25s ease;
+    border-radius: 34px;
+}
+.switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .25s ease;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.switch-control input:checked + .switch-slider {
+    background-color: #10B981;
+}
+.switch-control input:checked + .switch-slider:before {
+    transform: translateX(18px);
+}
+
+.btn-create-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #FF6B00 0%, #FF8533 100%);
+    border: none;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
+    transition: all 0.2s ease;
+    margin-top: 6px;
+}
+.btn-create-brand:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(255, 107, 0, 0.38);
+}
+
+/* Brands List Card */
+.brands-list-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    overflow: hidden;
+}
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #E2E8F0;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.list-head-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.list-count-badge {
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+}
+.search-input-wrap-custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 6px 12px;
+    position: relative;
+    width: 220px;
+    transition: all 0.2s ease;
+}
+.search-input-wrap-custom:focus-within {
+    border-color: #FF6B00;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+}
+.filter-input-custom {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: #0F172A;
+    width: 100%;
+    outline: none;
+}
+.clear-search-link {
+    color: #94A3B8;
+    text-decoration: none;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Table */
+.table-responsive {
+    overflow-x: auto;
+}
+.brands-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+}
+.brands-table th {
+    background: #F8FAFC;
+    color: #64748B;
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 20px;
+    border-bottom: 1px solid #E2E8F0;
+}
+.brands-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+}
+.brands-table tr:hover td {
+    background: #FAFAFA;
+}
+.table-brand-logo-box {
+    width: 48px;
+    height: 48px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.table-brand-logo {
+    max-width: 85%;
+    max-height: 85%;
+    object-fit: contain;
+}
+.table-brand-fallback {
+    width: 100%;
+    height: 100%;
+    background: #F1F5F9;
+    color: #475569;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.brand-name-text {
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 2px;
+}
+.brand-slug-text code {
+    font-size: 11.5px;
+    color: #2563EB;
+    background: #EFF6FF;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+.badge-product-count {
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+.status-indicator-text {
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 6px;
+}
+.status-indicator-text.active { color: #059669; }
+.status-indicator-text.inactive { color: #94A3B8; }
+
+.action-buttons-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-action-edit, .btn-action-delete {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-action-edit:hover {
+    background: #0F172A;
+    border-color: #0F172A;
+    color: #FFFFFF;
+}
+.btn-action-delete:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+
+.empty-state-wrap {
+    padding: 48px 24px;
+    text-align: center;
+    color: #94A3B8;
+}
+.empty-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #475569;
+    margin: 12px 0 4px 0;
+}
+.empty-desc {
+    font-size: 13px;
+    color: #94A3B8;
+}
+
+/* Modal */
+.modal-backdrop-custom {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.modal-card-custom {
+    background: #FFFFFF;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-head-custom {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.modal-title-custom {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+.btn-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #94A3B8;
+    cursor: pointer;
+    line-height: 1;
+}
+.btn-modal-close:hover {
+    color: #0F172A;
+}
+.modal-body-custom {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.modal-foot-custom {
+    padding: 16px 24px;
+    background: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.btn-cancel {
+    background: transparent;
+    border: none;
+    color: #64748B;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 16px;
+}
+.btn-cancel:hover {
+    color: #0F172A;
+}
+.btn-save-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #FF6B00 0%, #FF8533 100%);
+    border: none;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
+    transition: all 0.2s ease;
+}
+.btn-save-all:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(255, 107, 0, 0.35);
+}
+</style>
+
+<!-- JS Scripts -->
+<script>
+// Preview selected logo in dropzone
+function previewSelectedLogo(input, imgId, boxId, nameId) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+
+    var nameEl = document.getElementById(nameId);
+    if (nameEl) nameEl.textContent = file.name;
+
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        var img = document.getElementById(imgId);
+        if (img) {
+            img.src = e.target.result;
+            img.style.display = 'block';
+            var placeholder = document.querySelector('#' + boxId + ' .placeholder-icon');
+            if (placeholder) placeholder.style.display = 'none';
+            var fallback = document.getElementById('editLogoFallbackText');
+            if (fallback) fallback.style.display = 'none';
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+// Live AJAX toggle brand status
+function toggleBrandStatus(brandId, checkbox) {
+    var formData = new FormData();
+    formData.append('csrf_token', '<?= $csrfToken ?>');
+
+    fetch('<?= url('/admin/brands/') ?>' + brandId + '/toggle-status', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        },
+        body: formData
+    })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+        if (data.success) {
+            var label = document.getElementById('statusText_' + brandId);
+            if (label) {
+                label.textContent = data.is_active ? 'Active' : 'Inactive';
+                label.className = 'status-indicator-text ' + (data.is_active ? 'active' : 'inactive');
+            }
+            showToast(data.message, 'success');
+        } else {
+            checkbox.checked = !checkbox.checked;
+            showToast(data.error || 'Failed to toggle brand status.', 'error');
+        }
+    })
+    .catch(function () {
+        checkbox.checked = !checkbox.checked;
+        showToast('Network error while toggling status.', 'error');
+    });
+}
+
+// Open Edit Modal
+function openEditModal(brand) {
+    var modal = document.getElementById('editBrandModal');
+    var form = document.getElementById('editBrandForm');
+    form.action = '<?= url('/admin/brands/') ?>' + brand.id;
+
+    document.getElementById('editBrandId').value = brand.id;
+    document.getElementById('editBrandName').value = brand.name;
+    document.getElementById('editBrandStatus').checked = (brand.status === 'active');
+
+    var img = document.getElementById('editLogoPreviewImg');
+    var fallback = document.getElementById('editLogoFallbackText');
+    var nameEl = document.getElementById('editLogoFileName');
+
+    if (brand.logo) {
+        img.src = brand.logo;
+        img.style.display = 'block';
+        if (fallback) fallback.style.display = 'none';
+        if (nameEl) nameEl.textContent = 'Current logo loaded';
+    } else {
+        img.style.display = 'none';
+        if (fallback) {
+            fallback.textContent = brand.name ? brand.name.substr(0, 2).toUpperCase() : 'Logo';
+            fallback.style.display = 'block';
+        }
+        if (nameEl) nameEl.textContent = 'No logo uploaded yet';
+    }
+
+    modal.style.display = 'flex';
+}
+
+function closeEditModal() {
+    var modal = document.getElementById('editBrandModal');
+    if (modal) modal.style.display = 'none';
+}
+
+// Close modal on escape
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeEditModal();
+});
+
+// Toast Utility
+function showToast(message, type) {
+    var toast = document.createElement('div');
+    toast.style.position = 'fixed';
+    toast.style.bottom = '28px';
+    toast.style.right = '28px';
+    toast.style.zIndex = '9999';
+    toast.style.padding = '12px 20px';
+    toast.style.borderRadius = '12px';
+    toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.18)';
+    toast.style.fontSize = '13.5px';
+    toast.style.fontWeight = '600';
+    toast.style.display = 'flex';
+    toast.style.alignItems = 'center';
+    toast.style.gap = '8px';
+    toast.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+    toast.style.transform = 'translateY(20px)';
+    toast.style.opacity = '0';
+
+    if (type === 'success') {
+        toast.style.background = '#0F172A';
+        toast.style.color = '#FFFFFF';
+        toast.style.border = '1px solid #334155';
+        toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> ' + message;
+    } else {
+        toast.style.background = '#FEF2F2';
+        toast.style.color = '#991B1B';
+        toast.style.border = '1px solid #FECACA';
+        toast.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ' + message;
+    }
+
+    document.body.appendChild(toast);
+    setTimeout(function () {
+        toast.style.transform = 'translateY(0)';
+        toast.style.opacity = '1';
+    }, 10);
+
+    setTimeout(function () {
+        toast.style.transform = 'translateY(20px)';
+        toast.style.opacity = '0';
+        setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 300);
+    }, 3500);
+}
+</script>

@@ -35,4 +35,17 @@ class Brand extends Model
     {
         return (bool) $this->is_featured;
     }
+
+    public function getLogoUrl(): ?string
+    {
+        if (!empty($this->logo)) {
+            return asset($this->logo);
+        }
+        return null;
+    }
+
+    public function getUrl(): string
+    {
+        return url('/products?brand=' . urlencode((string) $this->slug));
+    }
 }

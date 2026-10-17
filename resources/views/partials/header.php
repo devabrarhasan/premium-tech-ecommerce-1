@@ -697,32 +697,51 @@
 
     /* Pill Search Bar */
     .ubuyee-search-wrap {
-        flex: 1;
-        max-width: 440px;
+        flex: 0 0 240px;
+        width: 240px;
+        max-width: 260px;
+        margin-left: auto;
         position: relative;
     }
+    .ubuyee-search-pill-box {
+        border-radius: 9999px !important;
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+    }
+    .ubuyee-search-pill-input,
     .ubuyee-search-input {
-        height: 42px !important;
-        font-size: 13.5px !important;
+        height: 38px !important;
+        font-size: 13px !important;
         border-radius: 9999px !important;
         background: #F8FAFC !important;
         border: 1px solid #E2E8F0 !important;
-        padding-left: 44px !important;
-        padding-right: 18px !important;
-        transition: all 0.2s ease !important;
+        padding-left: 36px !important;
+        padding-right: 14px !important;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
         color: #1E293B !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
+    .ubuyee-search-pill-input::placeholder,
     .ubuyee-search-input::placeholder {
         color: #94A3B8;
+        font-size: 13px;
     }
+    .ubuyee-search-pill-input:focus,
     .ubuyee-search-input:focus {
         background: #FFFFFF !important;
         border-color: #FF6A00 !important;
         box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.12) !important;
+        outline: none !important;
     }
     .ubuyee-search-icon-span {
-        left: 16px;
+        left: 12px;
         color: #64748B;
+        position: absolute;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
     }
 
     /* Right Action Icons */

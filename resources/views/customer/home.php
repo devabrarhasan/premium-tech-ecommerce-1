@@ -2497,6 +2497,170 @@
 </section>
 <?php endif; ?>
 
+<!-- 10.5 SHOP TOP BRANDS SHOWCASE -->
+<section style="padding: 72px 0; background: #FFFFFF; border-top: 1px solid #F1F5F9;" id="top-brands">
+    <div class="container">
+        <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 40px;">
+            <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
+                TRUSTED BRANDS
+            </div>
+            <h2 class="section-title" style="font-size: 34px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1.25;">
+                Shop Top Brands
+            </h2>
+            <p class="section-subtitle" style="font-size: 15px; color: #64748B; margin: 0 auto; max-width: 620px; line-height: 1.55;">
+                Get the best from the world's leading tech brands.
+            </p>
+        </div>
+
+        <style>
+        .brands-showcase-container {
+            width: 100%;
+            position: relative;
+        }
+        .brands-static-grid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 44px;
+            flex-wrap: wrap;
+            padding: 10px 0;
+        }
+        .brands-marquee-wrap {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            padding: 12px 0;
+            mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+        }
+        .brands-marquee-track {
+            display: flex;
+            align-items: center;
+            gap: 56px;
+            width: max-content;
+            animation: brandsAutoScroll 30s linear infinite;
+        }
+        .brands-marquee-wrap:hover .brands-marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes brandsAutoScroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+        .brand-showcase-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 52px;
+            min-width: 110px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+            opacity: 0.72;
+            filter: grayscale(1);
+        }
+        .brand-showcase-item:hover {
+            opacity: 1;
+            filter: grayscale(0);
+            transform: translateY(-2px) scale(1.06);
+        }
+        .brand-showcase-img {
+            max-height: 38px;
+            max-width: 130px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+        .brand-showcase-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: #334155;
+            letter-spacing: -0.015em;
+            transition: color 0.2s ease;
+        }
+        .brand-showcase-item:hover .brand-showcase-text {
+            color: #FF6B00;
+        }
+        @media (max-width: 768px) {
+            .brands-static-grid {
+                gap: 28px;
+            }
+            .brands-marquee-track {
+                gap: 36px;
+            }
+            .brand-showcase-item {
+                height: 44px;
+                min-width: 90px;
+                padding: 6px 12px;
+            }
+            .brand-showcase-img {
+                max-height: 30px;
+                max-width: 100px;
+            }
+            .brand-showcase-text {
+                font-size: 15px;
+            }
+        }
+        </style>
+
+        <div class="brands-showcase-container">
+            <?php 
+                $activeBrandList = $brands ?? [];
+                $brandTotal = count($activeBrandList);
+                $isBrandMarqueeActive = ($brandTotal > 8);
+            ?>
+
+            <?php if ($brandTotal > 0): ?>
+                <?php if ($isBrandMarqueeActive): ?>
+                    <!-- Continuous Moving Marquee Animation (Triggered when brands > 8) -->
+                    <div class="brands-marquee-wrap">
+                        <div class="brands-marquee-track">
+                            <?php 
+                                // Duplicate array once for seamless infinite loop
+                                $marqueeBrands = array_merge($activeBrandList, $activeBrandList);
+                            ?>
+                            <?php foreach ($marqueeBrands as $b): ?>
+                                <a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                    <?php if (!empty($b->logo)): ?>
+                                        <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                                    <?php else: ?>
+                                        <span class="brand-showcase-text"><?= htmlspecialchars($b->name) ?></span>
+                                    <?php endif; ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <!-- Static Centered Row (When brands <= 8) -->
+                    <div class="brands-static-grid">
+                        <?php foreach ($activeBrandList as $b): ?>
+                            <a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                <?php if (!empty($b->logo)): ?>
+                                    <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                                <?php else: ?>
+                                    <span class="brand-showcase-text"><?= htmlspecialchars($b->name) ?></span>
+                                <?php endif; ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            <?php else: ?>
+                <!-- Clean empty state for storefront -->
+                <div style="text-align: center; padding: 24px; color: #94A3B8; font-size: 14px;">
+                    <span>Official authorized partners showcase. Add brands in Admin Panel to display here.</span>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
 
 
 <!-- Newsletter AJAX Enhancement -->
