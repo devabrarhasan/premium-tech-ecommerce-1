@@ -116,8 +116,11 @@ class ProductController extends Controller
             }
 
             Session::flash('error', $result['message']);
+            Session::set('_old_input', $request->all());
             return $this->redirect('/admin/products/create');
         }
+
+        Session::remove('_old_input');
 
         // Notify VIP Subscribers of New Exclusive Hardware Drop
         try {
@@ -189,8 +192,11 @@ class ProductController extends Controller
             }
 
             Session::flash('error', $result['message']);
+            Session::set('_old_input', $request->all());
             return $this->redirect("/admin/products/{$id}/edit");
         }
+
+        Session::remove('_old_input');
 
         if ($request->isAjax() || $request->isJson()) {
             return $this->json($result);

@@ -81,6 +81,17 @@ if (!function_exists('session')) {
     }
 }
 
+if (!function_exists('old')) {
+    /**
+     * Retrieve flashed or remembered old input value or default.
+     */
+    function old(string $key, mixed $default = null): mixed
+    {
+        $old = \App\Core\Session::get('_old_input', []);
+        return $old[$key] ?? $default;
+    }
+}
+
 if (!function_exists('str_slug')) {
     /**
      * Generate a URL-friendly "slug" from a given string.

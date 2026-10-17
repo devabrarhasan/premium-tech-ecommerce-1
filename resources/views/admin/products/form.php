@@ -303,6 +303,8 @@ if (!is_array($existingColors)) {
         </div>
     <?php endif; ?>
 
+    <div id="dynamic-form-alert" style="display: none; padding: 14px 18px; border-radius: 10px; margin-bottom: 24px; font-size: 13.5px; font-weight: 600;"></div>
+
     <form id="product-form" method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
 
@@ -326,7 +328,7 @@ if (!is_array($existingColors)) {
                                 id="product-name"
                                 name="name" 
                                 required 
-                                value="<?= \App\Core\View::e($product->name ?? '') ?>" 
+                                value="<?= \App\Core\View::e(old('name', $product->name ?? '')) ?>" 
                                 placeholder="e.g. MacBook Pro 16-inch M3 Max" 
                                 style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px;"
                             >
@@ -352,8 +354,9 @@ if (!is_array($existingColors)) {
                                     <?php foreach ($categories as $cat): 
                                         $catId = is_object($cat) ? $cat->id : ($cat['id'] ?? '');
                                         $catName = is_object($cat) ? $cat->name : ($cat['name'] ?? '');
+                                        $selectedCatId = old('category_id', $product->category_id ?? '');
                                     ?>
-                                        <option value="<?= $catId ?>" <?= (!empty($product->category_id) && (int)$product->category_id === (int)$catId) ? 'selected' : '' ?>>
+                                        <option value="<?= $catId ?>" <?= ((string)$selectedCatId === (string)$catId) ? 'selected' : '' ?>>
                                             <?= \App\Core\View::e($catName) ?>
                                         </option>
                                     <?php endforeach; ?>
@@ -378,7 +381,7 @@ if (!is_array($existingColors)) {
                                     type="text" 
                                     name="brand_name" 
                                     list="brand-suggestions"
-                                    value="<?= \App\Core\View::e($product->brand_name ?? '') ?>" 
+                                    value="<?= \App\Core\View::e(old('brand_name', $product->brand_name ?? '')) ?>" 
                                     placeholder="e.g. Apple, Sony, ASUS ROG, Samsung..." 
                                     autocomplete="off"
                                     style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
@@ -460,7 +463,7 @@ if (!is_array($existingColors)) {
                                 id="product-price"
                                 name="price" 
                                 required 
-                                value="<?= \App\Core\View::e($product->price ?? '') ?>" 
+                                value="<?= \App\Core\View::e(old('price', $product->price ?? '')) ?>" 
                                 placeholder="150000.00" 
                                 oninput="calculateDiscount()"
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
@@ -477,7 +480,7 @@ if (!is_array($existingColors)) {
                                 min="0" 
                                 id="product-sale-price"
                                 name="sale_price" 
-                                value="<?= \App\Core\View::e($product->sale_price ?? '') ?>" 
+                                value="<?= \App\Core\View::e(old('sale_price', $product->sale_price ?? '')) ?>" 
                                 placeholder="135000.00" 
                                 oninput="calculateDiscount()"
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px;"
@@ -511,7 +514,7 @@ if (!is_array($existingColors)) {
                                 rows="3" 
                                 placeholder="Key standout features, flagship specs, and highlights..." 
                                 style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.5;"
-                            ><?= \App\Core\View::e($product->short_description ?? '') ?></textarea>
+                            ><?= \App\Core\View::e(old('short_description', $product->short_description ?? '')) ?></textarea>
                         </div>
 
                         <div>
@@ -524,7 +527,7 @@ if (!is_array($existingColors)) {
                                 rows="8" 
                                 placeholder="Complete detailed breakdown, technical overview, build quality, and comprehensive product information..." 
                                 style="width: 100%; padding: 12px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.6;"
-                            ><?= \App\Core\View::e($product->description ?? '') ?></textarea>
+                            ><?= \App\Core\View::e(old('description', $product->description ?? '')) ?></textarea>
                         </div>
                     </div>
                 </div>
@@ -594,7 +597,7 @@ if (!is_array($existingColors)) {
                                 Upload from Device
                             </div>
                             <div style="font-size: 12px; color: #64748B; line-height: 1.4;">
-                                Drag &amp; drop or click to browse JPG, PNG, WEBP, GIF <br>
+                                Drag &amp; drop or click to browse JPG, PNG, WEBP, GIF, AVIF <br>
                                 <span style="font-size: 11px; color: #94A3B8;">(Max 10MB per image)</span>
                             </div>
                             <input 
@@ -602,7 +605,7 @@ if (!is_array($existingColors)) {
                                 id="product-images-input" 
                                 name="product_images[]" 
                                 multiple 
-                                accept="image/jpeg,image/png,image/webp,image/gif" 
+                                accept="image/jpeg,image/png,image/webp,image/gif,image/jfif,image/avif,image/svg+xml" 
                                 style="display: none;"
                                 onchange="handleImageFileSelection(this)"
                             >
@@ -775,7 +778,7 @@ if (!is_array($existingColors)) {
                                 min="0" 
                                 name="stock" 
                                 required
-                                value="<?= isset($product->stock) ? (int)$product->stock : 10 ?>" 
+                                value="<?= \App\Core\View::e(old('stock', isset($product->stock) ? (int)$product->stock : 10)) ?>" 
                                 style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
                             >
                         </div>
@@ -1249,8 +1252,13 @@ if (!is_array($existingColors)) {
         updateImageBadge();
     }
 
-    function handleImageFileSelection(input) {
-        const files = Array.from(input.files);
+    function handleImageFileSelection(source) {
+        let files = [];
+        if (source instanceof FileList || Array.isArray(source)) {
+            files = Array.from(source);
+        } else if (source && source.files) {
+            files = Array.from(source.files);
+        }
         if (!files || files.length === 0) return;
 
         const previewGrid = document.getElementById('image-previews-grid');
@@ -1259,7 +1267,8 @@ if (!is_array($existingColors)) {
 
         if (availableSlots <= 0) {
             alert('You can upload a maximum of 5 images per product. Please remove an existing image first.');
-            input.value = '';
+            const fileInput = document.getElementById('product-images-input');
+            if (fileInput) fileInput.value = '';
             return;
         }
 
@@ -1270,6 +1279,18 @@ if (!is_array($existingColors)) {
         const filesToProcess = files.slice(0, availableSlots);
 
         filesToProcess.forEach(file => {
+            const validExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'jfif', 'avif', 'svg'];
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!validExts.includes(ext) && !file.type.startsWith('image/')) {
+                alert(`"${file.name}" is not a supported image file format.`);
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert(`"${file.name}" exceeds the 10MB maximum file size limit.`);
+                return;
+            }
+
             uploadedFilesDT.items.add(file);
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -1305,9 +1326,50 @@ if (!is_array($existingColors)) {
             reader.readAsDataURL(file);
         });
 
-        input.files = uploadedFilesDT.files;
+        const fileInput = document.getElementById('product-images-input');
+        if (fileInput) {
+            try {
+                fileInput.files = uploadedFilesDT.files;
+            } catch (err) {}
+        }
         updateImageBadge();
     }
+
+    // Setup Drag & Drop listeners on #images-dropzone
+    const imagesDropzone = document.getElementById('images-dropzone');
+    if (imagesDropzone) {
+        ['dragenter', 'dragover'].forEach(eventName => {
+            imagesDropzone.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                imagesDropzone.style.borderColor = '#2563EB';
+                imagesDropzone.style.backgroundColor = 'rgba(37, 99, 235, 0.08)';
+            });
+        });
+
+        ['dragleave', 'dragend'].forEach(eventName => {
+            imagesDropzone.addEventListener(eventName, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                imagesDropzone.style.borderColor = '';
+                imagesDropzone.style.backgroundColor = '';
+            });
+        });
+
+        imagesDropzone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            imagesDropzone.style.borderColor = '';
+            imagesDropzone.style.backgroundColor = '';
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleImageFileSelection(e.dataTransfer.files);
+            }
+        });
+    }
+
+    // Prevent default drag & drop on window so dropping an image doesn't open the image and refresh page
+    window.addEventListener('dragover', function(e) { e.preventDefault(); }, false);
+    window.addEventListener('drop', function(e) { e.preventDefault(); }, false);
 
     function removeImageCard(btn) {
         const card = btn.closest('.gallery-image-card');
@@ -1412,11 +1474,42 @@ if (!is_array($existingColors)) {
     }
 
     // ----------------------------------------------------
-    // 6. Form Submission Validation (Auto-fill SKU & Min 1 Image)
+    // 6. Dynamic Form Alert Display (No Refresh on Validation Errors)
+    // ----------------------------------------------------
+    function showFormAlert(type, message) {
+        let alertBox = document.getElementById('dynamic-form-alert');
+        if (!alertBox) {
+            alertBox = document.createElement('div');
+            alertBox.id = 'dynamic-form-alert';
+            const formTop = document.getElementById('product-form');
+            if (formTop && formTop.parentNode) {
+                formTop.parentNode.insertBefore(alertBox, formTop);
+            }
+        }
+        const isError = (type === 'error');
+        alertBox.style.display = 'flex';
+        alertBox.style.alignItems = 'center';
+        alertBox.style.gap = '10px';
+        alertBox.style.padding = '14px 18px';
+        alertBox.style.borderRadius = '10px';
+        alertBox.style.marginBottom = '20px';
+        alertBox.style.fontSize = '13.5px';
+        alertBox.style.fontWeight = '600';
+        alertBox.style.background = isError ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
+        alertBox.style.border = isError ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)';
+        alertBox.style.color = isError ? '#F87171' : '#34D399';
+        alertBox.innerHTML = `<span>${isError ? '⚠️' : '✓'}</span> <span>${escapeHtml(message)}</span>`;
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ----------------------------------------------------
+    // 7. Form Submission Handler (FormData AJAX with Direct File Streaming)
     // ----------------------------------------------------
     const productForm = document.getElementById('product-form');
     if (productForm) {
-        productForm.addEventListener('submit', function(e) {
+        productForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
             // A. Auto-generate SKU if empty
             const skuInput = document.getElementById('product-sku');
             if (skuInput && !skuInput.value.trim()) {
@@ -1443,18 +1536,108 @@ if (!is_array($existingColors)) {
             const fileInput = document.getElementById('product-images-input');
             
             const hasCards = cards && cards.length > 0;
-            const hasNewFiles = (fileInput && fileInput.files && fileInput.files.length > 0) || (typeof uploadedFilesDT !== 'undefined' && uploadedFilesDT && uploadedFilesDT.files.length > 0);
+            const hasNewFiles = (uploadedFilesDT && uploadedFilesDT.files && uploadedFilesDT.files.length > 0) || (fileInput && fileInput.files && fileInput.files.length > 0);
             const hasExternal = externalUrls && externalUrls.length > 0;
             const hasExisting = existingImages && existingImages.length > 0;
 
             if (!hasCards && !hasNewFiles && !hasExternal && !hasExisting) {
-                e.preventDefault();
-                alert('⚠️ Product Image Required: Please add at least 1 product image (upload from device or add an external URL) before submitting.');
+                showFormAlert('error', 'Product Image Required: Please upload at least 1 image from your device or enter an external image URL.');
                 const container = document.getElementById('dual-image-inputs-container');
                 if (container) {
                     container.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
                 return false;
+            }
+
+            // C. Validate Required Text Fields Client-Side with Helpful Messages
+            const nameInput = document.getElementById('product-name');
+            const catSelect = document.getElementById('product-category');
+            const priceInput = document.getElementById('product-price');
+            const shortDescArea = document.querySelector('textarea[name="short_description"]');
+            const descArea = document.querySelector('textarea[name="description"]');
+
+            if (!nameInput || !nameInput.value.trim()) {
+                showFormAlert('error', 'Product Name is required.');
+                nameInput?.focus();
+                return false;
+            }
+            if (!catSelect || !catSelect.value) {
+                showFormAlert('error', 'Please select a product category.');
+                catSelect?.focus();
+                return false;
+            }
+            if (!priceInput || priceInput.value === '' || parseFloat(priceInput.value) < 0) {
+                showFormAlert('error', 'Regular Price is required and must be greater than or equal to 0.');
+                priceInput?.focus();
+                return false;
+            }
+            if (!shortDescArea || !shortDescArea.value.trim()) {
+                showFormAlert('error', 'Short Description is required.');
+                shortDescArea?.focus();
+                return false;
+            }
+            if (!descArea || !descArea.value.trim()) {
+                showFormAlert('error', 'Big Detailed Description is required.');
+                descArea?.focus();
+                return false;
+            }
+
+            // D. Sync native input.files right before constructing FormData
+            if (fileInput && uploadedFilesDT) {
+                try {
+                    fileInput.files = uploadedFilesDT.files;
+                } catch(err) {}
+            }
+
+            // E. Show Loading Spinner on Submit Buttons
+            const submitBtns = document.querySelectorAll('button[type="submit"][form="product-form"], button[type="submit"]');
+            submitBtns.forEach(b => {
+                b.disabled = true;
+                b.dataset.origText = b.innerHTML;
+                b.innerHTML = '⏳ Saving Product & Uploading Media...';
+            });
+
+            try {
+                const formData = new FormData(productForm);
+
+                // Explicitly bind all files from uploadedFilesDT to guarantee zero loss
+                formData.delete('product_images[]');
+                if (uploadedFilesDT && uploadedFilesDT.files.length > 0) {
+                    for (let i = 0; i < uploadedFilesDT.files.length; i++) {
+                        formData.append('product_images[]', uploadedFilesDT.files[i]);
+                    }
+                }
+
+                const response = await fetch(productForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const result = await response.json().catch(() => null);
+
+                if (response.ok && result && result.success) {
+                    showFormAlert('success', result.message || 'Product saved successfully! Redirecting...');
+                    setTimeout(() => {
+                        window.location.href = '/admin/products';
+                    }, 700);
+                } else {
+                    const errorMsg = (result && result.message) ? result.message : 'An error occurred while saving the product. Please check the fields and try again.';
+                    showFormAlert('error', errorMsg);
+                    submitBtns.forEach(b => {
+                        b.disabled = false;
+                        if (b.dataset.origText) b.innerHTML = b.dataset.origText;
+                    });
+                }
+            } catch (err) {
+                console.error('AJAX submit failed, falling back to standard submit:', err);
+                if (fileInput && uploadedFilesDT) {
+                    try { fileInput.files = uploadedFilesDT.files; } catch(e) {}
+                }
+                productForm.submit();
             }
         });
     }

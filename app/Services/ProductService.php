@@ -171,7 +171,7 @@ class ProductService extends BaseService
             mkdir($uploadDir, 0755, true);
         }
 
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'jfif', 'avif', 'svg'];
         $maxFileSize = 10 * 1024 * 1024; // 10MB per image
 
         // 1. Collect Existing Images (edit mode)
@@ -190,29 +190,35 @@ class ProductService extends BaseService
             }
         }
 
-        // 2. Process newly uploaded local files
+        // 2. Process newly uploaded local files (support product_images[], product_image, images[], image)
         $newlyUploadedPaths = [];
-        if (!empty($files['product_images']['name'])) {
-            $names = (array) $files['product_images']['name'];
-            $tmpNames = (array) $files['product_images']['tmp_name'];
-            $errors = (array) $files['product_images']['error'];
-            $sizes = (array) $files['product_images']['size'];
+        $fileKeys = ['product_images', 'product_image', 'images', 'image', 'thumbnail'];
+        foreach ($fileKeys as $fKey) {
+            if (!empty($files[$fKey]['name'])) {
+                $names = (array) $files[$fKey]['name'];
+                $tmpNames = (array) $files[$fKey]['tmp_name'];
+                $errors = (array) $files[$fKey]['error'];
+                $sizes = (array) $files[$fKey]['size'];
 
-            for ($i = 0; $i < count($names); $i++) {
-                if ($errors[$i] === UPLOAD_ERR_OK && !empty($tmpNames[$i]) && (is_uploaded_file($tmpNames[$i]) || file_exists($tmpNames[$i]))) {
-                    $origName = $names[$i];
-                    $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+                for ($i = 0; $i < count($names); $i++) {
+                    if (empty($names[$i])) {
+                        continue;
+                    }
+                    if ($errors[$i] === UPLOAD_ERR_OK && !empty($tmpNames[$i]) && (is_uploaded_file($tmpNames[$i]) || file_exists($tmpNames[$i]))) {
+                        $origName = $names[$i];
+                        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
 
-                    if (in_array($ext, $allowedExtensions, true) && $sizes[$i] <= $maxFileSize) {
-                        $safeName = 'prod_' . bin2hex(random_bytes(8)) . '_' . time() . '.' . $ext;
-                        $destination = $uploadDir . '/' . $safeName;
+                        if (in_array($ext, $allowedExtensions, true) && $sizes[$i] <= $maxFileSize) {
+                            $safeName = 'prod_' . bin2hex(random_bytes(8)) . '_' . time() . '.' . $ext;
+                            $destination = $uploadDir . '/' . $safeName;
 
-                        $moved = is_uploaded_file($tmpNames[$i])
-                            ? move_uploaded_file($tmpNames[$i], $destination)
-                            : copy($tmpNames[$i], $destination);
+                            $moved = is_uploaded_file($tmpNames[$i])
+                                ? move_uploaded_file($tmpNames[$i], $destination)
+                                : copy($tmpNames[$i], $destination);
 
-                        if ($moved) {
-                            $newlyUploadedPaths[] = '/uploads/products/' . $safeName;
+                            if ($moved) {
+                                $newlyUploadedPaths[] = '/uploads/products/' . $safeName;
+                            }
                         }
                     }
                 }
@@ -284,13 +290,13 @@ class ProductService extends BaseService
         }
 
         // If any images were not placed yet (or image_order was not sent), append them
-        foreach ($existingKept as $img) {
+        foreach ($newlyUploadedPaths as $img) {
             if (count($finalImages) >= 5) break;
             if (!in_array($img, $finalImages, true)) {
                 $finalImages[] = $img;
             }
         }
-        foreach ($newlyUploadedPaths as $img) {
+        foreach ($existingKept as $img) {
             if (count($finalImages) >= 5) break;
             if (!in_array($img, $finalImages, true)) {
                 $finalImages[] = $img;
