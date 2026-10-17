@@ -36,7 +36,7 @@ class BrandRepository extends BaseRepository
             $params['status'] = $filters['status'];
         }
 
-        $sql .= " ORDER BY b.sort_order ASC, b.name ASC";
+        $sql .= " ORDER BY b.sort_order ASC, b.id ASC";
 
         $stmt = $this->getConnection()->prepare($sql);
         $stmt->execute($params);
@@ -119,7 +119,7 @@ class BrandRepository extends BaseRepository
              (SELECT COUNT(*) FROM `products` pr WHERE pr.brand_id = b.id AND pr.status = 'published') AS product_count
              FROM `{$this->table}` b
              WHERE b.status = 'active'
-             ORDER BY b.is_featured DESC, b.sort_order ASC, b.name ASC
+             ORDER BY b.is_featured DESC, b.sort_order ASC, b.id ASC
              LIMIT :limit"
         );
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
@@ -232,7 +232,7 @@ class BrandRepository extends BaseRepository
                 (SELECT COUNT(*) FROM `products` pr WHERE pr.brand_id = b.id AND pr.status != 'archived') AS product_count
                 FROM `{$this->table}` b
                 WHERE b.status = 'active'
-                ORDER BY b.sort_order ASC, b.name ASC";
+                ORDER BY b.sort_order ASC, b.id ASC";
 
         $stmt = $this->getConnection()->query($sql);
         $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];

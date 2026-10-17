@@ -42,7 +42,7 @@ class CategoryRepository extends BaseRepository
             $params['is_featured'] = (int) $filters['is_featured'];
         }
 
-        $sql .= " ORDER BY c.sort_order ASC, c.name ASC";
+        $sql .= " ORDER BY c.sort_order ASC, c.id ASC";
 
         $stmt = $this->getConnection()->prepare($sql);
         $stmt->execute($params);
@@ -64,7 +64,7 @@ class CategoryRepository extends BaseRepository
             $params['exclude_id'] = $excludeId;
         }
 
-        $sql .= " ORDER BY `sort_order` ASC, `name` ASC";
+        $sql .= " ORDER BY `sort_order` ASC, `id` ASC";
 
         $stmt = $this->getConnection()->prepare($sql);
         $stmt->execute($params);
@@ -148,7 +148,7 @@ class CategoryRepository extends BaseRepository
                 (SELECT COUNT(*) FROM `products` pr WHERE pr.category_id = c.id AND pr.status = 'published') AS product_count
                 FROM `{$this->table}` c
                 WHERE c.status = 'active' AND c.is_featured = 1
-                ORDER BY c.sort_order ASC, c.name ASC
+                ORDER BY c.sort_order ASC, c.id ASC
                 LIMIT :limit";
 
         $stmt = $this->getConnection()->prepare($sql);

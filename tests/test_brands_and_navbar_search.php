@@ -171,6 +171,27 @@ if ($appleBrand && !empty($appleBrand->logo)) {
     assertCondition(str_contains($homeHtml, htmlspecialchars(asset($appleBrand->logo))), "Apple brand logo is rendered in homepage showcase", $passed, $total);
 }
 
+// --------------------------------------------------------------------------
+// TEST 5: Sequential Creation Ordering (Not A-to-Z Alphabetical)
+// --------------------------------------------------------------------------
+echo "\nTest 5: Sequential Creation Ordering for Categories and Brands\n";
+
+// Test 5.1: Brands Ordering
+$activeBrands = $brandRepo->getAllActive();
+$brandIds = array_map(fn($b) => (int) $b->id, $activeBrands);
+$sortedBrandIds = $brandIds;
+sort($sortedBrandIds, SORT_NUMERIC);
+assertCondition($brandIds === $sortedBrandIds, "Brands are ordered chronologically by sort_order ASC, id ASC (Apple before Samsung, etc., not alphabetical A-Z)", $passed, $total);
+
+// Test 5.2: Categories Ordering
+$catRepo = new \App\Repositories\CategoryRepository();
+$featuredCats = $catRepo->getFeatured(12);
+$catIds = array_map(fn($c) => (int) $c->id, $featuredCats);
+$sortedCatIds = $catIds;
+sort($sortedCatIds, SORT_NUMERIC);
+assertCondition($catIds === $sortedCatIds, "Categories are ordered chronologically by sort_order ASC, id ASC (TV immediately after AC, Drone last, not alphabetical A-Z)", $passed, $total);
+
+
 echo "\n======================================================\n";
 echo " TEST RESULTS: {$passed} / {$total} PASSED\n";
 echo "======================================================\n";
