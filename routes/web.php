@@ -28,6 +28,7 @@ use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\AdminReportController;
 use App\Controllers\Admin\AdminSettingController;
 use App\Controllers\Admin\ProductController as AdminProductController;
+use App\Controllers\Admin\AdminFeaturedProductController;
 use App\Controllers\AuthController;
 use App\Controllers\SocialAuthController;
 use App\Controllers\HomeController;
@@ -512,8 +513,16 @@ $router->get('/admin/products/{id}/edit', [AdminProductController::class, 'edit'
 $router->post('/admin/products/{id}', [AdminProductController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/products/{id}/delete', [AdminProductController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/products/{id}/toggle-status', [AdminProductController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/products/{id}/toggle-featured', [AdminProductController::class, 'toggleFeatured'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/products/category-specs/{categoryId}', [AdminProductController::class, 'categorySpecs'], [AdminAuthMiddleware::class]);
 $router->post('/admin/products/bulk-action', [AdminProductController::class, 'bulkAction'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Featured Products Management (Showcase)
+// ----------------------------------------------------
+$router->get('/admin/featured-products', [AdminFeaturedProductController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/featured-products/{id}/highlights', [AdminFeaturedProductController::class, 'updateHighlights'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/featured-products/{id}/toggle', [AdminFeaturedProductController::class, 'toggleFeatured'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Inventory Management (PRD Section 88 & 89)

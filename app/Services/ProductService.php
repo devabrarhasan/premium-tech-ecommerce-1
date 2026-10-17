@@ -952,4 +952,31 @@ class ProductService extends BaseService
             // Non-critical logging failure
         }
     }
+
+    /**
+     * Toggle featured status of a product.
+     */
+    public function toggleFeatured(int $id, ?int $featuredStatus = null, ?int $adminId = null): array
+    {
+        $product = $this->productRepository->find($id);
+        if (!$product) {
+            return ['success' => false, 'message' => 'Product not found.'];
+        }
+
+        $newFeatured = $featuredStatus !== null ? ($featuredStatus ? 1 : 0) : ((int) $product->is_featured === 1 ? 0 : 1);
+        $db = Database::getConnection();
+        $stmt = $db->prepare("UPDATE `products` SET `is_featured` = :featured, `updated_at` = CURRENT_TIMESTAMP WHERE `id` = :id");
+        $stmt->execute([':featured' => $newFeatured, ':id' => $id]);
+
+        $this->logAdminAction($adminId, 'toggle_featured', $id, "Updated featured status for '{$product->name}' to " . ($newFeatured ? 'featured' : 'standard'));
+
+        return [
+            'success' => true,
+            'is_featured' => $newFeatured,
+            'message' => $newFeatured 
+                ? "Product '{$product->name}' is now marked as Featured." 
+                : "Product '{$product->name}' removed from Featured.",
+        ];
+    }
 }
+

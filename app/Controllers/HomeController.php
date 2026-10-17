@@ -12,6 +12,7 @@ use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
 use App\Repositories\HomepageSectionRepository;
 use App\Repositories\NewsletterRepository;
+use App\Repositories\FeaturedProductHighlightRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ReviewRepository;
 use App\Repositories\TopCategoryRepository;
@@ -27,6 +28,7 @@ class HomeController extends Controller
     private HomepageSectionRepository $sectionRepository;
     private BannerRepository $bannerRepository;
     private TopCategoryRepository $topCategoryRepository;
+    private FeaturedProductHighlightRepository $featuredHighlightRepository;
     private MailService $mailService;
 
     public function __construct(
@@ -38,6 +40,7 @@ class HomeController extends Controller
         ?HomepageSectionRepository $sectionRepository = null,
         ?BannerRepository $bannerRepository = null,
         ?TopCategoryRepository $topCategoryRepository = null,
+        ?FeaturedProductHighlightRepository $featuredHighlightRepository = null,
         ?MailService $mailService = null
     ) {
         $this->categoryRepository = $categoryRepository ?? new CategoryRepository();
@@ -48,6 +51,7 @@ class HomeController extends Controller
         $this->sectionRepository = $sectionRepository ?? new HomepageSectionRepository();
         $this->bannerRepository = $bannerRepository ?? new BannerRepository();
         $this->topCategoryRepository = $topCategoryRepository ?? new TopCategoryRepository();
+        $this->featuredHighlightRepository = $featuredHighlightRepository ?? new FeaturedProductHighlightRepository();
         $this->mailService = $mailService ?? new MailService();
     }
 
@@ -75,9 +79,8 @@ class HomeController extends Controller
             $categories = $this->categoryRepository->getFeatured($categoriesLimit);
         }
 
-        // 2. Featured Products (Always top 6 most sold products dynamically from DB)
-        $featuredLimit = 6;
-        $featuredProducts = $this->productRepository->getMostSold($featuredLimit);
+        // 2. Featured Showcase Products (Curated by admin with custom 3-features and verified customer ratings)
+        $featuredProducts = $this->featuredHighlightRepository->getFeaturedProductsAsModels(true);
 
         // 3. Best Sellers
         $bestSellersLimit = !empty($activeSections['bestsellers']['content_data']['max_display']) 

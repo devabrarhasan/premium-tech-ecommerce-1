@@ -237,6 +237,26 @@ class ProductController extends Controller
         return $this->redirect('/admin/products');
     }
 
+    public function toggleFeatured(Request $request, string|int $id): Response
+    {
+        $adminId = Session::get('admin_id');
+        $featuredStatus = $request->input('is_featured');
+        $statusInt = $featuredStatus !== null ? (int) $featuredStatus : null;
+        $result = $this->productService->toggleFeatured((int) $id, $statusInt, $adminId);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json($result, $result['success'] ? 200 : 400);
+        }
+
+        if ($result['success']) {
+            Session::flash('success', $result['message']);
+        } else {
+            Session::flash('error', $result['message']);
+        }
+
+        return $this->redirect('/admin/products');
+    }
+
     /**
      * Bulk Action on multiple products (Publish, Draft, Archive).
      */

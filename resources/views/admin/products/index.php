@@ -321,6 +321,32 @@ $hasActiveFilters = !empty($filters['search'])
                                             </button>
                                         </form>
 
+                                        <!-- Toggle Featured Checkbox -->
+                                        <form action="/admin/products/<?= $prod->id ?>/toggle-featured" method="POST" style="margin: 0; display: inline-block;" class="form-toggle-featured">
+                                            <?= csrf_field() ?>
+                                            <button 
+                                                type="submit" 
+                                                class="btn-act btn-act-featured <?= (int) $prod->is_featured === 1 ? 'is-featured' : 'not-featured' ?>" 
+                                                data-id="<?= $prod->id ?>"
+                                                data-featured="<?= (int) $prod->is_featured ?>"
+                                                data-tooltip="<?= (int) $prod->is_featured === 1 ? 'Featured on Storefront (Click to unfeature)' : 'Mark as Featured (Add to Featured Products)' ?>"
+                                                aria-label="<?= (int) $prod->is_featured === 1 ? 'Featured on Storefront' : 'Mark as Featured' ?>"
+                                            >
+                                                <?php if ((int) $prod->is_featured === 1): ?>
+                                                    <!-- Checkbox Checked Icon -->
+                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                                        <rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.18"></rect>
+                                                        <polyline points="9 11.5 11.5 14 16 8.5"></polyline>
+                                                    </svg>
+                                                <?php else: ?>
+                                                    <!-- Checkbox Unchecked Icon -->
+                                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                                                    </svg>
+                                                <?php endif; ?>
+                                            </button>
+                                        </form>
+
                                         <!-- Edit -->
                                         <a href="/admin/products/<?= $prod->id ?>/edit" class="btn-act btn-act-edit" data-tooltip="Edit Product" aria-label="Edit Product">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -977,6 +1003,28 @@ $hasActiveFilters = !empty($filters['search'])
     color: #2563EB;
 }
 
+/* Featured Checkbox Action Button */
+.btn-act-featured.is-featured {
+    color: #EA580C;
+    border-color: #FDBA74;
+    background: #FFF7ED;
+}
+.btn-act-featured.is-featured:hover {
+    background: #FFEDD5;
+    border-color: #FB923C;
+    color: #C2410C;
+}
+.btn-act-featured.not-featured {
+    color: #94A3B8;
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+}
+.btn-act-featured.not-featured:hover {
+    background: #FFF7ED;
+    border-color: #FDBA74;
+    color: #EA580C;
+}
+
 /* Edit Button */
 .btn-act-edit {
     color: #2563EB;
@@ -1282,6 +1330,63 @@ $hasActiveFilters = !empty($filters['search'])
                 e.preventDefault();
                 performLiveFilter(link.href);
             }
+        });
+
+        // Intercept submit on Featured Checkbox toggle buttons for instant AJAX feedback
+        tableContainer.addEventListener('submit', function(e) {
+            var form = e.target.closest('form.form-toggle-featured');
+            if (!form) return;
+            e.preventDefault();
+
+            var btn = form.querySelector('.btn-act-featured');
+            if (!btn || btn.disabled) return;
+            btn.disabled = true;
+
+            var currentIsFeatured = parseInt(btn.getAttribute('data-featured') || '0', 10);
+            var nextVal = currentIsFeatured === 1 ? 0 : 1;
+
+            var formData = new FormData(form);
+            formData.append('is_featured', nextVal);
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data && data.success) {
+                    var isFeatured = parseInt(data.is_featured, 10) === 1;
+                    btn.setAttribute('data-featured', isFeatured ? '1' : '0');
+                    if (isFeatured) {
+                        btn.className = 'btn-act btn-act-featured is-featured';
+                        btn.setAttribute('data-tooltip', 'Featured on Storefront (Click to unfeature)');
+                        btn.setAttribute('aria-label', 'Featured on Storefront');
+                        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.18"></rect><polyline points="9 11.5 11.5 14 16 8.5"></polyline></svg>';
+                    } else {
+                        btn.className = 'btn-act btn-act-featured not-featured';
+                        btn.setAttribute('data-tooltip', 'Mark as Featured (Add to Featured Products)');
+                        btn.setAttribute('aria-label', 'Mark as Featured');
+                        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect></svg>';
+                    }
+                    if (typeof window.showToast === 'function') {
+                        window.showToast(data.message || (isFeatured ? 'Product marked as Featured.' : 'Product unfeatured.'), 'success');
+                    }
+                } else {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast((data && data.message) ? data.message : 'Failed to update featured status.', 'error');
+                    }
+                }
+            })
+            .catch(function() {
+                form.submit();
+            })
+            .finally(function() {
+                btn.disabled = false;
+            });
         });
     }
 })();

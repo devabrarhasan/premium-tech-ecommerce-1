@@ -1596,49 +1596,661 @@
 <?php endif; ?>
 
 <?php if ($isFeaturedActive): ?>
-<!-- 3. FEATURED PRODUCTS SECTION -->
-<section style="padding: 72px 0; background: var(--color-surface);" id="featured">
+<!-- 3. FEATURED PRODUCTS SHOWCASE SECTION (Flagship MacBook Air M3 Style) -->
+<section style="padding: 60px 0; background: var(--color-surface, #F8FAFC);" id="featured">
     <div class="container">
-        <div class="section-head animate-reveal">
-            <div class="section-badge"><?= htmlspecialchars($featuredSec['content_data']['badge_text'] ?? 'Featured Products') ?></div>
-            <h2 class="section-title"><?= htmlspecialchars($featuredSec['title'] ?? 'Hand-Picked High-Performance Tech') ?></h2>
-            <p class="section-subtitle">
-                <?= htmlspecialchars($featuredSec['subtitle'] ?? 'Curated tier-one devices for creators, software engineers, and competitive esports athletes.') ?>
-            </p>
-            <div style="margin-top: 18px;">
-                <a href="<?= url('/products') ?>" class="btn btn-secondary btn-sm" style="border-radius: var(--radius-pill); padding: 8px 22px; font-weight: 600;">
-                    Browse All Tech (<?= count($featuredProducts) ?>) →
-                </a>
-            </div>
-        </div>
+        <?php if (!empty($featuredProducts)): ?>
+            <div class="featured-showcase-wrapper" id="featuredShowcase">
+                <?php foreach ($featuredProducts as $fIndex => $product): ?>
+                    <?php
+                        $regularPrice = (float) $product->price;
+                        $salePrice = !empty($product->sale_price) && (float)$product->sale_price > 0 ? (float)$product->sale_price : null;
+                        $realRating = (float) ($product->real_rating ?? 0);
+                        $realReviewsCount = (int) ($product->real_review_count ?? 0);
+                        $hasApprovedReviews = $realReviewsCount > 0;
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;">
-            <?php if (!empty($featuredProducts)): ?>
-                <?php foreach ($featuredProducts as $product): ?>
-                    <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
+                        // 3 Key Features
+                        $f1_title = !empty($product->feature1_title) ? $product->feature1_title : 'Ultra Performance';
+                        $f1_sub   = !empty($product->feature1_subtitle) ? $product->feature1_subtitle : 'Engineered for extreme speed & efficiency.';
+                        $f1_icon  = $product->feature1_icon;
+
+                        $f2_title = !empty($product->feature2_title) ? $product->feature2_title : 'All-Day Battery';
+                        $f2_sub   = !empty($product->feature2_subtitle) ? $product->feature2_subtitle : 'Up to 18 hours endurance.';
+                        $f2_icon  = $product->feature2_icon;
+
+                        $f3_title = !empty($product->feature3_title) ? $product->feature3_title : 'Retina Display';
+                        $f3_sub   = !empty($product->feature3_subtitle) ? $product->feature3_subtitle : 'True-to-life color & stunning visuals.';
+                        $f3_icon  = $product->feature3_icon;
+
+                        $tagline = !empty($product->tagline) 
+                            ? $product->tagline 
+                            : (!empty($product->short_description) ? $product->short_description : 'Supercharged performance. Built for what\'s next.');
+
+                        $mainImage = !empty($product->thumbnail) ? $product->thumbnail : '/assets/images/placeholder.png';
+                        $gallery = !empty($product->gallery_images) ? $product->gallery_images : [];
+                    ?>
+                    <div 
+                        class="featured-showcase-card <?= $fIndex === 0 ? 'is-active' : '' ?>" 
+                        id="featured-slide-<?= $fIndex ?>"
+                        data-slide-index="<?= $fIndex ?>"
+                        style="<?= $fIndex === 0 ? '' : 'display: none;' ?>"
+                    >
+                        <div class="featured-showcase-grid">
+                            <!-- LEFT COLUMN: Eyebrow, Title, Tagline, Price, Button, Rating -->
+                            <div class="featured-left-col">
+                                <div class="featured-eyebrow">FEATURED PRODUCT</div>
+                                <h2 class="featured-title">
+                                    <a href="<?= url('/product/' . htmlspecialchars($product->slug ?? '')) ?>">
+                                        <?= htmlspecialchars($product->name ?? '') ?>
+                                    </a>
+                                </h2>
+                                <p class="featured-tagline">
+                                    <?= htmlspecialchars($tagline) ?>
+                                </p>
+
+                                <div class="featured-price-row">
+                                    <?php if ($salePrice !== null && $salePrice < $regularPrice): ?>
+                                        <span class="featured-price-sale">$<?= number_format($salePrice, (floor($salePrice) == $salePrice ? 0 : 2)) ?></span>
+                                        <span class="featured-price-regular">$<?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
+                                    <?php else: ?>
+                                        <span class="featured-price-sale">$<?= number_format($regularPrice, (floor($regularPrice) == $regularPrice ? 0 : 2)) ?></span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="featured-cta-wrap">
+                                    <a href="<?= url('/product/' . htmlspecialchars($product->slug ?? '')) ?>" class="featured-cta-btn">
+                                        <span>View Details</span>
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                            <polyline points="12 5 19 12 12 19"></polyline>
+                                        </svg>
+                                    </a>
+                                </div>
+
+                                <!-- REAL RATING (STRICT: ONLY SHOWN IF REAL APPROVED CUSTOMER RATINGS EXIST) -->
+                                <?php if ($hasApprovedReviews): ?>
+                                    <div class="featured-rating-block">
+                                        <div class="featured-rating-stars-row">
+                                            <div class="stars-gold">
+                                                <?php for ($s = 1; $s <= 5; $s++): ?>
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF7A00" stroke="#FF7A00"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                                <?php endfor; ?>
+                                            </div>
+                                            <span class="rating-fraction"><?= number_format($realRating, 1) ?>/5</span>
+                                        </div>
+                                        <div class="rating-customer-count">
+                                            Based on <?= $realReviewsCount >= 1000 ? number_format($realReviewsCount) . '+' : number_format($realReviewsCount) ?> happy customers
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <!-- CENTER COLUMN: HERO PRODUCT IMAGE -->
+                            <div class="featured-center-col">
+                                <div class="featured-img-wrap">
+                                    <img 
+                                        src="<?= htmlspecialchars($mainImage) ?>" 
+                                        alt="<?= htmlspecialchars($product->name ?? '') ?>" 
+                                        class="featured-hero-img" 
+                                        id="featured-hero-img-<?= $fIndex ?>"
+                                        onerror="this.onerror=null; this.src='/assets/images/placeholder.png';"
+                                    >
+                                    <div class="featured-img-shadow"></div>
+                                </div>
+                            </div>
+
+                            <!-- RIGHT COLUMN: 3 FEATURE CARDS + THUMBNAIL SWITCHER -->
+                            <div class="featured-right-col">
+                                <div class="featured-features-stack">
+                                    <!-- Feature 1 -->
+                                    <div class="feature-item-card">
+                                        <div class="feature-item-icon">
+                                            <?php if (!empty($f1_icon)): ?>
+                                                <img src="<?= htmlspecialchars($f1_icon) ?>" alt="<?= htmlspecialchars($f1_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                                            <?php else: ?>
+                                                <!-- Default Chip Icon -->
+                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="feature-item-content">
+                                            <h4 class="feature-item-title"><?= htmlspecialchars($f1_title) ?></h4>
+                                            <p class="feature-item-sub"><?= htmlspecialchars($f1_sub) ?></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Feature 2 -->
+                                    <div class="feature-item-card">
+                                        <div class="feature-item-icon">
+                                            <?php if (!empty($f2_icon)): ?>
+                                                <img src="<?= htmlspecialchars($f2_icon) ?>" alt="<?= htmlspecialchars($f2_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><line x1="6" y1="11" x2="6" y2="13"></line><line x1="10" y1="11" x2="10" y2="13"></line></svg>
+                                            <?php else: ?>
+                                                <!-- Default Battery Icon -->
+                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><line x1="6" y1="11" x2="6" y2="13"></line><line x1="10" y1="11" x2="10" y2="13"></line></svg>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="feature-item-content">
+                                            <h4 class="feature-item-title"><?= htmlspecialchars($f2_title) ?></h4>
+                                            <p class="feature-item-sub"><?= htmlspecialchars($f2_sub) ?></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Feature 3 -->
+                                    <div class="feature-item-card">
+                                        <div class="feature-item-icon">
+                                            <?php if (!empty($f3_icon)): ?>
+                                                <img src="<?= htmlspecialchars($f3_icon) ?>" alt="<?= htmlspecialchars($f3_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                                            <?php else: ?>
+                                                <!-- Default Display Icon -->
+                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="feature-item-content">
+                                            <h4 class="feature-item-title"><?= htmlspecialchars($f3_title) ?></h4>
+                                            <p class="feature-item-sub"><?= htmlspecialchars($f3_sub) ?></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- THUMBNAIL GALLERY / SLIDER CONTROLS -->
+                                <div class="featured-thumb-nav">
+                                    <div class="featured-thumbs-list">
+                                        <?php if (count($featuredProducts) > 1): ?>
+                                            <!-- Multiple Featured Products: Thumbnails switch products -->
+                                            <?php foreach ($featuredProducts as $tIndex => $tProd): ?>
+                                                <?php $tThumb = !empty($tProd->thumbnail) ? $tProd->thumbnail : '/assets/images/placeholder.png'; ?>
+                                                <button 
+                                                    type="button" 
+                                                    class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 
+                                                    onclick="switchFeaturedSlide(<?= $tIndex ?>)"
+                                                    title="<?= htmlspecialchars($tProd->name ?? '') ?>"
+                                                    aria-label="View <?= htmlspecialchars($tProd->name ?? '') ?>"
+                                                >
+                                                    <img src="<?= htmlspecialchars($tThumb) ?>" alt="Thumb" onerror="this.onerror=null; this.src='/assets/images/placeholder.png';">
+                                                </button>
+                                            <?php endforeach; ?>
+                                        <?php elseif (!empty($gallery)): ?>
+                                            <!-- Single Featured Product with Gallery: Thumbnails switch view angle -->
+                                            <button type="button" class="f-thumb-btn active" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars($mainImage) ?>', this)">
+                                                <img src="<?= htmlspecialchars($mainImage) ?>" alt="Main">
+                                            </button>
+                                            <?php foreach (array_slice($gallery, 0, 3) as $gImg): ?>
+                                                <button type="button" class="f-thumb-btn" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars($gImg['image_url']) ?>', this)">
+                                                    <img src="<?= htmlspecialchars($gImg['image_url']) ?>" alt="Angle">
+                                                </button>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <div class="f-thumb-btn active">
+                                                <img src="<?= htmlspecialchars($mainImage) ?>" alt="Single">
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+
+                                    <?php if (count($featuredProducts) > 1): ?>
+                                        <div class="featured-arrows-wrap">
+                                            <button type="button" class="f-arrow-btn prev" onclick="navigateFeaturedSlide(-1)" aria-label="Previous Featured Product">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                            </button>
+                                            <button type="button" class="f-arrow-btn next" onclick="navigateFeaturedSlide(1)" aria-label="Next Featured Product">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                            </button>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 <?php endforeach; ?>
-            <?php else: ?>
-                <div class="product-empty-state" style="grid-column: 1 / -1; padding: 64px 36px; text-align: center; background: #FFFFFF; border: 1px dashed var(--color-border); border-radius: 20px; max-width: 980px; margin: 16px auto; width: 100%;">
-                    <div style="width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px; background: rgba(37, 99, 235, 0.08); color: var(--accent-primary); display: flex; align-items: center; justify-content: center;">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
-                    </div>
-                    <h3 style="font-size: 20px; font-weight: 800; color: var(--color-text, #0F172A); margin-bottom: 8px; letter-spacing: -0.01em;">
-                        No Featured Products Available
-                    </h3>
-                    <p style="font-size: 14.5px; color: var(--color-muted, #64748B); margin: 0 auto; max-width: 640px; line-height: 1.6;">
-                        Top selling hardware and flagship devices will dynamically appear here once added and published in the store catalog.
-                    </p>
-                    <div style="margin-top: 24px;">
-                        <a href="<?= url('/products') ?>" class="btn btn-secondary" style="border-radius: 9999px; padding: 10px 28px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-size: 14px;">
-                            <span>Browse Product Catalog</span> &rarr;
-                        </a>
-                    </div>
+            </div>
+        <?php else: ?>
+            <!-- Fallback Empty State if no featured products are marked -->
+            <div class="featured-showcase-empty">
+                <div class="featured-empty-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
                 </div>
-            <?php endif; ?>
-        </div>
+                <h3>Flagship Tech Showcase Coming Soon</h3>
+                <p>Curated premier devices with custom engineering highlights will be presented here shortly.</p>
+                <div style="margin-top: 20px;">
+                    <a href="<?= url('/products') ?>" class="btn btn-primary" style="padding: 10px 28px; border-radius: 9999px;">
+                        Explore Product Catalog &rarr;
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
+
+<style>
+/* ========================================================
+   FLAGSHIP FEATURED PRODUCT SHOWCASE BANNER STYLES
+   (Exact Match to MacBook Air M3 Reference Design)
+   ======================================================== */
+.featured-showcase-wrapper {
+    width: 100%;
+    position: relative;
+}
+
+.featured-showcase-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 28px;
+    box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.03);
+    padding: 48px 52px;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.featured-showcase-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.35fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+@media (max-width: 1100px) {
+    .featured-showcase-card {
+        padding: 36px 32px;
+    }
+    .featured-showcase-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+    .featured-right-col {
+        grid-column: 1 / -1;
+    }
+    .featured-features-stack {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .featured-showcase-card {
+        padding: 28px 20px;
+        border-radius: 20px;
+    }
+    .featured-showcase-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .featured-features-stack {
+        grid-template-columns: 1fr !important;
+    }
+    .featured-title {
+        font-size: 26px !important;
+    }
+    .featured-price-sale {
+        font-size: 26px !important;
+    }
+    .featured-center-col {
+        order: -1;
+    }
+}
+
+/* Left Column */
+.featured-left-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.featured-eyebrow {
+    font-size: 13px;
+    font-weight: 800;
+    color: #FF6B00;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+.featured-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.18;
+    margin: 0 0 10px;
+    letter-spacing: -0.025em;
+}
+.featured-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.featured-title a:hover {
+    color: #FF6B00;
+}
+
+.featured-tagline {
+    font-size: 15.5px;
+    color: #64748B;
+    margin: 0 0 24px;
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+.featured-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.featured-price-sale {
+    font-size: 34px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+.featured-price-regular {
+    font-size: 19px;
+    color: #94A3B8;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+
+.featured-cta-wrap {
+    margin-bottom: 8px;
+}
+.featured-cta-btn {
+    background: #FF6B00;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 13px 32px;
+    border-radius: 9999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.35);
+    border: none;
+}
+.featured-cta-btn:hover {
+    background: #E05D00;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255, 107, 0, 0.45);
+    color: #FFFFFF !important;
+}
+
+/* Rating Area (Strictly only when approved customer reviews exist) */
+.featured-rating-block {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.featured-rating-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.stars-gold {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.rating-fraction {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-left: 4px;
+}
+.rating-customer-count {
+    font-size: 13px;
+    color: #64748B;
+    font-weight: 500;
+}
+
+/* Center Column */
+.featured-center-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.featured-img-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 320px;
+}
+.featured-hero-img {
+    max-height: 360px;
+    max-width: 100%;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.12));
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.featured-showcase-card:hover .featured-hero-img {
+    transform: scale(1.03);
+}
+.featured-img-shadow {
+    position: absolute;
+    bottom: 8px;
+    width: 75%;
+    height: 22px;
+    background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0) 70%);
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Right Column */
+.featured-right-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.featured-features-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.feature-item-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    transition: all 0.2s ease;
+}
+.feature-item-card:hover {
+    transform: translateX(-3px);
+    border-color: #E2E8F0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+.feature-item-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #FF6B00;
+    overflow: hidden;
+}
+.f-icon-img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+.feature-item-content {
+    overflow: hidden;
+}
+.feature-item-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 2px;
+    line-height: 1.25;
+}
+.feature-item-sub {
+    font-size: 12.5px;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.35;
+}
+
+/* Bottom Gallery & Arrows */
+.featured-thumb-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #F1F5F9;
+}
+.featured-thumbs-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.f-thumb-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    padding: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+.f-thumb-btn.active, .f-thumb-btn:hover {
+    border-color: #FF6B00;
+    background: #FFF7ED;
+    transform: scale(1.05);
+}
+.f-thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+}
+.featured-arrows-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.f-arrow-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.f-arrow-btn:hover {
+    background: #FF6B00;
+    border-color: #FF6B00;
+    color: #FFFFFF;
+    transform: scale(1.06);
+}
+
+/* Empty State */
+.featured-showcase-empty {
+    background: #FFFFFF;
+    border: 1px dashed #CBD5E1;
+    border-radius: 24px;
+    padding: 64px 24px;
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto;
+}
+.featured-empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: #FFF7ED;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+.featured-showcase-empty h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 8px;
+}
+.featured-showcase-empty p {
+    font-size: 14px;
+    color: #64748B;
+    margin: 0 auto;
+    max-width: 480px;
+}
+</style>
+
+<script>
+/**
+ * Switcher controls for the Featured Products Showcase
+ */
+var currentFeaturedIndex = 0;
+var totalFeaturedSlides = <?= count($featuredProducts ?? []) ?>;
+
+function switchFeaturedSlide(targetIndex) {
+    if (totalFeaturedSlides <= 1) return;
+    if (targetIndex < 0) targetIndex = totalFeaturedSlides - 1;
+    if (targetIndex >= totalFeaturedSlides) targetIndex = 0;
+
+    for (var i = 0; i < totalFeaturedSlides; i++) {
+        var slide = document.getElementById('featured-slide-' + i);
+        if (slide) {
+            if (i === targetIndex) {
+                slide.style.display = 'block';
+                slide.classList.add('is-active');
+            } else {
+                slide.style.display = 'none';
+                slide.classList.remove('is-active');
+            }
+        }
+    }
+    currentFeaturedIndex = targetIndex;
+}
+
+function navigateFeaturedSlide(direction) {
+    switchFeaturedSlide(currentFeaturedIndex + direction);
+}
+
+function swapFeaturedHeroImage(slideIndex, src, btn) {
+    var img = document.getElementById('featured-hero-img-' + slideIndex);
+    if (img) img.src = src;
+    var container = btn.closest('.featured-thumbs-list');
+    if (container) {
+        var thumbs = container.querySelectorAll('.f-thumb-btn');
+        thumbs.forEach(function(t) { t.classList.remove('active'); });
+        btn.classList.add('active');
+    }
+}
+</script>
 <?php endif; ?>
+
 
 <?php if ($isWhyUsActive): ?>
 <!-- 6. WHY CHOOSE US / VALUE PROPOSITION -->
