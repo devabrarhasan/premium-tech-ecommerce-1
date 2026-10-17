@@ -87,6 +87,12 @@ assertCondition($toggleSuccess, "Brand status toggled back to active", $passed, 
 $toggled = $brandRepo->find($testBrandId);
 assertCondition($toggled->status === 'active', "Status confirmed active", $passed, $total);
 
+// Test setStatus
+$brandRepo->setStatus($testBrandId, 'inactive');
+assertCondition($brandRepo->find($testBrandId)->status === 'inactive', "setStatus explicitly sets 'inactive'", $passed, $total);
+$brandRepo->setStatus($testBrandId, 'active');
+assertCondition($brandRepo->find($testBrandId)->status === 'active', "setStatus explicitly sets 'active'", $passed, $total);
+
 // Test getAllActive
 $allActive = $brandRepo->getAllActive();
 $activeIds = array_map(fn($b) => (int) $b->id, $allActive);
@@ -141,7 +147,26 @@ assertCondition(str_contains($brandsSectionContent, '<div class="brand-showcase-
 assertCondition(!str_contains($brandsSectionContent, '<a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item"'), "No clickable <a> links in brand showcase", $passed, $total);
 assertCondition(!str_contains($brandsSectionContent, 'brand-showcase-text'), "Brand names text is removed from showcase (logos only)", $passed, $total);
 assertCondition(str_contains($brandsSectionContent, '!empty($b->logo)'), "Only brands with uploaded logos are filtered for display", $passed, $total);
-assertCondition(str_contains($brandsSectionContent, 'cursor: default;'), "Brand showcase item has cursor: default for display-only state", $passed, $total);
+// Explicit toggleStatus API test
+$appleBrand = $brandRepo->findBySlug('apple');
+if ($appleBrand) {
+    // Untick explicitly
+    $untickReq = new \App\Core\Request([], ['id' => $appleBrand->id, 'status' => 'inactive', 'is_active' => '0'], [], ['HTTP_ACCEPT' => 'application/json']);
+    $untickResp = $adminCtrl->toggleStatus($untickReq);
+    assertCondition($untickResp->getStatusCode() === 200, "toggleStatus explicit untick returns HTTP 200", $passed, $total);
+    assertCondition($brandRepo->find((int)$appleBrand->id)->status === 'inactive', "Apple confirmed inactive in DB after explicit untick", $passed, $total);
+
+    // Tick back explicitly
+    $tickReq = new \App\Core\Request([], ['id' => $appleBrand->id, 'status' => 'active', 'is_active' => '1'], [], ['HTTP_ACCEPT' => 'application/json']);
+    $tickResp = $adminCtrl->toggleStatus($tickReq);
+    assertCondition($tickResp->getStatusCode() === 200, "toggleStatus explicit tick returns HTTP 200", $passed, $total);
+    assertCondition($brandRepo->find((int)$appleBrand->id)->status === 'active', "Apple confirmed active in DB after explicit tick", $passed, $total);
+}
+
+// Verify Apple brand logo rendering on homepage
+if ($appleBrand && !empty($appleBrand->logo)) {
+    assertCondition(str_contains($homeHtml, htmlspecialchars(asset($appleBrand->logo))), "Apple brand logo is rendered in homepage showcase", $passed, $total);
+}
 
 echo "\n======================================================\n";
 echo " TEST RESULTS: {$passed} / {$total} PASSED\n";

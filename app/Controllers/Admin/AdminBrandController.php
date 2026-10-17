@@ -44,6 +44,7 @@ class AdminBrandController extends Controller
             'brands' => $brands,
             'filters' => ['search' => $search, 'status' => $status],
             'totalActive' => $totalActiveCount,
+            'csrfToken' => csrf_token(),
         ], 'layouts/admin');
     }
 
@@ -53,7 +54,7 @@ class AdminBrandController extends Controller
     public function store(Request $request): Response
     {
         $name = trim((string) $request->post('name', ''));
-        $status = $request->post('status') === 'inactive' ? 'inactive' : 'active';
+        $status = ($request->post('status') === 'active' || $request->post('status') === '1' || $request->post('status') === 'on') ? 'active' : 'inactive';
         $isFeatured = $request->post('is_featured') ? 1 : 0;
         $isAjax = $this->wantsJson($request);
 
@@ -126,7 +127,7 @@ class AdminBrandController extends Controller
 
         $payload = [
             'name' => $name,
-            'status' => $request->post('status') === 'inactive' ? 'inactive' : 'active',
+            'status' => ($request->post('status') === 'active' || $request->post('status') === '1' || $request->post('status') === 'on') ? 'active' : 'inactive',
             'is_featured' => $request->post('is_featured') ? 1 : 0,
             'sort_order' => (int) ($request->post('sort_order') ?? 0),
         ];
@@ -189,16 +190,27 @@ class AdminBrandController extends Controller
     /**
      * AJAX Live Toggle Brand Status.
      */
-    public function toggleStatus(Request $request, string|int $id): Response
+    public function toggleStatus(Request $request, string|int $id = null): Response
     {
-        $brandId = (int) $id;
+        $brandId = (int) ($id ?? $request->post('id') ?? $request->input('id') ?? 0);
         $brand = $this->brandRepo->find($brandId);
 
         if (!$brand) {
             return $this->json(['success' => false, 'error' => 'Brand not found.'], 404);
         }
 
-        $this->brandRepo->toggleStatus($brandId);
+        // Support explicit status assignment or toggle
+        if ($request->post('status') !== null) {
+            $newStatus = $request->post('status') === 'active' ? 'active' : 'inactive';
+            $this->brandRepo->setStatus($brandId, $newStatus);
+        } elseif ($request->post('is_active') !== null) {
+            $val = $request->post('is_active');
+            $newStatus = ($val === '1' || $val === 1 || $val === 'true' || $val === true) ? 'active' : 'inactive';
+            $this->brandRepo->setStatus($brandId, $newStatus);
+        } else {
+            $this->brandRepo->toggleStatus($brandId);
+        }
+
         $updated = $this->brandRepo->find($brandId);
         $isActive = ($updated->status === 'active');
 

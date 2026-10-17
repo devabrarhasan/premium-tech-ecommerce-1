@@ -500,6 +500,7 @@ $router->post('/admin/brands', [AdminBrandController::class, 'store'], [AdminAut
 $router->post('/admin/brands/{id}', [AdminBrandController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/brands/{id}/delete', [AdminBrandController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/brands/{id}/toggle-status', [AdminBrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/brands/toggle-status', [AdminBrandController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Product Management (PRD Section 83 & 84)

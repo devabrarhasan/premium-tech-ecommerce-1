@@ -1012,20 +1012,35 @@ function previewSelectedLogo(input, imgId, boxId, nameId) {
 
 // Live AJAX toggle brand status
 function toggleBrandStatus(brandId, checkbox) {
-    var formData = new FormData();
-    formData.append('csrf_token', '<?= $csrfToken ?>');
+    checkbox.disabled = true;
+    var isChecked = checkbox.checked;
 
-    fetch('<?= url('/admin/brands/') ?>' + brandId + '/toggle-status', {
+    var formData = new FormData();
+    formData.append('id', brandId);
+    formData.append('status', isChecked ? 'active' : 'inactive');
+    formData.append('is_active', isChecked ? '1' : '0');
+    formData.append('csrf_token', '<?= $csrfToken ?>');
+    formData.append('_csrf_token', '<?= $csrfToken ?>');
+
+    fetch('<?= url('/admin/brands/toggle-status') ?>', {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '<?= $csrfToken ?>'
         },
+        credentials: 'same-origin',
         body: formData
     })
-    .then(function (res) { return res.json(); })
+    .then(function (res) { 
+        if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+        }
+        return res.json(); 
+    })
     .then(function (data) {
         if (data.success) {
+            checkbox.checked = Boolean(data.is_active);
             var label = document.getElementById('statusText_' + brandId);
             if (label) {
                 label.textContent = data.is_active ? 'Active' : 'Inactive';
@@ -1033,13 +1048,16 @@ function toggleBrandStatus(brandId, checkbox) {
             }
             showToast(data.message, 'success');
         } else {
-            checkbox.checked = !checkbox.checked;
+            checkbox.checked = !isChecked;
             showToast(data.error || 'Failed to toggle brand status.', 'error');
         }
     })
-    .catch(function () {
-        checkbox.checked = !checkbox.checked;
+    .catch(function (err) {
+        checkbox.checked = !isChecked;
         showToast('Network error while toggling status.', 'error');
+    })
+    .finally(function () {
+        checkbox.disabled = false;
     });
 }
 

@@ -83,6 +83,21 @@ class BrandRepository extends BaseRepository
     }
 
     /**
+     * Explicitly set brand status to active or inactive.
+     */
+    public function setStatus(int $id, string $status): bool
+    {
+        $cleanStatus = $status === 'active' ? 'active' : 'inactive';
+        $stmt = $this->getConnection()->prepare(
+            "UPDATE `{$this->table}` SET `status` = :status WHERE `id` = :id"
+        );
+        return $stmt->execute([
+            'id' => $id,
+            'status' => $cleanStatus,
+        ]);
+    }
+
+    /**
      * Count products assigned to this brand.
      */
     public function countProducts(int $brandId): int
