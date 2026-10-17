@@ -155,7 +155,66 @@ class AdminSettingController extends Controller
             Session::flash('error', $result['message']);
         }
 
+        if ($request->isAjax()) {
+            return $this->json([
+                'success' => $result['success'],
+                'message' => $result['message'],
+            ]);
+        }
+
         return $this->redirect('/admin/settings?tab=' . urlencode($group));
+    }
+
+    /**
+     * Instant AJAX Toggle for Social Media & Footer Links.
+     * Route: POST /admin/settings/toggle-social
+     */
+    public function toggleSocial(Request $request): Response
+    {
+        $channel = strtolower(trim((string) $request->input('channel')));
+        $rawEnabled = $request->input('enabled');
+        $enabled = ($rawEnabled === '1' || $rawEnabled === 1 || $rawEnabled === true || $rawEnabled === 'true') ? '1' : '0';
+
+        $allowedChannels = [
+            'facebook' => 'facebook_enabled',
+            'instagram' => 'instagram_enabled',
+            'x' => 'x_enabled',
+            'youtube' => 'youtube_enabled',
+            'linkedin' => 'linkedin_enabled',
+            'whatsapp' => 'whatsapp_enabled',
+            'tiktok' => 'tiktok_enabled',
+        ];
+
+        if (!array_key_exists($channel, $allowedChannels)) {
+            return $this->json([
+                'success' => false,
+                'message' => "Invalid social channel '{$channel}'.",
+            ], 400);
+        }
+
+        $settingKey = $allowedChannels[$channel];
+        $this->settingService->updateGroup('social', [$settingKey => $enabled]);
+        $this->logAdminAction("social_toggle_{$channel}", "Toggled {$channel} footer visibility to " . ($enabled === '1' ? 'Enabled' : 'Disabled'));
+
+        $channelLabels = [
+            'facebook' => 'Facebook',
+            'instagram' => 'Instagram',
+            'x' => 'X (Twitter)',
+            'youtube' => 'YouTube',
+            'linkedin' => 'LinkedIn',
+            'whatsapp' => 'WhatsApp Concierge',
+            'tiktok' => 'TikTok',
+        ];
+        $channelName = $channelLabels[$channel] ?? ucfirst($channel);
+        $stateMsg = $enabled === '1' ? 'visible in storefront footer' : 'hidden from storefront footer';
+
+        return $this->json([
+            'success' => true,
+            'channel' => $channel,
+            'key' => $settingKey,
+            'enabled' => $enabled === '1',
+            'message' => "✓ {$channelName} is now {$stateMsg}.",
+        ]);
     }
 
     /**

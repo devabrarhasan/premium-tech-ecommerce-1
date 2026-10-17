@@ -470,9 +470,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="facebook_enabled" value="1"
+                                <input type="hidden" name="facebook_enabled" value="0">
+                                <input type="checkbox" name="facebook_enabled" value="1" data-social-channel="facebook"
                                        <?= ($currentGroupSettings['facebook_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-facebook" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -502,9 +504,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="instagram_enabled" value="1"
+                                <input type="hidden" name="instagram_enabled" value="0">
+                                <input type="checkbox" name="instagram_enabled" value="1" data-social-channel="instagram"
                                        <?= ($currentGroupSettings['instagram_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-instagram" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -532,9 +536,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="x_enabled" value="1"
+                                <input type="hidden" name="x_enabled" value="0">
+                                <input type="checkbox" name="x_enabled" value="1" data-social-channel="x"
                                        <?= ($currentGroupSettings['x_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-x" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -562,9 +568,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="youtube_enabled" value="1"
+                                <input type="hidden" name="youtube_enabled" value="0">
+                                <input type="checkbox" name="youtube_enabled" value="1" data-social-channel="youtube"
                                        <?= ($currentGroupSettings['youtube_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-youtube" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -592,9 +600,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="linkedin_enabled" value="1"
+                                <input type="hidden" name="linkedin_enabled" value="0">
+                                <input type="checkbox" name="linkedin_enabled" value="1" data-social-channel="linkedin"
                                        <?= ($currentGroupSettings['linkedin_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-linkedin" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -622,9 +632,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="whatsapp_enabled" value="1"
+                                <input type="hidden" name="whatsapp_enabled" value="0">
+                                <input type="checkbox" name="whatsapp_enabled" value="1" data-social-channel="whatsapp"
                                        <?= ($currentGroupSettings['whatsapp_enabled'] ?? '1') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-whatsapp" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer &amp; Chat</span>
                             </label>
                         </div>
@@ -666,9 +678,11 @@ if (!function_exists('settingsField')) {
                                 </div>
                             </div>
                             <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--admin-text);background:var(--admin-surface);padding:5px 10px;border-radius:6px;border:1px solid var(--admin-border);">
-                                <input type="checkbox" name="tiktok_enabled" value="1"
+                                <input type="hidden" name="tiktok_enabled" value="0">
+                                <input type="checkbox" name="tiktok_enabled" value="1" data-social-channel="tiktok"
                                        <?= ($currentGroupSettings['tiktok_enabled'] ?? '0') === '1' ? 'checked' : '' ?>
-                                       style="width:14px;height:14px;accent-color:var(--admin-accent);">
+                                       style="width:14px;height:14px;accent-color:var(--admin-accent);cursor:pointer;">
+                                <span class="social-toggle-status" id="status-tiktok" style="font-size:11px;display:none;margin-left:4px;"></span>
                                 <span>Show in Footer</span>
                             </label>
                         </div>
@@ -689,6 +703,102 @@ if (!function_exists('settingsField')) {
                     }
                 }
                 </style>
+
+                <!-- Real-time Instant Social Channel Live Toggle Script -->
+                <script>
+                (function() {
+                    function showSocialToast(message, type) {
+                        let toast = document.getElementById("admin-social-live-toast");
+                        if (!toast) {
+                            toast = document.createElement("div");
+                            toast.id = "admin-social-live-toast";
+                            toast.style.cssText = "position:fixed;bottom:28px;right:28px;z-index:999999;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.18);transition:all 0.3s cubic-bezier(0.16,1,0.3,1);opacity:0;transform:translateY(16px);pointer-events:none;";
+                            document.body.appendChild(toast);
+                        }
+
+                        if (type === "success") {
+                            toast.style.background = "#065F46";
+                            toast.style.color = "#ECFDF5";
+                            toast.style.border = "1px solid #10B981";
+                        } else if (type === "info") {
+                            toast.style.background = "#1E293B";
+                            toast.style.color = "#F8FAFC";
+                            toast.style.border = "1px solid #475569";
+                        } else {
+                            toast.style.background = "#991B1B";
+                            toast.style.color = "#FEF2F2";
+                            toast.style.border = "1px solid #EF4444";
+                        }
+
+                        toast.innerHTML = (type === "error" ? "✕ " : "✓ ") + message;
+                        toast.style.opacity = "1";
+                        toast.style.transform = "translateY(0)";
+
+                        clearTimeout(toast._timeout);
+                        toast._timeout = setTimeout(function() {
+                            toast.style.opacity = "0";
+                            toast.style.transform = "translateY(16px)";
+                        }, 3500);
+                    }
+
+                    document.querySelectorAll("input[data-social-channel]").forEach(function(checkbox) {
+                        checkbox.addEventListener("change", function() {
+                            const channel = this.getAttribute("data-social-channel");
+                            const isChecked = this.checked;
+                            const statusEl = document.getElementById("status-" + channel);
+                            const csrfToken = document.querySelector("input[name='_csrf_token']") ? document.querySelector("input[name='_csrf_token']").value : "";
+
+                            if (statusEl) {
+                                statusEl.style.display = "inline-block";
+                                statusEl.textContent = "Saving...";
+                                statusEl.style.color = "var(--admin-muted)";
+                            }
+
+                            const formData = new FormData();
+                            formData.append("channel", channel);
+                            formData.append("enabled", isChecked ? "1" : "0");
+                            formData.append("_csrf_token", csrfToken);
+
+                            const toggleUrl = "<?= url('/admin/settings/toggle-social') ?>";
+
+                            fetch(toggleUrl, {
+                                method: "POST",
+                                body: formData,
+                                headers: {
+                                    "X-Requested-With": "XMLHttpRequest"
+                                }
+                            })
+                            .then(function(res) {
+                                if (!res.ok) throw new Error("HTTP " + res.status);
+                                return res.json();
+                            })
+                            .then(function(data) {
+                                if (data && data.success) {
+                                    if (statusEl) {
+                                        statusEl.textContent = isChecked ? "✓ Visible" : "✕ Hidden";
+                                        statusEl.style.color = isChecked ? "#10B981" : "#64748B";
+                                        statusEl.style.fontWeight = "700";
+                                        setTimeout(function() {
+                                            statusEl.style.display = "none";
+                                        }, 2500);
+                                    }
+                                    showSocialToast(data.message || "Updated successfully", isChecked ? "success" : "info");
+                                } else {
+                                    throw new Error((data && data.message) ? data.message : "Failed to update");
+                                }
+                            })
+                            .catch(function(err) {
+                                checkbox.checked = !isChecked;
+                                if (statusEl) {
+                                    statusEl.textContent = "Failed";
+                                    statusEl.style.color = "#EF4444";
+                                }
+                                showSocialToast(err.message || "Error saving setting", "error");
+                            });
+                        });
+                    });
+                })();
+                </script>
             <?php endif; ?>
 
             <!-- Save Button -->

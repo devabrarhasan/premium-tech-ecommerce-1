@@ -625,6 +625,7 @@ $router->get('/admin/reports/export', [AdminReportController::class, 'export'], 
 // ----------------------------------------------------
 $router->get('/admin/settings', [AdminSettingController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/settings', [AdminSettingController::class, 'update'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/settings/toggle-social', [AdminSettingController::class, 'toggleSocial'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->get('/admin/settings/preview-email-template', [AdminSettingController::class, 'previewEmailTemplate'], [AdminAuthMiddleware::class]);
 $router->post('/admin/settings/test-email', [AdminSettingController::class, 'testEmail'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
