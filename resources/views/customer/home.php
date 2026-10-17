@@ -2559,7 +2559,8 @@
             min-width: 110px;
             padding: 8px 16px;
             border-radius: 12px;
-            text-decoration: none;
+            cursor: default;
+            user-select: none;
             transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             flex-shrink: 0;
             opacity: 0.72;
@@ -2577,16 +2578,8 @@
             height: auto;
             object-fit: contain;
             display: block;
-        }
-        .brand-showcase-text {
-            font-size: 18px;
-            font-weight: 800;
-            color: #334155;
-            letter-spacing: -0.015em;
-            transition: color 0.2s ease;
-        }
-        .brand-showcase-item:hover .brand-showcase-text {
-            color: #FF6B00;
+            pointer-events: none;
+            user-select: none;
         }
         @media (max-width: 768px) {
             .brands-static-grid {
@@ -2604,22 +2597,22 @@
                 max-height: 30px;
                 max-width: 100px;
             }
-            .brand-showcase-text {
-                font-size: 15px;
-            }
         }
         </style>
 
         <div class="brands-showcase-container">
             <?php 
-                $activeBrandList = $brands ?? [];
+                // Only brands that have a logo/icon uploaded are displayed in this section (no text names)
+                $activeBrandList = array_values(array_filter($brands ?? [], function($b) {
+                    return !empty($b->logo);
+                }));
                 $brandTotal = count($activeBrandList);
                 $isBrandMarqueeActive = ($brandTotal > 8);
             ?>
 
             <?php if ($brandTotal > 0): ?>
                 <?php if ($isBrandMarqueeActive): ?>
-                    <!-- Continuous Moving Marquee Animation (Triggered when brands > 8) -->
+                    <!-- Continuous Moving Marquee Animation (Triggered when brands with logos > 8) -->
                     <div class="brands-marquee-wrap">
                         <div class="brands-marquee-track">
                             <?php 
@@ -2627,34 +2620,26 @@
                                 $marqueeBrands = array_merge($activeBrandList, $activeBrandList);
                             ?>
                             <?php foreach ($marqueeBrands as $b): ?>
-                                <a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
-                                    <?php if (!empty($b->logo)): ?>
-                                        <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
-                                    <?php else: ?>
-                                        <span class="brand-showcase-text"><?= htmlspecialchars($b->name) ?></span>
-                                    <?php endif; ?>
-                                </a>
+                                <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                    <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                                </div>
                             <?php endforeach; ?>
                         </div>
                     </div>
                 <?php else: ?>
-                    <!-- Static Centered Row (When brands <= 8) -->
+                    <!-- Static Centered Row (When brands with logos <= 8, non-clickable display only) -->
                     <div class="brands-static-grid">
                         <?php foreach ($activeBrandList as $b): ?>
-                            <a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
-                                <?php if (!empty($b->logo)): ?>
-                                    <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
-                                <?php else: ?>
-                                    <span class="brand-showcase-text"><?= htmlspecialchars($b->name) ?></span>
-                                <?php endif; ?>
-                            </a>
+                            <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
             <?php else: ?>
                 <!-- Clean empty state for storefront -->
                 <div style="text-align: center; padding: 24px; color: #94A3B8; font-size: 14px;">
-                    <span>Official authorized partners showcase. Add brands in Admin Panel to display here.</span>
+                    <span>Official authorized partners showcase. Add brand logos in Admin Panel to display here.</span>
                 </div>
             <?php endif; ?>
         </div>

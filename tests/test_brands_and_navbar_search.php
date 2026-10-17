@@ -132,6 +132,17 @@ $reviewsPos = strpos($homeHtml, 'id="reviews"');
 $topBrandsPos = strpos($homeHtml, 'id="top-brands"');
 assertCondition($reviewsPos !== false && $topBrandsPos !== false && $reviewsPos < $topBrandsPos, "#top-brands section is placed AFTER #reviews section", $passed, $total);
 
+// Verify home.php source rules: non-clickable, logo-only, cursor: default
+$homeFile = file_get_contents(ROOT_PATH . '/resources/views/customer/home.php');
+$topBrandsFilePos = strpos($homeFile, 'id="top-brands"');
+$endBrandsFilePos = strpos($homeFile, '</section>', $topBrandsFilePos);
+$brandsSectionContent = substr($homeFile, $topBrandsFilePos, $endBrandsFilePos - $topBrandsFilePos + 10);
+assertCondition(str_contains($brandsSectionContent, '<div class="brand-showcase-item"'), "Brand items are non-clickable <div> elements (not <a> links)", $passed, $total);
+assertCondition(!str_contains($brandsSectionContent, '<a href="<?= htmlspecialchars($b->getUrl()) ?>" class="brand-showcase-item"'), "No clickable <a> links in brand showcase", $passed, $total);
+assertCondition(!str_contains($brandsSectionContent, 'brand-showcase-text'), "Brand names text is removed from showcase (logos only)", $passed, $total);
+assertCondition(str_contains($brandsSectionContent, '!empty($b->logo)'), "Only brands with uploaded logos are filtered for display", $passed, $total);
+assertCondition(str_contains($brandsSectionContent, 'cursor: default;'), "Brand showcase item has cursor: default for display-only state", $passed, $total);
+
 echo "\n======================================================\n";
 echo " TEST RESULTS: {$passed} / {$total} PASSED\n";
 echo "======================================================\n";
