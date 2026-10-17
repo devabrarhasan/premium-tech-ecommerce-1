@@ -26,6 +26,20 @@
         </div>
     </div>
 
+    <!-- Flash Messages -->
+    <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
+        <div class="alert-success-banner" style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; color: #065F46; font-size: 13.5px; font-weight: 600; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span><?= \App\Core\View::e($flashSuccess) ?></span>
+        </div>
+    <?php endif; ?>
+    <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
+        <div class="alert-danger-banner" style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #991B1B; font-size: 13.5px; font-weight: 600; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span><?= \App\Core\View::e($flashError) ?></span>
+        </div>
+    <?php endif; ?>
+
     <!-- Quick Stats Bar -->
     <div class="featured-stats-banner">
         <div class="stat-pill">
@@ -227,7 +241,9 @@
                 <h3 class="modal-title" id="modalProductTitle">Edit 3 Key Features</h3>
                 <p class="modal-subtitle">Customize the 3 showcase highlight cards and promotional tagline for this featured product.</p>
             </div>
-            <button type="button" class="modal-close-btn" onclick="closeFeatureModal()" aria-label="Close modal">&times;</button>
+            <button type="button" class="modal-close-btn" onclick="closeFeatureModal()" aria-label="Close modal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
         </div>
 
         <form id="featureHighlightsForm" action="" method="POST" enctype="multipart/form-data">
@@ -254,33 +270,37 @@
                         <div class="feature-edit-box" id="feature-box-<?= $i ?>">
                             <div class="feature-box-header">
                                 <div class="feature-num-badge">Feature <?= $i ?></div>
-                                <span class="feature-rule-notice">Upload icon OR enter image link (only one)</span>
+                                <span class="feature-rule-notice">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                    <span>Upload icon OR enter image link (only one)</span>
+                                </span>
                             </div>
 
-                            <!-- Feature Name / Title -->
-                            <div class="form-group-sub">
-                                <label class="sub-label" for="f<?= $i ?>_title">Feature Title / Name</label>
-                                <input 
-                                    type="text" 
-                                    name="feature<?= $i ?>_title" 
-                                    id="f<?= $i ?>_title" 
-                                    class="form-control" 
-                                    placeholder="<?= $i === 1 ? 'e.g. M3 Chip' : ($i === 2 ? 'e.g. Up to 18 Hours' : 'e.g. Liquid Retina Display') ?>"
-                                    maxlength="100"
-                                >
-                            </div>
+                            <!-- Feature Name / Title & Subtitle side-by-side -->
+                            <div class="feature-inputs-row">
+                                <div class="form-group-sub">
+                                    <label class="sub-label" for="f<?= $i ?>_title">Feature Title / Name</label>
+                                    <input 
+                                        type="text" 
+                                        name="feature<?= $i ?>_title" 
+                                        id="f<?= $i ?>_title" 
+                                        class="form-control" 
+                                        placeholder="<?= $i === 1 ? 'e.g. M3 Chip' : ($i === 2 ? 'e.g. Up to 18 Hours' : 'e.g. Liquid Retina Display') ?>"
+                                        maxlength="100"
+                                    >
+                                </div>
 
-                            <!-- Feature Subtitle / Description -->
-                            <div class="form-group-sub">
-                                <label class="sub-label" for="f<?= $i ?>_subtitle">Feature Subtitle / Description</label>
-                                <input 
-                                    type="text" 
-                                    name="feature<?= $i ?>_subtitle" 
-                                    id="f<?= $i ?>_subtitle" 
-                                    class="form-control" 
-                                    placeholder="<?= $i === 1 ? 'e.g. Faster. Smarter. More efficient.' : ($i === 2 ? 'e.g. All-day battery life' : 'e.g. Stunning visuals & colors') ?>"
-                                    maxlength="255"
-                                >
+                                <div class="form-group-sub">
+                                    <label class="sub-label" for="f<?= $i ?>_subtitle">Feature Subtitle / Description</label>
+                                    <input 
+                                        type="text" 
+                                        name="feature<?= $i ?>_subtitle" 
+                                        id="f<?= $i ?>_subtitle" 
+                                        class="form-control" 
+                                        placeholder="<?= $i === 1 ? 'e.g. Faster. Smarter. More efficient.' : ($i === 2 ? 'e.g. All-day battery life' : 'e.g. Stunning visuals & colors') ?>"
+                                        maxlength="255"
+                                    >
+                                </div>
                             </div>
 
                             <!-- Current Icon Preview (if any) -->
@@ -289,7 +309,10 @@
                                     <img id="current_icon_img_<?= $i ?>" src="" alt="Icon Preview">
                                 </div>
                                 <div class="icon-preview-info">
-                                    <span class="icon-label">Current Icon Active</span>
+                                    <div>
+                                        <span class="icon-label">Active Icon Preview</span>
+                                        <div class="icon-subtext" id="current_icon_subtext_<?= $i ?>">Currently saved for this feature</div>
+                                    </div>
                                     <label class="remove-icon-toggle">
                                         <input type="checkbox" name="feature<?= $i ?>_remove_icon" value="1" id="f<?= $i ?>_remove">
                                         <span>Remove this icon</span>
@@ -826,6 +849,89 @@
 }
 
 /* ========================================================
+   BASE BUTTON STYLES (Used throughout this view & modal)
+   ======================================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid transparent;
+    line-height: 1.3;
+    box-sizing: border-box;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF !important;
+    border-color: #2563EB;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+    border-color: #1D4ED8;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+}
+.btn-primary:active {
+    transform: translateY(0);
+}
+.btn-secondary {
+    background: #FFFFFF;
+    color: #475569 !important;
+    border: 1px solid #CBD5E1;
+}
+.btn-secondary:hover {
+    background: #F8FAFC;
+    color: #0F172A !important;
+    border-color: #94A3B8;
+    transform: translateY(-1px);
+}
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* ========================================================
+   FORM CONTROLS
+   ======================================================== */
+.form-control {
+    width: 100%;
+    padding: 10px 14px;
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0F172A;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.form-control:focus {
+    border-color: #2563EB;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.form-control::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+}
+.form-control:disabled {
+    background: #F1F5F9;
+    color: #94A3B8;
+    cursor: not-allowed;
+    border-color: #E2E8F0;
+}
+
+/* ========================================================
    MODAL DIALOG STYLES
    ======================================================== */
 .modal-backdrop {
@@ -834,79 +940,119 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    box-sizing: border-box;
 }
 .modal-dialog-featured {
     background: #FFFFFF;
     border-radius: 20px;
-    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.05);
     width: 100%;
     max-width: 860px;
-    max-height: 90vh;
+    max-height: calc(100vh - 48px);
+    height: 88vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes modalPopIn {
-    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .modal-header {
+    flex-shrink: 0;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: 20px 28px 16px;
+    padding: 22px 28px 18px;
     border-bottom: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    background: #FFFFFF;
 }
 .modal-title {
     font-size: 18px;
     font-weight: 800;
     color: #0F172A;
     margin: 0 0 4px;
+    letter-spacing: -0.01em;
 }
 .modal-subtitle {
     font-size: 13px;
     color: #64748B;
     margin: 0;
+    line-height: 1.4;
 }
 .modal-close-btn {
-    background: transparent;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #F1F5F9;
     border: none;
-    font-size: 26px;
+    font-size: 20px;
     line-height: 1;
-    color: #94A3B8;
+    color: #64748B;
     cursor: pointer;
-    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-left: 16px;
-    transition: color 0.15s ease;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
 }
 .modal-close-btn:hover {
+    background: #E2E8F0;
     color: #0F172A;
 }
 
+#featureHighlightsForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+}
+
 .modal-body-scrollable {
-    padding: 24px 28px;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
-    flex: 1;
+    overscroll-behavior: contain;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    background: #F8FAFC;
+}
+.modal-body-scrollable::-webkit-scrollbar {
+    width: 7px;
+}
+.modal-body-scrollable::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+.modal-body-scrollable::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 999px;
+}
+.modal-body-scrollable::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
 }
 
+/* Tagline Card */
 .form-group-card {
-    background: #F8FAFC;
+    background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 14px 18px;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 .form-label {
     display: flex;
@@ -915,7 +1061,7 @@
     font-size: 13.5px;
     font-weight: 700;
     color: #0F172A;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 .label-hint {
     font-size: 12px;
@@ -923,6 +1069,7 @@
     color: #64748B;
 }
 
+/* Features Grid */
 .features-edit-grid {
     display: flex;
     flex-direction: column;
@@ -932,9 +1079,14 @@
 .feature-edit-box {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 16px 20px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.feature-edit-box:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 .feature-box-header {
     display: flex;
@@ -945,99 +1097,192 @@
     border-bottom: 1px solid #F1F5F9;
 }
 .feature-num-badge {
-    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
     font-weight: 800;
-    color: #EA580C;
-    background: #FFF7ED;
-    border: 1px solid #FFEDD5;
-    padding: 3px 10px;
-    border-radius: 6px;
+    color: #2563EB;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    padding: 4px 10px;
+    border-radius: 8px;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
+}
+.feature-num-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2563EB;
 }
 .feature-rule-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 11.5px;
     color: #64748B;
+    background: #F1F5F9;
+    padding: 3px 10px;
+    border-radius: 999px;
     font-weight: 600;
+}
+.feature-rule-notice svg {
+    color: #94A3B8;
+}
+
+.feature-inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+@media (max-width: 680px) {
+    .feature-inputs-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
 }
 
 .form-group-sub {
-    margin-bottom: 12px;
+    margin-bottom: 0;
 }
 .sub-label {
     display: block;
     font-size: 12px;
     font-weight: 700;
     color: #334155;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
 }
 
 /* Dual Icon Section: Upload OR Link */
 .icon-input-dual {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr 40px 1fr;
     gap: 14px;
     align-items: center;
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 14px;
-    margin-top: 10px;
+    padding: 14px 16px;
+    margin-top: 4px;
 }
 @media (max-width: 680px) {
     .icon-input-dual {
         grid-template-columns: 1fr;
+        gap: 10px;
     }
 }
 .dual-option {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
 }
 .dual-label {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #475569;
 }
+.dual-label svg {
+    color: #64748B;
+    flex-shrink: 0;
+}
 .dual-divider {
-    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.dual-divider span {
+    font-size: 10.5px;
     font-weight: 800;
     color: #94A3B8;
-    text-align: center;
-    padding: 0 4px;
+    background: #E2E8F0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.05em;
 }
+
 .file-input-field {
+    width: 100%;
     font-size: 12px;
     color: #475569;
+    background: #FFFFFF;
+    border: 1.5px dashed #CBD5E1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+.file-input-field:hover {
+    border-color: #2563EB;
+    background: #F8FAFC;
+}
+.file-input-field::file-selector-button {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #BFDBFE;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: all 0.15s ease;
+}
+.file-input-field::file-selector-button:hover {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+.file-input-field:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #F1F5F9;
+    border-style: solid;
+    border-color: #E2E8F0;
+}
+.file-input-field:disabled::file-selector-button {
+    background: #E2E8F0;
+    color: #94A3B8;
+    border-color: #CBD5E1;
+    cursor: not-allowed;
 }
 
 .current-icon-row {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #FFF7ED;
-    border: 1px solid #FFEDD5;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
     border-radius: 10px;
-    padding: 8px 14px;
+    padding: 10px 14px;
     margin-bottom: 12px;
 }
 .icon-preview-bubble {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     background: #FFFFFF;
-    border: 1px solid #FDBA74;
-    border-radius: 8px;
+    border: 1.5px solid #93C5FD;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
 }
 .icon-preview-bubble img {
-    max-width: 26px;
-    max-height: 26px;
+    max-width: 28px;
+    max-height: 28px;
     object-fit: contain;
 }
 .icon-preview-info {
@@ -1047,9 +1292,15 @@
     flex: 1;
 }
 .icon-label {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
-    color: #9A3412;
+    color: #1E40AF;
+    display: block;
+}
+.icon-subtext {
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 1px;
 }
 .remove-icon-toggle {
     display: flex;
@@ -1059,16 +1310,32 @@
     color: #EF4444;
     cursor: pointer;
     font-weight: 600;
+    background: #FFFFFF;
+    border: 1px solid #FEE2E2;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+.remove-icon-toggle:hover {
+    background: #FEF2F2;
+    border-color: #FECACA;
+}
+.remove-icon-toggle input {
+    accent-color: #EF4444;
+    cursor: pointer;
 }
 
 .modal-footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
     padding: 16px 28px;
     border-top: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    background: #FFFFFF;
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.04);
+    z-index: 2;
 }
 </style>
 
@@ -1096,20 +1363,37 @@ function openFeatureModal(data) {
         var lInput = document.getElementById('f' + i + '_icon_link');
         var currWrap = document.getElementById('current_icon_wrap_' + i);
         var currImg = document.getElementById('current_icon_img_' + i);
+        var currSub = document.getElementById('current_icon_subtext_' + i);
         var remCheck = document.getElementById('f' + i + '_remove');
 
         if (tInput) tInput.value = data['feature' + i + '_title'] || '';
         if (sInput) sInput.value = data['feature' + i + '_subtitle'] || '';
-        if (fFileInput) fFileInput.value = '';
-        if (lInput) lInput.value = '';
+
+        // Reset file input
+        if (fFileInput) {
+            fFileInput.value = '';
+            fFileInput.disabled = false;
+        }
+
+        // Reset link input
+        if (lInput) {
+            lInput.value = '';
+            lInput.disabled = false;
+            lInput.placeholder = 'https://... (SVG, PNG, CDN)';
+        }
+
         if (remCheck) remCheck.checked = false;
 
         var existingIcon = data['feature' + i + '_icon'] || '';
-        if (existingIcon && currWrap && currImg) {
-            currImg.src = existingIcon;
-            currWrap.style.display = 'flex';
-        } else if (currWrap) {
-            currWrap.style.display = 'none';
+        if (currWrap) {
+            currWrap.dataset.initial = existingIcon;
+            if (existingIcon && currImg) {
+                currImg.src = existingIcon;
+                currWrap.style.display = 'flex';
+                if (currSub) currSub.textContent = 'Currently saved for this feature';
+            } else {
+                currWrap.style.display = 'none';
+            }
         }
     }
 
@@ -1126,33 +1410,89 @@ function closeFeatureModal() {
 }
 
 /**
- * Strict mutual exclusion: When a file is chosen, clear the link input.
+ * Strict mutual exclusion: When a file is chosen, clear and disable the link input,
+ * and show a live thumbnail preview.
  */
 function handleIconUploadChange(idx) {
     var fileInput = document.getElementById('f' + idx + '_icon_file');
     var linkInput = document.getElementById('f' + idx + '_icon_link');
+    var currWrap = document.getElementById('current_icon_wrap_' + idx);
+    var currImg = document.getElementById('current_icon_img_' + idx);
+    var currSub = document.getElementById('current_icon_subtext_' + idx);
+
     if (fileInput && fileInput.files && fileInput.files.length > 0) {
         if (linkInput) {
             linkInput.value = '';
-            linkInput.placeholder = '(File selected above)';
+            linkInput.placeholder = '(Upload selected — URL disabled)';
+            linkInput.disabled = true;
+        }
+
+        // Live preview of the uploaded file
+        if (currWrap && currImg) {
+            var file = fileInput.files[0];
+            try {
+                currImg.src = URL.createObjectURL(file);
+                currWrap.style.display = 'flex';
+                if (currSub) currSub.textContent = 'New file chosen: ' + file.name;
+            } catch (e) {}
         }
     } else {
         if (linkInput) {
+            linkInput.disabled = false;
             linkInput.placeholder = 'https://... (SVG, PNG, CDN)';
         }
+        restoreInitialIcon(idx);
     }
 }
 
 /**
- * Strict mutual exclusion: When a link is typed, clear the file input.
+ * Strict mutual exclusion: When a link is typed, clear and disable the file input,
+ * and preview the image.
  */
 function handleIconLinkInput(idx) {
     var fileInput = document.getElementById('f' + idx + '_icon_file');
     var linkInput = document.getElementById('f' + idx + '_icon_link');
+    var currWrap = document.getElementById('current_icon_wrap_' + idx);
+    var currImg = document.getElementById('current_icon_img_' + idx);
+    var currSub = document.getElementById('current_icon_subtext_' + idx);
+
     if (linkInput && linkInput.value.trim() !== '') {
         if (fileInput) {
             fileInput.value = '';
+            fileInput.disabled = true;
         }
+
+        // Live preview of URL if valid
+        var val = linkInput.value.trim();
+        if (currWrap && currImg) {
+            currImg.src = val;
+            currWrap.style.display = 'flex';
+            if (currSub) currSub.textContent = 'URL icon preview';
+        }
+    } else {
+        if (fileInput) {
+            fileInput.disabled = false;
+        }
+        restoreInitialIcon(idx);
+    }
+}
+
+/**
+ * Restore initial icon state if user clears new input.
+ */
+function restoreInitialIcon(idx) {
+    var currWrap = document.getElementById('current_icon_wrap_' + idx);
+    var currImg = document.getElementById('current_icon_img_' + idx);
+    var currSub = document.getElementById('current_icon_subtext_' + idx);
+    if (!currWrap) return;
+
+    var initial = currWrap.dataset.initial || '';
+    if (initial && currImg) {
+        currImg.src = initial;
+        currWrap.style.display = 'flex';
+        if (currSub) currSub.textContent = 'Currently saved for this feature';
+    } else {
+        currWrap.style.display = 'none';
     }
 }
 
