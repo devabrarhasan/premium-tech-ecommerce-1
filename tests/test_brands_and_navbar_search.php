@@ -114,6 +114,9 @@ $adminHtml = $indexResp->getContent();
 assertCondition(str_contains($adminHtml, 'Brand Management'), "Admin brands view contains 'Brand Management'", $passed, $total);
 assertCondition(str_contains($adminHtml, 'Add New Brand'), "Admin brands view contains 'Add New Brand' form", $passed, $total);
 
+assertCondition(!str_contains($adminHtml, 'brand-slug-text'), "Admin brands view does not display URL/slug under brand name", $passed, $total);
+assertCondition(str_contains($adminHtml, '<th>Brand Name</th>'), "Admin brands table has clean 'Brand Name' header", $passed, $total);
+
 // Validation test: empty name
 $emptyNameReq = new \App\Core\Request([], ['name' => ''], [], ['HTTP_ACCEPT' => 'application/json']);
 $emptyResp = $adminCtrl->store($emptyNameReq);

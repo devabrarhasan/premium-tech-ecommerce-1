@@ -164,7 +164,7 @@ $csrfToken = csrf_token();
                     <thead>
                         <tr>
                             <th style="width: 70px;">Logo</th>
-                            <th>Brand Name &amp; Slug</th>
+                            <th>Brand Name</th>
                             <th>Products</th>
                             <th>Status</th>
                             <th style="width: 140px; text-align: right;">Actions</th>
@@ -190,12 +190,9 @@ $csrfToken = csrf_token();
                                         </div>
                                     </td>
 
-                                    <!-- Name & Slug -->
+                                    <!-- Name -->
                                     <td>
                                         <div class="brand-name-text"><?= View::e($brand->name) ?></div>
-                                        <div class="brand-slug-text">
-                                            <code>/products?brand=<?= View::e($brand->slug) ?></code>
-                                        </div>
                                     </td>
 
                                     <!-- Products Count -->
@@ -817,15 +814,8 @@ $csrfToken = csrf_token();
 }
 .brand-name-text {
     font-weight: 700;
+    font-size: 14.5px;
     color: #0F172A;
-    margin-bottom: 2px;
-}
-.brand-slug-text code {
-    font-size: 11.5px;
-    color: #2563EB;
-    background: #EFF6FF;
-    padding: 2px 6px;
-    border-radius: 6px;
 }
 .badge-product-count {
     background: #F1F5F9;
