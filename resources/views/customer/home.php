@@ -2555,31 +2555,34 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 52px;
-            min-width: 110px;
-            padding: 8px 16px;
-            border-radius: 12px;
+            height: 68px;
+            min-width: 130px;
+            padding: 8px 18px;
+            border-radius: 14px;
             cursor: default;
             user-select: none;
             transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             flex-shrink: 0;
-            opacity: 0.72;
-            filter: grayscale(1);
+            opacity: 0.85;
         }
         .brand-showcase-item:hover {
             opacity: 1;
-            filter: grayscale(0);
-            transform: translateY(-2px) scale(1.06);
+            transform: translateY(-3px) scale(1.08);
         }
         .brand-showcase-img {
-            max-height: 38px;
-            max-width: 130px;
+            max-height: 48px;
+            max-width: 160px;
             width: auto;
             height: auto;
             object-fit: contain;
             display: block;
             pointer-events: none;
             user-select: none;
+            filter: brightness(0.38) contrast(1.15);
+            transition: filter 0.25s ease;
+        }
+        .brand-showcase-item:hover .brand-showcase-img {
+            filter: brightness(0.12) contrast(1.25);
         }
         @media (max-width: 768px) {
             .brands-static-grid {
@@ -2589,13 +2592,13 @@
                 gap: 36px;
             }
             .brand-showcase-item {
-                height: 44px;
-                min-width: 90px;
+                height: 52px;
+                min-width: 100px;
                 padding: 6px 12px;
             }
             .brand-showcase-img {
-                max-height: 30px;
-                max-width: 100px;
+                max-height: 38px;
+                max-width: 120px;
             }
         }
         </style>

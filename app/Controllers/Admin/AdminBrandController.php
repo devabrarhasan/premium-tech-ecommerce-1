@@ -243,10 +243,56 @@ class AdminBrandController extends Controller
         $target = $uploadDir . '/' . $filename;
 
         if (move_uploaded_file($file['tmp_name'], $target)) {
+            $this->autoTrimTransparentImage($target, $ext);
             return '/uploads/brands/' . $filename;
         }
 
         return null;
+    }
+
+    /**
+     * Automatically trims excessive transparent margins from uploaded PNG/WebP icons.
+     */
+    private function autoTrimTransparentImage(string $filepath, string $ext): void
+    {
+        if (!function_exists('imagecropauto') || !in_array($ext, ['png', 'webp'], true)) {
+            return;
+        }
+
+        try {
+            $im = $ext === 'png' ? @imagecreatefrompng($filepath) : @imagecreatefromwebp($filepath);
+            if (!$im) return;
+
+            imagealphablending($im, false);
+            imagesavealpha($im, true);
+
+            $cropped = imagecropauto($im, IMG_CROP_TRANSPARENT);
+            if ($cropped !== false) {
+                $cw = imagesx($cropped);
+                $ch = imagesy($cropped);
+                $padX = max(8, (int) ($cw * 0.05));
+                $padY = max(8, (int) ($ch * 0.05));
+
+                $padded = imagecreatetruecolor($cw + $padX * 2, $ch + $padY * 2);
+                imagealphablending($padded, false);
+                imagesavealpha($padded, true);
+                $trans = imagecolorallocatealpha($padded, 0, 0, 0, 127);
+                imagefill($padded, 0, 0, $trans);
+
+                imagecopy($padded, $cropped, $padX, $padY, 0, 0, $cw, $ch);
+
+                if ($ext === 'png') {
+                    imagepng($padded, $filepath, 6);
+                } else {
+                    imagewebp($padded, $filepath, 95);
+                }
+                imagedestroy($padded);
+                imagedestroy($cropped);
+            }
+            imagedestroy($im);
+        } catch (\Throwable $e) {
+            // Keep original file safely if processing fails
+        }
     }
 
     private function wantsJson(Request $request): bool
