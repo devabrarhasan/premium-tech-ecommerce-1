@@ -160,22 +160,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                         style="display: none; width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 14px;"
                                     ></video>
                                 <?php endif; ?>
-                                
-                                <!-- Floating Badges -->
-                                <div class="gallery-floating-badges">
-                                    <?php if ($hasDiscount): ?>
-                                        <span class="badge badge-discount" id="gallery-discount-pill">-<?= $discountPct ?>% OFF</span>
-                                    <?php endif; ?>
-                                    <?php if ($product->isFeatured()): ?>
-                                        <span class="badge badge-featured">Featured</span>
-                                    <?php endif; ?>
-                                    <?php if ($product->isBestseller()): ?>
-                                        <span class="badge badge-bestseller">Best Seller</span>
-                                    <?php endif; ?>
-                                    <?php if (method_exists($product, 'isNew') && $product->isNew()): ?>
-                                        <span class="badge badge-new">New</span>
-                                    <?php endif; ?>
-                                </div>
+
 
                                 <!-- Wishlist Button in Top-Right Corner of Main Image -->
                                 <button 
@@ -217,6 +202,27 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                         SKU: <code id="display-product-sku"><?= View::e($product->sku) ?></code>
                     </span>
                 </div>
+
+                <!-- Product Badges (Shown below Brand & SKU, above Product Title) -->
+                <?php 
+                    $hasAnyProductBadge = $hasDiscount || $product->isFeatured() || $product->isBestseller() || (method_exists($product, 'isNew') && $product->isNew());
+                ?>
+                <?php if ($hasAnyProductBadge): ?>
+                    <div class="product-badges-row">
+                        <?php if ($hasDiscount): ?>
+                            <span class="badge badge-discount" id="product-discount-pill">-<?= $discountPct ?>% OFF</span>
+                        <?php endif; ?>
+                        <?php if ($product->isFeatured()): ?>
+                            <span class="badge badge-featured">Featured</span>
+                        <?php endif; ?>
+                        <?php if ($product->isBestseller()): ?>
+                            <span class="badge badge-bestseller">Best Seller</span>
+                        <?php endif; ?>
+                        <?php if (method_exists($product, 'isNew') && $product->isNew()): ?>
+                            <span class="badge badge-new">New</span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Product Title -->
                 <h1 class="product-title"><?= View::e($product->name) ?></h1>
@@ -1492,6 +1498,26 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     background: #F1F5F9;
     padding: 1px 5px;
     border-radius: 4px;
+}
+
+.product-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 2px;
+    margin-bottom: 12px;
+}
+.product-badges-row .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    letter-spacing: 0.02em;
+    user-select: none;
 }
 
 .product-title {
