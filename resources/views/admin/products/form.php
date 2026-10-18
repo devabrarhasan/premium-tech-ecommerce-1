@@ -761,6 +761,30 @@ if (!is_array($existingColors)) {
                                 <option value="draft" <?= (empty($product->status) || $product->status === 'draft') ? 'selected' : '' ?>>Draft</option>
                             </select>
                         </div>
+
+                        <!-- Best Seller Badge Option -->
+                        <div style="padding-top: 14px; border-top: 1px solid var(--admin-border);">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                                <input 
+                                    type="checkbox" 
+                                    name="is_bestseller" 
+                                    value="1" 
+                                    <?= (!empty($product->is_bestseller) || old('is_bestseller')) ? 'checked' : '' ?>
+                                    style="width: 18px; height: 18px; margin-top: 2px; accent-color: #10B981; cursor: pointer;"
+                                >
+                                <div>
+                                    <span style="font-size: 13px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 6px;">
+                                        Best Seller Badge
+                                        <span style="background: rgba(16, 185, 129, 0.2); color: #34D399; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; border: 1px solid rgba(52, 211, 153, 0.3);">
+                                            Best Seller
+                                        </span>
+                                    </span>
+                                    <span style="font-size: 11.5px; color: var(--admin-muted); margin-top: 3px; display: block; line-height: 1.4;">
+                                        Tick this box to display the green &ldquo;Best Seller&rdquo; badge on this product's card and details page.
+                                    </span>
+                                </div>
+                            </label>
+                        </div>
                     </div>
                 </div>
 

@@ -567,6 +567,18 @@ img {
     border-color: rgba(0, 0, 0, 0.08);
 }
 
+.badge-bestseller, .card-badge-bestseller {
+    background: #DCFCE7 !important;
+    color: #16A34A !important;
+    border: 1px solid #BBF7D0 !important;
+}
+
+.badge-new, .card-badge-new {
+    background: #F3E8FF !important;
+    color: #9333EA !important;
+    border: 1px solid #E9D5FF !important;
+}
+
 /* ----------------------------------------------------
    Modal Component (PRD Section 10)
    ---------------------------------------------------- */

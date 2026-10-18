@@ -117,6 +117,21 @@ class Product extends Model
         return (bool) $this->is_bestseller;
     }
 
+    public function isNew(): bool
+    {
+        if ($this->status !== 'published' || empty($this->created_at)) {
+            return false;
+        }
+
+        $createdAtTimestamp = strtotime((string) $this->created_at);
+        if ($createdAtTimestamp === false) {
+            return false;
+        }
+
+        // 48 hours = 48 * 3600 = 172800 seconds
+        return (time() - $createdAtTimestamp) <= 172800;
+    }
+
     public function hasDiscount(): bool
     {
         return !empty($this->sale_price) && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price;

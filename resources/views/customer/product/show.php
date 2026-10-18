@@ -170,7 +170,10 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                         <span class="badge badge-featured">Featured</span>
                                     <?php endif; ?>
                                     <?php if ($product->isBestseller()): ?>
-                                        <span class="badge badge-bestseller">Bestseller</span>
+                                        <span class="badge badge-bestseller">Best Seller</span>
+                                    <?php endif; ?>
+                                    <?php if (method_exists($product, 'isNew') && $product->isNew()): ?>
+                                        <span class="badge badge-new">New</span>
                                     <?php endif; ?>
                                 </div>
 
@@ -1298,12 +1301,22 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     border-radius: 6px;
 }
 .badge-bestseller {
-    background: #D97706;
-    color: #FFFFFF;
+    background: #DCFCE7 !important;
+    color: #15803D !important;
+    border: 1px solid #BBF7D0 !important;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+}
+.badge-new {
+    background: #F3E8FF !important;
+    color: #9333EA !important;
+    border: 1px solid #E9D5FF !important;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
 }
 
 /* Gallery Wishlist Floating Button (Top Right of Main Image) */
