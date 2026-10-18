@@ -1277,28 +1277,29 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     top: 14px;
     left: 14px;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 6px;
     z-index: 5;
     pointer-events: none;
+    max-width: 80%;
 }
 .badge-discount {
-    background: #EF4444;
-    color: #FFFFFF;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FFEDD5 !important;
     font-size: 11px;
     font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    letter-spacing: 0.02em;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+    padding: 3px 9px;
+    border-radius: 9999px;
 }
 .badge-featured {
-    background: #2563EB;
-    color: #FFFFFF;
+    background: #EFF6FF !important;
+    color: #2563EB !important;
+    border: 1px solid #DBEAFE !important;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 3px 9px;
+    border-radius: 9999px;
 }
 .badge-bestseller {
     background: #DCFCE7 !important;
