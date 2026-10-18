@@ -458,7 +458,7 @@ if (!is_array($existingColors)) {
                             </label>
                             <input 
                                 type="number" 
-                                step="0.01" 
+                                step="any" 
                                 min="0" 
                                 id="product-price"
                                 name="price" 
@@ -476,7 +476,7 @@ if (!is_array($existingColors)) {
                             </label>
                             <input 
                                 type="number" 
-                                step="0.01" 
+                                step="any" 
                                 min="0" 
                                 id="product-sale-price"
                                 name="sale_price" 
@@ -824,6 +824,19 @@ if (!is_array($existingColors)) {
     // ----------------------------------------------------
     // 1. Live Discount Calculator in BDT (৳)
     // ----------------------------------------------------
+    // Prevent accidental trackpad / mouse-wheel decrementing on all number inputs during scrolling
+    document.addEventListener('wheel', function(e) {
+        if (document.activeElement && document.activeElement.type === 'number') {
+            document.activeElement.blur();
+        }
+    }, { passive: true });
+
+    document.querySelectorAll('input[type="number"]').forEach(function(input) {
+        input.addEventListener('wheel', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+    });
+
     function calculateDiscount() {
         const priceInput = document.getElementById('product-price');
         const salePriceInput = document.getElementById('product-sale-price');
