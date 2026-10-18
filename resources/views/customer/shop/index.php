@@ -264,20 +264,6 @@
                     </div>
                 </div>
 
-                <!-- SECTION 5: PROMOTIONAL FREE SHIPPING BANNER -->
-                <div class="sidebar-promo-banner">
-                    <div class="promo-icon-circle">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                    </div>
-                    <div class="promo-text-wrap">
-                        <div class="promo-title">Free Shipping</div>
-                        <div class="promo-subtitle">On all orders over ৳50,000</div>
-                        <a href="<?= url('/shipping') ?>" class="promo-cta-link">
-                            <span>Learn More</span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                        </a>
-                    </div>
-                </div>
             </form>
         </aside>
 
