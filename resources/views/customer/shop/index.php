@@ -100,22 +100,23 @@
     <div class="shop-layout">
         
         <!-- ==========================================
-             LEFT SIDEBAR: STRICT 3-FACET FILTERS
-             1. Categories
-             2. Price (BDT ৳)
-             3. Availability (In Stock)
+             LEFT SIDEBAR: MODERN SHOP FILTERS (SCREENSHOT 2 DESIGN)
+             1. Filters Header & Clear All
+             2. Categories (Dynamic with counts)
+             3. Price Range (Orange Dual Slider)
+             4. Brand (Dynamic from admin brands page)
+             5. Rating (5-star ratings breakdown)
+             6. Free Shipping Promo Banner
              ========================================== -->
         <aside class="shop-sidebar">
             <div class="filter-card-head">
                 <span class="filter-head-title">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-                    Filters
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <span>Filters</span>
                 </span>
-                <?php if ($hasActiveFilters): ?>
-                    <a href="<?= $resetUrl ?>" class="clear-all-link">
-                        Reset
-                    </a>
-                <?php endif; ?>
+                <a href="<?= url('/products') ?>" class="clear-all-link">
+                    Clear All
+                </a>
             </div>
 
             <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET" id="filter-form">
@@ -125,126 +126,157 @@
                 <input type="hidden" name="sort" value="<?= \App\Core\View::e($sort) ?>">
                 <input type="hidden" name="view" value="<?= \App\Core\View::e($viewMode) ?>">
 
-                <!-- FACET 1: CATEGORIES -->
-                <div class="filter-group">
-                    <div class="filter-group-title">
-                        <span style="display: flex; align-items: center; gap: 8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                            Categories
-                        </span>
+                <!-- SECTION 1: CATEGORIES -->
+                <div class="filter-section-block">
+                    <div class="filter-section-head-row" onclick="toggleFilterCollapse('filterCategoryList', this)">
+                        <span class="filter-section-heading">Categories</span>
+                        <svg class="section-collapse-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                     </div>
-                    <ul class="filter-options-list">
-                        <li>
-                            <a href="<?= url('/products') ?>" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
-                                <span class="cat-link-title">All Products</span>
-                                <span class="filter-item-count"><?= $totalProducts ?></span>
-                            </a>
-                        </li>
+                    <div class="filter-section-body" id="filterCategoryList">
+                        <!-- All Products Option -->
+                        <?php $isAllCatActive = empty($currentCategory) && empty($request->query('category')); ?>
+                        <a href="<?= $buildFilterUrl(['category' => null]) ?>" class="filter-option-row <?= $isAllCatActive ? 'is-selected' : '' ?>">
+                            <div class="filter-option-left">
+                                <span class="custom-chk <?= $isAllCatActive ? 'checked' : '' ?>">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </span>
+                                <span class="filter-option-name">All Products</span>
+                            </div>
+                            <span class="filter-count-pill"><?= (int) ($totalCatalogCount ?? $totalProducts) ?></span>
+                        </a>
+
+                        <!-- Categories from database -->
                         <?php foreach ($categoriesTree as $cat): ?>
                             <?php $isCatActive = ($currentCategory && $currentCategory->id === $cat->id) || ($request->query('category') === $cat->slug); ?>
-                            <li>
-                                <a href="<?= url('/category/' . \App\Core\View::e($cat->slug)) ?>" class="category-tree-link <?= $isCatActive ? 'active' : '' ?>">
-                                    <span class="cat-link-title"><?= \App\Core\View::e($cat->name) ?></span>
-                                    <span class="filter-item-count"><?= (int) ($cat->product_count ?? 0) ?></span>
-                                </a>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-
-                <!-- FACET 2: PRICE RANGE (BDT ৳) -->
-                <div class="filter-group">
-                    <div class="filter-group-title">
-                        <span style="display: flex; align-items: center; gap: 8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                            Price Range (৳)
-                        </span>
-                    </div>
-                    
-                    <div class="price-inputs-row">
-                        <div class="price-input-wrapper">
-                            <span class="price-currency-tag">৳</span>
-                            <input 
-                                type="number" 
-                                name="min_price" 
-                                placeholder="Min" 
-                                value="<?= $minPrice !== null ? (int) $minPrice : '' ?>" 
-                                class="form-input price-input-field"
-                                min="0"
-                            >
-                        </div>
-                        <span class="price-divider">—</span>
-                        <div class="price-input-wrapper">
-                            <span class="price-currency-tag">৳</span>
-                            <input 
-                                type="number" 
-                                name="max_price" 
-                                placeholder="Max" 
-                                value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>" 
-                                class="form-input price-input-field"
-                                min="0"
-                            >
-                        </div>
-                        <button type="submit" class="btn btn-primary price-apply-btn" title="Apply price filter">
-                            Go
-                        </button>
-                    </div>
-
-                    <!-- Quick Price Preset Chips -->
-                    <div class="quick-price-chips" style="margin-top: 12px;">
-                        <a href="<?= $buildFilterUrl(['min_price' => null, 'max_price' => 25000]) ?>" class="quick-price-chip <?= $maxPrice == 25000 && $minPrice === null ? 'active' : '' ?>">
-                            &lt; ৳25K
-                        </a>
-                        <a href="<?= $buildFilterUrl(['min_price' => 25000, 'max_price' => 50000]) ?>" class="quick-price-chip <?= $minPrice == 25000 && $maxPrice == 50000 ? 'active' : '' ?>">
-                            ৳25K - ৳50K
-                        </a>
-                        <a href="<?= $buildFilterUrl(['min_price' => 50000, 'max_price' => 150000]) ?>" class="quick-price-chip <?= $minPrice == 50000 && $maxPrice == 150000 ? 'active' : '' ?>">
-                            ৳50K - ৳150K
-                        </a>
-                        <a href="<?= $buildFilterUrl(['min_price' => 150000, 'max_price' => null]) ?>" class="quick-price-chip <?= $minPrice == 150000 && $maxPrice === null ? 'active' : '' ?>">
-                            &gt; ৳150K
-                        </a>
-                    </div>
-                </div>
-
-                <!-- FACET 3: AVAILABILITY (IN STOCK) -->
-                <div class="filter-group">
-                    <div class="filter-group-title">
-                        <span style="display: flex; align-items: center; gap: 8px;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                            Availability
-                        </span>
-                    </div>
-                    <ul class="filter-options-list">
-                        <li>
-                            <label class="filter-item-label custom-availability-label">
-                                <div class="filter-item-left">
-                                    <input 
-                                        type="checkbox" 
-                                        name="availability" 
-                                        value="in_stock" 
-                                        <?= $availability === 'in_stock' ? 'checked' : '' ?>
-                                        onchange="document.getElementById('filter-form').submit();"
-                                        class="custom-filter-checkbox"
-                                    >
-                                    <span style="font-weight: 500;">In Stock Only</span>
+                            <a href="<?= $buildFilterUrl(['category' => $isCatActive ? null : $cat->slug]) ?>" class="filter-option-row <?= $isCatActive ? 'is-selected' : '' ?>">
+                                <div class="filter-option-left">
+                                    <span class="custom-chk <?= $isCatActive ? 'checked' : '' ?>">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    </span>
+                                    <span class="filter-option-name"><?= \App\Core\View::e($cat->name) ?></span>
                                 </div>
-                                <span class="stock-live-pulse" title="Ready for dispatch"></span>
-                            </label>
-                        </li>
-                    </ul>
+                                <span class="filter-count-pill"><?= (int) ($cat->product_count ?? 0) ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
 
-                <!-- Sidebar Actions -->
-                <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px;">
-                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; height: 42px; font-weight: 700; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);">
-                        Apply Filters
-                    </button>
-                    <?php if ($hasActiveFilters): ?>
-                        <a href="<?= $resetUrl ?>" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: center; border-radius: 10px;">
-                            Clear All Filters
+                <!-- SECTION 2: PRICE RANGE (DUAL SLIDER IN ORANGE) -->
+                <div class="filter-section-block">
+                    <div class="filter-section-head-row">
+                        <span class="filter-section-heading">Price Range</span>
+                    </div>
+                    <div class="filter-section-body">
+                        <div class="dual-slider-container">
+                            <div class="dual-slider-track-bg"></div>
+                            <div class="dual-slider-track-fill" id="dualSliderFill"></div>
+                            <input 
+                                type="range" 
+                                id="rangeMin" 
+                                min="0" 
+                                max="<?= (int) max(100000, ($priceRange['max_price'] ?? 500000)) ?>" 
+                                value="<?= (int) ($minPrice ?? 0) ?>" 
+                                step="1000"
+                                class="slider-range-thumb"
+                                oninput="onPriceSliderChange()"
+                                onchange="applyPriceFilterSubmit()"
+                            >
+                            <input 
+                                type="range" 
+                                id="rangeMax" 
+                                min="0" 
+                                max="<?= (int) max(100000, ($priceRange['max_price'] ?? 500000)) ?>" 
+                                value="<?= (int) ($maxPrice ?? max(100000, ($priceRange['max_price'] ?? 500000))) ?>" 
+                                step="1000"
+                                class="slider-range-thumb"
+                                oninput="onPriceSliderChange()"
+                                onchange="applyPriceFilterSubmit()"
+                            >
+                        </div>
+                        <div class="price-range-indicators">
+                            <span class="price-ind-min" id="labelMinPrice">৳ <?= number_format($minPrice ?? 0) ?></span>
+                            <span class="price-ind-max" id="labelMaxPrice">৳ <?= number_format($maxPrice ?? max(100000, ($priceRange['max_price'] ?? 500000))) ?>+</span>
+                        </div>
+                        <input type="hidden" name="min_price" id="filterInputMinPrice" value="<?= $minPrice !== null ? (int) $minPrice : '' ?>">
+                        <input type="hidden" name="max_price" id="filterInputMaxPrice" value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>">
+                    </div>
+                </div>
+
+                <!-- SECTION 3: BRAND (DYNAMIC FROM DATABASE) -->
+                <div class="filter-section-block">
+                    <div class="filter-section-head-row">
+                        <span class="filter-section-heading">Brand</span>
+                    </div>
+                    <div class="filter-section-body">
+                        <div class="brands-options-scroll">
+                            <?php foreach ($allBrands as $brandItem): ?>
+                                <?php 
+                                    $bSlug = is_array($brandItem) ? ($brandItem['slug'] ?? '') : ($brandItem->slug ?? '');
+                                    $bName = is_array($brandItem) ? ($brandItem['name'] ?? '') : ($brandItem->name ?? '');
+                                    $bCount = is_array($brandItem) ? ($brandItem['product_count'] ?? 0) : ($brandItem->product_count ?? 0);
+                                    $isBChecked = in_array($bSlug, (array) ($selectedBrands ?? []), true);
+                                ?>
+                                <label class="filter-option-row <?= $isBChecked ? 'is-selected' : '' ?>">
+                                    <div class="filter-option-left">
+                                        <input 
+                                            type="checkbox" 
+                                            name="brands[]" 
+                                            value="<?= \App\Core\View::e($bSlug) ?>" 
+                                            <?= $isBChecked ? 'checked' : '' ?>
+                                            onchange="document.getElementById('filter-form').submit();"
+                                            class="filter-native-chk"
+                                        >
+                                        <span class="custom-chk <?= $isBChecked ? 'checked' : '' ?>">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        </span>
+                                        <span class="filter-option-name"><?= \App\Core\View::e($bName) ?></span>
+                                    </div>
+                                    <span class="filter-count-pill"><?= (int) $bCount ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: RATING -->
+                <div class="filter-section-block">
+                    <div class="filter-section-head-row">
+                        <span class="filter-section-heading">Rating</span>
+                    </div>
+                    <div class="filter-section-body">
+                        <?php for ($star = 5; $star >= 1; $star--): ?>
+                            <?php 
+                                $isStarActive = ($rating !== null && (int)$rating === $star);
+                                $starCount = $ratingCounts[$star] ?? 0;
+                            ?>
+                            <a href="<?= $buildFilterUrl(['rating' => $isStarActive ? null : $star]) ?>" class="filter-option-row <?= $isStarActive ? 'is-selected' : '' ?>">
+                                <div class="filter-option-left">
+                                    <div class="stars-gold-row">
+                                        <?php for ($s = 1; $s <= 5; $s++): ?>
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="<?= $s <= $star ? '#F59E0B' : '#E2E8F0' ?>" stroke="<?= $s <= $star ? '#F59E0B' : '#CBD5E1' ?>" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        <?php endfor; ?>
+                                    </div>
+                                    <span class="filter-option-name" style="margin-left: 6px;"><?= $star === 5 ? '5 Star' : "{$star} Star &amp; Up" ?></span>
+                                </div>
+                                <span class="filter-count-pill"><?= (int) $starCount ?></span>
+                            </a>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+
+                <!-- SECTION 5: PROMOTIONAL FREE SHIPPING BANNER -->
+                <div class="sidebar-promo-banner">
+                    <div class="promo-icon-circle">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                    </div>
+                    <div class="promo-text-wrap">
+                        <div class="promo-title">Free Shipping</div>
+                        <div class="promo-subtitle">On all orders over ৳50,000</div>
+                        <a href="<?= url('/shipping') ?>" class="promo-cta-link">
+                            <span>Learn More</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
-                    <?php endif; ?>
+                    </div>
                 </div>
             </form>
         </aside>
@@ -257,7 +289,7 @@
             <!-- Top Toolbar -->
             <div class="shop-toolbar">
                 <div class="toolbar-stats">
-                    Showing <strong style="color: var(--accent-primary);"><?= count($products) ?></strong> of <strong><?= $totalProducts ?></strong> products found
+                    Showing <strong style="color: #FF6B00; font-weight: 800;"><?= count($products) ?></strong> of <strong><?= $totalProducts ?></strong> products found
                 </div>
 
                 <div class="toolbar-actions">
@@ -488,4 +520,332 @@
     color: #FF6B00 !important;
     box-shadow: 0 1px 4px rgba(255, 107, 0, 0.25) !important;
 }
+
+/* --- SCREENSHOT 2 SIDEBAR STYLES --- */
+.shop-sidebar {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 20px;
+    padding: 24px 22px;
+    box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.04);
+}
+.filter-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #F1F5F9;
+}
+.filter-head-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0F172A;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+}
+.clear-all-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FF6B00 !important;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+.clear-all-link:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+}
+.filter-section-block {
+    margin-bottom: 24px;
+}
+.filter-section-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+.filter-section-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.01em;
+}
+.section-collapse-chevron {
+    color: #94A3B8;
+    transition: transform 0.2s ease;
+}
+.section-collapse-chevron.collapsed {
+    transform: rotate(180deg);
+}
+.filter-option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6.5px 0;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+.filter-option-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+}
+.filter-option-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #334155;
+    transition: color 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.filter-option-row:hover .filter-option-name {
+    color: #0F172A;
+}
+.filter-option-row.is-selected .filter-option-name {
+    color: #0F172A;
+    font-weight: 700;
+}
+.filter-native-chk {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+.custom-chk {
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.custom-chk svg {
+    width: 12px;
+    height: 12px;
+    stroke: #FFFFFF;
+    display: none;
+}
+.custom-chk.checked {
+    background: #FF6B00;
+    border-color: #FF6B00;
+}
+.custom-chk.checked svg {
+    display: block;
+}
+.filter-count-pill {
+    background: #EEF2F6;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+.brands-options-scroll {
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.brands-options-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.brands-options-scroll::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
+}
+
+/* Dual Range Slider in Orange */
+.dual-slider-container {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    margin: 8px 0 6px 0;
+}
+.dual-slider-track-bg {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: #FFEDD5;
+    border-radius: 4px;
+}
+.dual-slider-track-fill {
+    position: absolute;
+    height: 4px;
+    background: #FF6B00;
+    border-radius: 4px;
+}
+.slider-range-thumb {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    margin: 0;
+}
+.slider-range-thumb::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid #FF6B00;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    transition: transform 0.15s ease;
+}
+.slider-range-thumb::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+.slider-range-thumb::-moz-range-thumb {
+    pointer-events: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3px solid #FF6B00;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.price-range-indicators {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+}
+.price-ind-min {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FF6B00;
+}
+.price-ind-max {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+}
+.stars-gold-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Sidebar Promo Free Shipping Banner */
+.sidebar-promo-banner {
+    background: #FFFDF9;
+    border: 1px solid #FFEDD5;
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.promo-icon-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.promo-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1E293B;
+    margin-bottom: 2px;
+}
+.promo-subtitle {
+    font-size: 12px;
+    color: #64748B;
+    margin-bottom: 8px;
+}
+.promo-cta-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FF6B00;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: gap 0.2s;
+}
+.promo-cta-link:hover {
+    gap: 7px;
+}
 </style>
+
+<script>
+function onPriceSliderChange() {
+    var minR = document.getElementById('rangeMin');
+    var maxR = document.getElementById('rangeMax');
+    if (!minR || !maxR) return;
+
+    var minVal = parseInt(minR.value) || 0;
+    var maxVal = parseInt(maxR.value) || 0;
+    var totalMax = parseInt(minR.max) || 500000;
+
+    if (minVal > maxVal) {
+        var temp = minVal;
+        minVal = maxVal;
+        maxVal = temp;
+    }
+
+    var leftPercent = (minVal / totalMax) * 100;
+    var rightPercent = 100 - (maxVal / totalMax) * 100;
+
+    var fill = document.getElementById('dualSliderFill');
+    if (fill) {
+        fill.style.left = leftPercent + '%';
+        fill.style.right = rightPercent + '%';
+    }
+
+    var minLbl = document.getElementById('labelMinPrice');
+    var maxLbl = document.getElementById('labelMaxPrice');
+    if (minLbl) minLbl.textContent = '৳ ' + minVal.toLocaleString();
+    if (maxLbl) maxLbl.textContent = '৳ ' + maxVal.toLocaleString() + (maxVal >= totalMax ? '+' : '');
+
+    var hMin = document.getElementById('filterInputMinPrice');
+    var hMax = document.getElementById('filterInputMaxPrice');
+    if (hMin) hMin.value = minVal > 0 ? minVal : '';
+    if (hMax) hMax.value = maxVal < totalMax ? maxVal : '';
+}
+
+function applyPriceFilterSubmit() {
+    var form = document.getElementById('filter-form');
+    if (form) form.submit();
+}
+
+function toggleFilterCollapse(contentId, headerEl) {
+    var content = document.getElementById(contentId);
+    if (!content) return;
+    var isHidden = content.style.display === 'none';
+    content.style.display = isHidden ? 'block' : 'none';
+    var chevron = headerEl.querySelector('.section-collapse-chevron');
+    if (chevron) {
+        chevron.classList.toggle('collapsed', !isHidden);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    onPriceSliderChange();
+});
+</script>

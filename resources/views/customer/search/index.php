@@ -312,7 +312,7 @@
             <!-- Top Toolbar -->
             <div class="shop-toolbar">
                 <div class="toolbar-stats">
-                    Showing <strong><?= count($products) ?></strong> of <strong><?= $totalProducts ?></strong> products found
+                    Showing <strong style="color: #FF6B00; font-weight: 800;"><?= count($products) ?></strong> of <strong><?= $totalProducts ?></strong> products found
                 </div>
 
                 <div class="toolbar-actions">

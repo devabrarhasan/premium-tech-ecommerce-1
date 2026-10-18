@@ -142,8 +142,11 @@ $csrfToken = csrf_token();
                             <input type="checkbox" name="status" value="active" checked>
                             <span class="switch-slider"></span>
                         </label>
-                        <span class="status-toggle-label">Active (Show on Homepage &amp; Catalog)</span>
+                        <span class="status-toggle-label">Show in Homepage Top Brands Section</span>
                     </div>
+                    <span style="font-size: 11.5px; color: #64748B; margin-top: 5px; display: block; line-height: 1.4;">
+                        When checked, this brand will be showcased in the homepage &ldquo;Shop Top Brands&rdquo; marquee. All brands will automatically appear in the Products filtering sidebar.
+                    </span>
                 </div>
 
                 <!-- Submit Button -->
@@ -182,7 +185,7 @@ $csrfToken = csrf_token();
                             <th style="width: 70px;">Logo</th>
                             <th>Brand Name</th>
                             <th>Products</th>
-                            <th>Status</th>
+                            <th style="width: 170px;">Homepage Display</th>
                             <th style="width: 140px; text-align: right;">Actions</th>
                         </tr>
                     </thead>
@@ -220,12 +223,12 @@ $csrfToken = csrf_token();
 
                                     <!-- Active Status Switch -->
                                     <td>
-                                        <label class="switch-control" title="Toggle active status">
+                                        <label class="switch-control" title="Toggle homepage top brands display">
                                             <input type="checkbox" <?= $brand->isActive() ? 'checked' : '' ?> onchange="toggleBrandStatus(<?= $brand->id ?>, this)">
                                             <span class="switch-slider"></span>
                                         </label>
                                         <span class="status-indicator-text <?= $brand->isActive() ? 'active' : 'inactive' ?>" id="statusText_<?= $brand->id ?>">
-                                            <?= $brand->isActive() ? 'Active' : 'Inactive' ?>
+                                            <?= $brand->isActive() ? 'Shown on Home' : 'Catalog Only' ?>
                                         </span>
                                     </td>
 
@@ -332,14 +335,17 @@ $csrfToken = csrf_token();
 
                 <!-- Status -->
                 <div class="form-group-custom">
-                    <label class="form-label-custom">Status</label>
+                    <label class="form-label-custom">Display Status</label>
                     <div class="status-toggle-row">
                         <label class="switch-control">
                             <input type="checkbox" name="status" value="active" id="editBrandStatus">
                             <span class="switch-slider"></span>
                         </label>
-                        <span class="status-toggle-label">Active on Storefront</span>
+                        <span class="status-toggle-label">Show in Homepage Top Brands Section</span>
                     </div>
+                    <span style="font-size: 11.5px; color: #64748B; margin-top: 5px; display: block;">
+                        Uncheck to hide from homepage while still displaying in the Products filtering sidebar.
+                    </span>
                 </div>
             </div>
 
@@ -1125,10 +1131,10 @@ function toggleBrandStatus(brandId, checkbox) {
             checkbox.checked = Boolean(data.is_active);
             var label = document.getElementById('statusText_' + brandId);
             if (label) {
-                label.textContent = data.is_active ? 'Active' : 'Inactive';
+                label.textContent = data.is_active ? 'Shown on Home' : 'Catalog Only';
                 label.className = 'status-indicator-text ' + (data.is_active ? 'active' : 'inactive');
             }
-            showToast(data.message, 'success');
+            showToast(data.is_active ? 'Brand is now displayed in Homepage Top Brands showcase.' : 'Brand hidden from Homepage (still available in Products filtering).', 'success');
         } else {
             checkbox.checked = !isChecked;
             showToast(data.error || 'Failed to toggle brand status.', 'error');

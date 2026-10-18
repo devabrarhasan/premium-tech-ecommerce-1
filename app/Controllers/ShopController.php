@@ -193,6 +193,15 @@ class ShopController extends Controller
             $jsonLdSchemas[] = $breadcrumbSchema;
         }
 
+        $totalCatalogCount = $this->productRepository->countTotal([]);
+        $ratingCounts = [
+            5 => $this->productRepository->countTotal(['rating' => 5]),
+            4 => $this->productRepository->countTotal(['rating' => 4]),
+            3 => $this->productRepository->countTotal(['rating' => 3]),
+            2 => $this->productRepository->countTotal(['rating' => 2]),
+            1 => $this->productRepository->countTotal(['rating' => 1]),
+        ];
+
         return $this->view('customer/shop/index', [
             'pageTitle' => $pageTitle,
             'metaDescription' => $metaDescription,
@@ -201,6 +210,8 @@ class ShopController extends Controller
             'jsonLdSchemas' => $jsonLdSchemas,
             'products' => $products,
             'totalProducts' => $totalProducts,
+            'totalCatalogCount' => $totalCatalogCount,
+            'ratingCounts' => $ratingCounts,
             'page' => $page,
             'perPage' => $perPage,
             'totalPages' => $totalPages,
