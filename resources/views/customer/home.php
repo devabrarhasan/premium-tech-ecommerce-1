@@ -1706,15 +1706,11 @@
                                 <div class="featured-features-stack">
                                     <!-- Feature 1 -->
                                     <div class="feature-item-card">
-                                        <div class="feature-item-icon">
-                                            <?php if (!empty($f1_icon)): ?>
-                                                <img src="<?= htmlspecialchars($f1_icon) ?>" alt="<?= htmlspecialchars($f1_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
-                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
-                                            <?php else: ?>
-                                                <!-- Default Chip Icon -->
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
-                                            <?php endif; ?>
-                                        </div>
+                                        <?php if (!empty($f1_icon)): ?>
+                                            <div class="feature-item-icon">
+                                                <img src="<?= htmlspecialchars($f1_icon) ?>" alt="<?= htmlspecialchars($f1_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="feature-item-content">
                                             <h4 class="feature-item-title"><?= htmlspecialchars($f1_title) ?></h4>
                                             <p class="feature-item-sub"><?= htmlspecialchars($f1_sub) ?></p>
@@ -1723,15 +1719,11 @@
 
                                     <!-- Feature 2 -->
                                     <div class="feature-item-card">
-                                        <div class="feature-item-icon">
-                                            <?php if (!empty($f2_icon)): ?>
-                                                <img src="<?= htmlspecialchars($f2_icon) ?>" alt="<?= htmlspecialchars($f2_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
-                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><line x1="6" y1="11" x2="6" y2="13"></line><line x1="10" y1="11" x2="10" y2="13"></line></svg>
-                                            <?php else: ?>
-                                                <!-- Default Battery Icon -->
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><line x1="6" y1="11" x2="6" y2="13"></line><line x1="10" y1="11" x2="10" y2="13"></line></svg>
-                                            <?php endif; ?>
-                                        </div>
+                                        <?php if (!empty($f2_icon)): ?>
+                                            <div class="feature-item-icon">
+                                                <img src="<?= htmlspecialchars($f2_icon) ?>" alt="<?= htmlspecialchars($f2_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="feature-item-content">
                                             <h4 class="feature-item-title"><?= htmlspecialchars($f2_title) ?></h4>
                                             <p class="feature-item-sub"><?= htmlspecialchars($f2_sub) ?></p>
@@ -1740,15 +1732,11 @@
 
                                     <!-- Feature 3 -->
                                     <div class="feature-item-card">
-                                        <div class="feature-item-icon">
-                                            <?php if (!empty($f3_icon)): ?>
-                                                <img src="<?= htmlspecialchars($f3_icon) ?>" alt="<?= htmlspecialchars($f3_title) ?>" class="f-icon-img" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
-                                                <svg class="f-icon-fallback" style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                                            <?php else: ?>
-                                                <!-- Default Display Icon -->
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                                            <?php endif; ?>
-                                        </div>
+                                        <?php if (!empty($f3_icon)): ?>
+                                            <div class="feature-item-icon">
+                                                <img src="<?= htmlspecialchars($f3_icon) ?>" alt="<?= htmlspecialchars($f3_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="feature-item-content">
                                             <h4 class="feature-item-title"><?= htmlspecialchars($f3_title) ?></h4>
                                             <p class="feature-item-sub"><?= htmlspecialchars($f3_sub) ?></p>
@@ -2091,6 +2079,7 @@
 }
 .feature-item-content {
     overflow: hidden;
+    flex: 1;
 }
 .feature-item-title {
     font-size: 14.5px;

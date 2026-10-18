@@ -174,14 +174,11 @@
                                             $hasFeature = !empty($fTitle) || !empty($fSub) || !empty($fIcon);
                                         ?>
                                         <div class="feature-mini-pill <?= $hasFeature ? 'configured' : 'empty' ?>">
-                                            <div class="feature-mini-icon">
-                                                <?php if (!empty($fIcon)): ?>
-                                                    <img src="<?= htmlspecialchars(asset($fIcon)) ?>" alt="Icon <?= $i ?>" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';">
-                                                    <span class="fallback-icon-num" style="display: none;"><?= $i ?></span>
-                                                <?php else: ?>
-                                                    <span class="fallback-icon-num"><?= $i ?></span>
-                                                <?php endif; ?>
-                                            </div>
+                                            <?php if (!empty($fIcon)): ?>
+                                                <div class="feature-mini-icon">
+                                                    <img src="<?= htmlspecialchars(asset($fIcon)) ?>" alt="Icon <?= $i ?>" onerror="this.parentElement.style.display='none';">
+                                                </div>
+                                            <?php endif; ?>
                                             <div class="feature-mini-text">
                                                 <div class="feature-mini-title">
                                                     <?= !empty($fTitle) ? htmlspecialchars($fTitle) : "Feature #{$i} Not Set" ?>
@@ -340,7 +337,7 @@
                                 <div class="feature-num-badge">Feature <?= $i ?></div>
                                 <span class="feature-rule-notice">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                                    <span>Upload icon OR enter image link (only one)</span>
+                                    <span>Upload icon OR enter link (optional — leave empty for text only)</span>
                                 </span>
                             </div>
 
@@ -393,7 +390,7 @@
                                 <div class="dual-option upload-side">
                                     <label class="dual-label" for="f<?= $i ?>_icon_file">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                                        <span>Option A: Upload Icon File</span>
+                                        <span>Option A: Upload Icon File (Optional)</span>
                                     </label>
                                     <input 
                                         type="file" 
@@ -412,7 +409,7 @@
                                 <div class="dual-option link-side">
                                     <label class="dual-label" for="f<?= $i ?>_icon_link">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                                        <span>Option B: Icon Link / URL</span>
+                                        <span>Option B: Icon Link / URL (Optional)</span>
                                     </label>
                                     <input 
                                         type="url" 
@@ -850,6 +847,7 @@
 }
 .feature-mini-text {
     overflow: hidden;
+    flex: 1;
 }
 .feature-mini-title {
     font-size: 12.5px;
