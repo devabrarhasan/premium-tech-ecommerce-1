@@ -18,7 +18,7 @@
  */
 
 $isEdit = ($mode ?? 'create') === 'edit' && !empty($product);
-$actionUrl = $isEdit ? "/admin/products/{$product->id}" : "/admin/products";
+$actionUrl = $isEdit ? url("/admin/products/{$product->id}") : url("/admin/products");
 $pageHeading = $isEdit ? "Edit Product: " . \App\Core\View::e($product->name) : "Add New Tech Product";
 
 // Map existing specifications for easy lookup: [field_id => value]
@@ -227,7 +227,7 @@ if (!is_array($existingColors)) {
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease;" onmouseover="this.style.background='var(--admin-border)';" onmouseout="this.style.background='var(--admin-surface)';">
+            <a href="<?= url('/admin/products') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease;" onmouseover="this.style.background='var(--admin-border)';" onmouseout="this.style.background='var(--admin-surface)';">
                 &larr;
             </a>
             <div>
@@ -236,7 +236,7 @@ if (!is_array($existingColors)) {
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/products" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 500; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-border)'" onmouseout="this.style.background='var(--admin-surface)'">
+            <a href="<?= url('/admin/products') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 500; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-border)'" onmouseout="this.style.background='var(--admin-surface)'">
                 Cancel
             </a>
             <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #475569; color: #94A3B8; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed;"' : 'style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(37, 99, 235, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(37, 99, 235, 0.3)\';"' ?>>
@@ -297,7 +297,7 @@ if (!is_array($existingColors)) {
                     <span style="font-size: 13px;">No active category exists in the system. You cannot create a product without at least one category.</span>
                 </div>
             </div>
-            <a href="/admin/categories/create" style="background: #2563EB; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;">
+            <a href="<?= url('/admin/categories/create') ?>" style="background: #2563EB; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;">
                 + Create Category First
             </a>
         </div>
@@ -363,7 +363,7 @@ if (!is_array($existingColors)) {
                                 </select>
                                 <?php if (empty($categories)): ?>
                                     <span style="font-size: 11px; color: #F87171; margin-top: 4px; display: block;">
-                                        ⚠️ You must <a href="/admin/categories/create" style="color: #60A5FA; text-decoration: underline;">create a category</a> before you can save this product.
+                                        ⚠️ You must <a href="<?= url('/admin/categories/create') ?>" style="color: #60A5FA; text-decoration: underline;">create a category</a> before you can save this product.
                                     </span>
                                 <?php else: ?>
                                     <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
@@ -1622,7 +1622,7 @@ if (!is_array($existingColors)) {
                 if (response.ok && result && result.success) {
                     showFormAlert('success', result.message || 'Product saved successfully! Redirecting...');
                     setTimeout(() => {
-                        window.location.href = '/admin/products';
+                        window.location.href = (result && result.redirect_url) ? result.redirect_url : '<?= url('/admin/products') ?>';
                     }, 700);
                 } else {
                     const errorMsg = (result && result.message) ? result.message : 'An error occurred while saving the product. Please check the fields and try again.';

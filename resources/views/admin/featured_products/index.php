@@ -3,9 +3,9 @@
     <div class="page-header-row">
         <div>
             <div class="breadcrumb-trail">
-                <a href="/admin/dashboard">Admin</a>
+                <a href="<?= url('/admin/dashboard') ?>">Admin</a>
                 <span class="sep">/</span>
-                <a href="/admin/products">Catalog</a>
+                <a href="<?= url('/admin/products') ?>">Catalog</a>
                 <span class="sep">/</span>
                 <span class="cur">Featured Products</span>
             </div>
@@ -65,7 +65,7 @@
                 No products are currently marked as featured. Head over to your Products list and click the checkbox action icon in any row to immediately promote that product to this showcase!
             </p>
             <div style="margin-top: 24px;">
-                <a href="/admin/products" class="btn btn-primary" style="padding: 10px 24px; border-radius: 9999px;">
+                <a href="<?= url('/admin/products') ?>" class="btn btn-primary" style="padding: 10px 24px; border-radius: 9999px;">
                     Browse Product Catalog &rarr;
                 </a>
             </div>

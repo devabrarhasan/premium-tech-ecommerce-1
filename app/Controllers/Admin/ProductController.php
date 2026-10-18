@@ -143,6 +143,7 @@ class ProductController extends Controller
         }
 
         if ($request->isAjax() || $request->isJson()) {
+            $result['redirect_url'] = url('/admin/products');
             return $this->json($result, 201);
         }
 
@@ -199,6 +200,7 @@ class ProductController extends Controller
         Session::remove('_old_input');
 
         if ($request->isAjax() || $request->isJson()) {
+            $result['redirect_url'] = url('/admin/products');
             return $this->json($result);
         }
 

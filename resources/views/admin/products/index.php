@@ -59,11 +59,11 @@ $hasActiveFilters = !empty($filters['search'])
             </a>
 
             <?php if (empty($categories)): ?>
-                <a href="/admin/categories/create" class="btn-create btn-warning">
+                <a href="<?= url('/admin/categories/create') ?>" class="btn-create btn-warning">
                     + Add Category First
                 </a>
             <?php else: ?>
-                <a href="/admin/products/create" class="btn-create">
+                <a href="<?= url('/admin/products/create') ?>" class="btn-create">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -92,7 +92,7 @@ $hasActiveFilters = !empty($filters['search'])
     <?php if (empty($categories)): ?>
         <div class="alert alert-warning">
             <span>⚠️ <strong>Category Required:</strong> You need to create at least one category before adding products.</span>
-            <a href="/admin/categories/create" style="color: #92400E; font-weight: 700; text-decoration: underline; margin-left: 8px;">Create Category</a>
+            <a href="<?= url('/admin/categories/create') ?>" style="color: #92400E; font-weight: 700; text-decoration: underline; margin-left: 8px;">Create Category</a>
         </div>
     <?php endif; ?>
 
@@ -196,7 +196,7 @@ $hasActiveFilters = !empty($filters['search'])
                                     <div class="empty-title">No Products Found</div>
                                     <p class="empty-desc">No products match your current filters or catalog is empty.</p>
                                     <?php if ($hasActiveFilters): ?>
-                                        <a href="/admin/products" class="btn-clear-filter">Clear Filters</a>
+                                        <a href="<?= url('/admin/products') ?>" class="btn-clear-filter">Clear Filters</a>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -221,7 +221,7 @@ $hasActiveFilters = !empty($filters['search'])
                                             <?php endif; ?>
                                         </div>
                                         <div class="product-details">
-                                            <a href="/admin/products/<?= $prod->id ?>/edit" class="product-name">
+                                            <a href="<?= url('/admin/products/' . $prod->id . '/edit') ?>" class="product-name">
                                                 <?= View::e($prod->name) ?>
                                             </a>
                                             <div class="product-sub">
@@ -298,7 +298,7 @@ $hasActiveFilters = !empty($filters['search'])
                                 <td style="padding-right: 20px; text-align: right;">
                                     <div class="actions-group">
                                         <!-- Toggle Status -->
-                                        <form action="/admin/products/<?= $prod->id ?>/toggle-status" method="POST" style="margin: 0; display: inline-block;">
+                                        <form action="<?= url('/admin/products/' . $prod->id . '/toggle-status') ?>" method="POST" style="margin: 0; display: inline-block;">
                                             <?= csrf_field() ?>
                                             <button 
                                                 type="submit" 
@@ -322,7 +322,7 @@ $hasActiveFilters = !empty($filters['search'])
                                         </form>
 
                                         <!-- Toggle Featured Checkbox -->
-                                        <form action="/admin/products/<?= $prod->id ?>/toggle-featured" method="POST" style="margin: 0; display: inline-block;" class="form-toggle-featured">
+                                        <form action="<?= url('/admin/products/' . $prod->id . '/toggle-featured') ?>" method="POST" style="margin: 0; display: inline-block;" class="form-toggle-featured">
                                             <?= csrf_field() ?>
                                             <button 
                                                 type="submit" 
@@ -348,7 +348,7 @@ $hasActiveFilters = !empty($filters['search'])
                                         </form>
 
                                         <!-- Edit -->
-                                        <a href="/admin/products/<?= $prod->id ?>/edit" class="btn-act btn-act-edit" data-tooltip="Edit Product" aria-label="Edit Product">
+                                        <a href="<?= url('/admin/products/' . $prod->id . '/edit') ?>" class="btn-act btn-act-edit" data-tooltip="Edit Product" aria-label="Edit Product">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -358,7 +358,7 @@ $hasActiveFilters = !empty($filters['search'])
                                         <!-- Delete / Archive -->
                                         <?php if ($prod->status !== 'archived'): ?>
                                             <form 
-                                                action="/admin/products/<?= $prod->id ?>/delete" 
+                                                action="<?= url('/admin/products/' . $prod->id . '/delete') ?>" 
                                                 method="POST" 
                                                 style="margin: 0; display: inline-block;"
                                                 onsubmit="return confirm('Archive \'<?= View::e(addslashes($prod->name)) ?>\'? This frees 1 slot in your 50 active capacity while preserving order history.');"
@@ -394,7 +394,7 @@ $hasActiveFilters = !empty($filters['search'])
                         $queryArgs = $filters;
                         unset($queryArgs['page']);
                         $queryString = http_build_query(array_filter($queryArgs));
-                        $basePageUrl = '/admin/products?' . ($queryString ? $queryString . '&' : '');
+                        $basePageUrl = url('/admin/products') . '?' . ($queryString ? $queryString . '&' : '');
                     ?>
                     <?php if ($currentPage > 1): ?>
                         <a href="<?= $basePageUrl ?>page=<?= $currentPage - 1 ?>" class="pg-link">&laquo; Prev</a>
