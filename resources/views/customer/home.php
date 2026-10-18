@@ -1744,7 +1744,7 @@
                                                 type="button" 
                                                 class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 
                                                 data-thumb-index="<?= $tIndex ?>"
-                                                onclick="switchFeaturedSlide(<?= $tIndex ?>)" 
+                                                onclick="switchFeaturedSlide(<?= $tIndex ?>, true)" 
                                                 title="<?= htmlspecialchars($tProd->name ?? '') ?>"
                                                 aria-label="View <?= htmlspecialchars($tProd->name ?? '') ?>"
                                             >
@@ -1799,6 +1799,17 @@
     position: relative;
 }
 
+@keyframes featuredFadeSlideIn {
+    0% {
+        opacity: 0.25;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .featured-showcase-card {
     background: #FFFFFF;
     border: 1px solid rgba(226, 232, 240, 0.85);
@@ -1808,6 +1819,10 @@
     position: relative;
     overflow: hidden;
     transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.featured-showcase-card.is-active {
+    animation: featuredFadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .featured-showcase-grid {
@@ -2189,12 +2204,14 @@
 
 <script>
 /**
- * Switcher controls for the Featured Products Showcase (up to 3 distinct featured products)
+ * Switcher controls and Auto-Swipe for the Featured Products Showcase (up to 3 distinct featured products)
+ * Swipes automatically every 3 seconds (3000ms) like the hero section, pauses on hover.
  */
 var currentFeaturedIndex = 0;
 var totalFeaturedSlides = <?= count($featuredProducts ?? []) ?>;
+var featuredAutoplayTimer = null;
 
-function switchFeaturedSlide(targetIndex) {
+function switchFeaturedSlide(targetIndex, isUserAction) {
     if (totalFeaturedSlides <= 1) return;
     if (targetIndex < 0) targetIndex = totalFeaturedSlides - 1;
     if (targetIndex >= totalFeaturedSlides) targetIndex = 0;
@@ -2204,6 +2221,8 @@ function switchFeaturedSlide(targetIndex) {
         if (slide) {
             if (i === targetIndex) {
                 slide.style.display = 'block';
+                slide.classList.remove('is-active');
+                void slide.offsetWidth; // Force reflow for smooth re-trigger of CSS animation
                 slide.classList.add('is-active');
             } else {
                 slide.style.display = 'none';
@@ -2223,11 +2242,42 @@ function switchFeaturedSlide(targetIndex) {
     });
 
     currentFeaturedIndex = targetIndex;
+
+    // Reset the 3-second autoplay interval if triggered manually by the user
+    if (isUserAction) {
+        startFeaturedAutoplay();
+    }
+}
+
+function startFeaturedAutoplay() {
+    stopFeaturedAutoplay();
+    if (totalFeaturedSlides > 1) {
+        featuredAutoplayTimer = setInterval(function() {
+            switchFeaturedSlide(currentFeaturedIndex + 1, false);
+        }, 3000); // 3 seconds per user requirement
+    }
+}
+
+function stopFeaturedAutoplay() {
+    if (featuredAutoplayTimer) {
+        clearInterval(featuredAutoplayTimer);
+        featuredAutoplayTimer = null;
+    }
 }
 
 function navigateFeaturedSlide(direction) {
-    switchFeaturedSlide(currentFeaturedIndex + direction);
+    switchFeaturedSlide(currentFeaturedIndex + direction, true);
 }
+
+// Pause auto-swipe on hover, resume on mouse leave (Hero section behavior)
+(function initFeaturedCarousel() {
+    var showcaseSec = document.getElementById('featured') || document.getElementById('featuredShowcase');
+    if (showcaseSec) {
+        showcaseSec.addEventListener('mouseenter', stopFeaturedAutoplay);
+        showcaseSec.addEventListener('mouseleave', startFeaturedAutoplay);
+    }
+    startFeaturedAutoplay();
+})();
 </script>
 <?php endif; ?>
 
