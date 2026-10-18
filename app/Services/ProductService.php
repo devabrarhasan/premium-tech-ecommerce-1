@@ -484,6 +484,9 @@ class ProductService extends BaseService
                 $brandId = (int) $brandObj->id;
             }
         }
+        if ($brandId === null) {
+            return $this->error('Brand is required. Please specify a brand for the product.', 422);
+        }
 
         // Auto-generate or validate unique SKU
         $sku = !empty($data['sku']) ? strtoupper(trim((string) $data['sku'])) : $this->generateUniqueSku();
@@ -716,6 +719,10 @@ class ProductService extends BaseService
             }
         } elseif ($brandId === null && !empty($existing->brand_id)) {
             $brandId = (int) $existing->brand_id;
+        }
+
+        if ($brandId === null) {
+            return $this->error('Brand is required. Please specify a brand for the product.', 422);
         }
 
         // SKU check

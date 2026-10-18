@@ -483,4 +483,9 @@
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
 }
+.view-toggle-btn.active, .view-toggle-btn:hover {
+    background: #FFFFFF !important;
+    color: #FF6B00 !important;
+    box-shadow: 0 1px 4px rgba(255, 107, 0, 0.25) !important;
+}
 </style>

@@ -372,14 +372,16 @@ if (!is_array($existingColors)) {
                                 <?php endif; ?>
                             </div>
 
-                            <!-- Brand (Free Text Input, Optional) -->
+                            <!-- Brand (Free Text Input, Required) -->
                             <div>
                                 <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                    Brand <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                                    Brand <span style="color: #EF4444;">*</span>
                                 </label>
                                 <input 
                                     type="text" 
                                     name="brand_name" 
+                                    id="product-brand"
+                                    required
                                     list="brand-suggestions"
                                     value="<?= \App\Core\View::e(old('brand_name', $product->brand_name ?? '')) ?>" 
                                     placeholder="e.g. Apple, Sony, ASUS ROG, Samsung..." 
@@ -394,7 +396,7 @@ if (!is_array($existingColors)) {
                                     <?php endif; ?>
                                 </datalist>
                                 <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
-                                    Optional: You can type any brand name freely or pick from existing brands.
+                                    Required: Type any brand name freely or choose from existing suggestions.
                                 </span>
                             </div>
                         </div>
@@ -1577,6 +1579,12 @@ if (!is_array($existingColors)) {
             if (!catSelect || !catSelect.value) {
                 showFormAlert('error', 'Please select a product category.');
                 catSelect?.focus();
+                return false;
+            }
+            const brandInput = document.getElementById('product-brand') || document.querySelector('input[name="brand_name"]');
+            if (!brandInput || !brandInput.value.trim()) {
+                showFormAlert('error', 'Brand is required. Please type or select a brand name.');
+                brandInput?.focus();
                 return false;
             }
             if (!priceInput || priceInput.value === '' || parseFloat(priceInput.value) < 0) {

@@ -1715,8 +1715,8 @@ img {
 
 .view-toggle-btn.active, .view-toggle-btn:hover {
     background: #FFFFFF;
-    color: var(--accent-primary);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    color: #FF6B00;
+    box-shadow: 0 1px 4px rgba(255, 107, 0, 0.2);
 }
 
 /* Active Filter Chips */
