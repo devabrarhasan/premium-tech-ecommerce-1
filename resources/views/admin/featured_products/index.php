@@ -337,32 +337,32 @@
                                 <div class="feature-num-badge">Feature <?= $i ?></div>
                                 <span class="feature-rule-notice">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                                    <span>Upload icon OR enter link (optional — leave empty for text only)</span>
+                                    <span>All fields below are optional. If left empty, only the product's name, price, rating, and image will show.</span>
                                 </span>
                             </div>
 
                             <!-- Feature Name / Title & Subtitle side-by-side -->
                             <div class="feature-inputs-row">
                                 <div class="form-group-sub">
-                                    <label class="sub-label" for="f<?= $i ?>_title">Feature Title / Name</label>
+                                    <label class="sub-label" for="f<?= $i ?>_title">Feature Title / Name <span style="font-weight: normal; color: #94A3B8;">(Optional)</span></label>
                                     <input 
                                         type="text" 
                                         name="feature<?= $i ?>_title" 
                                         id="f<?= $i ?>_title" 
                                         class="form-control" 
-                                        placeholder="<?= $i === 1 ? 'e.g. M3 Chip' : ($i === 2 ? 'e.g. Up to 18 Hours' : 'e.g. Liquid Retina Display') ?>"
+                                        placeholder="<?= $i === 1 ? 'e.g. M3 Chip (Optional)' : ($i === 2 ? 'e.g. Up to 18 Hours (Optional)' : 'e.g. Liquid Retina Display (Optional)') ?>"
                                         maxlength="100"
                                     >
                                 </div>
 
                                 <div class="form-group-sub">
-                                    <label class="sub-label" for="f<?= $i ?>_subtitle">Feature Subtitle / Description</label>
+                                    <label class="sub-label" for="f<?= $i ?>_subtitle">Feature Subtitle / Description <span style="font-weight: normal; color: #94A3B8;">(Optional)</span></label>
                                     <input 
                                         type="text" 
                                         name="feature<?= $i ?>_subtitle" 
                                         id="f<?= $i ?>_subtitle" 
                                         class="form-control" 
-                                        placeholder="<?= $i === 1 ? 'e.g. Faster. Smarter. More efficient.' : ($i === 2 ? 'e.g. All-day battery life' : 'e.g. Stunning visuals & colors') ?>"
+                                        placeholder="<?= $i === 1 ? 'e.g. Faster. Smarter. More efficient. (Optional)' : ($i === 2 ? 'e.g. All-day battery life (Optional)' : 'e.g. Stunning visuals & colors (Optional)') ?>"
                                         maxlength="255"
                                     >
                                 </div>
@@ -390,7 +390,7 @@
                                 <div class="dual-option upload-side">
                                     <label class="dual-label" for="f<?= $i ?>_icon_file">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                                        <span>Option A: Upload Icon File (Optional)</span>
+                                        <span>Option A: Upload Icon File <strong style="color: #EA580C; font-weight: 600;">(Optional but recommended for design)</strong></span>
                                     </label>
                                     <input 
                                         type="file" 
@@ -409,16 +409,19 @@
                                 <div class="dual-option link-side">
                                     <label class="dual-label" for="f<?= $i ?>_icon_link">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                                        <span>Option B: Icon Link / URL (Optional)</span>
+                                        <span>Option B: Icon Link / URL <strong style="color: #EA580C; font-weight: 600;">(Optional but recommended for design)</strong></span>
                                     </label>
                                     <input 
                                         type="url" 
                                         name="feature<?= $i ?>_icon_link" 
                                         id="f<?= $i ?>_icon_link" 
                                         class="form-control" 
-                                        placeholder="https://... (SVG, PNG, CDN)"
+                                        placeholder="https://... (Optional but recommended for design)"
                                         oninput="handleIconLinkInput(<?= $i ?>)"
                                     >
+                                    <span style="display: block; font-size: 11px; color: #64748B; margin-top: 4px;">
+                                        Optional, but recommended for design (paste SVG, PNG, or CDN link).
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -1613,7 +1616,7 @@ function openFeatureModal(data) {
         if (lInput) {
             lInput.value = '';
             lInput.disabled = false;
-            lInput.placeholder = 'https://... (SVG, PNG, CDN)';
+            lInput.placeholder = 'https://... (Optional but recommended for design)';
         }
 
         if (remCheck) remCheck.checked = false;

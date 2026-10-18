@@ -1610,18 +1610,23 @@
                         $hasApprovedReviews = $realReviewsCount > 0;
                         $currencySymbol = function_exists('setting') ? (string) setting('currency_symbol', '৳') : '৳';
 
-                        // 3 Key Features
-                        $f1_title = !empty($product->feature1_title) ? $product->feature1_title : 'Ultra Performance';
-                        $f1_sub   = !empty($product->feature1_subtitle) ? $product->feature1_subtitle : 'Engineered for extreme speed & efficiency.';
-                        $f1_icon  = !empty($product->feature1_icon) ? asset($product->feature1_icon) : null;
-
-                        $f2_title = !empty($product->feature2_title) ? $product->feature2_title : 'All-Day Battery';
-                        $f2_sub   = !empty($product->feature2_subtitle) ? $product->feature2_subtitle : 'Up to 18 hours endurance.';
-                        $f2_icon  = !empty($product->feature2_icon) ? asset($product->feature2_icon) : null;
-
-                        $f3_title = !empty($product->feature3_title) ? $product->feature3_title : 'Retina Display';
-                        $f3_sub   = !empty($product->feature3_subtitle) ? $product->feature3_subtitle : 'True-to-life color & stunning visuals.';
-                        $f3_icon  = !empty($product->feature3_icon) ? asset($product->feature3_icon) : null;
+                        // Configured Custom Highlight Features (Completely Optional)
+                        $featuresList = [];
+                        for ($fi = 1; $fi <= 3; $fi++) {
+                            $tKey = "feature{$fi}_title";
+                            $sKey = "feature{$fi}_subtitle";
+                            $iKey = "feature{$fi}_icon";
+                            $f_title = !empty($product->{$tKey}) ? trim((string)$product->{$tKey}) : '';
+                            $f_sub   = !empty($product->{$sKey}) ? trim((string)$product->{$sKey}) : '';
+                            $f_icon  = !empty($product->{$iKey}) ? asset($product->{$iKey}) : null;
+                            if ($f_title !== '' || $f_sub !== '' || $f_icon !== null) {
+                                $featuresList[] = [
+                                    'title' => $f_title,
+                                    'sub'   => $f_sub,
+                                    'icon'  => $f_icon,
+                                ];
+                            }
+                        }
 
                         $tagline = !empty($product->tagline) 
                             ? $product->tagline 
@@ -1701,48 +1706,31 @@
                                 </div>
                             </div>
 
-                            <!-- RIGHT COLUMN: 3 FEATURE CARDS + THUMBNAIL SWITCHER -->
-                            <div class="featured-right-col">
-                                <div class="featured-features-stack">
-                                    <!-- Feature 1 -->
-                                    <div class="feature-item-card">
-                                        <?php if (!empty($f1_icon)): ?>
-                                            <div class="feature-item-icon">
-                                                <img src="<?= htmlspecialchars($f1_icon) ?>" alt="<?= htmlspecialchars($f1_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
+                            <!-- RIGHT COLUMN: 3 FEATURE CARDS (IF CONFIGURED) + THUMBNAIL SWITCHER -->
+                            <div class="featured-right-col <?= empty($featuresList) ? 'no-features' : '' ?>">
+                                <?php if (!empty($featuresList)): ?>
+                                    <div class="featured-features-stack">
+                                        <?php foreach ($featuresList as $feat): ?>
+                                            <div class="feature-item-card">
+                                                <?php if (!empty($feat['icon'])): ?>
+                                                    <div class="feature-item-icon">
+                                                        <img src="<?= htmlspecialchars($feat['icon']) ?>" alt="<?= htmlspecialchars($feat['title'] ?: 'Feature') ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
+                                                    </div>
+                                                <?php endif; ?>
+                                                <?php if ($feat['title'] !== '' || $feat['sub'] !== ''): ?>
+                                                    <div class="feature-item-content">
+                                                        <?php if ($feat['title'] !== ''): ?>
+                                                            <h4 class="feature-item-title"><?= htmlspecialchars($feat['title']) ?></h4>
+                                                        <?php endif; ?>
+                                                        <?php if ($feat['sub'] !== ''): ?>
+                                                            <p class="feature-item-sub"><?= htmlspecialchars($feat['sub']) ?></p>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
                                             </div>
-                                        <?php endif; ?>
-                                        <div class="feature-item-content">
-                                            <h4 class="feature-item-title"><?= htmlspecialchars($f1_title) ?></h4>
-                                            <p class="feature-item-sub"><?= htmlspecialchars($f1_sub) ?></p>
-                                        </div>
+                                        <?php endforeach; ?>
                                     </div>
-
-                                    <!-- Feature 2 -->
-                                    <div class="feature-item-card">
-                                        <?php if (!empty($f2_icon)): ?>
-                                            <div class="feature-item-icon">
-                                                <img src="<?= htmlspecialchars($f2_icon) ?>" alt="<?= htmlspecialchars($f2_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
-                                            </div>
-                                        <?php endif; ?>
-                                        <div class="feature-item-content">
-                                            <h4 class="feature-item-title"><?= htmlspecialchars($f2_title) ?></h4>
-                                            <p class="feature-item-sub"><?= htmlspecialchars($f2_sub) ?></p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Feature 3 -->
-                                    <div class="feature-item-card">
-                                        <?php if (!empty($f3_icon)): ?>
-                                            <div class="feature-item-icon">
-                                                <img src="<?= htmlspecialchars($f3_icon) ?>" alt="<?= htmlspecialchars($f3_title) ?>" class="f-icon-img" onerror="this.onerror=null; var c = this.closest('.feature-item-icon'); if (c) c.style.display='none';">
-                                            </div>
-                                        <?php endif; ?>
-                                        <div class="feature-item-content">
-                                            <h4 class="feature-item-title"><?= htmlspecialchars($f3_title) ?></h4>
-                                            <p class="feature-item-sub"><?= htmlspecialchars($f3_sub) ?></p>
-                                        </div>
-                                    </div>
-                                </div>
+                                <?php endif; ?>
 
                                 <!-- THUMBNAIL SWITCHER FOR UP TO 3 FEATURED PRODUCTS -->
                                 <div class="featured-thumb-nav">
@@ -2036,6 +2024,11 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+.featured-right-col.no-features {
+    justify-content: flex-end;
+    align-items: flex-end;
+    min-height: 240px;
 }
 .featured-features-stack {
     display: flex;
