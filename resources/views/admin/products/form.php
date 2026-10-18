@@ -762,31 +762,7 @@ if (!is_array($existingColors)) {
                             </select>
                         </div>
 
-                        <input type="hidden" name="badges_submitted" value="1">
 
-                        <!-- Featured Badge Option -->
-                        <div style="padding-top: 14px; border-top: 1px solid var(--admin-border);">
-                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
-                                <input 
-                                    type="checkbox" 
-                                    name="is_featured" 
-                                    value="1" 
-                                    <?= (!empty($product->is_featured) || old('is_featured')) ? 'checked' : '' ?>
-                                    style="width: 18px; height: 18px; margin-top: 2px; accent-color: #2563EB; cursor: pointer;"
-                                >
-                                <div>
-                                    <span style="font-size: 13px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 6px;">
-                                        Featured Badge
-                                        <span style="background: rgba(37, 99, 235, 0.2); color: #60A5FA; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; border: 1px solid rgba(96, 165, 250, 0.3);">
-                                            Featured
-                                        </span>
-                                    </span>
-                                    <span style="font-size: 11.5px; color: var(--admin-muted); margin-top: 3px; display: block; line-height: 1.4;">
-                                        Displays the blue &ldquo;Featured&rdquo; badge on product cards and in homepage featured showcase (max 3 products).
-                                    </span>
-                                </div>
-                            </label>
-                        </div>
 
                         <!-- Best Seller Badge Option -->
                         <div style="padding-top: 14px; border-top: 1px solid var(--admin-border);">
