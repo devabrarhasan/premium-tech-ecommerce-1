@@ -1756,41 +1756,25 @@
                                     </div>
                                 </div>
 
-                                <!-- THUMBNAIL GALLERY / SLIDER CONTROLS -->
+                                <!-- THUMBNAIL SWITCHER FOR UP TO 3 FEATURED PRODUCTS -->
                                 <div class="featured-thumb-nav">
                                     <div class="featured-thumbs-list">
-                                        <?php if (count($featuredProducts) > 1): ?>
-                                            <!-- Multiple Featured Products: Thumbnails switch products -->
-                                            <?php foreach ($featuredProducts as $tIndex => $tProd): ?>
-                                                <?php 
-                                                    $tCustomImg = !empty($tProd->custom_image) ? asset($tProd->custom_image) : null;
-                                                    $tThumb = $tCustomImg ?? (!empty($tProd->thumbnail) ? asset($tProd->thumbnail) : asset('/assets/images/placeholder.png')); 
-                                                ?>
-                                                <button 
-                                                    type="button" 
-                                                    class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 
-                                                    onclick="switchFeaturedSlide(<?= $tIndex ?>)"
-                                                    title="<?= htmlspecialchars($tProd->name ?? '') ?>"
-                                                    aria-label="View <?= htmlspecialchars($tProd->name ?? '') ?>"
-                                                >
-                                                    <img src="<?= htmlspecialchars($tThumb) ?>" alt="Thumb" onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';">
-                                                </button>
-                                            <?php endforeach; ?>
-                                        <?php elseif (!empty($gallery)): ?>
-                                            <!-- Single Featured Product with Gallery: Thumbnails switch view angle -->
-                                            <button type="button" class="f-thumb-btn active" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars($mainImage) ?>', this)">
-                                                <img src="<?= htmlspecialchars($mainImage) ?>" alt="Main">
+                                        <?php foreach ($featuredProducts as $tIndex => $tProd): ?>
+                                            <?php 
+                                                $tCustomImg = !empty($tProd->custom_image) ? asset($tProd->custom_image) : null;
+                                                $tThumb = $tCustomImg ?? (!empty($tProd->thumbnail) ? asset($tProd->thumbnail) : asset('/assets/images/placeholder.png')); 
+                                            ?>
+                                            <button 
+                                                type="button" 
+                                                class="f-thumb-btn <?= $tIndex === $fIndex ? 'active' : '' ?>" 
+                                                data-thumb-index="<?= $tIndex ?>"
+                                                onclick="switchFeaturedSlide(<?= $tIndex ?>)" 
+                                                title="<?= htmlspecialchars($tProd->name ?? '') ?>"
+                                                aria-label="View <?= htmlspecialchars($tProd->name ?? '') ?>"
+                                            >
+                                                <img src="<?= htmlspecialchars($tThumb) ?>" alt="<?= htmlspecialchars($tProd->name ?? 'Featured Product') ?>" onerror="this.onerror=null; this.src='<?= asset('/assets/images/placeholder.png') ?>';">
                                             </button>
-                                            <?php foreach (array_slice($gallery, 0, 3) as $gImg): ?>
-                                                <button type="button" class="f-thumb-btn" onclick="swapFeaturedHeroImage(<?= $fIndex ?>, '<?= htmlspecialchars(asset($gImg['image_url'])) ?>', this)">
-                                                    <img src="<?= htmlspecialchars(asset($gImg['image_url'])) ?>" alt="Angle">
-                                                </button>
-                                            <?php endforeach; ?>
-                                        <?php else: ?>
-                                            <div class="f-thumb-btn active">
-                                                <img src="<?= htmlspecialchars($mainImage) ?>" alt="Single">
-                                            </div>
-                                        <?php endif; ?>
+                                        <?php endforeach; ?>
                                     </div>
 
                                     <?php if (count($featuredProducts) > 1): ?>
@@ -2223,7 +2207,7 @@
 
 <script>
 /**
- * Switcher controls for the Featured Products Showcase
+ * Switcher controls for the Featured Products Showcase (up to 3 distinct featured products)
  */
 var currentFeaturedIndex = 0;
 var totalFeaturedSlides = <?= count($featuredProducts ?? []) ?>;
@@ -2245,22 +2229,22 @@ function switchFeaturedSlide(targetIndex) {
             }
         }
     }
+
+    // Synchronize active thumbnail styling across all slides
+    var allThumbs = document.querySelectorAll('.f-thumb-btn[data-thumb-index]');
+    allThumbs.forEach(function(btn) {
+        if (parseInt(btn.getAttribute('data-thumb-index'), 10) === targetIndex) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
     currentFeaturedIndex = targetIndex;
 }
 
 function navigateFeaturedSlide(direction) {
     switchFeaturedSlide(currentFeaturedIndex + direction);
-}
-
-function swapFeaturedHeroImage(slideIndex, src, btn) {
-    var img = document.getElementById('featured-hero-img-' + slideIndex);
-    if (img) img.src = src;
-    var container = btn.closest('.featured-thumbs-list');
-    if (container) {
-        var thumbs = container.querySelectorAll('.f-thumb-btn');
-        thumbs.forEach(function(t) { t.classList.remove('active'); });
-        btn.classList.add('active');
-    }
 }
 </script>
 <?php endif; ?>

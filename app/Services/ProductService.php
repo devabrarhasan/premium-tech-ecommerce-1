@@ -557,7 +557,12 @@ class ProductService extends BaseService
             'thumbnail' => $thumbnail,
             'video' => $video,
             'status' => $status,
-            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'is_featured' => (function() use ($data) {
+                if (empty($data['is_featured'])) return 0;
+                $db = Database::getConnection();
+                $count = (int) $db->query("SELECT COUNT(*) FROM `products` WHERE `is_featured` = 1 AND `status` != 'archived'")->fetchColumn();
+                return $count < 3 ? 1 : 0;
+            })(),
             'is_bestseller' => !empty($data['is_bestseller']) ? 1 : 0,
             'warranty' => null,
             'meta_title' => null,
@@ -796,7 +801,15 @@ class ProductService extends BaseService
             'thumbnail' => $thumbnail,
             'video' => $video,
             'status' => $status,
-            'is_featured' => !empty($data['is_featured']) ? 1 : 0,
+            'is_featured' => (function() use ($data, $existing, $id) {
+                if (empty($data['is_featured'])) return 0;
+                if ((int) ($existing->is_featured ?? 0) === 1) return 1;
+                $db = Database::getConnection();
+                $stmt = $db->prepare("SELECT COUNT(*) FROM `products` WHERE `is_featured` = 1 AND `status` != 'archived' AND `id` != :id");
+                $stmt->execute([':id' => $id]);
+                $count = (int) $stmt->fetchColumn();
+                return $count < 3 ? 1 : 0;
+            })(),
             'is_bestseller' => !empty($data['is_bestseller']) ? 1 : 0,
             'warranty' => null,
             'meta_title' => null,
@@ -971,6 +984,22 @@ class ProductService extends BaseService
 
         $newFeatured = $featuredStatus !== null ? ($featuredStatus ? 1 : 0) : ((int) $product->is_featured === 1 ? 0 : 1);
         $db = Database::getConnection();
+
+        // Enforce Maximum 3 Featured Products limit
+        if ($newFeatured === 1 && (int) $product->is_featured !== 1) {
+            $countStmt = $db->prepare("SELECT COUNT(*) FROM `products` WHERE `is_featured` = 1 AND `status` != 'archived' AND `id` != :id");
+            $countStmt->execute([':id' => $id]);
+            $currentFeaturedCount = (int) $countStmt->fetchColumn();
+
+            if ($currentFeaturedCount >= 3) {
+                return [
+                    'success' => false,
+                    'is_featured' => (int) $product->is_featured,
+                    'message' => 'Maximum 3 featured products are allowed for the showcase. Please unfeature another product first.',
+                ];
+            }
+        }
+
         $stmt = $db->prepare("UPDATE `products` SET `is_featured` = :featured, `updated_at` = CURRENT_TIMESTAMP WHERE `id` = :id");
         $stmt->execute([':featured' => $newFeatured, ':id' => $id]);
 

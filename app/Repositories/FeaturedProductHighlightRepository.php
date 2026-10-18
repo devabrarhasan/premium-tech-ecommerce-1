@@ -105,7 +105,8 @@ class FeaturedProductHighlightRepository extends BaseRepository
                     GROUP BY product_id
                 ) rev ON p.id = rev.product_id
                 WHERE p.is_featured = 1 {$statusClause}
-                ORDER BY p.updated_at DESC, p.id DESC";
+                ORDER BY p.updated_at DESC, p.id DESC
+                LIMIT 3";
 
         $stmt = $db->query($sql);
         $products = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

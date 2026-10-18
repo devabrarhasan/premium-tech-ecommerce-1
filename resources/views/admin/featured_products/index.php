@@ -43,12 +43,12 @@
     <!-- Quick Stats Bar -->
     <div class="featured-stats-banner">
         <div class="stat-pill">
-            <span class="stat-num"><?= (int) ($totalCount ?? 0) ?></span>
-            <span class="stat-txt">Featured Products</span>
+            <span class="stat-num"><?= (int) ($totalCount ?? 0) ?> / 3</span>
+            <span class="stat-txt">Featured Showcase Slots (Max 3)</span>
         </div>
         <div class="stat-tip">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <span>Tip: To add or remove any product from this list, open <strong>Catalog &rsaquo; Products</strong> and tick or untick the checkbox action icon next to that product.</span>
+            <span>Tip: You can feature up to 3 products at a time for the homepage showcase. Open <strong>Catalog &rsaquo; Products</strong> and tick the checkbox icon next to any product.</span>
         </div>
     </div>
 
