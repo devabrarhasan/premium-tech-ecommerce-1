@@ -55,53 +55,126 @@ class StaticPageController extends Controller
 
     public function submitContact(Request $request): Response
     {
+        $isJson = $request->isAjax() || $request->isJson() || str_contains($request->header('Accept', ''), 'application/json');
+
+        // Honeypot anti-spam check (hidden field to trap bots silently)
+        if (!empty($request->input('website_hp_check'))) {
+            if ($isJson) {
+                return $this->json(['success' => true, 'message' => 'Thank you! Your inquiry has been received.']);
+            }
+            Session::flash('contact_success', true);
+            return $this->redirect('/contact');
+        }
+
         $name    = trim((string) ($request->input('name') ?? ''));
         $email   = trim((string) ($request->input('email') ?? ''));
+        $phone   = trim((string) ($request->input('phone') ?? ''));
+        $topic   = trim((string) ($request->input('topic') ?? $request->input('subject') ?? ''));
         $subject = trim((string) ($request->input('subject') ?? ''));
         $message = trim((string) ($request->input('message') ?? ''));
 
-        // Validation
+        if (empty($subject) && !empty($topic)) {
+            $subject = $topic;
+        }
+
+        // Production-Grade Validation
         $errors = [];
-        if (strlen($name) < 2) {
-            $errors[] = 'Your name must be at least 2 characters.';
+        if (mb_strlen($name) < 2) {
+            $errors['name'] = 'Please enter your full name (min. 2 characters).';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Please enter a valid email address.';
+            $errors['email'] = 'Please enter a valid email address.';
         }
-        if (strlen($subject) < 3) {
-            $errors[] = 'Please enter a subject (min. 3 characters).';
+        if (!empty($phone) && !preg_match('/^[0-9+\s\-()]{7,20}$/', $phone)) {
+            $errors['phone'] = 'Please enter a valid phone number (e.g. +88017XXXXXXXX).';
         }
-        if (strlen($message) < 10) {
-            $errors[] = 'Please enter a message (min. 10 characters).';
+        if (mb_strlen($subject) < 2) {
+            $errors['subject'] = 'Please select a topic or enter a subject.';
+        }
+        if (mb_strlen($message) < 8) {
+            $errors['message'] = 'Please provide details in your message (min. 8 characters).';
         }
 
         if (!empty($errors)) {
-            Session::flash('contact_error', implode(' ', $errors));
+            if ($isJson) {
+                return $this->json([
+                    'success' => false,
+                    'errors'  => $errors,
+                    'message' => implode(' ', array_values($errors))
+                ], 422);
+            }
+            Session::flash('contact_error', implode(' ', array_values($errors)));
             Session::flash('contact_old', [
                 'name'    => $name,
                 'email'   => $email,
+                'phone'   => $phone,
+                'topic'   => $topic,
                 'subject' => $subject,
                 'message' => $message,
             ]);
             return $this->redirect('/contact');
         }
 
-        // Attempt to send email if mailer is configured
-        $sent = false;
+        // 1. Persistent Storage in database (contact_messages table)
         try {
-            $adminEmail = setting('email.sender_email', config('mail.from_address', ''));
-            if (!empty($adminEmail) && function_exists('mailer')) {
-                $body  = "<p><strong>Name:</strong> " . htmlspecialchars($name) . "</p>";
-                $body .= "<p><strong>Email:</strong> " . htmlspecialchars($email) . "</p>";
-                $body .= "<p><strong>Subject:</strong> " . htmlspecialchars($subject) . "</p>";
-                $body .= "<p><strong>Message:</strong><br>" . nl2br(htmlspecialchars($message)) . "</p>";
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $stmt = $db->prepare("INSERT INTO `contact_messages` (`name`, `email`, `phone`, `topic`, `subject`, `message`, `ip_address`, `user_agent`, `status`) VALUES (:name, :email, :phone, :topic, :subject, :message, :ip, :ua, 'unread')");
+            $stmt->execute([
+                'name'    => $name,
+                'email'   => $email,
+                'phone'   => !empty($phone) ? $phone : null,
+                'topic'   => !empty($topic) ? $topic : 'General Inquiry',
+                'subject' => $subject,
+                'message' => $message,
+                'ip'      => $_SERVER['REMOTE_ADDR'] ?? null,
+                'ua'      => mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500),
+            ]);
 
-                mailer()->send($adminEmail, 'Contact Form: ' . $subject, $body);
-                $sent = true;
+            // 2. In-App Notification record for Store Administration
+            try {
+                $nStmt = $db->prepare("INSERT INTO `notifications` (`user_id`, `type`, `title`, `message`, `link`, `is_read`) VALUES (NULL, 'contact_message', :title, :msg, '/admin/contact-messages', 0)");
+                $nStmt->execute([
+                    'title' => "Inquiry from {$name}: " . mb_substr($subject, 0, 80),
+                    'msg'   => "Email: {$email}" . (!empty($phone) ? " | Phone: {$phone}" : "") . " — " . mb_substr($message, 0, 180),
+                ]);
+            } catch (\Throwable $ne) {
+                // Non-blocking notification fallback
             }
         } catch (\Throwable $e) {
-            // Non-blocking — form still "succeeds" even if email fails
+            error_log('[Contact DB Insert Error] ' . $e->getMessage());
+        }
+
+        // 3. Email Delivery via Mailer Service
+        try {
+            $adminEmail = setting('store_email', setting('email.sender_email', config('mail.admin_address', 'contact@abrarhasan.dev')));
+            if (!empty($adminEmail) && function_exists('mailer')) {
+                $body  = "<div style='font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif; line-height: 1.6; color: #1e293b; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;'>";
+                $body .= "<div style='background: #fff7ed; border-left: 4px solid #ea580c; padding: 12px 16px; margin-bottom: 20px;'>";
+                $body .= "<h2 style='color: #ea580c; margin: 0 0 4px; font-size: 18px;'>New Storefront Inquiry</h2>";
+                $body .= "<p style='margin: 0; color: #64748b; font-size: 13px;'>Received via Contact Us Page</p>";
+                $body .= "</div>";
+                $body .= "<p><strong>Name:</strong> " . htmlspecialchars($name) . "</p>";
+                $body .= "<p><strong>Email:</strong> <a href='mailto:" . htmlspecialchars($email) . "' style='color: #ea580c;'>" . htmlspecialchars($email) . "</a></p>";
+                if (!empty($phone)) {
+                    $body .= "<p><strong>Phone:</strong> <a href='tel:" . htmlspecialchars($phone) . "'>" . htmlspecialchars($phone) . "</a></p>";
+                }
+                $body .= "<p><strong>Topic / Subject:</strong> " . htmlspecialchars($subject) . "</p>";
+                $body .= "<p><strong>Message:</strong></p>";
+                $body .= "<div style='background: #f8fafc; border: 1px solid #edf2f7; border-radius: 8px; padding: 16px; color: #334155; margin-bottom: 20px; font-size: 14px;'>" . nl2br(htmlspecialchars($message)) . "</div>";
+                $body .= "<p style='font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 12px;'>Submitted from IP: " . htmlspecialchars($_SERVER['REMOTE_ADDR'] ?? 'Unknown') . " at " . date('Y-m-d H:i:s') . "</p>";
+                $body .= "</div>";
+
+                mailer()->send($adminEmail, "Store Inquiry: [{$subject}] from {$name}", $body);
+            }
+        } catch (\Throwable $e) {
             error_log('[Contact Form] Mail send failed: ' . $e->getMessage());
+        }
+
+        if ($isJson) {
+            return $this->json([
+                'success' => true,
+                'message' => 'Thank you! Your message has been received. Our hardware specialists will get back to you within 30 minutes.'
+            ]);
         }
 
         Session::flash('contact_success', true);
