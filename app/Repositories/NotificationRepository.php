@@ -386,6 +386,10 @@ class NotificationRepository extends BaseRepository
                 $whereClauses[] = "n.type IN ('promotions', 'promotion')";
                 $whereClauses[] = "n.is_read = 0";
                 break;
+            case 'question':
+                $whereClauses[] = "n.type = 'question'";
+                $whereClauses[] = "n.is_read = 0";
+                break;
             case 'all':
             default:
                 // Show all active / unread notifications
@@ -460,7 +464,8 @@ class NotificationRepository extends BaseRepository
                 COALESCE(SUM(CASE WHEN type = 'payment' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_payment,
                 COALESCE(SUM(CASE WHEN type = 'review' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_review,
                 COALESCE(SUM(CASE WHEN type = 'stock' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_stock,
-                COALESCE(SUM(CASE WHEN type IN ('promotions', 'promotion') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_promotions
+                COALESCE(SUM(CASE WHEN type IN ('promotions', 'promotion') AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_promotions,
+                COALESCE(SUM(CASE WHEN type = 'question' AND is_read = 0 THEN 1 ELSE 0 END), 0) AS count_question
             FROM `{$this->table}`
         ";
         $tabStmt = $db->query($tabSql);
@@ -481,6 +486,7 @@ class NotificationRepository extends BaseRepository
                 'review' => (int) ($tabRow['count_review'] ?? 0),
                 'stock' => (int) ($tabRow['count_stock'] ?? 0),
                 'promotions' => (int) ($tabRow['count_promotions'] ?? 0),
+                'question' => (int) ($tabRow['count_question'] ?? 0),
             ]
         ];
     }
@@ -542,6 +548,9 @@ class NotificationRepository extends BaseRepository
                 break;
             case 'promotions':
                 $where .= " AND type IN ('promotions', 'promotion')";
+                break;
+            case 'question':
+                $where .= " AND type = 'question'";
                 break;
             case 'all':
             default:

@@ -81,6 +81,10 @@ function resolveNotificationLink(array $notif): string {
         return "/admin/promotions";
     }
 
+    if ($type === 'question') {
+        return !empty($savedLink) ? $savedLink : "/admin/questions";
+    }
+
     return !empty($savedLink) ? $savedLink : "/admin/orders";
 }
 
@@ -154,6 +158,15 @@ function getNotificationMeta(array $notif): array {
                 'icon_bg' => '#F3E8FF',
                 'icon_color' => '#9333EA',
                 'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5"/></svg>'
+            ];
+        case 'question':
+            return [
+                'badge' => 'Question',
+                'badge_bg' => '#FFF7ED',
+                'badge_color' => '#C2410C',
+                'icon_bg' => '#FFEDD5',
+                'icon_color' => '#EA580C',
+                'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
             ];
         default:
             return [
@@ -318,6 +331,7 @@ function getNotificationMeta(array $notif): array {
                 'review' => ['label' => 'Review', 'count' => $counts['review'] ?? 0],
                 'stock' => ['label' => 'Stock', 'count' => $counts['stock'] ?? 0],
                 'promotions' => ['label' => 'Promotions', 'count' => $counts['promotions'] ?? 0],
+                'question' => ['label' => 'Questions', 'count' => $counts['question'] ?? 0],
             ];
             ?>
 

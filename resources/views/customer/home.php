@@ -2006,10 +2006,8 @@
 }
 .featured-hero-img {
     width: 100%;
-    max-width: 440px;
-    height: auto;
-    max-height: 360px;
-    min-height: 260px;
+    max-width: 460px;
+    height: 340px;
     object-fit: contain;
     z-index: 2;
     filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.12));

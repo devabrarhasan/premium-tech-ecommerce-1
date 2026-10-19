@@ -49,12 +49,12 @@ class ProductController extends Controller
             // Non-blocking
         }
 
-        // Fetch related products (same category or brand)
+        // Fetch related products (same category or brand) - increased to 8 for rich catalog display
         $relatedProducts = $this->productRepository->getRelatedProducts(
             $productId,
             !empty($product->category_id) ? (int) $product->category_id : null,
             !empty($product->brand_id) ? (int) $product->brand_id : null,
-            4
+            8
         );
 
         // Fetch recommended products
@@ -138,6 +138,10 @@ class ProductController extends Controller
         $reviewEligibility = $this->reviewRepository->getReviewEligibility($userId ? (int) $userId : 0, (int) $productId);
         $userReview = $userId ? $this->reviewRepository->getUserReviewForProduct((int) $userId, (int) $productId) : null;
 
+        // Fetch customer product questions & answers
+        $questionRepo = new \App\Repositories\ProductQuestionRepository();
+        $questions = $questionRepo->getByProduct($productId, $userId ? (int) $userId : null);
+
         return $this->view('customer/product/show', [
             'pageTitle' => $product->meta_title ?: ($product->name . ' - ' . config('app.name', 'TechStore')),
             'metaDescription' => $product->meta_description ?: ($product->short_description ?: substr(strip_tags((string) $product->description), 0, 160)),
@@ -162,6 +166,7 @@ class ProductController extends Controller
             'activePromotion' => $activePromotion,
             'reviewEligibility' => $reviewEligibility,
             'userReview' => $userReview,
+            'questions' => $questions,
         ], 'layouts/main');
     }
 
@@ -270,5 +275,82 @@ class ProductController extends Controller
 
         Session::flash('success', 'Thank you! Your verified review has been submitted for moderation.');
         return $this->redirect('/product/' . $slug . '#tab-reviews');
+    }
+
+    /**
+     * Customer submits a product question.
+     */
+    public function askQuestion(Request $request, string $slug): Response
+    {
+        $details = $this->productRepository->findWithFullDetailsBySlug($slug);
+        if (!$details) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => 'Product not found.'], 404);
+            }
+            Session::flash('error', 'Product not found.');
+            return $this->redirect('/');
+        }
+
+        $product = $details['product'];
+        $productId = (int) $product->id;
+
+        $userId = Session::get('user_id') ?? Session::get('customer_id');
+        $authorName = trim((string) ($request->input('author_name') ?: $request->input('name') ?: ''));
+        $authorEmail = trim((string) ($request->input('author_email') ?: $request->input('email') ?: ''));
+        $questionText = trim((string) $request->input('question', ''));
+
+        if ($userId) {
+            try {
+                $user = (new \App\Services\AuthService())->user();
+                if ($user) {
+                    $authorName = $authorName ?: ($user->name ?? 'Customer');
+                    $authorEmail = $authorEmail ?: ($user->email ?? null);
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        if (empty($authorName)) {
+            $authorName = 'Guest Customer';
+        }
+
+        if (empty($questionText) || mb_strlen($questionText) < 5) {
+            if ($request->isAjax()) {
+                return Response::json(['success' => false, 'message' => 'Please enter a valid question (at least 5 characters).'], 422);
+            }
+            Session::flash('error', 'Please enter a valid question (at least 5 characters).');
+            return $this->redirect('/product/' . $slug . '#tab-questions');
+        }
+
+        $questionRepo = new \App\Repositories\ProductQuestionRepository();
+        $qId = $questionRepo->createQuestion([
+            'product_id' => $productId,
+            'user_id' => $userId ? (int) $userId : null,
+            'author_name' => $authorName,
+            'author_email' => $authorEmail,
+            'question' => $questionText,
+        ]);
+
+        // Create admin notification
+        try {
+            $notifRepo = new \App\Repositories\NotificationRepository();
+            $notifRepo->createNotification(
+                null,
+                'question',
+                'New Product Question',
+                "{$authorName} asked a question on '{$product->name}': \"" . mb_substr($questionText, 0, 70) . "...\"",
+                '/admin/questions'
+            );
+        } catch (\Throwable $e) {}
+
+        if ($request->isAjax()) {
+            return Response::json([
+                'success' => true,
+                'message' => 'Your question has been submitted successfully! Our team will review and answer it shortly.',
+                'question_id' => $qId,
+            ]);
+        }
+
+        Session::flash('success', 'Your question has been submitted successfully! Our team will review and answer it shortly.');
+        return $this->redirect('/product/' . $slug . '#tab-questions');
     }
 }

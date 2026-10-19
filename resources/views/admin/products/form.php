@@ -34,6 +34,30 @@ $existingColors = $isEdit && method_exists($product, 'colors') ? $product->color
 if (!is_array($existingColors)) {
     $existingColors = [];
 }
+
+// Check mobile status
+$isMobileProduct = !empty(old('is_mobile', $product->is_mobile ?? 0));
+
+// Mobile RAM/ROM variants
+$existingVariants = [];
+if (!empty($variants)) {
+    foreach ($variants as $v) {
+        $existingVariants[] = [
+            'name' => is_array($v) ? ($v['name'] ?? '') : ($v->name ?? ''),
+            'price' => is_array($v) ? ($v['price'] ?? '') : ($v->price ?? ''),
+            'sale_price' => is_array($v) ? ($v['sale_price'] ?? '') : ($v->sale_price ?? ''),
+        ];
+    }
+}
+
+// Specifications sections
+$existingSpecSections = [];
+if (!empty($product->specifications)) {
+    $decodedSpecs = json_decode((string)$product->specifications, true);
+    if (is_array($decodedSpecs)) {
+        $existingSpecSections = $decodedSpecs;
+    }
+}
 ?>
 
 <style>
@@ -447,8 +471,54 @@ if (!is_array($existingColors)) {
                     </div>
                 </div>
 
-                <!-- 2. Pricing & Discounts (BDT ৳) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
+                <!-- Mobile Checkbox & RAM/ROM Variants -->
+                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px 24px;">
+                    <label for="is_mobile_checkbox" style="font-size: 14.5px; font-weight: 700; color: #FFF; cursor: pointer; display: flex; align-items: center; gap: 10px; margin: 0;">
+                        <input 
+                            type="checkbox" 
+                            id="is_mobile_checkbox" 
+                            name="is_mobile" 
+                            value="1" 
+                            <?= $isMobileProduct ? 'checked' : '' ?>
+                            onchange="toggleMobilePricingMode(this.checked)"
+                            style="width: 18px; height: 18px; accent-color: #EA580C; cursor: pointer;"
+                        >
+                        <span>This is mobile</span>
+                        <span style="font-size: 11px; background: rgba(234, 88, 12, 0.15); color: #FB923C; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(234, 88, 12, 0.3); font-weight: 600;">RAM / ROM Variants</span>
+                    </label>
+                    <p style="font-size: 12px; color: var(--admin-muted); margin: 6px 0 0 28px; line-height: 1.4;">
+                        Check this box if this product is a mobile phone. Standard pricing will be replaced with dynamic RAM/ROM configuration variants &amp; pricing.
+                    </p>
+                </div>
+
+                <!-- Mobile RAM/ROM Variants Card -->
+                <div id="mobile-variants-card" style="background: var(--admin-surface); border: 1px solid #EA580C; border-radius: 12px; padding: 24px; display: <?= $isMobileProduct ? 'block' : 'none' ?>;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                                <span>📱</span> Mobile Variants (RAM / ROM &amp; Pricing)
+                            </h3>
+                            <p style="font-size: 12px; color: var(--admin-muted); margin: 0;">
+                                Define the RAM/ROM configurations and pricing for this phone. The 1st variant will be selected by default on the details page.
+                            </p>
+                        </div>
+                        <button 
+                            type="button" 
+                            id="btn-add-variant" 
+                            onclick="addMobileVariantRow('', '', '')"
+                            style="background: #EA580C; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);"
+                        >
+                            <span style="font-size: 15px; line-height: 1;">+</span> Add More Variant
+                        </button>
+                    </div>
+
+                    <div id="mobile-variants-container" style="display: flex; flex-direction: column; gap: 12px;">
+                        <!-- Dynamic variant rows rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- 2. Standard Pricing & Discounts (BDT ৳) -->
+                <div id="standard-pricing-card" style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; <?= $isMobileProduct ? 'display: none;' : '' ?>;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span>💰</span> Pricing &amp; Discounts (BDT ৳)
                     </h3>
@@ -531,6 +601,33 @@ if (!is_array($existingColors)) {
                                 style="width: 100%; padding: 12px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.6;"
                             ><?= \App\Core\View::e(old('description', $product->description ?? '')) ?></textarea>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Specifications Card (Required: Sections & Spec Name / Detail Pairs) -->
+                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                        <div>
+                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                                <span>⚙️</span> Specifications
+                                <span style="color: #EF4444;">*</span>
+                            </h3>
+                            <p style="font-size: 12px; color: var(--admin-muted); margin: 0;">
+                                Structured specifications organized by section (e.g. Display, Camera, Battery, Platform) for the storefront technical specs tab.
+                            </p>
+                        </div>
+                        <button 
+                            type="button" 
+                            id="btn-add-spec-section" 
+                            onclick="addSpecSection('', [])"
+                            style="background: #2563EB; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);"
+                        >
+                            <span style="font-size: 15px; line-height: 1;">+</span> Add More Section
+                        </button>
+                    </div>
+
+                    <div id="spec-sections-container" style="display: flex; flex-direction: column; gap: 20px;">
+                        <!-- Dynamic sections rendered via JS -->
                     </div>
                 </div>
 
@@ -1688,4 +1785,292 @@ if (!is_array($existingColors)) {
             }
         });
     }
+
+    // ----------------------------------------------------
+    // 5. Mobile Variants & Dynamic Pricing Management
+    // ----------------------------------------------------
+    let variantRowIndex = 0;
+
+    function toggleMobilePricingMode(isMobile) {
+        const stdCard = document.getElementById('standard-pricing-card');
+        const mobCard = document.getElementById('mobile-variants-card');
+        const priceInput = document.getElementById('product-price');
+
+        if (isMobile) {
+            if (stdCard) stdCard.style.display = 'none';
+            if (priceInput) priceInput.removeAttribute('required');
+            if (mobCard) mobCard.style.display = 'block';
+
+            const container = document.getElementById('mobile-variants-container');
+            if (container && container.children.length === 0) {
+                addMobileVariantRow('', '', '');
+            }
+        } else {
+            if (stdCard) stdCard.style.display = 'block';
+            if (priceInput) priceInput.setAttribute('required', 'required');
+            if (mobCard) mobCard.style.display = 'none';
+        }
+    }
+
+    function addMobileVariantRow(name = '', price = '', salePrice = '') {
+        const container = document.getElementById('mobile-variants-container');
+        if (!container) return;
+
+        const curIdx = variantRowIndex++;
+        const rowId = 'variant-row-' + curIdx;
+        const div = document.createElement('div');
+        div.id = rowId;
+        div.className = 'mobile-variant-row';
+        div.style.cssText = 'background: #0E1117; border: 1px solid var(--admin-border); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: 2fr 1.5fr 1.5fr auto; gap: 14px; align-items: end;';
+
+        div.innerHTML = `
+            <div>
+                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
+                    RAM / ROM <span style="color: #EF4444;">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    name="variants[${curIdx}][name]" 
+                    value="${name ? escapeFormHtml(name) : ''}" 
+                    placeholder="e.g. 8GB/128GB" 
+                    required 
+                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                >
+            </div>
+            <div>
+                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
+                    Regular Price (৳) <span style="color: #EF4444;">*</span>
+                </label>
+                <input 
+                    type="number" 
+                    step="any" 
+                    min="0" 
+                    name="variants[${curIdx}][price]" 
+                    value="${price !== '' ? price : ''}" 
+                    placeholder="125000" 
+                    required 
+                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; font-weight: 700;"
+                >
+            </div>
+            <div>
+                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
+                    Sale Price (৳) <span style="font-size: 10.5px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                </label>
+                <input 
+                    type="number" 
+                    step="any" 
+                    min="0" 
+                    name="variants[${curIdx}][sale_price]" 
+                    value="${salePrice !== '' ? salePrice : ''}" 
+                    placeholder="115000" 
+                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                >
+            </div>
+            <div>
+                <button 
+                    type="button" 
+                    onclick="removeMobileVariantRow('${rowId}')" 
+                    title="Remove Variant" 
+                    style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #EF4444; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px;"
+                >
+                    ✕
+                </button>
+            </div>
+        `;
+
+        container.appendChild(div);
+    }
+
+    function removeMobileVariantRow(rowId) {
+        const el = document.getElementById(rowId);
+        if (el) {
+            const container = document.getElementById('mobile-variants-container');
+            if (container.children.length > 1) {
+                el.remove();
+            } else {
+                alert('At least one mobile variant is required when "This is mobile" is checked.');
+            }
+        }
+    }
+
+    // ----------------------------------------------------
+    // 6. Dynamic Specification Sections & Spec Details
+    // ----------------------------------------------------
+    let specSectionIndex = 0;
+    let specItemCounters = {};
+
+    function addSpecSection(sectionName = '', specs = []) {
+        const container = document.getElementById('spec-sections-container');
+        if (!container) return;
+
+        const sIndex = specSectionIndex++;
+        const secBox = document.createElement('div');
+        secBox.id = 'spec-section-' + sIndex;
+        secBox.className = 'spec-section-card';
+        secBox.style.cssText = 'background: #0E1117; border: 1px solid var(--admin-border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px;';
+
+        secBox.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
+                <div style="flex: 1;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #FFF; margin-bottom: 6px;">
+                        Section Name <span style="color: #EF4444;">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        name="spec_sections[${sIndex}][section_name]" 
+                        value="${sectionName ? escapeFormHtml(sectionName) : ''}" 
+                        placeholder="e.g. Display, Camera, Battery, Processor, Platform, General" 
+                        required 
+                        style="width: 100%; padding: 9px 14px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13.5px; font-weight: 600;"
+                    >
+                </div>
+                <button 
+                    type="button" 
+                    onclick="removeSpecSection('spec-section-${sIndex}')" 
+                    title="Remove Entire Section" 
+                    style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #EF4444; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; align-self: flex-end;"
+                >
+                    ✕ Remove Section
+                </button>
+            </div>
+
+            <div id="spec-items-container-${sIndex}" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Spec Items -->
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+                <button 
+                    type="button" 
+                    onclick="addSpecItem(${sIndex}, '', '')" 
+                    style="background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); color: #60A5FA; padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+                >
+                    <span style="font-size: 14px; line-height: 1;">+</span> Add More Spec Field
+                </button>
+            </div>
+        `;
+
+        container.appendChild(secBox);
+
+        if (Array.isArray(specs) && specs.length > 0) {
+            specs.forEach(sp => {
+                addSpecItem(sIndex, sp.name || '', sp.value || '');
+            });
+        } else {
+            addSpecItem(sIndex, '', '');
+        }
+    }
+
+    function addSpecItem(sIndex, name = '', value = '') {
+        const container = document.getElementById(`spec-items-container-${sIndex}`);
+        if (!container) return;
+
+        if (!specItemCounters[sIndex]) specItemCounters[sIndex] = 0;
+        const itemIndex = specItemCounters[sIndex]++;
+
+        const row = document.createElement('div');
+        row.id = `spec-item-${sIndex}-${itemIndex}`;
+        row.style.cssText = 'display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; align-items: center;';
+
+        row.innerHTML = `
+            <div>
+                <input 
+                    type="text" 
+                    name="spec_sections[${sIndex}][specs][${itemIndex}][name]" 
+                    value="${name ? escapeFormHtml(name) : ''}" 
+                    placeholder="Spec Name (e.g. Size, Resolution, OS)" 
+                    required 
+                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                >
+            </div>
+            <div>
+                <input 
+                    type="text" 
+                    name="spec_sections[${sIndex}][specs][${itemIndex}][value]" 
+                    value="${value ? escapeFormHtml(value) : ''}" 
+                    placeholder="Spec Detail (e.g. 6.8-inch Dynamic AMOLED 2X, 120Hz)" 
+                    required 
+                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                >
+            </div>
+            <div>
+                <button 
+                    type="button" 
+                    onclick="removeSpecItem('spec-item-${sIndex}-${itemIndex}')" 
+                    title="Remove Spec Field" 
+                    style="background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px 8px; font-size: 16px;"
+                    onmouseover="this.style.color='#EF4444'" 
+                    onmouseout="this.style.color='#94A3B8'"
+                >
+                    ✕
+                </button>
+            </div>
+        `;
+
+        container.appendChild(row);
+    }
+
+    function removeSpecSection(secId) {
+        const el = document.getElementById(secId);
+        if (el) {
+            const container = document.getElementById('spec-sections-container');
+            if (container.children.length > 1) {
+                el.remove();
+            } else {
+                alert('At least one specification section is required.');
+            }
+        }
+    }
+
+    function removeSpecItem(itemId) {
+        const el = document.getElementById(itemId);
+        if (el) {
+            const parent = el.parentElement;
+            if (parent.children.length > 1) {
+                el.remove();
+            } else {
+                alert('At least one specification field is required in this section.');
+            }
+        }
+    }
+
+    function escapeFormHtml(str) {
+        if (!str) return '';
+        return str.toString()
+                  .replace(/&/g, "&amp;")
+                  .replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;")
+                  .replace(/"/g, "&quot;")
+                  .replace(/'/g, "&#039;");
+    }
+
+    // ----------------------------------------------------
+    // 7. Initial Bootstrap
+    // ----------------------------------------------------
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile variants bootstrap
+        const existingVariants = <?= json_encode($existingVariants) ?>;
+        const isMobileChecked = <?= $isMobileProduct ? 'true' : 'false' ?>;
+
+        if (Array.isArray(existingVariants) && existingVariants.length > 0) {
+            existingVariants.forEach(function(v) {
+                addMobileVariantRow(v.name, v.price, v.sale_price);
+            });
+        } else if (isMobileChecked) {
+            addMobileVariantRow('', '', '');
+        }
+
+        if (isMobileChecked) {
+            toggleMobilePricingMode(true);
+        }
+
+        // Specifications bootstrap
+        const existingSpecSections = <?= json_encode($existingSpecSections) ?>;
+        if (Array.isArray(existingSpecSections) && existingSpecSections.length > 0) {
+            existingSpecSections.forEach(function(sec) {
+                addSpecSection(sec.section_name, sec.specs || []);
+            });
+        } else {
+            addSpecSection('General', []);
+        }
+    });
 </script>

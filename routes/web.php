@@ -23,6 +23,7 @@ use App\Controllers\Admin\AdminTopCategoryController;
 use App\Controllers\Admin\AdminLiveStoreController;
 use App\Controllers\Admin\AdminEmailLogController;
 use App\Controllers\Admin\AdminNotificationController;
+use App\Controllers\Admin\AdminQuestionController;
 use App\Controllers\Admin\AdminReviewController;
 use App\Controllers\Admin\AdminPromotionController;
 use App\Controllers\Admin\AdminReportController;
@@ -107,6 +108,14 @@ $router->get('/api/search', [SearchController::class, 'suggest']);
 $router->get('/product/{slug}', [ProductController::class, 'show']);
 $router->get('/products/{slug}', [ProductController::class, 'show']);
 $router->post('/product/{slug}/reviews', [ProductController::class, 'submitReview'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/product/{slug}/questions', [ProductController::class, 'askQuestion'], [
+    RateLimitMiddleware::class,
+    CsrfMiddleware::class,
+]);
+$router->post('/products/{slug}/questions', [ProductController::class, 'askQuestion'], [
     RateLimitMiddleware::class,
     CsrfMiddleware::class,
 ]);
@@ -631,6 +640,13 @@ $router->post('/admin/notifications/mark-tab-read', [AdminNotificationController
 $router->post('/admin/notifications/send', [AdminNotificationController::class, 'send'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/delete', [AdminNotificationController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+
+// ----------------------------------------------------
+// Admin Asked Questions Moderation
+// ----------------------------------------------------
+$router->get('/admin/questions', [AdminQuestionController::class, 'index'], [AdminAuthMiddleware::class]);
+$router->post('/admin/questions/{id}/answer', [AdminQuestionController::class, 'answer'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/questions/{id}/delete', [AdminQuestionController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin SMTP & Email Engine (Step 38 - PRD Section 103)

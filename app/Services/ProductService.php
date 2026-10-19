@@ -432,6 +432,22 @@ class ProductService extends BaseService
             $data['short_description'] = mb_substr(strip_tags((string) $data['description']), 0, 250);
         }
 
+        $isMobile = !empty($data['is_mobile']) ? 1 : 0;
+        if ($isMobile && !empty($data['variants']) && is_array($data['variants'])) {
+            foreach ($data['variants'] as $v) {
+                if (!is_array($v)) continue;
+                if (isset($v['price']) && is_numeric($v['price'])) {
+                    $data['price'] = (float) $v['price'];
+                    if (isset($v['sale_price']) && is_numeric($v['sale_price']) && $v['sale_price'] !== '') {
+                        $data['sale_price'] = (float) $v['sale_price'];
+                    } else {
+                        $data['sale_price'] = null;
+                    }
+                    break;
+                }
+            }
+        }
+
         $validator = Validator::make($data, [
             'name' => 'required|min:2|max:255',
             'category_id' => 'required|numeric',
@@ -544,6 +560,36 @@ class ProductService extends BaseService
         // Process Video Upload
         $video = $this->processVideoUpload($files);
 
+        // Process Specifications Sections JSON
+        $specificationsJson = null;
+        if (!empty($data['spec_sections']) && is_array($data['spec_sections'])) {
+            $cleanSections = [];
+            foreach ($data['spec_sections'] as $sec) {
+                if (!is_array($sec)) continue;
+                $secName = trim((string) ($sec['section_name'] ?? ''));
+                $specsList = [];
+                if (!empty($sec['specs']) && is_array($sec['specs'])) {
+                    foreach ($sec['specs'] as $sp) {
+                        if (!is_array($sp)) continue;
+                        $spName = trim((string) ($sp['name'] ?? ''));
+                        $spVal = trim((string) ($sp['value'] ?? ''));
+                        if ($spName !== '' || $spVal !== '') {
+                            $specsList[] = ['name' => $spName, 'value' => $spVal];
+                        }
+                    }
+                }
+                if ($secName !== '' || !empty($specsList)) {
+                    $cleanSections[] = [
+                        'section_name' => $secName ?: 'General',
+                        'specs' => $specsList,
+                    ];
+                }
+            }
+            if (!empty($cleanSections)) {
+                $specificationsJson = json_encode($cleanSections, JSON_UNESCAPED_UNICODE);
+            }
+        }
+
         $payload = [
             'category_id' => $categoryId,
             'brand_id' => $brandId,
@@ -567,6 +613,8 @@ class ProductService extends BaseService
                 return $count < 3 ? 1 : 0;
             })(),
             'is_bestseller' => !empty($data['is_bestseller']) ? 1 : 0,
+            'is_mobile' => $isMobile,
+            'specifications' => $specificationsJson,
             'warranty' => null,
             'meta_title' => null,
             'meta_description' => null,
@@ -648,6 +696,22 @@ class ProductService extends BaseService
         }
         if (empty($data['short_description']) && !empty($data['description'])) {
             $data['short_description'] = mb_substr(strip_tags((string) $data['description']), 0, 250);
+        }
+
+        $isMobile = isset($data['is_mobile']) ? (!empty($data['is_mobile']) ? 1 : 0) : (int) ($existing->is_mobile ?? 0);
+        if ($isMobile && !empty($data['variants']) && is_array($data['variants'])) {
+            foreach ($data['variants'] as $v) {
+                if (!is_array($v)) continue;
+                if (isset($v['price']) && is_numeric($v['price'])) {
+                    $data['price'] = (float) $v['price'];
+                    if (isset($v['sale_price']) && is_numeric($v['sale_price']) && $v['sale_price'] !== '') {
+                        $data['sale_price'] = (float) $v['sale_price'];
+                    } else {
+                        $data['sale_price'] = null;
+                    }
+                    break;
+                }
+            }
         }
 
         $validator = Validator::make($data, [
@@ -792,6 +856,38 @@ class ProductService extends BaseService
         $currentVideo = !empty($data['remove_video']) ? null : ($existing->video ?? null);
         $video = $this->processVideoUpload($files, $currentVideo);
 
+        // Process Specifications Sections JSON
+        $specificationsJson = $existing->specifications ?? null;
+        if (isset($data['spec_sections'])) {
+            if (!empty($data['spec_sections']) && is_array($data['spec_sections'])) {
+                $cleanSections = [];
+                foreach ($data['spec_sections'] as $sec) {
+                    if (!is_array($sec)) continue;
+                    $secName = trim((string) ($sec['section_name'] ?? ''));
+                    $specsList = [];
+                    if (!empty($sec['specs']) && is_array($sec['specs'])) {
+                        foreach ($sec['specs'] as $sp) {
+                            if (!is_array($sp)) continue;
+                            $spName = trim((string) ($sp['name'] ?? ''));
+                            $spVal = trim((string) ($sp['value'] ?? ''));
+                            if ($spName !== '' || $spVal !== '') {
+                                $specsList[] = ['name' => $spName, 'value' => $spVal];
+                            }
+                        }
+                    }
+                    if ($secName !== '' || !empty($specsList)) {
+                        $cleanSections[] = [
+                            'section_name' => $secName ?: 'General',
+                            'specs' => $specsList,
+                        ];
+                    }
+                }
+                $specificationsJson = !empty($cleanSections) ? json_encode($cleanSections, JSON_UNESCAPED_UNICODE) : null;
+            } else {
+                $specificationsJson = null;
+            }
+        }
+
         $payload = [
             'category_id' => $categoryId,
             'brand_id' => $brandId,
@@ -810,6 +906,8 @@ class ProductService extends BaseService
             'status' => $status,
             'is_featured' => (int) ($existing->is_featured ?? 0),
             'is_bestseller' => !empty($data['is_bestseller']) ? 1 : 0,
+            'is_mobile' => $isMobile,
+            'specifications' => $specificationsJson,
             'warranty' => null,
             'meta_title' => null,
             'meta_description' => null,

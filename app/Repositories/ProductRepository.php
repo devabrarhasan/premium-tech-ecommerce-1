@@ -467,33 +467,40 @@ class ProductRepository extends BaseRepository
         );
 
         foreach ($variants as $var) {
-            if (empty($var['name']) || !isset($var['price'])) {
+            $varName = trim((string) ($var['name'] ?? ''));
+            if ($varName === '') {
+                $parts = array_filter([$var['ram'] ?? '', $var['storage'] ?? '', $var['color'] ?? '']);
+                $varName = implode(' / ', $parts);
+            }
+            if ($varName === '' || !isset($var['price'])) {
                 continue;
             }
 
             $varSku = !empty($var['sku']) ? trim((string) $var['sku']) : 'VAR-' . $productId . '-' . strtoupper(bin2hex(random_bytes(3)));
 
+            $varStatus = (!empty($var['status']) && in_array($var['status'], ['active', 'inactive'], true)) ? $var['status'] : 'active';
+
             if (!empty($var['id']) && in_array((int) $var['id'], $existingIds, true)) {
                 $varId = (int) $var['id'];
                 $updateStmt->execute([
                     'id' => $varId,
-                    'name' => trim((string) $var['name']),
+                    'name' => $varName,
                     'sku' => $varSku,
                     'price' => (float) $var['price'],
                     'sale_price' => !empty($var['sale_price']) ? (float) $var['sale_price'] : null,
                     'stock' => isset($var['stock']) ? (int) $var['stock'] : 0,
-                    'status' => in_array($var['status'] ?? 'active', ['active', 'inactive'], true) ? $var['status'] : 'active',
+                    'status' => $varStatus,
                 ]);
                 $keptIds[] = $varId;
             } else {
                 $insertStmt->execute([
                     'pid' => $productId,
-                    'name' => trim((string) $var['name']),
+                    'name' => $varName,
                     'sku' => $varSku,
                     'price' => (float) $var['price'],
                     'sale_price' => !empty($var['sale_price']) ? (float) $var['sale_price'] : null,
                     'stock' => isset($var['stock']) ? (int) $var['stock'] : 0,
-                    'status' => in_array($var['status'] ?? 'active', ['active', 'inactive'], true) ? $var['status'] : 'active',
+                    'status' => $varStatus,
                 ]);
                 $keptIds[] = (int) $this->getConnection()->lastInsertId();
             }

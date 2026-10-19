@@ -31,6 +31,8 @@ class Product extends Model
         'views_count',
         'sales_count',
         'colors',
+        'is_mobile',
+        'specifications',
         'video',
         'warranty',
         'meta_title',
@@ -72,6 +74,23 @@ class Product extends Model
     public function hasColors(): bool
     {
         return !empty($this->colors());
+    }
+
+    public function isMobile(): bool
+    {
+        return !empty($this->is_mobile);
+    }
+
+    public function specifications(): array
+    {
+        if (empty($this->specifications)) {
+            return [];
+        }
+        if (is_array($this->specifications)) {
+            return $this->specifications;
+        }
+        $decoded = json_decode((string) $this->specifications, true);
+        return is_array($decoded) ? $decoded : [];
     }
 
     public function hasVideo(): bool

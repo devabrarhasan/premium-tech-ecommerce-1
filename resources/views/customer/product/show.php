@@ -20,12 +20,25 @@
 use App\Core\View;
 
 $mainProduct = $product;
-$price = (float) $product->price;
-$salePrice = !empty($product->sale_price) ? (float) $product->sale_price : null;
-$hasDiscount = $salePrice !== null && $salePrice > 0 && $salePrice < $price;
-$effectivePrice = $hasDiscount ? $salePrice : $price;
-$discountPct = $product->discountPercent();
-$savingsAmount = $hasDiscount ? ($price - $salePrice) : 0;
+$isMobileProduct = !empty($product->is_mobile);
+
+// If mobile product with variants, initialize pricing from 1st variant per requirement
+if ($isMobileProduct && !empty($variants)) {
+    $firstVariant = $variants[0];
+    $price = (float) $firstVariant->price;
+    $salePrice = !empty($firstVariant->sale_price) ? (float) $firstVariant->sale_price : null;
+    $hasDiscount = $salePrice !== null && $salePrice > 0 && $salePrice < $price;
+    $effectivePrice = $hasDiscount ? $salePrice : $price;
+    $discountPct = ($hasDiscount && $price > 0) ? (int) round((($price - $salePrice) / $price) * 100) : 0;
+    $savingsAmount = $hasDiscount ? ($price - $salePrice) : 0;
+} else {
+    $price = (float) $product->price;
+    $salePrice = !empty($product->sale_price) ? (float) $product->sale_price : null;
+    $hasDiscount = $salePrice !== null && $salePrice > 0 && $salePrice < $price;
+    $effectivePrice = $hasDiscount ? $salePrice : $price;
+    $discountPct = $product->discountPercent();
+    $savingsAmount = $hasDiscount ? ($price - $salePrice) : 0;
+}
 
 $promoApplied = false;
 if (!empty($activePromotion)) {
@@ -204,25 +217,18 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                 </div>
 
                 <!-- Product Badges (Shown below Brand & SKU, above Product Title) -->
-                <?php 
-                    $hasAnyProductBadge = $hasDiscount || $product->isFeatured() || $product->isBestseller() || (method_exists($product, 'isNew') && $product->isNew());
-                ?>
-                <?php if ($hasAnyProductBadge): ?>
-                    <div class="product-badges-row">
-                        <?php if ($hasDiscount): ?>
-                            <span class="badge badge-discount" id="product-discount-pill">-<?= $discountPct ?>% OFF</span>
-                        <?php endif; ?>
-                        <?php if ($product->isFeatured()): ?>
-                            <span class="badge badge-featured">Featured</span>
-                        <?php endif; ?>
-                        <?php if ($product->isBestseller()): ?>
-                            <span class="badge badge-bestseller">Best Seller</span>
-                        <?php endif; ?>
-                        <?php if (method_exists($product, 'isNew') && $product->isNew()): ?>
-                            <span class="badge badge-new">New</span>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
+                <div class="product-badges-row" id="product-badges-row">
+                    <span class="badge badge-discount" id="product-discount-pill" style="<?= $hasDiscount ? '' : 'display: none;' ?>">-<?= $discountPct ?>% OFF</span>
+                    <?php if ($product->isFeatured()): ?>
+                        <span class="badge badge-featured">Featured</span>
+                    <?php endif; ?>
+                    <?php if ($product->isBestseller()): ?>
+                        <span class="badge badge-bestseller">Best Seller</span>
+                    <?php endif; ?>
+                    <?php if (method_exists($product, 'isNew') && $product->isNew()): ?>
+                        <span class="badge badge-new">New</span>
+                    <?php endif; ?>
+                </div>
 
                 <!-- Product Title -->
                 <h1 class="product-title"><?= View::e($product->name) ?></h1>
@@ -647,7 +653,44 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
             <!-- Tab 2: Technical Specifications -->
             <div class="tab-pane" id="tab-specifications" role="tabpanel">
                 <div class="specifications-content">
-                    <?php if (!empty($specGroups)): ?>
+                    <?php
+                        $customSpecSections = [];
+                        if (!empty($product->specifications)) {
+                            $decodedSpecs = json_decode((string)$product->specifications, true);
+                            if (is_array($decodedSpecs)) {
+                                $customSpecSections = $decodedSpecs;
+                            }
+                        }
+                    ?>
+                    <?php if (!empty($customSpecSections)): ?>
+                        <?php foreach ($customSpecSections as $sec): ?>
+                            <?php if (!empty($sec['section_name'])): ?>
+                                <div class="spec-group-block" style="margin-bottom: 24px;">
+                                    <h3 class="spec-group-title" style="font-size: 16px; font-weight: 700; color: #0F172A; border-bottom: 2px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                                        <span style="color: #2563EB;">▪</span> <?= View::e($sec['section_name']) ?>
+                                    </h3>
+                                    <div class="spec-table-wrap" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                                        <table class="spec-table" style="width: 100%; border-collapse: collapse;">
+                                            <tbody>
+                                                <?php if (!empty($sec['specs']) && is_array($sec['specs'])): ?>
+                                                    <?php foreach ($sec['specs'] as $sp): ?>
+                                                        <tr style="border-bottom: 1px solid #F1F5F9;">
+                                                            <th class="spec-key" style="width: 28%; padding: 12px 18px; text-align: left; font-size: 13.5px; font-weight: 600; color: #475569; background: #F8FAFC; vertical-align: top;">
+                                                                <?= View::e($sp['name'] ?? '') ?>
+                                                            </th>
+                                                            <td class="spec-val" style="padding: 12px 18px; font-size: 13.5px; color: #0F172A; line-height: 1.6;">
+                                                                <?= nl2br(View::e($sp['value'] ?? '')) ?>
+                                                            </td>
+                                                        </tr>
+                                                    <?php endforeach; ?>
+                                                <?php endif; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php elseif (!empty($specGroups)): ?>
                         <?php foreach ($specGroups as $groupName => $fields): ?>
                             <div class="spec-group-block">
                                 <h3 class="spec-group-title"><?= View::e($groupName) ?></h3>
@@ -946,9 +989,133 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
             <!-- Tab 4: Questions & Answers -->
             <div class="tab-pane" id="tab-questions" role="tabpanel">
                 <div class="questions-content">
-                    <div class="qa-header">
-                        <h3>Frequently Asked Hardware Questions</h3>
-                        <p>Direct answers regarding official warranty, seals, packaging, and dispatch.</p>
+                    <div class="qa-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid #E2E8F0; padding-bottom: 16px;">
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">Frequently Asked Hardware Questions</h3>
+                            <p style="font-size: 13.5px; color: #64748B; margin: 0;">Verified answers regarding specifications, official warranty, packages, and dispatch.</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('ask-question-box').scrollIntoView({behavior: 'smooth'})" class="btn btn-primary" style="padding: 9px 18px; font-size: 13px; font-weight: 700; border-radius: 8px;">
+                            💬 Ask a Question
+                        </button>
+                    </div>
+
+                    <!-- Customer Community Q&A Stream -->
+                    <div class="community-qa-section" style="margin-bottom: 32px;">
+                        <h4 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <span>🙋</span> Customer Questions &amp; Verified Answers (<?= !empty($questions) ? count($questions) : 0 ?>)
+                        </h4>
+
+                        <?php if (!empty($questions)): ?>
+                            <div class="questions-list" style="display: flex; flex-direction: column; gap: 16px;">
+                                <?php foreach ($questions as $q): ?>
+                                    <div class="qa-card-item" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px;">
+                                        <!-- Question Row -->
+                                        <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+                                            <span style="background: #2563EB; color: #FFF; font-weight: 800; font-size: 12px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">Q</span>
+                                            <div style="flex: 1;">
+                                                <p style="font-size: 14.5px; font-weight: 600; color: #0F172A; margin: 0 0 4px 0; line-height: 1.5;">
+                                                    <?= View::e($q->question) ?>
+                                                </p>
+                                                <div style="font-size: 12px; color: #64748B;">
+                                                    Asked by <strong style="color: #334155;"><?= View::e($q->user_name) ?></strong> &bull; <?= date('d M, Y', strtotime($q->created_at)) ?>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Answer Row (if answered by admin) -->
+                                        <?php if (!empty($q->answer)): ?>
+                                            <div style="display: flex; align-items: flex-start; gap: 12px; background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 3px solid #10B981; border-radius: 8px; padding: 14px 16px; margin-left: 14px;">
+                                                <span style="background: #10B981; color: #FFF; font-weight: 800; font-size: 12px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">A</span>
+                                                <div style="flex: 1;">
+                                                    <p style="font-size: 14px; color: #1E293B; margin: 0 0 4px 0; line-height: 1.5;">
+                                                        <?= nl2br(View::e($q->answer)) ?>
+                                                    </p>
+                                                    <div style="font-size: 11.5px; color: #10B981; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                                                        <span>✓ Verified Store Official Answer</span>
+                                                        <?php if (!empty($q->answered_at)): ?>
+                                                            <span style="color: #94A3B8; font-weight: normal;">&bull; <?= date('d M, Y', strtotime($q->answered_at)) ?></span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <?php else: ?>
+                                            <div style="margin-left: 38px; font-size: 12.5px; color: #94A3B8; font-style: italic;">
+                                                ⏳ Our technical support team is currently preparing an official answer for this inquiry.
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php else: ?>
+                            <div style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 12px; padding: 24px; text-align: center; color: #64748B;">
+                                <p style="font-size: 14px; margin: 0 0 6px 0; font-weight: 600; color: #334155;">No customer questions yet for this product.</p>
+                                <p style="font-size: 13px; margin: 0;">Have a query about compatibility, accessories, or delivery? Be the first to ask below!</p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Ask a Question Submission Form -->
+                    <div id="ask-question-box" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px; margin-bottom: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                        <h4 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
+                            <span>✍️</span> Have a Question About This Product?
+                        </h4>
+                        <p style="font-size: 13px; color: #64748B; margin: 0 0 18px 0;">
+                            Submit your technical or purchasing inquiry. Our verified hardware team will review and publish an official answer.
+                        </p>
+
+                        <form id="product-question-form" action="/product/<?= View::e($product->slug) ?>/questions" method="POST" onsubmit="handleQuestionSubmit(event, this)">
+                            <?= \App\Core\View::csrfField() ?>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                                <div>
+                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;">
+                                        Your Full Name <span style="color: #EF4444;">*</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        name="name" 
+                                        required 
+                                        placeholder="e.g. Tanvir Ahmed" 
+                                        value="<?= View::e(auth()->user()->name ?? '') ?>"
+                                        style="width: 100%; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; outline: none;"
+                                    >
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;">
+                                        Your Email Address <span style="color: #EF4444;">*</span>
+                                    </label>
+                                    <input 
+                                        type="email" 
+                                        name="email" 
+                                        required 
+                                        placeholder="e.g. tanvir@gmail.com" 
+                                        value="<?= View::e(auth()->user()->email ?? '') ?>"
+                                        style="width: 100%; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; outline: none;"
+                                    >
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px;">
+                                    Your Question <span style="color: #EF4444;">*</span>
+                                </label>
+                                <textarea 
+                                    name="question" 
+                                    required 
+                                    rows="3" 
+                                    placeholder="e.g. Is this unit official BTRC approved? Does it include original charger in box?" 
+                                    style="width: 100%; padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; line-height: 1.5; resize: vertical; outline: none;"
+                                ></textarea>
+                            </div>
+
+                            <div id="question-alert" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;"></div>
+
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button type="submit" id="btn-submit-question" class="btn btn-primary" style="padding: 10px 24px; font-weight: 700; border-radius: 8px;">
+                                    <span>Submit Question</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
 
                     <div class="qa-accordion">
@@ -2532,26 +2699,163 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 2. WhatsApp dynamic message on variant select
+    // 2. Dynamic Variant Selection & Pricing Sync
     var whatsappBtn = document.getElementById('btn-whatsapp-chat');
-    if (whatsappBtn) {
-        var baseName = whatsappBtn.getAttribute('data-product-name') || '';
-        var phone = whatsappBtn.getAttribute('data-phone') || '';
+    var baseName = whatsappBtn ? (whatsappBtn.getAttribute('data-product-name') || '') : '';
+    var phone = whatsappBtn ? (whatsappBtn.getAttribute('data-phone') || '') : '';
+    var mainCartBtn = document.getElementById('btn-add-to-cart');
+    var buyNowBtn = document.getElementById('btn-buy-now');
 
-        document.querySelectorAll('.variant-pill').forEach(function(pill) {
-            pill.addEventListener('click', function() {
-                var variantName = pill.getAttribute('data-name') || '';
-                var sku = pill.getAttribute('data-sku') || '';
-                
+    document.querySelectorAll('.variant-pill').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+            // 1. Toggle active state
+            document.querySelectorAll('.variant-pill').forEach(function(p) {
+                p.classList.remove('active');
+                p.setAttribute('aria-checked', 'false');
+            });
+            pill.classList.add('active');
+            pill.setAttribute('aria-checked', 'true');
+
+            // 2. Update selected variant label
+            var variantName = pill.getAttribute('data-name') || '';
+            var variantNameEl = document.getElementById('variant-selected-name');
+            if (variantNameEl) variantNameEl.textContent = variantName;
+
+            // 3. Read prices
+            var regPrice = parseFloat(pill.getAttribute('data-price')) || 0;
+            var salePrice = parseFloat(pill.getAttribute('data-sale-price')) || 0;
+            var effPrice = parseFloat(pill.getAttribute('data-effective-price')) || (salePrice > 0 && salePrice < regPrice ? salePrice : regPrice);
+
+            // 4. Update Main Price Display
+            var displayPriceEl = document.getElementById('display-price');
+            if (displayPriceEl) displayPriceEl.textContent = Math.round(effPrice).toLocaleString();
+
+            // 5. Update Sticky Price if present
+            var stickyPriceEl = document.querySelector('.sticky-price');
+            if (stickyPriceEl) stickyPriceEl.textContent = '৳' + Math.round(effPrice).toLocaleString();
+            var stickyRegularEl = document.querySelector('.sticky-regular');
+
+            // 6. Handle Regular Price & Discount Badges
+            var regContainer = document.getElementById('regular-price-container');
+            var regValEl = document.getElementById('display-regular-price');
+            var discountBadgeContainer = document.getElementById('discount-badge-container');
+            var discountPctEl = document.getElementById('display-discount-pct');
+            var brandDiscountPill = document.getElementById('product-discount-pill');
+
+            if (salePrice > 0 && salePrice < regPrice) {
+                var savings = Math.round(regPrice - salePrice);
+                var pct = Math.round(((regPrice - salePrice) / regPrice) * 100);
+
+                if (regContainer) {
+                    regContainer.classList.remove('hidden');
+                    regContainer.style.display = 'inline-flex';
+                }
+                if (regValEl) regValEl.textContent = Math.round(regPrice).toLocaleString();
+
+                if (discountBadgeContainer) {
+                    discountBadgeContainer.classList.remove('hidden');
+                    discountBadgeContainer.style.display = 'inline-flex';
+                }
+                if (discountPctEl) discountPctEl.textContent = 'Save ৳' + savings.toLocaleString() + ' (' + pct + '% OFF)';
+
+                if (brandDiscountPill) {
+                    brandDiscountPill.textContent = '-' + pct + '% OFF';
+                    brandDiscountPill.style.display = 'inline-flex';
+                }
+
+                if (stickyRegularEl) {
+                    stickyRegularEl.textContent = '৳' + Math.round(regPrice).toLocaleString();
+                    stickyRegularEl.style.display = 'inline';
+                }
+            } else {
+                if (regContainer) {
+                    regContainer.classList.add('hidden');
+                    regContainer.style.display = 'none';
+                }
+                if (discountBadgeContainer) {
+                    discountBadgeContainer.classList.add('hidden');
+                    discountBadgeContainer.style.display = 'none';
+                }
+                if (brandDiscountPill) {
+                    brandDiscountPill.style.display = 'none';
+                }
+                if (stickyRegularEl) {
+                    stickyRegularEl.style.display = 'none';
+                }
+            }
+
+            // 7. Update Cart & Buy Now Buttons
+            var variantId = pill.getAttribute('data-variant-id') || '';
+            if (mainCartBtn) {
+                mainCartBtn.setAttribute('data-product-price', effPrice);
+                mainCartBtn.setAttribute('data-variant-id', variantId);
+                mainCartBtn.setAttribute('data-variant-name', variantName);
+            }
+            if (buyNowBtn) {
+                buyNowBtn.setAttribute('data-product-price', effPrice);
+                buyNowBtn.setAttribute('data-variant-id', variantId);
+                buyNowBtn.setAttribute('data-variant-name', variantName);
+            }
+
+            // 8. Update WhatsApp link
+            var sku = pill.getAttribute('data-sku') || '';
+            if (whatsappBtn && phone) {
                 var msg = "Hello, I'm interested in " + baseName;
                 if (variantName) msg += " - " + variantName;
                 if (sku) msg += " (SKU: " + sku + ")";
                 msg += ".";
-
                 whatsappBtn.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
-            });
+            }
         });
-    }
+    });
+
+    // Handle AJAX question submission
+    window.handleQuestionSubmit = function(e, form) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-submit-question');
+        var alertBox = document.getElementById('question-alert');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span>Submitting Question...</span>';
+        }
+
+        var formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (alertBox) {
+                alertBox.style.display = 'block';
+                if (data && data.success) {
+                    alertBox.style.background = '#ECFDF5';
+                    alertBox.style.color = '#065F46';
+                    alertBox.style.border = '1px solid #A7F3D0';
+                    alertBox.innerHTML = '<strong>Success!</strong> ' + (data.message || 'Your question has been submitted successfully.');
+                    form.reset();
+                } else {
+                    alertBox.style.background = '#FEF2F2';
+                    alertBox.style.color = '#991B1B';
+                    alertBox.style.border = '1px solid #FECACA';
+                    alertBox.innerHTML = '<strong>Error:</strong> ' + (data && data.message ? data.message : 'Could not submit your question. Please check the fields and try again.');
+                }
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Submit Question</span>';
+            }
+        })
+        .catch(function(err) {
+            console.error(err);
+            form.submit();
+        });
+    };
 
     // 3. Floating Sticky Buy Bar
     var stickyBar = document.getElementById('sticky-buy-bar');
