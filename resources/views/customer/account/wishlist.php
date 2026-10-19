@@ -2,6 +2,7 @@
     /**
      * Customer Account Wishlist View (User Panel)
      * 100% Dynamic Database Driven, Premium Tech Aesthetic
+     * Theme: Orange (#EA580C)
      * 
      * @var object|array $user
      * @var array<\App\Models\WishlistItem> $items
@@ -17,6 +18,12 @@
 
     $userName = is_array($user) ? ($user['name'] ?? 'Customer') : ($user->name ?? 'Customer');
     $count = (int) ($count ?? count($items ?? []));
+    $inStockCount = 0;
+    foreach ($items as $it) {
+        if ((int) ($it->product_stock ?? 0) > 0) {
+            $inStockCount++;
+        }
+    }
 ?>
 
 <div class="account-page-container">
@@ -50,7 +57,7 @@
                     <div class="section-title-wrap">
                         <div class="wishlist-title-badge-row">
                             <h1 class="page-main-heading">My Wishlist</h1>
-                            <span class="account-badge badge-primary wishlist-count-pill" id="wishlist-page-count-badge">
+                            <span class="wishlist-count-badge" id="wishlist-page-count-badge">
                                 <span id="wishlist-page-count-num"><?= $count ?></span> <?= $count === 1 ? 'Item' : 'Items' ?>
                             </span>
                         </div>
@@ -60,6 +67,22 @@
                     </div>
 
                     <div class="header-actions" id="wishlist-header-actions" style="<?= $count === 0 ? 'display: none;' : '' ?>">
+                        <?php if ($inStockCount > 0): ?>
+                            <button 
+                                type="button" 
+                                class="btn btn-primary btn-sm btn-add-all-cart" 
+                                id="btn-add-all-wishlist-cart"
+                                onclick="window.Wishlist && typeof window.Wishlist.addAllToCart === 'function' ? window.Wishlist.addAllToCart(this) : null"
+                            >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"/>
+                                    <circle cx="20" cy="21" r="1"/>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                </svg>
+                                <span>Move In-Stock to Cart</span>
+                            </button>
+                        <?php endif; ?>
+
                         <button 
                             type="button" 
                             class="btn btn-ghost btn-sm btn-clear-wishlist-act" 
@@ -130,7 +153,7 @@
                                             $discountPct = $hasDiscount ? (int) round((($price - $salePrice) / $price) * 100) : 0;
                                             $stock = (int) ($item->product_stock ?? 0);
                                             $isOutOfStock = $stock <= 0;
-                                            $productSlug = $item->product_slug ?? '';
+                                            $productSlug = $item->product_slug ?? (string) $productId;
                                             $productName = $item->product_name ?? 'Product';
                                             $productSku = $item->product_sku ?? '';
                                             $brandName = $item->brand_name ?? '';
@@ -204,14 +227,14 @@
                                             <!-- Stock Status Column -->
                                             <td>
                                                 <?php if ($isOutOfStock): ?>
-                                                    <span class="account-badge badge-danger wishlist-stock-badge">
+                                                    <span class="stock-badge-pill stock-badge-out">
                                                         <span class="stock-dot dot-red"></span>
                                                         <span>Out of Stock</span>
                                                     </span>
                                                 <?php else: ?>
-                                                    <span class="account-badge badge-delivered wishlist-stock-badge">
+                                                    <span class="stock-badge-pill stock-badge-in">
                                                         <span class="stock-dot dot-green"></span>
-                                                        <span>In Stock (<?= $stock ?>)</span>
+                                                        <span>In Stock<?= $stock > 0 && $stock <= 5 ? " ({$stock} left)" : '' ?></span>
                                                     </span>
                                                 <?php endif; ?>
                                             </td>
@@ -270,42 +293,50 @@
                                     $effectivePrice = $hasDiscount ? $salePrice : $price;
                                     $stock = (int) ($item->product_stock ?? 0);
                                     $isOutOfStock = $stock <= 0;
-                                    $productSlug = $item->product_slug ?? '';
+                                    $productSlug = $item->product_slug ?? (string) $productId;
                                     $productName = $item->product_name ?? 'Product';
                                     $thumbnail = $item->product_thumbnail ?? '';
                                 ?>
-                                <div class="account-order-card" id="wishlist-mobile-row-<?= $productId ?>">
-                                    <div style="display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px;">
-                                        <?php if (!empty($thumbnail)): ?>
-                                            <img src="<?= View::e($thumbnail) ?>" alt="" style="width: 52px; height: 52px; border-radius: 8px; object-fit: cover; border: 1px solid #E2E8F0;" />
-                                        <?php else: ?>
-                                            <div style="width: 52px; height: 52px; border-radius: 8px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; color: #94A3B8;">💻</div>
-                                        <?php endif; ?>
+                                <div class="account-order-card" id="wishlist-mobile-row-<?= $productId ?>" style="padding: 16px; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 12px; background: #FFFFFF;">
+                                    <div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px;">
+                                        <a href="<?= url('/products/' . $productSlug) ?>" style="flex-shrink: 0;">
+                                            <?php if (!empty($thumbnail)): ?>
+                                                <img src="<?= View::e($thumbnail) ?>" alt="" style="width: 60px; height: 60px; border-radius: 10px; object-fit: contain; border: 1px solid #E2E8F0; padding: 4px; background: #F8FAFC;" />
+                                            <?php else: ?>
+                                                <div style="width: 60px; height: 60px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; color: #94A3B8;">💻</div>
+                                            <?php endif; ?>
+                                        </a>
                                         <div style="flex: 1; min-width: 0;">
-                                            <a href="<?= url('/products/' . $productSlug) ?>" style="font-size: 14px; font-weight: 700; color: #0F172A; text-decoration: none; display: block; margin-bottom: 4px;">
+                                            <a href="<?= url('/products/' . $productSlug) ?>" style="font-size: 14px; font-weight: 700; color: #0F172A; text-decoration: none; display: block; margin-bottom: 4px; line-height: 1.35;">
                                                 <?= View::e($productName) ?>
                                             </a>
-                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                                 <span class="font-mono font-bold" style="font-size: 15px; color: #0F172A;">৳<?= number_format($effectivePrice, 0) ?></span>
                                                 <?php if ($isOutOfStock): ?>
-                                                    <span class="account-badge badge-danger" style="font-size: 10.5px;">Out of Stock</span>
+                                                    <span class="stock-badge-pill stock-badge-out" style="font-size: 11px; padding: 2px 8px;">Out of Stock</span>
                                                 <?php else: ?>
-                                                    <span class="account-badge badge-delivered" style="font-size: 10.5px;">In Stock</span>
+                                                    <span class="stock-badge-pill stock-badge-in" style="font-size: 11px; padding: 2px 8px;">In Stock</span>
                                                 <?php endif; ?>
                                             </div>
                                         </div>
                                         <button 
                                             type="button" 
-                                            class="btn-icon btn-ghost" 
-                                            style="color: #EF4444;"
+                                            class="btn-icon btn-ghost btn-remove-wishlist" 
+                                            style="color: #94A3B8; width: 30px; height: 30px;"
+                                            title="Remove item"
                                             onclick="window.Wishlist ? window.Wishlist.remove(<?= $productId ?>) : null"
-                                        >✕</button>
+                                        >
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
                                     </div>
-                                    <div style="display: flex; justify-content: flex-end;">
+                                    <div>
                                         <button 
                                             type="button" 
-                                            class="btn btn-primary btn-sm" 
-                                            style="width: 100%; justify-content: center;"
+                                            class="btn btn-primary btn-sm btn-wishlist-cart" 
+                                            style="width: 100%; justify-content: center; height: 38px;"
                                             onclick="window.Wishlist ? window.Wishlist.addToCart(<?= $productId ?>, this) : null"
                                             <?= $isOutOfStock ? 'disabled' : '' ?>
                                         >
@@ -320,15 +351,15 @@
                     <!-- Empty State (PRD Section 53) -->
                     <div class="account-empty-card account-empty-state" id="wishlist-empty-state" style="<?= $count > 0 ? 'display: none;' : '' ?>">
                         <div class="empty-state-icon wishlist-empty-icon">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                             </svg>
                         </div>
                         <h2 class="empty-state-title">Your Wishlist is Empty</h2>
                         <p class="empty-state-desc">
-                            Save products you love and come back later. Explore our catalog of flagship tech gadgets and hardware.
+                            Save products you love and come back later. Explore our catalog of flagship tech gadgets, laptops, and custom workstation hardware.
                         </p>
-                        <a href="<?= url('/shop') ?>" class="btn btn-primary">
+                        <a href="<?= url('/shop') ?>" class="btn btn-primary" style="background: #EA580C; border-color: #EA580C; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3); border-radius: 8px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="9" cy="21" r="1"/>
                                 <circle cx="20" cy="21" r="1"/>
@@ -342,19 +373,19 @@
 
                 <!-- Suggested Products from Wishlisted Categories (Requirement 3) -->
                 <?php if ($count > 0 && !empty($suggestedProducts)): ?>
-                    <div class="wishlist-recommended-section" style="margin-top: 40px;">
+                    <div class="wishlist-recommended-section" style="margin-top: 40px; padding-top: 32px; border-top: 1px solid #E2E8F0;">
                         <div class="section-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
                             <div>
-                                <span class="welcome-subtitle" style="display: block; font-size: 11px; margin-bottom: 2px;">Tailored Recommendations</span>
-                                <h2 class="account-card-title" style="font-size: 18px; margin: 0;">More from Your Wishlisted Categories</h2>
+                                <span class="section-tag" style="color: #EA580C; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: #FFF7ED; padding: 3px 8px; border-radius: 4px; border: 1px solid #FFEDD5; display: inline-block; margin-bottom: 4px;">Recommended For You</span>
+                                <h2 class="account-card-title" style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">More from Your Wishlisted Categories</h2>
                             </div>
-                            <a href="<?= url('/shop') ?>" class="btn btn-secondary btn-xs">
+                            <a href="<?= url('/shop') ?>" class="btn btn-secondary btn-xs" style="color: #EA580C; font-weight: 600;">
                                 <span>Explore All</span>
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                             </a>
                         </div>
 
-                        <div class="wishlist-suggestions-grid">
+                        <div class="wishlist-suggestions-grid recommended-grid">
                             <?php foreach ($suggestedProducts as $product): ?>
                                 <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
                             <?php endforeach; ?>
@@ -369,7 +400,7 @@
 </div>
 
 <style>
-/* Account Wishlist Styling */
+/* Account Wishlist Styling (Orange Theme #EA580C) */
 .wishlist-header-flex {
     display: flex;
     justify-content: space-between;
@@ -383,17 +414,19 @@
     align-items: center;
     gap: 10px;
 }
-.wishlist-count-pill {
-    font-size: 11px;
+.wishlist-count-badge {
+    font-size: 11.5px;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    border: 1px solid #BFDBFE !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FFEDD5 !important;
     font-weight: 700;
 }
 .btn-clear-wishlist-act {
-    color: #EF4444 !important;
+    color: #94A3B8 !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 8px !important;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -402,7 +435,8 @@
 }
 .btn-clear-wishlist-act:hover {
     background: #FEF2F2 !important;
-    color: #DC2626 !important;
+    color: #EF4444 !important;
+    border-color: #FECACA !important;
 }
 
 /* Product cell inside table */
@@ -416,26 +450,29 @@
     flex-shrink: 0;
 }
 .wishlist-thumb-img {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     border-radius: 10px;
-    object-fit: cover;
+    object-fit: contain;
     border: 1px solid #E2E8F0;
-    transition: transform 0.2s ease;
+    background: #F8FAFC;
+    padding: 4px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 .wishlist-thumb-link:hover .wishlist-thumb-img {
     transform: scale(1.04);
+    border-color: #EA580C;
 }
 .wishlist-thumb-fallback {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     border-radius: 10px;
-    background: #F1F5F9;
+    background: #F8FAFC;
     border: 1px solid #E2E8F0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: #94A3B8;
 }
 .wishlist-product-details {
     display: flex;
@@ -455,11 +492,11 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background: #F8FAFC;
-    color: #475569;
+    background: #FFF7ED;
+    color: #EA580C;
     padding: 1px 6px;
     border-radius: 4px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #FFEDD5;
 }
 .wishlist-category-pill {
     font-size: 10px;
@@ -478,7 +515,7 @@
     transition: color 0.15s ease;
 }
 .wishlist-item-title a:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .wishlist-item-sku {
     font-size: 11.5px;
@@ -508,14 +545,24 @@
 }
 
 /* Stock Badges */
-.wishlist-stock-badge {
+.stock-badge-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 3px 10px;
     border-radius: 9999px;
+}
+.stock-badge-in {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+}
+.stock-badge-out {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
 }
 .stock-dot {
     width: 6px;
@@ -545,12 +592,24 @@
     font-size: 12.5px !important;
     font-weight: 600 !important;
     border-radius: 8px !important;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    background: #EA580C !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.22);
     transition: all 0.18s ease;
 }
 .btn-wishlist-cart:hover:not(:disabled) {
+    background: #C2410C !important;
+    border-color: #C2410C !important;
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.35);
+}
+.btn-wishlist-cart:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    background: #94A3B8 !important;
+    border-color: #94A3B8 !important;
+    box-shadow: none !important;
 }
 .btn-remove-wishlist {
     width: 32px;
@@ -573,20 +632,24 @@
 
 /* Empty State */
 .wishlist-empty-icon {
-    background: #EFF6FF;
-    color: #2563EB;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px -4px rgba(234, 88, 12, 0.15);
 }
 
 /* Suggestions Grid */
 .wishlist-suggestions-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
-@media (max-width: 1200px) {
-    .wishlist-suggestions-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
 }
 @media (max-width: 900px) {
     .wishlist-suggestions-grid {

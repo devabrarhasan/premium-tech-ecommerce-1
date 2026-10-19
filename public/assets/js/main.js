@@ -1466,6 +1466,58 @@
         },
 
         /**
+         * Add all available in-stock products from wishlist to cart.
+         */
+        async addAllToCart(triggerBtn = null) {
+            const buttons = document.querySelectorAll('.btn-wishlist-cart:not(:disabled)');
+            if (!buttons || buttons.length === 0) {
+                if (window.Toast) window.Toast.info('No available in-stock items to add.');
+                return;
+            }
+
+            if (triggerBtn) {
+                triggerBtn.disabled = true;
+                triggerBtn.classList.add('loading');
+            }
+
+            let addedCount = 0;
+            for (const btn of buttons) {
+                const pid = parseInt(btn.getAttribute('data-product-id'), 10);
+                if (pid) {
+                    try {
+                        const res = await fetch('/cart/add', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify({ product_id: pid, quantity: 1 })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            addedCount++;
+                            if (window.Cart && typeof window.Cart.updateBadges === 'function' && data.items_count) {
+                                window.Cart.updateBadges(data.items_count);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error adding wishlist item to cart:', e);
+                    }
+                }
+            }
+
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.classList.remove('loading');
+            }
+
+            if (addedCount > 0) {
+                if (window.Toast) window.Toast.success(`Added ${addedCount} wishlist item${addedCount > 1 ? 's' : ''} to cart!`);
+            }
+        },
+
+        /**
          * Update visual button state (heart filled/empty and active class).
          */
         updateTriggerBtnState(btn, inWishlist) {
@@ -2264,7 +2316,7 @@
                     freeMsg.innerHTML = '<strong style="color: #34D399;">You unlocked FREE Express Delivery!</strong>';
                 } else {
                     const toFree = Math.round(summary.amount_to_free_shipping || 0);
-                    freeMsg.innerHTML = `Add <strong style="color: #60A5FA;">৳${toFree.toLocaleString()}</strong> more for <strong>FREE Delivery</strong>`;
+                    freeMsg.innerHTML = `Add <strong style="color: #EA580C; font-family: monospace;">৳${toFree.toLocaleString()}</strong> more for <strong>FREE Delivery</strong>`;
                 }
             }
         },

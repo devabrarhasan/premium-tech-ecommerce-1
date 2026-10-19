@@ -4665,13 +4665,13 @@ input[type="search"]::-ms-reveal {
 .cart-count-badge {
     display: inline-flex;
     align-items: center;
-    background: rgba(37, 99, 235, 0.12);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-    color: #60A5FA;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
     border-radius: 20px;
     padding: 4px 14px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .cart-layout-grid {
@@ -4845,8 +4845,9 @@ input[type="search"]::-ms-reveal {
     height: 32px;
     background: none;
     border: none;
-    color: #FFF;
+    color: var(--text-primary);
     font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -4856,11 +4857,12 @@ input[type="search"]::-ms-reveal {
 }
 
 .qty-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: #FFF7ED;
+    color: #EA580C;
 }
 
 .qty-btn:disabled {
-    opacity: 0.3;
+    opacity: 0.35;
     cursor: not-allowed;
 }
 
@@ -4869,9 +4871,9 @@ input[type="search"]::-ms-reveal {
     height: 32px;
     background: none;
     border: none;
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    color: #FFF;
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    color: var(--text-primary);
     font-size: 14px;
     font-weight: 700;
     text-align: center;
@@ -4973,10 +4975,10 @@ input[type="search"]::-ms-reveal {
 
 /* Free Shipping Tracker */
 .free-shipping-tracker {
-    background: rgba(37, 99, 235, 0.08);
-    border: 1px solid rgba(37, 99, 235, 0.2);
-    border-radius: 10px;
-    padding: 14px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    border-radius: 12px;
+    padding: 14px 16px;
     margin-bottom: 24px;
 }
 
@@ -4993,17 +4995,17 @@ input[type="search"]::-ms-reveal {
 }
 
 .tracker-progress-bg {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
+    height: 7px;
+    background: #FED7AA;
+    border-radius: 9999px;
     overflow: hidden;
     margin-top: 10px;
 }
 
 .tracker-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #2563EB, #10B981);
-    border-radius: 3px;
+    background: linear-gradient(90deg, #EA580C, #10B981);
+    border-radius: 9999px;
     transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -5031,7 +5033,7 @@ input[type="search"]::-ms-reveal {
 
 .summary-divider {
     height: 1px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--color-border);
     margin: 18px 0;
 }
 
@@ -5040,9 +5042,9 @@ input[type="search"]::-ms-reveal {
     font-size: 11px;
     font-family: monospace;
     font-weight: 700;
-    color: #60A5FA;
-    background: rgba(37, 99, 235, 0.15);
-    border: 1px solid rgba(37, 99, 235, 0.3);
+    color: #059669;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
     padding: 2px 6px;
     border-radius: 4px;
     margin-left: 6px;
@@ -5155,7 +5157,7 @@ input[type="search"]::-ms-reveal {
 
 .coupon-text-input:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18);
 }
 
 .coupon-text-input::placeholder {
@@ -5247,13 +5249,13 @@ input[type="search"]::-ms-reveal {
     font-weight: 700;
     width: 100%;
     justify-content: center;
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
     border-radius: 12px;
     transition: all 0.2s ease;
 }
 
 .btn-proceed-checkout:hover {
-    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.6);
+    box-shadow: 0 12px 30px rgba(234, 88, 12, 0.48);
     transform: translateY(-2px);
 }
 
@@ -5308,7 +5310,7 @@ input[type="search"]::-ms-reveal {
     position: absolute;
     inset: -10px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(234, 88, 12, 0.18) 0%, transparent 70%);
     pointer-events: none;
 }
 
