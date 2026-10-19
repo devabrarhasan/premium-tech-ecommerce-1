@@ -253,12 +253,12 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                 <!-- 1. Price Block (bg and border removed) -->
                 <div class="product-price-block">
                     <div class="price-main-wrap">
-                        <span class="price-currency">৳</span>
+                        <span class="price-currency main-currency" style="color: #EA580C !important;">৳</span>
                         <span class="price-value" id="display-price"><?= number_format($effectivePrice, 0) ?></span>
                     </div>
 
                     <div class="price-regular-wrap <?= $hasDiscount ? '' : 'hidden' ?>" id="regular-price-container">
-                        <span class="price-currency">৳</span>
+                        <span class="price-regular-currency" style="color: #94A3B8 !important; text-decoration: line-through;">৳</span>
                         <span class="price-regular-value" id="display-regular-price"><?= number_format($price, 0) ?></span>
                     </div>
 
@@ -407,13 +407,13 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     </div>
                 <?php endif; ?>
 
-                <!-- 6. Action Row: Quantity Stepper, Add to Cart, Buy Now (Nothing else!) -->
+                <!-- 6. Action Row: Quantity Stepper, Add to Cart, Buy Now (Strictly Aligned on Same Line) -->
                 <div class="product-actions-area">
                     <div class="purchase-action-row">
                         <!-- Quantity Stepper -->
                         <div class="quantity-stepper-wrap">
-                            <label class="qty-label" for="product-quantity">Qty</label>
-                            <div class="quantity-stepper">
+                            <label class="qty-label sr-only" for="product-quantity" style="display: none !important;">Qty</label>
+                            <div class="quantity-stepper" aria-label="Quantity Stepper">
                                 <button type="button" class="qty-btn" id="qty-decrement" aria-label="Decrease quantity">−</button>
                                 <input 
                                     type="number" 
@@ -501,11 +501,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <span class="delivery-tier-price" id="delivery-estimate-cost">৳<?= number_format($shippingInsideDhaka, 0) ?></span>
                         </div>
 
-                        <!-- 3 Pillars of Trust (Ultra-Premium UI Matching Screenshot 3) -->
+                        <!-- 3 Pillars of Trust (Black Icons Matching Screenshot 2) -->
                         <div class="trust-features-card">
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
                                         <path d="M21 3v5h-5"></path>
                                         <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
@@ -522,14 +522,14 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                         <polyline points="9 12 11 14 15 10"></polyline>
                                     </svg>
                                 </div>
                                 <div class="trust-pillar-text">
                                     <h4 class="trust-pillar-title">100% Genuine</h4>
-                                    <p class="trust-pillar-sub">Verified serials &amp; factory sealed</p>
+                                    <p class="trust-pillar-sub">Official warranty</p>
                                 </div>
                             </div>
 
@@ -537,7 +537,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="1" y="3" width="15" height="13"></rect>
                                         <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
                                         <circle cx="5.5" cy="18.5" r="2.5"></circle>
@@ -545,8 +545,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     </svg>
                                 </div>
                                 <div class="trust-pillar-text">
-                                    <h4 class="trust-pillar-title">Escrow Protected</h4>
-                                    <p class="trust-pillar-sub">ZiniPay secure checkout verification</p>
+                                    <h4 class="trust-pillar-title">Free Shipping</h4>
+                                    <p class="trust-pillar-sub">On all orders over ৳50,000</p>
                                 </div>
                             </div>
                         </div>
@@ -1186,7 +1186,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     </a>
                 </div>
 
-                <div class="products-grid grid-4-col">
+                <div class="catalog-products-grid">
                     <?php 
                     foreach ($relatedProducts as $relProduct): 
                         $product = $relProduct;
@@ -1207,7 +1207,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-recently-viewed">Clear History</button>
             </div>
-            <div class="products-grid grid-4-col" id="recently-viewed-grid">
+            <div class="catalog-products-grid" id="recently-viewed-grid">
                 <?php if (!empty($recentlyViewed)): ?>
                     <?php foreach ($recentlyViewed as $product): ?>
                         <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
@@ -1731,15 +1731,19 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     align-items: baseline;
     gap: 3px;
 }
-.price-currency {
-    font-size: 22px;
+.price-currency,
+.price-main-wrap .price-currency,
+.price-currency.main-currency {
+    font-size: 24px;
     font-weight: 700;
-    color: #EA580C;
+    color: #EA580C !important;
 }
-.price-regular-wrap {
+.price-regular-wrap,
+.price-regular-wrap .price-regular-currency,
+.price-regular-wrap .price-currency {
     font-size: 16px;
-    color: #94A3B8;
-    text-decoration: line-through;
+    color: #94A3B8 !important;
+    text-decoration: line-through !important;
     display: flex;
     align-items: baseline;
     gap: 2px;
@@ -1958,46 +1962,55 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     color: #2563EB;
 }
 
-/* Action Area */
+/* Action Area - Strictly Aligned Same-Line Buttons & Stepper */
 .product-actions-area {
     margin-bottom: 24px;
 }
 .purchase-action-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+@media (max-width: 576px) {
+    .purchase-action-row {
+        flex-wrap: wrap;
+    }
 }
 .quantity-stepper-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
 }
 .qty-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    display: none !important;
 }
 .quantity-stepper {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     border: 1.5px solid #E2E8F0;
     border-radius: 8px;
     background: #FFFFFF;
-    height: 44px;
+    height: 46px;
+    box-sizing: border-box;
     overflow: hidden;
 }
 .qty-btn {
-    width: 36px;
-    height: 100%;
+    width: 38px;
+    height: 46px;
     background: #F8FAFC;
     border: none;
     color: #334155;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
     transition: background 0.15s;
 }
 .qty-btn:hover {
@@ -2005,7 +2018,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 .qty-input {
     width: 44px;
-    height: 100%;
+    height: 46px;
     border: none;
     text-align: center;
     font-size: 14px;
@@ -2013,12 +2026,16 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     color: #0F172A;
     background: transparent;
     outline: none;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 .btn-add-cart {
     flex: 2;
     min-width: 150px;
-    height: 44px;
+    height: 46px;
+    box-sizing: border-box;
     background: #EA580C;
     background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
     color: #FFFFFF;
@@ -2031,6 +2048,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     justify-content: center;
     gap: 8px;
     cursor: pointer;
+    margin: 0;
     transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
     box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
 }
@@ -2048,7 +2066,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .btn-buy-now {
     flex: 1.8;
     min-width: 130px;
-    height: 44px;
+    height: 46px;
+    box-sizing: border-box;
     background: #0F172A;
     color: #FFFFFF;
     border: none;
@@ -2060,6 +2079,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     justify-content: center;
     gap: 6px;
     cursor: pointer;
+    margin: 0;
     transition: all 0.15s;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
 }
@@ -2242,6 +2262,9 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     justify-content: center;
     flex-shrink: 0;
     transition: all 0.2s ease;
+}
+.trust-pillar-icon-bubble svg {
+    stroke: #0F172A !important;
 }
 .trust-features-card:hover .trust-pillar-icon-bubble {
     border-color: #CBD5E1;
@@ -2638,6 +2661,289 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     padding: 12px 14px;
     margin-top: 6px;
     text-align: left;
+}
+
+/* ==========================================================================
+   Suggested Products & Catalog Product Card Styles (Matching Products Page)
+   ========================================================================== */
+.related-products-section,
+.recently-viewed-section {
+    margin-top: 56px;
+    padding-top: 36px;
+    border-top: 1px solid #E2E8F0;
+}
+.section-header-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.section-header-wrap .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.02em;
+}
+.section-header-wrap .section-subtitle {
+    font-size: 13.5px;
+    color: #64748B;
+    margin: 0;
+}
+.section-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #EA580C;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.section-more-link:hover {
+    color: #C2410C;
+    transform: translateX(2px);
+}
+
+.catalog-products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+@media (max-width: 1280px) {
+    .catalog-products-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+@media (max-width: 900px) {
+    .catalog-products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 520px) {
+    .catalog-products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Screenshot Product Card Styles */
+.product-card {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+.product-card:hover {
+    transform: translateY(-3px);
+    border-color: #E2E8F0;
+    box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.07);
+}
+.card-wishlist-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 4;
+    background: transparent;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94A3B8;
+    transition: all 0.2s ease;
+}
+.card-wishlist-btn:hover {
+    color: #EF4444;
+    transform: scale(1.15);
+}
+.card-wishlist-btn.active {
+    color: #EF4444;
+}
+.card-wishlist-btn.active svg {
+    fill: #EF4444;
+}
+.card-thumb-link {
+    width: 100%;
+    height: 155px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    text-decoration: none;
+    overflow: hidden;
+}
+.card-thumb-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+.product-card:hover .card-thumb-img {
+    transform: scale(1.05);
+}
+.card-thumb-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F8FAFC;
+    border-radius: 10px;
+}
+.card-content-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.card-badges-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    min-height: 22px;
+}
+.card-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2.5px 8px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.2;
+}
+.card-badge-discount {
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
+}
+.card-badge-featured {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
+}
+.card-badge-bestseller {
+    background: #DCFCE7;
+    color: #16A34A;
+    border: 1px solid #BBF7D0;
+}
+.card-badge-new {
+    background: #F3E8FF;
+    color: #9333EA;
+    border: 1px solid #E9D5FF;
+    padding: 2.5px 10px;
+}
+.card-badge-danger {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FEE2E2;
+}
+.card-brand-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+}
+.card-product-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.35;
+    margin: 0 0 6px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card-product-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.card-product-title a:hover {
+    color: #EA580C;
+}
+.card-rating-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+.card-stars {
+    color: #F59E0B;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+.card-rating-score {
+    font-weight: 700;
+    color: #475569;
+    font-size: 12px;
+    margin-left: 2px;
+}
+.card-review-count {
+    color: #94A3B8;
+    font-size: 12px;
+}
+.card-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.card-price-current {
+    color: #059669;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+.card-price-old {
+    color: #94A3B8;
+    font-size: 12.5px;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+.card-footer-action {
+    margin-top: auto;
+}
+.btn-card-cart {
+    width: 100%;
+    height: 38px;
+    background: #FFFFFF;
+    border: 1.5px solid #FFEDD5;
+    border-radius: 10px;
+    color: #EA580C;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+.btn-card-cart:hover {
+    background: #FFF7ED;
+    border-color: #EA580C;
+    color: #EA580C;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.15);
+}
+.btn-card-cart.disabled {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    color: #94A3B8;
+    cursor: not-allowed;
 }
 </style>
 
