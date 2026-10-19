@@ -39,10 +39,10 @@
             </ol>
         </nav>
 
-        <!-- Wishlist Header -->
+        <!-- Wishlist Header (2-line layout: Title + Badge on row 1, Subtitle on row 2) -->
         <div class="wishlist-header-row">
             <div class="wishlist-title-wrap">
-                <div class="wishlist-title-heading-wrap">
+                <div class="wishlist-title-badge-row">
                     <h1 class="wishlist-page-title">Your Wishlist</h1>
                     <span class="wishlist-count-badge" id="wishlist-page-count-badge">
                         <span id="wishlist-page-count-num"><?= $count ?></span> <?= $count === 1 ? 'Item' : 'Items' ?>
@@ -262,17 +262,6 @@
                         </svg>
                     </a>
                 </div>
-
-                <!-- Quick Category Shortcuts -->
-                <div class="wishlist-quick-shortcuts">
-                    <span class="shortcuts-label">Popular Categories:</span>
-                    <div class="shortcuts-chips">
-                        <a href="/shop?category=smartphones" class="shortcut-chip">📱 Smartphones</a>
-                        <a href="/shop?category=laptops" class="shortcut-chip">💻 Laptops</a>
-                        <a href="/shop?category=audio" class="shortcut-chip">🎧 Audio &amp; Sound</a>
-                        <a href="/shop?category=accessories" class="shortcut-chip">⚡ Accessories</a>
-                    </div>
-                </div>
             </div>
 
         </div>
@@ -311,7 +300,7 @@
     background: transparent;
 }
 
-/* Header Row */
+/* Header Row: 2-line layout matching Shopping Cart */
 .wishlist-header-row {
     display: flex;
     justify-content: space-between;
@@ -324,23 +313,28 @@
 }
 
 .wishlist-title-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
     max-width: 620px;
 }
 
+.wishlist-title-badge-row,
 .wishlist-title-heading-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 6px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 4px;
 }
 
 .wishlist-page-title {
     color: #0F172A !important;
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    margin: 0;
-    line-height: 1.2;
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
 }
 
 .wishlist-count-badge {
@@ -348,19 +342,20 @@
     color: #EA580C !important;
     border: 1px solid #FFEDD5 !important;
     font-weight: 700 !important;
-    font-size: 12.5px;
-    padding: 4px 12px;
-    border-radius: 9999px;
-    display: inline-flex;
-    align-items: center;
-    letter-spacing: 0.02em;
+    font-size: 12.5px !important;
+    padding: 4px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    letter-spacing: 0.02em !important;
 }
 
 .wishlist-header-subtitle {
-    font-size: 14px;
-    color: #64748B;
-    margin: 0;
-    line-height: 1.5;
+    font-size: 14px !important;
+    color: #64748B !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+    display: block !important;
 }
 
 .wishlist-header-actions {
@@ -737,50 +732,6 @@
     border-color: #C2410C !important;
     transform: translateY(-2px);
     box-shadow: 0 10px 25px -2px rgba(234, 88, 12, 0.45) !important;
-}
-
-.wishlist-quick-shortcuts {
-    margin-top: 36px;
-    padding-top: 24px;
-    border-top: 1px solid #F1F5F9;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.shortcuts-label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #94A3B8;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.shortcuts-chips {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
-.shortcut-chip {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    color: #334155;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 20px;
-    text-decoration: none;
-    transition: all 0.15s ease;
-}
-
-.shortcut-chip:hover {
-    background: #FFF7ED;
-    border-color: #FFEDD5;
-    color: #EA580C;
-    transform: translateY(-1px);
 }
 
 /* Recommended Grid */

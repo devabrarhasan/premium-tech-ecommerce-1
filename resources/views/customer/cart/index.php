@@ -464,17 +464,6 @@
                         </svg>
                     </a>
                 </div>
-
-                <!-- Quick Category Shortcuts -->
-                <div class="cart-quick-shortcuts">
-                    <span class="shortcuts-label">Explore by Category:</span>
-                    <div class="shortcuts-chips">
-                        <a href="/shop?category=smartphones" class="shortcut-chip">📱 Smartphones</a>
-                        <a href="/shop?category=laptops" class="shortcut-chip">💻 Laptops &amp; PCs</a>
-                        <a href="/shop?category=audio" class="shortcut-chip">🎧 Audio &amp; Sound</a>
-                        <a href="/shop?category=accessories" class="shortcut-chip">⚡ Accessories</a>
-                    </div>
-                </div>
             </div>
 
         </div>
@@ -491,7 +480,7 @@
     background: transparent;
 }
 
-/* Header Row */
+/* Header Row: 2-line layout matching screenshot */
 .cart-header-row {
     display: flex;
     justify-content: space-between;
@@ -504,23 +493,27 @@
 }
 
 .cart-title-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
     max-width: 620px;
 }
 
 .cart-title-badge-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 6px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 4px;
 }
 
 .cart-page-title {
     color: #0F172A !important;
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    margin: 0;
-    line-height: 1.2;
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
 }
 
 .cart-count-badge {
@@ -528,19 +521,20 @@
     color: #EA580C !important;
     border: 1px solid #FFEDD5 !important;
     font-weight: 700 !important;
-    font-size: 12.5px;
-    padding: 4px 12px;
-    border-radius: 9999px;
-    display: inline-flex;
-    align-items: center;
-    letter-spacing: 0.02em;
+    font-size: 12.5px !important;
+    padding: 4px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    letter-spacing: 0.02em !important;
 }
 
 .cart-header-subtitle {
-    font-size: 14px;
-    color: #64748B;
-    margin: 0;
-    line-height: 1.5;
+    font-size: 14px !important;
+    color: #64748B !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+    display: block !important;
 }
 
 .btn-clear-cart {
@@ -1365,16 +1359,6 @@
     border-color: #C2410C !important;
     transform: translateY(-2px);
     box-shadow: 0 10px 25px -2px rgba(234, 88, 12, 0.45) !important;
-}
-
-.cart-quick-shortcuts {
-    margin-top: 36px;
-    padding-top: 24px;
-    border-top: 1px solid #F1F5F9;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
 }
 
 /* Responsive Rules */

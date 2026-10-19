@@ -409,10 +409,17 @@
     gap: 16px;
     margin-bottom: 24px;
 }
+.section-title-wrap,
+.wishlist-title-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+}
 .wishlist-title-badge-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
 }
 .wishlist-count-badge {
     font-size: 11.5px;
