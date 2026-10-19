@@ -54,12 +54,12 @@
 
     <!-- 2. Category Hero Banner or Catalog Header -->
     <?php if ($currentCategory): ?>
-        <div class="category-hero-card" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 20px; padding: 40px 36px; margin-bottom: 36px; position: relative; overflow: hidden; box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.4);">
+        <div class="category-hero-card" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border: 1px solid rgba(234, 88, 12, 0.2); border-radius: 20px; padding: 40px 36px; margin-bottom: 36px; position: relative; overflow: hidden; box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.4);">
             <!-- Subtle decorative background light -->
-            <div style="position: absolute; top: -60px; right: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0) 70%); border-radius: 50%; pointer-events: none;"></div>
+            <div style="position: absolute; top: -60px; right: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(234, 88, 12, 0.25) 0%, rgba(234, 88, 12, 0) 70%); border-radius: 50%; pointer-events: none;"></div>
             
             <div style="position: relative; z-index: 2; max-width: 720px;">
-                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 9999px; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.3); color: #93C5FD; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.06em;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 9999px; background: rgba(234, 88, 12, 0.2); border: 1px solid rgba(251, 146, 60, 0.35); color: #FED7AA; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.06em;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     Flagship Category
                 </div>
@@ -74,13 +74,13 @@
     <?php else: ?>
         <div class="catalog-header" style="margin-bottom: 32px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
             <div>
-                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); color: var(--accent-primary); font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
-                    <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary);"></span>
+                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #FFF7ED; border: 1px solid rgba(234, 88, 12, 0.22); color: #EA580C; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
+                    <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #EA580C;"></span>
                     ubuyee Official Catalog
                 </div>
                 <h1 style="font-size: 32px; font-weight: 900; color: var(--text-primary); margin: 0 0 8px 0; letter-spacing: -0.03em;">
                     <?php if ($search !== ''): ?>
-                        Search results for <span style="color: var(--accent-primary);">“<?= \App\Core\View::e($search) ?>”</span>
+                        Search results for <span style="color: #EA580C;">“<?= \App\Core\View::e($search) ?>”</span>
                     <?php else: ?>
                         Flagship Hardware Catalog
                     <?php endif; ?>
