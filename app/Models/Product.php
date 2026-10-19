@@ -117,9 +117,13 @@ class Product extends Model
         return (bool) $this->is_bestseller;
     }
 
-    public function isNew(): bool
+    public function isNew(bool $requirePublished = false): bool
     {
-        if ($this->status !== 'published' || empty($this->created_at)) {
+        if ($requirePublished && $this->status !== 'published') {
+            return false;
+        }
+
+        if (empty($this->created_at)) {
             return false;
         }
 

@@ -232,6 +232,9 @@ $hasActiveFilters = !empty($filters['search'])
                                                 <?php if ($prod->isBestseller()): ?>
                                                     <span class="tag-best">Bestseller</span>
                                                 <?php endif; ?>
+                                                <?php if ($prod->isNew()): ?>
+                                                    <span class="tag-new" title="New Product (Added within 48 hours)">New</span>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </div>
@@ -841,6 +844,14 @@ $hasActiveFilters = !empty($filters['search'])
 .tag-best {
     background: #F3E8FF;
     color: #7E22CE;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+.tag-new {
+    background: #E0F2FE;
+    color: #0369A1;
     font-size: 9.5px;
     font-weight: 700;
     padding: 1px 5px;
