@@ -369,11 +369,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     </div>
                 <?php endif; ?>
 
-                <!-- Product Variants (if applicable) -->
+                <!-- Product Variants (RAM / ROM Configurations) -->
                 <?php if (!empty($variants)): ?>
                     <div class="product-variants-section" id="product-variants-section">
                         <label class="variant-label">
-                            <span>Configuration:</span>
+                            <span><?= $isMobileProduct ? 'RAM / ROM Variant:' : 'Configuration:' ?></span>
                             <strong class="variant-selected-name" id="variant-selected-name">
                                 <?= View::e($variants[0]->name) ?>
                             </strong>
@@ -382,8 +382,9 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <?php foreach ($variants as $vIdx => $variant): 
                                 $vPrice = (float) $variant->price;
                                 $vSale = !empty($variant->sale_price) ? (float) $variant->sale_price : null;
-                                $vEff = ($vSale !== null && $vSale > 0 && $vSale < $vPrice) ? $vSale : $vPrice;
-                                $vStock = (int) $variant->stock;
+                                $vHasSale = ($vSale !== null && $vSale > 0 && $vSale < $vPrice);
+                                $vEff = $vHasSale ? $vSale : $vPrice;
+                                $vStock = (int) ($variant->stock ?? $stock);
                                 $vIsOut = $vStock <= 0;
                             ?>
                                 <button 
@@ -391,7 +392,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     class="variant-pill <?= $vIdx === 0 ? 'active' : '' ?> <?= $vIsOut ? 'disabled' : '' ?>"
                                     data-variant-id="<?= $variant->id ?>"
                                     data-name="<?= View::e($variant->name) ?>"
-                                    data-sku="<?= View::e($variant->sku) ?>"
+                                    data-sku="<?= View::e($variant->sku ?? '') ?>"
                                     data-price="<?= $vPrice ?>"
                                     data-sale-price="<?= $vSale ?: '' ?>"
                                     data-effective-price="<?= $vEff ?>"
@@ -400,7 +401,12 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     <?= $vIsOut ? 'disabled title="Out of Stock"' : '' ?>
                                 >
                                     <span class="variant-pill-name"><?= View::e($variant->name) ?></span>
-                                    <span class="variant-pill-price">৳<?= number_format($vEff, 0) ?></span>
+                                    <span class="variant-pill-pricing-wrap">
+                                        <span class="variant-pill-price">৳<?= number_format($vEff, 0) ?></span>
+                                        <?php if ($vHasSale): ?>
+                                            <span class="variant-pill-regular-price">৳<?= number_format($vPrice, 0) ?></span>
+                                        <?php endif; ?>
+                                    </span>
                                 </button>
                             <?php endforeach; ?>
                         </div>
@@ -505,7 +511,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                         <div class="trust-features-card">
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
                                         <path d="M21 3v5h-5"></path>
                                         <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
@@ -514,7 +520,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                 </div>
                                 <div class="trust-pillar-text">
                                     <h4 class="trust-pillar-title">7-Day Replacement</h4>
-                                    <p class="trust-pillar-sub">Instant swap for manufacturing defects</p>
+                                    <p class="trust-pillar-sub">Instant swap for defects</p>
                                 </div>
                             </div>
 
@@ -522,7 +528,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                         <polyline points="9 12 11 14 15 10"></polyline>
                                     </svg>
@@ -537,7 +543,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 
                             <div class="trust-pillar-item">
                                 <div class="trust-pillar-icon-bubble">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                         <rect x="1" y="3" width="15" height="13"></rect>
                                         <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
                                         <circle cx="5.5" cy="18.5" r="2.5"></circle>
@@ -545,7 +551,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     </svg>
                                 </div>
                                 <div class="trust-pillar-text">
-                                    <h4 class="trust-pillar-title">Free Shipping</h4>
+                                    <h4 class="trust-pillar-title">Fastest Delivery</h4>
                                     <p class="trust-pillar-sub">On all orders over ৳50,000</p>
                                 </div>
                             </div>
@@ -639,7 +645,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                             <?php if (!empty($sec['specs']) && is_array($sec['specs'])): ?>
                                                 <?php foreach ($sec['specs'] as $sp): ?>
                                                     <tr>
-                                                        <td class="spec-col-name"><?= View::e($sp['name'] ?? '') ?></td>
+                                                        <td class="spec-col-name"><strong class="spec-name-bold"><?= View::e($sp['name'] ?? '') ?></strong></td>
                                                         <td class="spec-col-value"><?= nl2br(View::e($sp['value'] ?? '')) ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
@@ -659,7 +665,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     <tbody>
                                         <?php foreach ($fields as $field): ?>
                                             <tr>
-                                                <td class="spec-col-name"><?= View::e($field['field_name']) ?></td>
+                                                <td class="spec-col-name"><strong class="spec-name-bold"><?= View::e($field['field_name']) ?></strong></td>
                                                 <td class="spec-col-value">
                                                     <?= View::e($field['value']) ?>
                                                     <?php if (!empty($field['unit'])): ?>
@@ -971,8 +977,13 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">Frequently Asked Hardware Questions</h3>
                             <p style="font-size: 13.5px; color: #64748B; margin: 0;">Verified answers regarding specifications, official warranty, packages, and dispatch.</p>
                         </div>
-                        <button type="button" onclick="document.getElementById('ask-question-box').scrollIntoView({behavior: 'smooth'})" class="btn btn-primary" style="padding: 9px 18px; font-size: 13px; font-weight: 700; border-radius: 8px;">
-                            💬 Ask a Question
+                        <button type="button" id="btn-toggle-ask-question" onclick="toggleAskQuestionBox()" class="btn-ask-question-orange">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                <line x1="9" y1="10" x2="15" y2="10"></line>
+                                <line x1="12" y1="7" x2="12" y2="13"></line>
+                            </svg>
+                            <span>Ask a Question</span>
                         </button>
                     </div>
 
@@ -1031,8 +1042,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                         <?php endif; ?>
                     </div>
 
-                    <!-- Ask a Question Submission Form -->
-                    <div id="ask-question-box" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px; margin-bottom: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                    <!-- Ask a Question Submission Form (Hidden initially, appears on Ask a Question click) -->
+                    <div id="ask-question-box" style="display: none; background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 14px; padding: 24px; margin-bottom: 32px; box-shadow: 0 4px 20px rgba(234, 88, 12, 0.08);">
                         <h4 style="font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
                             <span>✍️</span> Have a Question About This Product?
                         </h4>
@@ -1088,53 +1099,15 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <div id="question-alert" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;"></div>
 
                             <div style="display: flex; justify-content: flex-end;">
-                                <button type="submit" id="btn-submit-question" class="btn btn-primary" style="padding: 10px 24px; font-weight: 700; border-radius: 8px;">
+                                <button type="submit" id="btn-submit-question" class="btn btn-submit-question-orange">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
                                     <span>Submit Question</span>
                                 </button>
                             </div>
                         </form>
-                    </div>
-
-                    <div class="qa-accordion">
-                        <details class="qa-item" open>
-                            <summary class="qa-question">
-                                <span>Does this unit come with an official manufacturer warranty?</span>
-                                <span class="qa-toggle-icon">+</span>
-                            </summary>
-                            <div class="qa-answer">
-                                <p>Yes. All hardware sold at <?= config('app.name', 'ubuyee') ?> is 100% brand new, authentic, and backed by the official manufacturer warranty (<?= View::e($product->warranty ?: '1 Year Official') ?>). You can register and verify the serial number directly on the manufacturer's global portal upon receipt.</p>
-                            </div>
-                        </details>
-
-                        <details class="qa-item">
-                            <summary class="qa-question">
-                                <span>How does the ZiniPay escrow checkout protect my purchase?</span>
-                                <span class="qa-toggle-icon">+</span>
-                            </summary>
-                            <div class="qa-answer">
-                                <p>When you complete payment via ZiniPay (bKash, Nagad, or Cards), your funds are placed safely into an automated escrow vault. The payment is only released once our courier delivers the sealed unit to your doorstep and you confirm receipt.</p>
-                            </div>
-                        </details>
-
-                        <details class="qa-item">
-                            <summary class="qa-question">
-                                <span>How long does express delivery take in Bangladesh?</span>
-                                <span class="qa-toggle-icon">+</span>
-                            </summary>
-                            <div class="qa-answer">
-                                <p>Inside Dhaka metropolitan area, deliveries are fulfilled within 24 to 48 hours (same-day dispatch for orders placed before 1:00 PM). For deliveries outside Dhaka (Chattogram, Sylhet, Rajshahi, Khulna, etc.), express courier transit takes 2 to 5 business days.</p>
-                            </div>
-                        </details>
-
-                        <details class="qa-item">
-                            <summary class="qa-question">
-                                <span>What is the 7-day replacement policy?</span>
-                                <span class="qa-toggle-icon">+</span>
-                            </summary>
-                            <div class="qa-answer">
-                                <p>If you encounter any out-of-the-box hardware defects or transit anomalies within 7 calendar days of delivery, we provide an immediate direct replacement once our quality team verifies the serial match and original packaging.</p>
-                            </div>
-                        </details>
                     </div>
 
                     <!-- Ask a Question Prompt -->
@@ -1949,17 +1922,29 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     background: #F8FAFC;
 }
 .variant-pill.active {
-    border-color: #2563EB;
-    background: #EFF6FF;
-    color: #2563EB;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    border-color: #EA580C;
+    background: #FFF7ED;
+    color: #EA580C;
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+}
+.variant-pill-pricing-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
 }
 .variant-pill-price {
     font-size: 11.5px;
     color: #64748B;
+    font-weight: 700;
 }
 .variant-pill.active .variant-pill-price {
-    color: #2563EB;
+    color: #EA580C;
+}
+.variant-pill-regular-price {
+    font-size: 10.5px;
+    color: #94A3B8;
+    text-decoration: line-through;
+    font-weight: 500;
 }
 
 /* Action Area - Strictly Aligned Same-Line Buttons & Stepper */
@@ -2232,6 +2217,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 
 /* 3 Pillars of Trust (Ultra-Premium UI Matching Screenshot 3) */
+/* 3 Pillars of Trust (Ultra-Premium UI Matching Screenshot 2) */
 .trust-features-card {
     display: flex;
     align-items: center;
@@ -2239,21 +2225,24 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 12px 14px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
-    gap: 16px;
+    gap: 12px;
     margin-top: 6px;
+    min-height: auto;
+    overflow: visible;
 }
 .trust-pillar-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 9px;
     flex: 1;
     min-width: 0;
 }
 .trust-pillar-icon-bubble {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
     border-radius: 50%;
     background: #F8FAFC;
     border: 1.5px solid #E2E8F0;
@@ -2272,24 +2261,26 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 .trust-pillar-text {
     min-width: 0;
+    flex: 1;
 }
 .trust-pillar-title {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     color: #0F172A;
     margin: 0 0 2px 0;
-    line-height: 1.3;
+    line-height: 1.25;
     white-space: nowrap;
 }
 .trust-pillar-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #64748B;
     margin: 0;
     line-height: 1.35;
+    word-break: normal;
 }
 .trust-pillar-divider {
     width: 1px;
-    height: 38px;
+    height: 34px;
     background: #E2E8F0;
     flex-shrink: 0;
 }
@@ -2385,13 +2376,14 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .spec-table-clean tr:last-child {
     border-bottom: 1px solid #E2E8F0;
 }
-.spec-table-clean .spec-col-name {
+.spec-table-clean .spec-col-name,
+.spec-name-bold {
     width: 25%;
-    min-width: 130px;
+    min-width: 140px;
     padding: 12px 16px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #475569;
+    font-size: 13.5px;
+    font-weight: 700 !important;
+    color: #0F172A !important;
     vertical-align: top;
     text-align: left;
 }
@@ -2945,9 +2937,62 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     color: #94A3B8;
     cursor: not-allowed;
 }
+/* Orange Button Styles for Questions */
+.btn-ask-question-orange {
+    background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
+    color: #FFFFFF !important;
+    border: none;
+    padding: 10px 20px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+    transition: all 0.2s ease;
+}
+.btn-ask-question-orange:hover {
+    background: linear-gradient(135deg, #C2410C 0%, #B45309 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.38);
+}
+.btn-submit-question-orange {
+    background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
+    color: #FFFFFF !important;
+    border: none;
+    padding: 10px 26px;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+    transition: all 0.2s ease;
+}
+.btn-submit-question-orange:hover {
+    background: linear-gradient(135deg, #C2410C 0%, #B45309 100%);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    transform: translateY(-1px);
+}
 </style>
 
 <script>
+// Toggle Ask Question Box and auto-scroll
+window.toggleAskQuestionBox = function() {
+    var box = document.getElementById('ask-question-box');
+    if (!box) return;
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var nameInput = box.querySelector('input[name="name"]');
+    if (nameInput) {
+        setTimeout(function() { nameInput.focus(); }, 350);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     // 0. Gallery Thumbnails Interactivity (Images & Video)
     var galleryThumbs = document.querySelectorAll('.gallery-thumb');
