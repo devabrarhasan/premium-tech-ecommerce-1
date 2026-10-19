@@ -4,7 +4,7 @@
  * Color Theme: Modern Bluish Theme (Sapphire Blue #2563EB, Cool Slate #F8FAFC)
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800;900&display=swap');
 @import url('account.css');
 
 :root {
@@ -2628,7 +2628,8 @@ input[type="search"]::-ms-reveal {
 
 .variant-selected-name {
     color: #EA580C !important;
-    font-weight: 700;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
 }
 
 .colors-label strong {
@@ -2638,7 +2639,8 @@ input[type="search"]::-ms-reveal {
 
 .variant-label strong {
     color: #EA580C !important;
-    font-weight: 700;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
 }
 
 .variant-pills-list {
@@ -2674,9 +2676,16 @@ input[type="search"]::-ms-reveal {
     box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25) !important;
 }
 
+.variant-pill-name {
+    font-size: 13.5px;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+    color: #0F172A;
+}
+
 .variant-pill.active .variant-pill-name {
     color: #EA580C !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
 }
 
 .variant-pill.active .variant-pill-price {

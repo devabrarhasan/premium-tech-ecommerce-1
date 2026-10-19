@@ -1906,7 +1906,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .variant-selected-name,
 #variant-selected-name {
     color: #EA580C !important;
-    font-weight: 700;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
 }
 .variant-pills-list {
     display: flex;
@@ -1923,7 +1924,6 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     border: 1.5px solid #E2E8F0;
     color: #334155;
     font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
 }
@@ -1937,9 +1937,15 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     color: #EA580C !important;
     box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25) !important;
 }
+.variant-pill-name {
+    font-size: 13.5px;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+    color: #0F172A;
+}
 .variant-pill.active .variant-pill-name {
     color: #EA580C !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
 }
 .variant-pill-pricing-wrap {
     display: inline-flex;
