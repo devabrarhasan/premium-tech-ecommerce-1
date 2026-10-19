@@ -1906,26 +1906,31 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .variant-selected-name,
 #variant-selected-name {
     color: #EA580C !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.02em;
+    font-weight: 700 !important;
+    letter-spacing: normal;
 }
 .variant-pills-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    align-items: center;
 }
 .variant-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 8px;
+    gap: 10px;
+    padding: 10px 18px;
+    min-height: 42px;
+    border-radius: 10px;
     background: #FFFFFF;
     border: 1.5px solid #E2E8F0;
-    color: #334155;
-    font-size: 13px;
+    color: #1E293B;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s;
+    line-height: 1.4;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
 }
 .variant-pill:hover {
     border-color: #EA580C;
@@ -1938,34 +1943,38 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25) !important;
 }
 .variant-pill-name {
-    font-size: 13.5px;
-    font-weight: 800 !important;
-    letter-spacing: 0.02em;
+    font-size: 14px;
+    font-weight: 700 !important;
+    letter-spacing: normal;
     color: #0F172A;
+    line-height: 1.4;
 }
 .variant-pill.active .variant-pill-name {
     color: #EA580C !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
 }
 .variant-pill-pricing-wrap {
     display: inline-flex;
     align-items: baseline;
-    gap: 4px;
+    gap: 6px;
+    line-height: 1.4;
 }
 .variant-pill-price {
-    font-size: 11.5px;
+    font-size: 12.5px;
     color: #64748B;
     font-weight: 700;
+    line-height: 1.4;
 }
 .variant-pill.active .variant-pill-price {
     color: #EA580C !important;
     font-weight: 700 !important;
 }
 .variant-pill-regular-price {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #94A3B8;
     text-decoration: line-through;
     font-weight: 500;
+    line-height: 1.4;
 }
 
 /* Action Area - Strictly Aligned Same-Line Buttons & Stepper */

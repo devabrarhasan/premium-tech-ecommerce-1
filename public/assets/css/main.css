@@ -4,7 +4,7 @@
  * Color Theme: Modern Bluish Theme (Sapphire Blue #2563EB, Cool Slate #F8FAFC)
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800;900&display=swap');
 @import url('account.css');
 
 :root {
@@ -2628,8 +2628,8 @@ input[type="search"]::-ms-reveal {
 
 .variant-selected-name {
     color: #EA580C !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.02em;
+    font-weight: 700 !important;
+    letter-spacing: normal;
 }
 
 .colors-label strong {
@@ -2639,28 +2639,30 @@ input[type="search"]::-ms-reveal {
 
 .variant-label strong {
     color: #EA580C !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.02em;
+    font-weight: 700 !important;
+    letter-spacing: normal;
 }
 
 .variant-pills-list {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    align-items: center;
 }
 
 .variant-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px 16px;
-    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    min-height: 42px;
+    border-radius: 10px;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1.5px solid var(--color-border);
     color: var(--text-primary);
     cursor: pointer;
+    line-height: 1.4;
     transition: all var(--transition-fast);
-    text-align: left;
 }
 
 .variant-pill:hover:not(:disabled) {
@@ -2677,15 +2679,16 @@ input[type="search"]::-ms-reveal {
 }
 
 .variant-pill-name {
-    font-size: 13.5px;
-    font-weight: 800 !important;
-    letter-spacing: 0.02em;
+    font-size: 14px;
+    font-weight: 700 !important;
+    letter-spacing: normal;
     color: #0F172A;
+    line-height: 1.4;
 }
 
 .variant-pill.active .variant-pill-name {
     color: #EA580C !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
 }
 
 .variant-pill.active .variant-pill-price {
