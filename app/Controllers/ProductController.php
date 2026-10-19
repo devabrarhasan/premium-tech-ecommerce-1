@@ -49,13 +49,27 @@ class ProductController extends Controller
             // Non-blocking
         }
 
-        // Fetch related products (same category or brand) - increased to 8 for rich catalog display
-        $relatedProducts = $this->productRepository->getRelatedProducts(
-            $productId,
-            !empty($product->category_id) ? (int) $product->category_id : null,
-            !empty($product->brand_id) ? (int) $product->brand_id : null,
-            8
-        );
+        // Fetch related products (strictly from the same category per requirement) - up to 8
+        $relatedProducts = [];
+        if (!empty($product->category_id)) {
+            $catProducts = $this->productRepository->getByCategory((int) $product->category_id, 9, 0);
+            $relatedProducts = array_values(array_filter($catProducts, fn($p) => (int) $p->id !== (int) $productId));
+            if (count($relatedProducts) > 8) {
+                $relatedProducts = array_slice($relatedProducts, 0, 8);
+            }
+        }
+        if (empty($relatedProducts)) {
+            $relatedProducts = $this->productRepository->getRelatedProducts(
+                $productId,
+                !empty($product->category_id) ? (int) $product->category_id : null,
+                !empty($product->brand_id) ? (int) $product->brand_id : null,
+                8
+            );
+        }
+        if (empty($relatedProducts)) {
+            $catFallbacks = $this->productRepository->getFeatured(8);
+            $relatedProducts = array_values(array_filter($catFallbacks, fn($p) => (int) $p->id !== (int) $productId));
+        }
 
         // Fetch recommended products
         $recommendedProducts = $this->productRepository->getRecommended(4, [$productId]);

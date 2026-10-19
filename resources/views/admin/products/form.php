@@ -245,25 +245,438 @@ if (!empty($product->specifications)) {
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
 }
+
+/* ==========================================================================
+   Modern Technical Specifications System
+   ========================================================================== */
+.spec-main-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 24px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+.spec-main-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 20px !important;
+    flex-wrap: wrap !important;
+    gap: 16px !important;
+}
+
+.spec-main-header-info {
+    flex: 1;
+    min-width: 280px;
+}
+
+.spec-main-icon-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.spec-main-icon-bubble {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    color: #2563EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.spec-main-title {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    margin: 0 0 4px 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.01em;
+}
+
+.spec-main-subtitle {
+    font-size: 12.5px !important;
+    color: #64748B !important;
+    margin: 0 !important;
+    line-height: 1.45;
+}
+
+.btn-add-section-top {
+    background: #2563EB !important;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    padding: 9px 18px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-add-section-top:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+}
+
+.spec-sections-grid-container {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+}
+
+/* Individual Specification Section Card */
+.spec-section-card {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.spec-section-card:hover {
+    border-color: #CBD5E1 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+.spec-section-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding-bottom: 16px !important;
+    flex-wrap: wrap !important;
+}
+
+.spec-section-title-wrap {
+    flex: 1;
+    min-width: 280px;
+}
+
+.spec-section-badge-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.spec-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    color: #2563EB;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.spec-section-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2563EB;
+}
+
+.spec-section-label {
+    display: block !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #1E293B !important;
+    margin-bottom: 6px !important;
+}
+
+.spec-section-name-input {
+    width: 100% !important;
+    padding: 10px 14px !important;
+    background-color: #FFFFFF !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    color: #0F172A !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    transition: all 0.15s ease !important;
+}
+
+.spec-section-name-input:focus {
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    outline: none !important;
+}
+
+.spec-quick-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.spec-preset-hint {
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 600;
+    margin-right: 2px;
+}
+
+.spec-preset-chip {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    line-height: 1.3;
+}
+
+.spec-preset-chip:hover {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #2563EB;
+    transform: translateY(-1px);
+}
+
+.btn-remove-spec-section {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+    padding: 8px 14px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: all 0.15s ease !important;
+    white-space: nowrap !important;
+}
+
+.btn-remove-spec-section:hover {
+    background: #FEE2E2 !important;
+    border-color: #F87171 !important;
+    color: #B91C1C !important;
+}
+
+/* Specification Items Table Header & Rows */
+.spec-items-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.spec-items-table-header {
+    display: grid;
+    grid-template-columns: 1fr 2fr 40px;
+    gap: 12px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.spec-items-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.spec-item-row {
+    display: grid !important;
+    grid-template-columns: 1fr 2fr 40px !important;
+    gap: 12px !important;
+    align-items: center !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 8px !important;
+    padding: 8px 10px !important;
+    transition: all 0.15s ease !important;
+}
+
+.spec-item-row:hover {
+    border-color: #CBD5E1 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+}
+
+.spec-field-input {
+    width: 100% !important;
+    padding: 8px 12px !important;
+    background-color: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 6px !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    transition: all 0.15s ease !important;
+}
+
+.spec-field-input:focus {
+    background-color: #FFFFFF !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    outline: none !important;
+}
+
+.btn-remove-spec-item {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #94A3B8 !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    transition: all 0.15s ease !important;
+}
+
+.btn-remove-spec-item:hover {
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+    color: #DC2626 !important;
+}
+
+.spec-section-footer {
+    display: flex !important;
+    justify-content: flex-start !important;
+    margin-top: 4px !important;
+    padding-top: 12px !important;
+    border-top: 1px dashed #E2E8F0 !important;
+}
+
+.btn-add-spec-field {
+    background-color: #EFF6FF !important;
+    border: 1px dashed #3B82F6 !important;
+    color: #2563EB !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: all 0.15s ease !important;
+}
+
+.btn-add-spec-field:hover {
+    background-color: #DBEAFE !important;
+    border-style: solid !important;
+    color: #1D4ED8 !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Modern Mobile Variant Row */
+.mobile-variant-row {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 16px !important;
+    display: grid !important;
+    grid-template-columns: 2fr 1.5fr 1.5fr 40px !important;
+    gap: 14px !important;
+    align-items: end !important;
+    transition: all 0.15s ease !important;
+}
+
+.mobile-variant-row:hover {
+    border-color: #CBD5E1 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+.mobile-variant-label {
+    display: block !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #1E293B !important;
+    margin-bottom: 6px !important;
+}
+
+.mobile-variant-input {
+    width: 100% !important;
+    padding: 9px 12px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 7px !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    transition: all 0.15s ease !important;
+}
+
+.mobile-variant-input:focus {
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    outline: none !important;
+}
+
+.btn-remove-variant {
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: #DC2626 !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 7px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    transition: all 0.15s ease !important;
+}
+
+.btn-remove-variant:hover {
+    background: #FEE2E2 !important;
+    border-color: #F87171 !important;
+    color: #B91C1C !important;
+}
 </style>
 
 <div style="max-width: 1240px; margin: 0 auto; padding-bottom: 60px;">
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="<?= url('/admin/products') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease;" onmouseover="this.style.background='var(--admin-border)';" onmouseout="this.style.background='var(--admin-surface)';">
+            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; font-weight: 700; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';">
                 &larr;
             </a>
             <div>
-                <h1 style="font-size: 22px; font-weight: 800; color: #FFF; letter-spacing: -0.02em; margin-bottom: 3px;"><?= $pageHeading ?></h1>
-                <p style="font-size: 13px; color: var(--admin-muted); margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
+                <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 3px;"><?= $pageHeading ?></h1>
+                <p style="font-size: 13px; color: #64748B; margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="<?= url('/admin/products') ?>" style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 500; transition: background 0.15s;" onmouseover="this.style.background='var(--admin-border)'" onmouseout="this.style.background='var(--admin-surface)'">
+            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 Cancel
             </a>
-            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #475569; color: #94A3B8; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed;"' : 'style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(37, 99, 235, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(37, 99, 235, 0.3)\';"' ?>>
+            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed;"' : 'style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(37, 99, 235, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(37, 99, 235, 0.3)\';"' ?>>
                 <?= $isEdit ? 'Update Product' : 'Save & Publish' ?>
             </button>
         </div>
@@ -278,28 +691,28 @@ if (!empty($product->specifications)) {
         $isLimitReached = $limitStatus['is_limit_reached'] ?? false;
         
         $barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
-        $badgeBg = $isLimitReached ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
-        $badgeColor = $isLimitReached ? '#F87171' : '#34D399';
-        $badgeBorder = $isLimitReached ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)';
+        $badgeBg = $isLimitReached ? '#FEE2E2' : '#DCFCE7';
+        $badgeColor = $isLimitReached ? '#DC2626' : '#166534';
+        $badgeBorder = $isLimitReached ? '#FECACA' : '#BBF7D0';
     ?>
-    <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 24px;">
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 16px;">⚡</span>
-                <span style="font-size: 13px; font-weight: 600; color: #FFF;">Commercial Catalog Capacity</span>
+                <span style="font-size: 13px; font-weight: 700; color: #0F172A;">Commercial Catalog Capacity</span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 13px; font-weight: 700; color: #FFF;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
-                <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 9999px; background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; border: 1px solid <?= $badgeBorder ?>;">
+                <span style="font-size: 13px; font-weight: 700; color: #0F172A;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
+                <span style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; border: 1px solid <?= $badgeBorder ?>;">
                     <?= $isLimitReached ? 'CAPACITY REACHED' : "{$remaining} SLOTS AVAILABLE" ?>
                 </span>
             </div>
         </div>
-        <div style="width: 100%; height: 8px; background: #0E1117; border-radius: 9999px; overflow: hidden; border: 1px solid var(--admin-border);">
+        <div style="width: 100%; height: 8px; background: #F1F5F9; border-radius: 9999px; overflow: hidden; border: 1px solid #E2E8F0;">
             <div style="width: <?= min(100, $percent) ?>%; height: 100%; background: <?= $barColor ?>; border-radius: 9999px; transition: width 0.3s ease;"></div>
         </div>
         <?php if ($isLimitReached): ?>
-            <div style="margin-top: 8px; font-size: 12px; color: #F87171;">
+            <div style="margin-top: 8px; font-size: 12px; color: #DC2626; font-weight: 600;">
                 ⚠️ Maximum commercial limit of 50 active products reached. Archive inactive products to free up capacity.
             </div>
         <?php endif; ?>
@@ -307,21 +720,21 @@ if (!empty($product->specifications)) {
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #F87171; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; font-weight: 500;">
             <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
         </div>
     <?php endif; ?>
 
     <?php if (empty($categories)): ?>
-        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid #EF4444; color: #FCA5A5; padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <div style="background: #FFF7ED; border: 1.5px solid #FDBA74; color: #C2410C; padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <span style="font-size: 24px;">🚫</span>
                 <div>
-                    <strong style="font-size: 14px; color: #FFF; display: block; margin-bottom: 2px;">Category Required Before Adding Products</strong>
-                    <span style="font-size: 13px;">No active category exists in the system. You cannot create a product without at least one category.</span>
+                    <strong style="font-size: 14px; color: #9A3412; display: block; margin-bottom: 2px;">Category Required Before Adding Products</strong>
+                    <span style="font-size: 13px; color: #C2410C;">No active category exists in the system. You cannot create a product without at least one category.</span>
                 </div>
             </div>
-            <a href="<?= url('/admin/categories/create') ?>" style="background: #2563EB; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;">
+            <a href="<?= url('/admin/categories/create') ?>" style="background: #EA580C; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
                 + Create Category First
             </a>
         </div>
@@ -337,14 +750,14 @@ if (!empty($product->specifications)) {
             <div style="display: flex; flex-direction: column; gap: 24px;">
 
                 <!-- 1. Basic Information (Name, Category Dropdown, Free-Text Brand) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span>📋</span> Basic Information
                     </h3>
                     
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Product Name <span style="color: #EF4444;">*</span>
                             </label>
                             <input 
@@ -354,14 +767,14 @@ if (!empty($product->specifications)) {
                                 required 
                                 value="<?= \App\Core\View::e(old('name', $product->name ?? '')) ?>" 
                                 placeholder="e.g. MacBook Pro 16-inch M3 Max" 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px;"
+                                style="width: 100%; padding: 10px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 14px; font-weight: 500;"
                             >
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <!-- Category Dropdown (Select from DB) -->
                             <div>
-                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     Category <span style="color: #EF4444;">*</span>
                                 </label>
                                 <select 
@@ -369,7 +782,7 @@ if (!empty($product->specifications)) {
                                     name="category_id" 
                                     required
                                     <?= empty($categories) ? 'disabled' : '' ?>
-                                    style="width: 100%; padding: 10px 12px; background: #0E1117; border: 1px solid <?= empty($categories) ? '#EF4444' : 'var(--admin-border)' ?>; border-radius: 8px; color: #FFF; font-size: 13px; cursor: pointer;"
+                                    style="width: 100%; padding: 10px 12px; background: #FFFFFF; border: 1px solid <?= empty($categories) ? '#EF4444' : '#CBD5E1' ?>; border-radius: 8px; color: #0F172A; font-size: 13px; cursor: pointer;"
                                 >
                                     <option value="">-- Select Category --</option>
                                     <?php if (empty($categories)): ?>
@@ -386,11 +799,11 @@ if (!empty($product->specifications)) {
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if (empty($categories)): ?>
-                                    <span style="font-size: 11px; color: #F87171; margin-top: 4px; display: block;">
-                                        ⚠️ You must <a href="<?= url('/admin/categories/create') ?>" style="color: #60A5FA; text-decoration: underline;">create a category</a> before you can save this product.
+                                    <span style="font-size: 11px; color: #DC2626; margin-top: 4px; display: block; font-weight: 600;">
+                                        ⚠️ You must <a href="<?= url('/admin/categories/create') ?>" style="color: #2563EB; text-decoration: underline;">create a category</a> before you can save this product.
                                     </span>
                                 <?php else: ?>
-                                    <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
+                                    <span style="font-size: 11px; color: #64748B; margin-top: 4px; display: block;">
                                         Choose the primary category for this product.
                                     </span>
                                 <?php endif; ?>
@@ -398,7 +811,7 @@ if (!empty($product->specifications)) {
 
                             <!-- Brand (Free Text Input, Required) -->
                             <div>
-                                <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     Brand <span style="color: #EF4444;">*</span>
                                 </label>
                                 <input 
@@ -410,7 +823,7 @@ if (!empty($product->specifications)) {
                                     value="<?= \App\Core\View::e(old('brand_name', $product->brand_name ?? '')) ?>" 
                                     placeholder="e.g. Apple, Sony, ASUS ROG, Samsung..." 
                                     autocomplete="off"
-                                    style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                    style="width: 100%; padding: 10px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px;"
                                 >
                                 <datalist id="brand-suggestions">
                                     <?php if (!empty($brands)): ?>
@@ -419,7 +832,7 @@ if (!empty($product->specifications)) {
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </datalist>
-                                <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
+                                <span style="font-size: 11px; color: #64748B; margin-top: 4px; display: block;">
                                     Required: Type any brand name freely or choose from existing suggestions.
                                 </span>
                             </div>
@@ -427,9 +840,9 @@ if (!empty($product->specifications)) {
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                             <div>
-                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     <span>SKU (Stock Keeping Unit) <span style="color: #EF4444;">*</span></span>
-                                    <span style="font-size: 11px; color: #60A5FA; font-weight: normal;">(Type, Auto, or System fills)</span>
+                                    <span style="font-size: 11px; color: #2563EB; font-weight: 600;">(Type, Auto, or System fills)</span>
                                 </label>
                                 <div style="display: flex; gap: 8px;">
                                     <input 
@@ -438,12 +851,12 @@ if (!empty($product->specifications)) {
                                         name="sku" 
                                         value="<?= \App\Core\View::e($product->sku ?? ($suggestedSku ?? '')) ?>" 
                                         placeholder="TECH-XXXXXX" 
-                                        style="flex: 1; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; font-family: monospace;"
+                                        style="flex: 1; padding: 9px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; font-family: monospace;"
                                     >
                                     <button 
                                         type="button" 
                                         onclick="generateRandomSku()"
-                                        style="background: var(--admin-surface); border: 1px solid var(--admin-border); color: #60A5FA; padding: 0 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;"
+                                        style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; padding: 0 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;"
                                         data-tooltip="Click to generate random SKU"
                                     >
                                         Auto
@@ -452,7 +865,7 @@ if (!empty($product->specifications)) {
                             </div>
 
                             <div>
-                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                                <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     <span>URL Slug</span>
                                     <span style="font-size: 11px; color: #64748B; font-weight: 500;">(Auto-generated &amp; Read-only)</span>
                                 </label>
@@ -463,7 +876,7 @@ if (!empty($product->specifications)) {
                                     readonly
                                     value="<?= \App\Core\View::e($product->slug ?? '') ?>" 
                                     placeholder="auto-generated-from-name" 
-                                    style="width: 100%; padding: 9px 12px; background: rgba(14, 17, 23, 0.7); border: 1px solid var(--admin-border); border-radius: 8px; color: #94A3B8; font-size: 13px; font-family: monospace; cursor: not-allowed;"
+                                    style="width: 100%; padding: 9px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; color: #64748B; font-size: 13px; font-family: monospace; cursor: not-allowed;"
                                     data-tooltip="Auto-generated in real-time from Product Name"
                                 >
                             </div>
@@ -472,8 +885,8 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- Mobile Checkbox & RAM/ROM Variants -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 18px 24px;">
-                    <label for="is_mobile_checkbox" style="font-size: 14.5px; font-weight: 700; color: #FFF; cursor: pointer; display: flex; align-items: center; gap: 10px; margin: 0;">
+                <div style="background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 18px 24px;">
+                    <label for="is_mobile_checkbox" style="font-size: 14.5px; font-weight: 700; color: #9A3412; cursor: pointer; display: flex; align-items: center; gap: 10px; margin: 0;">
                         <input 
                             type="checkbox" 
                             id="is_mobile_checkbox" 
@@ -484,21 +897,21 @@ if (!empty($product->specifications)) {
                             style="width: 18px; height: 18px; accent-color: #EA580C; cursor: pointer;"
                         >
                         <span>This is mobile</span>
-                        <span style="font-size: 11px; background: rgba(234, 88, 12, 0.15); color: #FB923C; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(234, 88, 12, 0.3); font-weight: 600;">RAM / ROM Variants</span>
+                        <span style="font-size: 11px; background: #FFEDD5; color: #C2410C; padding: 2px 8px; border-radius: 6px; border: 1px solid #FDBA74; font-weight: 700;">RAM / ROM Variants</span>
                     </label>
-                    <p style="font-size: 12px; color: var(--admin-muted); margin: 6px 0 0 28px; line-height: 1.4;">
+                    <p style="font-size: 12px; color: #7C2D12; margin: 6px 0 0 28px; line-height: 1.4;">
                         Check this box if this product is a mobile phone. Standard pricing will be replaced with dynamic RAM/ROM configuration variants &amp; pricing.
                     </p>
                 </div>
 
                 <!-- Mobile RAM/ROM Variants Card -->
-                <div id="mobile-variants-card" style="background: var(--admin-surface); border: 1px solid #EA580C; border-radius: 12px; padding: 24px; display: <?= $isMobileProduct ? 'block' : 'none' ?>;">
+                <div id="mobile-variants-card" style="background: #FFFFFF; border: 1.5px solid #F97316; border-radius: 14px; padding: 24px; display: <?= $isMobileProduct ? 'block' : 'none' ?>; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.06);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                         <div>
-                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
                                 <span>📱</span> Mobile Variants (RAM / ROM &amp; Pricing)
                             </h3>
-                            <p style="font-size: 12px; color: var(--admin-muted); margin: 0;">
+                            <p style="font-size: 12px; color: #64748B; margin: 0;">
                                 Define the RAM/ROM configurations and pricing for this phone. The 1st variant will be selected by default on the details page.
                             </p>
                         </div>
@@ -506,7 +919,7 @@ if (!empty($product->specifications)) {
                             type="button" 
                             id="btn-add-variant" 
                             onclick="addMobileVariantRow('', '', '')"
-                            style="background: #EA580C; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);"
+                            style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%); color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);"
                         >
                             <span style="font-size: 15px; line-height: 1;">+</span> Add More Variant
                         </button>
@@ -518,14 +931,14 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 2. Standard Pricing & Discounts (BDT ৳) -->
-                <div id="standard-pricing-card" style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; <?= $isMobileProduct ? 'display: none;' : '' ?>;">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <div id="standard-pricing-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); <?= $isMobileProduct ? 'display: none;' : '' ?>;">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span>💰</span> Pricing &amp; Discounts (BDT ৳)
                     </h3>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: center;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Regular Price (৳ BDT) <span style="color: #EF4444;">*</span>
                             </label>
                             <input 
@@ -538,13 +951,13 @@ if (!empty($product->specifications)) {
                                 value="<?= \App\Core\View::e(old('price', $product->price ?? '')) ?>" 
                                 placeholder="150000.00" 
                                 oninput="calculateDiscount()"
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
+                                style="width: 100%; padding: 9px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 14px; font-weight: 700;"
                             >
                         </div>
 
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Sale Price (৳ BDT) <span style="font-size: 11px; color: var(--admin-muted);">(Optional)</span>
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
+                                Sale Price (৳ BDT) <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                             </label>
                             <input 
                                 type="number" 
@@ -555,13 +968,13 @@ if (!empty($product->specifications)) {
                                 value="<?= \App\Core\View::e(old('sale_price', $product->sale_price ?? '')) ?>" 
                                 placeholder="135000.00" 
                                 oninput="calculateDiscount()"
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px;"
+                                style="width: 100%; padding: 9px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 14px;"
                             >
                         </div>
 
-                        <div style="padding: 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; text-align: center;">
-                            <div style="font-size: 11px; color: var(--admin-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Discount Badge</div>
-                            <div id="discount-badge" style="font-size: 14px; font-weight: 700; color: #10B981; margin-top: 3px;">
+                        <div style="padding: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">Discount Badge</div>
+                            <div id="discount-badge" style="font-size: 14px; font-weight: 800; color: #059669; margin-top: 3px;">
                                 <?= $isEdit && $product->hasDiscount() ? '-' . $product->discountPercent() . '% (৳ ' . number_format((float)$product->price - (float)$product->sale_price, 0) . ' OFF)' : 'No Discount' ?>
                             </div>
                         </div>
@@ -569,15 +982,15 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 3. Descriptions (Short Summary & Big Detailed Description) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span>📝</span> Descriptions
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Short Description <span style="color: #EF4444;">*</span> <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Standout highlights, max 500 chars)</span>
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
+                                Short Description <span style="color: #EF4444;">*</span> <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Standout highlights, max 500 chars)</span>
                             </label>
                             <textarea 
                                 name="short_description" 
@@ -585,12 +998,12 @@ if (!empty($product->specifications)) {
                                 maxlength="500"
                                 rows="3" 
                                 placeholder="Key standout features, flagship specs, and highlights..." 
-                                style="width: 100%; padding: 10px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.5;"
+                                style="width: 100%; padding: 10px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; resize: vertical; line-height: 1.5;"
                             ><?= \App\Core\View::e(old('short_description', $product->short_description ?? '')) ?></textarea>
                         </div>
 
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Big / Detailed Description <span style="color: #EF4444;">*</span>
                             </label>
                             <textarea 
@@ -598,47 +1011,56 @@ if (!empty($product->specifications)) {
                                 required
                                 rows="8" 
                                 placeholder="Complete detailed breakdown, technical overview, build quality, and comprehensive product information..." 
-                                style="width: 100%; padding: 12px 14px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; resize: vertical; line-height: 1.6;"
+                                style="width: 100%; padding: 12px 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; resize: vertical; line-height: 1.6;"
                             ><?= \App\Core\View::e(old('description', $product->description ?? '')) ?></textarea>
                         </div>
                     </div>
                 </div>
 
                 <!-- Specifications Card (Required: Sections & Spec Name / Detail Pairs) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-                        <div>
-                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
-                                <span>⚙️</span> Specifications
-                                <span style="color: #EF4444;">*</span>
-                            </h3>
-                            <p style="font-size: 12px; color: var(--admin-muted); margin: 0;">
-                                Structured specifications organized by section (e.g. Display, Camera, Battery, Platform) for the storefront technical specs tab.
-                            </p>
+                <div class="spec-main-card">
+                    <div class="spec-main-header">
+                        <div class="spec-main-header-info">
+                            <div class="spec-main-icon-title">
+                                <div class="spec-main-icon-bubble">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="spec-main-title">
+                                        Specifications <span style="color: #EF4444;">*</span>
+                                    </h3>
+                                    <p class="spec-main-subtitle">
+                                        Structured specifications organized by section (e.g. Display, Camera, Battery, Platform) for the storefront technical specs tab.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                         <button 
                             type="button" 
                             id="btn-add-spec-section" 
                             onclick="addSpecSection('', [])"
-                            style="background: #2563EB; color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);"
+                            class="btn-add-section-top"
                         >
-                            <span style="font-size: 15px; line-height: 1;">+</span> Add More Section
+                            <span style="font-size: 16px; line-height: 1; font-weight: 800;">+</span> Add More Section
                         </button>
                     </div>
 
-                    <div id="spec-sections-container" style="display: flex; flex-direction: column; gap: 20px;">
+                    <div id="spec-sections-container" class="spec-sections-grid-container">
                         <!-- Dynamic sections rendered via JS -->
                     </div>
                 </div>
 
                 <!-- 4. Product Colors Manager (Optional: Unlimited Colors, Name, HEX, RGB 2-way Sync) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                         <div>
-                            <h3 style="font-size: 15px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 8px; margin: 0;">
-                                <span>🎨</span> Product Colors &amp; Swatches <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                            <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                <span>🎨</span> Product Colors &amp; Swatches <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                             </h3>
-                            <p style="font-size: 12px; color: var(--admin-muted); margin: 3px 0 0 0;">
+                            <p style="font-size: 12px; color: #64748B; margin: 3px 0 0 0;">
                                 Optional: Add colors if this product has color variants. Type color name, select from picker, or enter HEX and RGB codes.
                             </p>
                         </div>
@@ -839,30 +1261,28 @@ if (!empty($product->specifications)) {
             <div style="display: flex; flex-direction: column; gap: 24px;">
 
                 <!-- Publishing & Status -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 700; color: #FFF; margin-bottom: 16px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px;">
                         Publishing &amp; Status
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Catalog Status <span style="color: #EF4444;">*</span>
                             </label>
                             <select 
                                 name="status" 
                                 required
-                                style="width: 100%; padding: 10px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px; cursor: pointer;"
+                                style="width: 100%; padding: 10px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; cursor: pointer;"
                             >
                                 <option value="published" <?= (!empty($product->status) && $product->status === 'published') ? 'selected' : '' ?>>Live in Store</option>
                                 <option value="draft" <?= (empty($product->status) || $product->status === 'draft') ? 'selected' : '' ?>>Draft</option>
                             </select>
                         </div>
 
-
-
                         <!-- Best Seller Badge Option -->
-                        <div style="padding-top: 14px; border-top: 1px solid var(--admin-border);">
+                        <div style="padding-top: 14px; border-top: 1px solid #E2E8F0;">
                             <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
                                 <input 
                                     type="checkbox" 
@@ -872,13 +1292,13 @@ if (!empty($product->specifications)) {
                                     style="width: 18px; height: 18px; margin-top: 2px; accent-color: #10B981; cursor: pointer;"
                                 >
                                 <div>
-                                    <span style="font-size: 13px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 6px;">
+                                    <span style="font-size: 13px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 6px;">
                                         Best Seller Badge
-                                        <span style="background: rgba(16, 185, 129, 0.2); color: #34D399; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; border: 1px solid rgba(52, 211, 153, 0.3);">
+                                        <span style="background: #DCFCE7; color: #166534; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; border: 1px solid #BBF7D0;">
                                             Best Seller
                                         </span>
                                     </span>
-                                    <span style="font-size: 11.5px; color: var(--admin-muted); margin-top: 3px; display: block; line-height: 1.4;">
+                                    <span style="font-size: 11.5px; color: #64748B; margin-top: 3px; display: block; line-height: 1.4;">
                                         Tick this box to display the green &ldquo;Best Seller&rdquo; badge on this product's card and details page.
                                     </span>
                                 </div>
@@ -888,14 +1308,14 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- Inventory Management -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
-                    <h3 style="font-size: 14px; font-weight: 700; color: #FFF; margin-bottom: 16px;">
+                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px;">
                         Inventory Management
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Total Stock In Hand <span style="color: #EF4444;">*</span>
                             </label>
                             <input 
@@ -904,13 +1324,13 @@ if (!empty($product->specifications)) {
                                 name="stock" 
                                 required
                                 value="<?= \App\Core\View::e(old('stock', isset($product->stock) ? (int)$product->stock : 10)) ?>" 
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 14px; font-weight: 700;"
+                                style="width: 100%; padding: 9px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 14px; font-weight: 700;"
                             >
                         </div>
 
                         <div>
-                            <label style="display: block; font-size: 12px; font-weight: 600; color: #FFF; margin-bottom: 6px;">
-                                Low Stock Alert Threshold <span style="font-size: 11px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                            <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
+                                Low Stock Alert Threshold <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                             </label>
                             <?php
                             $fallbackStockThreshold = (int) (function_exists('setting') ? setting('default_stock_threshold', 5) : 5);
@@ -928,9 +1348,9 @@ if (!empty($product->specifications)) {
                                 id="product-low-stock-threshold"
                                 value="<?= $currentStockThreshold ?>" 
                                 placeholder="<?= $fallbackStockThreshold ?>"
-                                style="width: 100%; padding: 9px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13px;"
+                                style="width: 100%; padding: 9px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px;"
                             >
-                            <span style="font-size: 11px; color: var(--admin-muted); margin-top: 4px; display: block;">
+                            <span style="font-size: 11px; color: #64748B; margin-top: 4px; display: block;">
                                 Alerts trigger on dashboard when stock drops to or below this number (Default from Settings: <?= $fallbackStockThreshold ?>)
                             </span>
                         </div>
@@ -1821,24 +2241,23 @@ if (!empty($product->specifications)) {
         const div = document.createElement('div');
         div.id = rowId;
         div.className = 'mobile-variant-row';
-        div.style.cssText = 'background: #0E1117; border: 1px solid var(--admin-border); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: 2fr 1.5fr 1.5fr auto; gap: 14px; align-items: end;';
 
         div.innerHTML = `
             <div>
-                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
+                <label class="mobile-variant-label">
                     RAM / ROM <span style="color: #EF4444;">*</span>
                 </label>
                 <input 
                     type="text" 
                     name="variants[${curIdx}][name]" 
                     value="${name ? escapeFormHtml(name) : ''}" 
-                    placeholder="e.g. 8GB/128GB" 
+                    placeholder="e.g. 8GB/128GB, 12GB/256GB" 
                     required 
-                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    class="mobile-variant-input"
                 >
             </div>
             <div>
-                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
+                <label class="mobile-variant-label">
                     Regular Price (৳) <span style="color: #EF4444;">*</span>
                 </label>
                 <input 
@@ -1849,12 +2268,13 @@ if (!empty($product->specifications)) {
                     value="${price !== '' ? price : ''}" 
                     placeholder="125000" 
                     required 
-                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; font-weight: 700;"
+                    class="mobile-variant-input"
+                    style="font-weight: 700;"
                 >
             </div>
             <div>
-                <label style="display: block; font-size: 11.5px; font-weight: 700; color: #FFF; margin-bottom: 5px;">
-                    Sale Price (৳) <span style="font-size: 10.5px; color: var(--admin-muted); font-weight: normal;">(Optional)</span>
+                <label class="mobile-variant-label">
+                    Sale Price (৳) <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                 </label>
                 <input 
                     type="number" 
@@ -1863,15 +2283,15 @@ if (!empty($product->specifications)) {
                     name="variants[${curIdx}][sale_price]" 
                     value="${salePrice !== '' ? salePrice : ''}" 
                     placeholder="115000" 
-                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    class="mobile-variant-input"
                 >
             </div>
             <div>
                 <button 
                     type="button" 
+                    class="btn-remove-variant"
                     onclick="removeMobileVariantRow('${rowId}')" 
-                    title="Remove Variant" 
-                    style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #EF4444; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px;"
+                    title="Remove Variant"
                 >
                     ✕
                 </button>
@@ -1907,44 +2327,68 @@ if (!empty($product->specifications)) {
         const secBox = document.createElement('div');
         secBox.id = 'spec-section-' + sIndex;
         secBox.className = 'spec-section-card';
-        secBox.style.cssText = 'background: #0E1117; border: 1px solid var(--admin-border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px;';
 
         secBox.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
-                <div style="flex: 1;">
-                    <label style="display: block; font-size: 12px; font-weight: 700; color: #FFF; margin-bottom: 6px;">
+            <div class="spec-section-header">
+                <div class="spec-section-title-wrap">
+                    <div class="spec-section-badge-bar">
+                        <span class="spec-section-badge">
+                            <span class="spec-section-badge-dot"></span>
+                            Section ${sIndex + 1}
+                        </span>
+                    </div>
+                    <label class="spec-section-label" for="spec-sec-input-${sIndex}">
                         Section Name <span style="color: #EF4444;">*</span>
                     </label>
                     <input 
                         type="text" 
+                        id="spec-sec-input-${sIndex}"
                         name="spec_sections[${sIndex}][section_name]" 
                         value="${sectionName ? escapeFormHtml(sectionName) : ''}" 
                         placeholder="e.g. Display, Camera, Battery, Processor, Platform, General" 
                         required 
-                        style="width: 100%; padding: 9px 14px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 8px; color: #FFF; font-size: 13.5px; font-weight: 600;"
+                        class="spec-section-name-input"
                     >
+                    <div class="spec-quick-presets">
+                        <span class="spec-preset-hint">Quick Presets:</span>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'General')">General</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Display')">Display</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Performance & Processor')">Processor</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Camera & Video')">Camera</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Battery & Charging')">Battery</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Memory & Storage')">Storage</button>
+                        <button type="button" class="spec-preset-chip" onclick="setSpecSectionName(${sIndex}, 'Connectivity & Ports')">Connectivity</button>
+                    </div>
                 </div>
                 <button 
                     type="button" 
+                    class="btn-remove-spec-section"
                     onclick="removeSpecSection('spec-section-${sIndex}')" 
                     title="Remove Entire Section" 
-                    style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #EF4444; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; align-self: flex-end;"
                 >
-                    ✕ Remove Section
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Remove Section
                 </button>
             </div>
 
-            <div id="spec-items-container-${sIndex}" style="display: flex; flex-direction: column; gap: 10px;">
-                <!-- Spec Items -->
+            <div class="spec-items-wrapper">
+                <div class="spec-items-table-header">
+                    <span>Spec Name / Feature</span>
+                    <span>Specification Details & Values</span>
+                    <span></span>
+                </div>
+                <div id="spec-items-container-${sIndex}" class="spec-items-container">
+                    <!-- Spec Items -->
+                </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+            <div class="spec-section-footer">
                 <button 
                     type="button" 
+                    class="btn-add-spec-field"
                     onclick="addSpecItem(${sIndex}, '', '')" 
-                    style="background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.3); color: #60A5FA; padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
                 >
-                    <span style="font-size: 14px; line-height: 1;">+</span> Add More Spec Field
+                    <span style="font-size: 15px; line-height: 1; font-weight: 800;">+</span> Add More Spec Field
                 </button>
             </div>
         `;
@@ -1960,6 +2404,14 @@ if (!empty($product->specifications)) {
         }
     }
 
+    function setSpecSectionName(sIndex, name) {
+        const input = document.getElementById('spec-sec-input-' + sIndex);
+        if (input) {
+            input.value = name;
+            input.focus();
+        }
+    }
+
     function addSpecItem(sIndex, name = '', value = '') {
         const container = document.getElementById(`spec-items-container-${sIndex}`);
         if (!container) return;
@@ -1969,7 +2421,7 @@ if (!empty($product->specifications)) {
 
         const row = document.createElement('div');
         row.id = `spec-item-${sIndex}-${itemIndex}`;
-        row.style.cssText = 'display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; align-items: center;';
+        row.className = 'spec-item-row';
 
         row.innerHTML = `
             <div>
@@ -1977,9 +2429,9 @@ if (!empty($product->specifications)) {
                     type="text" 
                     name="spec_sections[${sIndex}][specs][${itemIndex}][name]" 
                     value="${name ? escapeFormHtml(name) : ''}" 
-                    placeholder="Spec Name (e.g. Size, Resolution, OS)" 
+                    placeholder="e.g. Size, Resolution, Refresh Rate" 
                     required 
-                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    class="spec-field-input"
                 >
             </div>
             <div>
@@ -1987,19 +2439,17 @@ if (!empty($product->specifications)) {
                     type="text" 
                     name="spec_sections[${sIndex}][specs][${itemIndex}][value]" 
                     value="${value ? escapeFormHtml(value) : ''}" 
-                    placeholder="Spec Detail (e.g. 6.8-inch Dynamic AMOLED 2X, 120Hz)" 
+                    placeholder="e.g. 6.8-inch Dynamic AMOLED 2X, 120Hz" 
                     required 
-                    style="width: 100%; padding: 8px 12px; background: #161B22; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px;"
+                    class="spec-field-input"
                 >
             </div>
-            <div>
+            <div style="display: flex; justify-content: center;">
                 <button 
                     type="button" 
+                    class="btn-remove-spec-item"
                     onclick="removeSpecItem('spec-item-${sIndex}-${itemIndex}')" 
                     title="Remove Spec Field" 
-                    style="background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px 8px; font-size: 16px;"
-                    onmouseover="this.style.color='#EF4444'" 
-                    onmouseout="this.style.color='#94A3B8'"
                 >
                     ✕
                 </button>

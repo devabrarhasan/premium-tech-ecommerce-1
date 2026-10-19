@@ -309,21 +309,14 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     </div>
                 <?php endif; ?>
 
-                <!-- 2. Short Description -->
+                <!-- 2. Short Description Only (Big description displayed under Description tab) -->
                 <?php if (!empty($product->short_description)): ?>
                     <div class="product-short-desc">
                         <?= nl2br(View::e($product->short_description)) ?>
                     </div>
                 <?php endif; ?>
 
-                <!-- 3. Big Description -->
-                <?php if (!empty($product->description)): ?>
-                    <div class="product-big-desc">
-                        <?= nl2br(View::e($product->description)) ?>
-                    </div>
-                <?php endif; ?>
-
-                <!-- 4. In Stock & Official Warranty Badges (side by side) -->
+                <!-- 3. In Stock Status Badge (Official warranty badge removed per requirement) -->
                 <div class="product-stock-row">
                     <?php if ($isOutOfStock): ?>
                         <span class="stock-status-badge out-of-stock" id="display-stock-status">
@@ -339,24 +332,6 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                         <span class="stock-status-badge in-stock" id="display-stock-status">
                             <span class="status-dot pulse"></span>
                             <span>In Stock (<?= $stock ?> available)</span>
-                        </span>
-                    <?php endif; ?>
-
-                    <?php if (!empty($product->warranty)): ?>
-                        <span class="warranty-badge">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                <path d="M9 12l2 2 4-4"/>
-                            </svg>
-                            <span><?= View::e($product->warranty) ?></span>
-                        </span>
-                    <?php else: ?>
-                        <span class="warranty-badge">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                <path d="M9 12l2 2 4-4"/>
-                            </svg>
-                            <span>Official Warranty</span>
                         </span>
                     <?php endif; ?>
                 </div>
@@ -526,27 +501,52 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             <span class="delivery-tier-price" id="delivery-estimate-cost">৳<?= number_format($shippingInsideDhaka, 0) ?></span>
                         </div>
 
-                        <!-- 3 Pillars of Trust -->
-                        <div class="trust-features-grid">
-                            <div class="trust-badge-item">
-                                <div class="trust-icon-box">🔄</div>
-                                <div class="trust-text">
-                                    <strong>7-Day Replacement</strong>
-                                    <span>Instant swap for manufacturing defects</span>
+                        <!-- 3 Pillars of Trust (Ultra-Premium UI Matching Screenshot 3) -->
+                        <div class="trust-features-card">
+                            <div class="trust-pillar-item">
+                                <div class="trust-pillar-icon-bubble">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                                        <path d="M21 3v5h-5"></path>
+                                        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                                        <path d="M3 21v-5h5"></path>
+                                    </svg>
+                                </div>
+                                <div class="trust-pillar-text">
+                                    <h4 class="trust-pillar-title">7-Day Replacement</h4>
+                                    <p class="trust-pillar-sub">Instant swap for manufacturing defects</p>
                                 </div>
                             </div>
-                            <div class="trust-badge-item">
-                                <div class="trust-icon-box">🛡️</div>
-                                <div class="trust-text">
-                                    <strong>100% Genuine Tech</strong>
-                                    <span>Verified serial numbers &amp; factory seals</span>
+
+                            <div class="trust-pillar-divider"></div>
+
+                            <div class="trust-pillar-item">
+                                <div class="trust-pillar-icon-bubble">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                        <polyline points="9 12 11 14 15 10"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="trust-pillar-text">
+                                    <h4 class="trust-pillar-title">100% Genuine</h4>
+                                    <p class="trust-pillar-sub">Verified serials &amp; factory sealed</p>
                                 </div>
                             </div>
-                            <div class="trust-badge-item">
-                                <div class="trust-icon-box">🔒</div>
-                                <div class="trust-text">
-                                    <strong>Escrow Protected</strong>
-                                    <span>ZiniPay secure checkout verification</span>
+
+                            <div class="trust-pillar-divider"></div>
+
+                            <div class="trust-pillar-item">
+                                <div class="trust-pillar-icon-bubble">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="1" y="3" width="15" height="13"></rect>
+                                        <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                                    </svg>
+                                </div>
+                                <div class="trust-pillar-text">
+                                    <h4 class="trust-pillar-title">Escrow Protected</h4>
+                                    <p class="trust-pillar-sub">ZiniPay secure checkout verification</p>
                                 </div>
                             </div>
                         </div>
@@ -556,7 +556,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
             </div>
         </div>
 
-        <!-- 6. Product Content Tabs -->
+        <!-- 6. Product Content Tabs (1. Specifications, 2. Description, 3. Reviews, 4. FAQ) -->
         <section class="product-tabs-section" id="product-tabs-container">
             <div class="tabs-nav-bar" role="tablist">
                 <button 
@@ -564,16 +564,6 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     class="tab-nav-btn active" 
                     role="tab" 
                     aria-selected="true" 
-                    aria-controls="tab-overview" 
-                    data-target="tab-overview"
-                >
-                    Overview
-                </button>
-                <button 
-                    type="button" 
-                    class="tab-nav-btn" 
-                    role="tab" 
-                    aria-selected="false" 
                     aria-controls="tab-specifications" 
                     data-target="tab-specifications"
                 >
@@ -584,10 +574,20 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     class="tab-nav-btn" 
                     role="tab" 
                     aria-selected="false" 
+                    aria-controls="tab-description" 
+                    data-target="tab-description"
+                >
+                    Description
+                </button>
+                <button 
+                    type="button" 
+                    class="tab-nav-btn" 
+                    role="tab" 
+                    aria-selected="false" 
                     aria-controls="tab-reviews" 
                     data-target="tab-reviews"
                 >
-                    Customer Reviews (<?= (int) ($ratingBreakdown['total_reviews'] ?? 0) ?>)
+                    Customer Reviews (<?= (int) ($ratingBreakdown['total_reviews'] ?? count($reviews ?? [])) ?>)
                 </button>
                 <button 
                     type="button" 
@@ -613,46 +613,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                 <?php endif; ?>
             </div>
 
-            <!-- Tab 1: Overview -->
-            <div class="tab-pane active" id="tab-overview" role="tabpanel">
-                <div class="overview-content">
-                    <div class="overview-text prose">
-                        <?php if (!empty($product->description)): ?>
-                            <?= nl2br(View::e($product->description)) ?>
-                        <?php else: ?>
-                            <p>
-                                Engineered for uncompromising performance, the <?= View::e($product->name) ?> sets an extraordinary standard in flagship computing and electronics. Crafted with aerospace-grade architecture, intelligent thermal dissipation, and precision industrial engineering, this machine empowers power users, developers, and creative directors to surpass demanding workflows.
-                            </p>
-                            <p>
-                                Every unit is imported through verified distribution channels, factory sealed, and accompanied by manufacturer warranty and local dedicated technical support.
-                            </p>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Highlight Feature Callouts -->
-                    <div class="overview-features-grid">
-                        <div class="feature-card">
-                            <div class="feature-card-icon">⚡</div>
-                            <h3>Peak Silicon Architecture</h3>
-                            <p>Sustained thermal management designed for heavy multithreaded simulation, rendering, and compiling without thermal throttling.</p>
-                        </div>
-                        <div class="feature-card">
-                            <div class="feature-card-icon">🎯</div>
-                            <h3>Studio Reference Color</h3>
-                            <p>Factory-calibrated display with DCI-P3 color gamut, high peak nits, and micro-dimming for absolute visual fidelity.</p>
-                        </div>
-                        <div class="feature-card">
-                            <div class="feature-card-icon">🛡️</div>
-                            <h3>Enterprise Security</h3>
-                            <p>Hardware-level secure enclave, biometric authentication, and end-to-end encrypted storage pipelines.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab 2: Technical Specifications -->
-            <div class="tab-pane" id="tab-specifications" role="tabpanel">
+            <!-- Tab 1: Specifications (Orange Theme Section Banners Matching Screenshot 4) -->
+            <div class="tab-pane active" id="tab-specifications" role="tabpanel">
                 <div class="specifications-content">
+                    <h2 class="specs-main-heading">Specification</h2>
+
                     <?php
                         $customSpecSections = [];
                         if (!empty($product->specifications)) {
@@ -665,84 +630,96 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                     <?php if (!empty($customSpecSections)): ?>
                         <?php foreach ($customSpecSections as $sec): ?>
                             <?php if (!empty($sec['section_name'])): ?>
-                                <div class="spec-group-block" style="margin-bottom: 24px;">
-                                    <h3 class="spec-group-title" style="font-size: 16px; font-weight: 700; color: #0F172A; border-bottom: 2px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                                        <span style="color: #2563EB;">▪</span> <?= View::e($sec['section_name']) ?>
-                                    </h3>
-                                    <div class="spec-table-wrap" style="background: #FFF; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-                                        <table class="spec-table" style="width: 100%; border-collapse: collapse;">
-                                            <tbody>
-                                                <?php if (!empty($sec['specs']) && is_array($sec['specs'])): ?>
-                                                    <?php foreach ($sec['specs'] as $sp): ?>
-                                                        <tr style="border-bottom: 1px solid #F1F5F9;">
-                                                            <th class="spec-key" style="width: 28%; padding: 12px 18px; text-align: left; font-size: 13.5px; font-weight: 600; color: #475569; background: #F8FAFC; vertical-align: top;">
-                                                                <?= View::e($sp['name'] ?? '') ?>
-                                                            </th>
-                                                            <td class="spec-val" style="padding: 12px 18px; font-size: 13.5px; color: #0F172A; line-height: 1.6;">
-                                                                <?= nl2br(View::e($sp['value'] ?? '')) ?>
-                                                            </td>
-                                                        </tr>
-                                                    <?php endforeach; ?>
-                                                <?php endif; ?>
-                                            </tbody>
-                                        </table>
+                                <div class="spec-section-card-view">
+                                    <div class="spec-section-banner">
+                                        <?= View::e($sec['section_name']) ?>
                                     </div>
+                                    <table class="spec-table-clean">
+                                        <tbody>
+                                            <?php if (!empty($sec['specs']) && is_array($sec['specs'])): ?>
+                                                <?php foreach ($sec['specs'] as $sp): ?>
+                                                    <tr>
+                                                        <td class="spec-col-name"><?= View::e($sp['name'] ?? '') ?></td>
+                                                        <td class="spec-col-value"><?= nl2br(View::e($sp['value'] ?? '')) ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </tbody>
+                                    </table>
                                 </div>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php elseif (!empty($specGroups)): ?>
                         <?php foreach ($specGroups as $groupName => $fields): ?>
-                            <div class="spec-group-block">
-                                <h3 class="spec-group-title"><?= View::e($groupName) ?></h3>
-                                <div class="spec-table-wrap">
-                                    <table class="spec-table">
-                                        <tbody>
-                                            <?php foreach ($fields as $field): ?>
-                                                <tr>
-                                                    <th class="spec-key"><?= View::e($field['field_name']) ?></th>
-                                                    <td class="spec-val">
-                                                        <?= View::e($field['value']) ?>
-                                                        <?php if (!empty($field['unit'])): ?>
-                                                            <span class="spec-unit"><?= View::e($field['unit']) ?></span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
+                            <div class="spec-section-card-view">
+                                <div class="spec-section-banner">
+                                    <?= View::e($groupName) ?>
                                 </div>
+                                <table class="spec-table-clean">
+                                    <tbody>
+                                        <?php foreach ($fields as $field): ?>
+                                            <tr>
+                                                <td class="spec-col-name"><?= View::e($field['field_name']) ?></td>
+                                                <td class="spec-col-value">
+                                                    <?= View::e($field['value']) ?>
+                                                    <?php if (!empty($field['unit'])): ?>
+                                                        <span class="spec-unit"><?= View::e($field['unit']) ?></span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <!-- Fallback Spec Sheet -->
-                        <div class="spec-group-block">
-                            <h3 class="spec-group-title">General Specifications</h3>
-                            <div class="spec-table-wrap">
-                                <table class="spec-table">
-                                    <tbody>
-                                        <tr>
-                                            <th class="spec-key">Model Name</th>
-                                            <td class="spec-val"><?= View::e($product->name) ?></td>
-                                        </tr>
-                                        <tr>
-                                            <th class="spec-key">Catalog SKU</th>
-                                            <td class="spec-val"><code><?= View::e($product->sku) ?></code></td>
-                                        </tr>
-                                        <tr>
-                                            <th class="spec-key">Brand / Manufacturer</th>
-                                            <td class="spec-val"><?= View::e($product->brand_name ?? 'Official Distributor') ?></td>
-                                        </tr>
-                                        <?php if (!empty($product->warranty)): ?>
-                                        <tr>
-                                            <th class="spec-key">Manufacturer Warranty</th>
-                                            <td class="spec-val"><?= View::e($product->warranty) ?></td>
-                                        </tr>
-                                        <?php endif; ?>
-                                    </tbody>
-                                </table>
+                        <div class="spec-section-card-view">
+                            <div class="spec-section-banner">
+                                General Specifications
                             </div>
+                            <table class="spec-table-clean">
+                                <tbody>
+                                    <tr>
+                                        <td class="spec-col-name">Model Name</td>
+                                        <td class="spec-col-value"><?= View::e($product->name) ?></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="spec-col-name">Catalog SKU</td>
+                                        <td class="spec-col-value"><code><?= View::e($product->sku) ?></code></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="spec-col-name">Brand / Manufacturer</td>
+                                        <td class="spec-col-value"><?= View::e($product->brand_name ?? 'Official Distributor') ?></td>
+                                    </tr>
+                                    <?php if (!empty($product->warranty)): ?>
+                                    <tr>
+                                        <td class="spec-col-name">Manufacturer Warranty</td>
+                                        <td class="spec-col-value"><?= View::e($product->warranty) ?></td>
+                                    </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
                         </div>
                     <?php endif; ?>
+                </div>
+            </div>
+
+            <!-- Tab 2: Description (Big Detailed Description) -->
+            <div class="tab-pane" id="tab-description" role="tabpanel">
+                <div class="description-tab-content">
+                    <h2 class="specs-main-heading">Description</h2>
+                    <div class="description-prose-text prose">
+                        <?php if (!empty($product->description)): ?>
+                            <?= nl2br(View::e($product->description)) ?>
+                        <?php elseif (!empty($product->short_description)): ?>
+                            <?= nl2br(View::e($product->short_description)) ?>
+                        <?php else: ?>
+                            <p>
+                                <?= View::e($product->name) ?> delivers cutting-edge performance, verified hardware engineering, and full manufacturer warranty support. Detailed technical parameters are catalogued under the Specifications tab.
+                            </p>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
 
@@ -1064,7 +1041,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                         </p>
 
                         <form id="product-question-form" action="/product/<?= View::e($product->slug) ?>/questions" method="POST" onsubmit="handleQuestionSubmit(event, this)">
-                            <?= \App\Core\View::csrfField() ?>
+                            <?= csrf_field() ?>
 
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
                                 <div>
@@ -1076,7 +1053,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                         name="name" 
                                         required 
                                         placeholder="e.g. Tanvir Ahmed" 
-                                        value="<?= View::e(auth()->user()->name ?? '') ?>"
+                                        value="<?= View::e(\App\Core\Session::get('user_name') ?? (\App\Core\Session::get('user')['name'] ?? '')) ?>"
                                         style="width: 100%; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; outline: none;"
                                     >
                                 </div>
@@ -1089,7 +1066,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                         name="email" 
                                         required 
                                         placeholder="e.g. tanvir@gmail.com" 
-                                        value="<?= View::e(auth()->user()->email ?? '') ?>"
+                                        value="<?= View::e(\App\Core\Session::get('user_email') ?? (\App\Core\Session::get('user')['email'] ?? '')) ?>"
                                         style="width: 100%; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; outline: none;"
                                     >
                                 </div>
@@ -1757,7 +1734,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .price-currency {
     font-size: 22px;
     font-weight: 700;
-    color: #2563EB;
+    color: #EA580C;
 }
 .price-regular-wrap {
     font-size: 16px;
@@ -1768,9 +1745,9 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     gap: 2px;
 }
 .badge-discount-pill {
-    background: #ECFDF5;
-    color: #059669;
-    border: 1px solid #A7F3D0;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 12px;
     font-weight: 700;
     padding: 4px 10px;
@@ -2042,7 +2019,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     flex: 2;
     min-width: 150px;
     height: 44px;
-    background: #2563EB;
+    background: #EA580C;
+    background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
     color: #FFFFFF;
     border: none;
     border-radius: 8px;
@@ -2053,12 +2031,13 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
 }
 .btn-add-cart:hover:not(:disabled) {
-    background: #1D4ED8;
+    background: linear-gradient(135deg, #C2410C 0%, #B45309 100%);
     transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.38);
 }
 .btn-add-cart:disabled {
     background: #CBD5E1;
@@ -2227,42 +2206,81 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     margin-top: 1px;
 }
 .delivery-tier-price {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
-    color: #2563EB;
+    color: #EA580C;
 }
 
-.trust-features-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-}
-@media (max-width: 600px) {
-    .trust-features-grid {
-        grid-template-columns: 1fr;
-    }
-}
-.trust-badge-item {
+/* 3 Pillars of Trust (Ultra-Premium UI Matching Screenshot 3) */
+.trust-features-card {
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+    gap: 16px;
+    margin-top: 6px;
 }
-.trust-icon-box {
-    font-size: 16px;
-    line-height: 1;
+.trust-pillar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
 }
-.trust-text strong {
-    display: block;
-    font-size: 12px;
+.trust-pillar-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+.trust-features-card:hover .trust-pillar-icon-bubble {
+    border-color: #CBD5E1;
+    background: #F1F5F9;
+}
+.trust-pillar-text {
+    min-width: 0;
+}
+.trust-pillar-title {
+    font-size: 13.5px;
     font-weight: 700;
     color: #0F172A;
+    margin: 0 0 2px 0;
+    line-height: 1.3;
+    white-space: nowrap;
 }
-.trust-text span {
-    display: block;
-    font-size: 11px;
+.trust-pillar-sub {
+    font-size: 11.5px;
     color: #64748B;
+    margin: 0;
     line-height: 1.35;
-    margin-top: 2px;
+}
+.trust-pillar-divider {
+    width: 1px;
+    height: 38px;
+    background: #E2E8F0;
+    flex-shrink: 0;
+}
+@media (max-width: 768px) {
+    .trust-features-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 16px;
+    }
+    .trust-pillar-divider {
+        width: 100%;
+        height: 1px;
+    }
 }
 
 /* Content Tabs */
@@ -2278,12 +2296,12 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     padding-bottom: 2px;
 }
 .tab-nav-btn {
-    padding: 12px 20px;
+    padding: 13px 22px;
     background: none;
     border: none;
     border-bottom: 2px solid transparent;
     margin-bottom: -4px;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 600;
     color: #64748B;
     cursor: pointer;
@@ -2291,12 +2309,12 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     white-space: nowrap;
 }
 .tab-nav-btn:hover {
-    color: #0F172A;
+    color: #EA580C;
 }
 .tab-nav-btn.active {
-    color: #2563EB;
-    border-bottom-color: #2563EB;
-    font-weight: 700;
+    color: #EA580C !important;
+    border-bottom: 2px solid #EA580C !important;
+    font-weight: 700 !important;
 }
 .tab-pane {
     display: none;
@@ -2306,94 +2324,75 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     display: block;
 }
 
-/* Overview Content */
-.overview-text {
-    font-size: 15px;
-    line-height: 1.8;
-    color: #334155;
-    max-width: 860px;
-    margin-bottom: 32px;
-}
-.overview-features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 18px;
-}
-.feature-card {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 20px;
-    transition: all 0.15s;
-}
-.feature-card:hover {
-    background: #FFFFFF;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-}
-.feature-card-icon {
-    font-size: 24px;
-    margin-bottom: 12px;
-}
-.feature-card h3 {
-    font-size: 15px;
-    font-weight: 700;
+/* Tab 1: Specifications (Orange Theme Section Header Boxes Matching Screenshot 4) */
+.specs-main-heading {
+    font-size: 18px;
+    font-weight: 800;
     color: #0F172A;
-    margin: 0 0 6px 0;
+    margin: 0 0 20px 0;
+    letter-spacing: -0.02em;
 }
-.feature-card p {
-    font-size: 12.5px;
-    color: #64748B;
-    line-height: 1.5;
-    margin: 0;
+.spec-section-card-view {
+    margin-bottom: 24px;
 }
-
-/* Specifications Tab */
-.spec-group-block {
-    margin-bottom: 28px;
-}
-.spec-group-title {
-    font-size: 16px;
+.spec-section-banner {
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    border-left: 4px solid #EA580C;
+    color: #C2410C;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #0F172A;
-    margin: 0 0 12px 0;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #E2E8F0;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-bottom: 0;
+    width: 100%;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
-.spec-table-wrap {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    overflow: hidden;
-}
-.spec-table {
+.spec-table-clean {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
+    background: #FFFFFF;
 }
-.spec-table tr {
+.spec-table-clean tr {
     border-bottom: 1px solid #F1F5F9;
 }
-.spec-table tr:last-child {
-    border-bottom: none;
+.spec-table-clean tr:last-child {
+    border-bottom: 1px solid #E2E8F0;
 }
-.spec-table tr:nth-child(even) {
-    background: #F8FAFC;
-}
-.spec-key {
-    width: 35%;
-    padding: 12px 18px;
-    font-weight: 600;
+.spec-table-clean .spec-col-name {
+    width: 25%;
+    min-width: 130px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
     color: #475569;
+    vertical-align: top;
     text-align: left;
 }
-.spec-val {
-    padding: 12px 18px;
-    color: #0F172A;
+.spec-table-clean .spec-col-value {
+    padding: 12px 16px;
+    font-size: 13px;
     font-weight: 500;
+    color: #0F172A;
+    line-height: 1.6;
+    vertical-align: top;
 }
 .spec-unit {
     color: #64748B;
     margin-left: 3px;
+}
+
+/* Tab 2: Description */
+.description-tab-content {
+    max-width: 880px;
+}
+.description-prose-text {
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: #334155;
 }
 
 /* Video Showcase Tab */
@@ -2531,7 +2530,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .sticky-price {
     font-size: 15px;
     font-weight: 800;
-    color: #2563EB;
+    color: #EA580C;
 }
 .sticky-regular {
     font-size: 12px;
@@ -2552,10 +2551,15 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #2563EB;
+    background: #EA580C;
+    background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
     color: #FFFFFF;
     border: none;
     cursor: pointer;
+    transition: all 0.15s ease;
+}
+.sticky-btn-cart:hover:not(:disabled) {
+    background: linear-gradient(135deg, #C2410C 0%, #B45309 100%);
 }
 .sticky-btn-buy {
     height: 40px;

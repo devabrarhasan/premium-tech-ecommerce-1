@@ -975,6 +975,12 @@
                 } else if (cleanHash === 'tab-specifications' || cleanHash === 'specs') {
                     const specBtn = document.querySelector('.tab-nav-btn[data-target="tab-specifications"]');
                     if (specBtn) specBtn.click();
+                } else if (cleanHash === 'tab-description' || cleanHash === 'description') {
+                    const descBtn = document.querySelector('.tab-nav-btn[data-target="tab-description"]');
+                    if (descBtn) descBtn.click();
+                } else if (cleanHash === 'tab-questions' || cleanHash === 'questions' || cleanHash === 'qa') {
+                    const qBtn = document.querySelector('.tab-nav-btn[data-target="tab-questions"]');
+                    if (qBtn) qBtn.click();
                 }
             }
         },

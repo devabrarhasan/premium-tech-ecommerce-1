@@ -81,6 +81,57 @@ if (!function_exists('session')) {
     }
 }
 
+if (!function_exists('auth')) {
+    /**
+     * Retrieve current authentication context helper.
+     */
+    function auth(): object
+    {
+        return new class {
+            public function user(): object
+            {
+                $id = \App\Core\Session::get('user_id') ?? \App\Core\Session::get('customer_id');
+                $name = \App\Core\Session::get('user_name') 
+                    ?? (\App\Core\Session::get('user')['name'] ?? (\App\Core\Session::get('customer_name') ?? ''));
+                $email = \App\Core\Session::get('user_email') 
+                    ?? (\App\Core\Session::get('user')['email'] ?? (\App\Core\Session::get('customer_email') ?? ''));
+
+                return new class($id, $name, $email) {
+                    public ?int $id;
+                    public ?string $name;
+                    public ?string $email;
+
+                    public function __construct($id, $name, $email) {
+                        $this->id = $id ? (int)$id : null;
+                        $this->name = $name ?: '';
+                        $this->email = $email ?: '';
+                    }
+
+                    public function __get(string $name): mixed {
+                        return '';
+                    }
+                };
+            }
+
+            public function check(): bool
+            {
+                return (bool) (\App\Core\Session::get('user_id') ?? \App\Core\Session::get('customer_id'));
+            }
+
+            public function id(): ?int
+            {
+                $id = \App\Core\Session::get('user_id') ?? \App\Core\Session::get('customer_id');
+                return $id ? (int)$id : null;
+            }
+
+            public function guest(): bool
+            {
+                return !$this->check();
+            }
+        };
+    }
+}
+
 if (!function_exists('old')) {
     /**
      * Retrieve flashed or remembered old input value or default.

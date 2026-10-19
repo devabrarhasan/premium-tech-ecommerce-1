@@ -52,6 +52,22 @@ class View
     }
 
     /**
+     * Generate CSRF hidden input field helper for views.
+     */
+    public static function csrfField(): string
+    {
+        return function_exists('csrf_field') ? csrf_field() : '';
+    }
+
+    /**
+     * Alias for CSRF hidden input field helper.
+     */
+    public static function csrf(): string
+    {
+        return function_exists('csrf_field') ? csrf_field() : '';
+    }
+
+    /**
      * Evaluate a PHP template within an isolated scope.
      */
     private static function evaluateTemplate(string $filePath, array $data): string
