@@ -6,6 +6,31 @@
     $promoPrice = !empty($p->promo_price) ? (float) $p->promo_price : null;
     $isFlashSale = !empty($p->is_flash_sale);
 
+    // If mobile product, take first variant price as main price per requirement
+    $firstVariantId = null;
+    if (!empty($p->is_mobile)) {
+        if (!empty($p->variants) && is_array($p->variants)) {
+            $firstVar = is_object($p->variants[0]) ? $p->variants[0] : (object) $p->variants[0];
+            $price = (float) ($firstVar->price ?? $price);
+            $salePrice = !empty($firstVar->sale_price) ? (float) $firstVar->sale_price : null;
+            $firstVariantId = (int) ($firstVar->id ?? 0);
+        } else {
+            static $mobileFirstVarCache = [];
+            if (!array_key_exists((int) $p->id, $mobileFirstVarCache)) {
+                $vDb = \App\Core\Database::getInstance()->getConnection();
+                $vStmt = $vDb->prepare("SELECT id, price, sale_price FROM product_variants WHERE product_id = :pid ORDER BY id ASC LIMIT 1");
+                $vStmt->execute(['pid' => (int) $p->id]);
+                $mobileFirstVarCache[(int) $p->id] = $vStmt->fetch(PDO::FETCH_ASSOC);
+            }
+            if (!empty($mobileFirstVarCache[(int) $p->id])) {
+                $firstVarRow = $mobileFirstVarCache[(int) $p->id];
+                $price = (float) $firstVarRow['price'];
+                $salePrice = !empty($firstVarRow['sale_price']) ? (float) $firstVarRow['sale_price'] : null;
+                $firstVariantId = (int) $firstVarRow['id'];
+            }
+        }
+    }
+
     if ($promoPrice !== null && $promoPrice < $price) {
         $salePrice = ($salePrice !== null) ? min($salePrice, $promoPrice) : $promoPrice;
     }
@@ -125,7 +150,9 @@
                 class="btn-card-cart btn-card-add-cart"
                 data-product-id="<?= $productId ?>"
                 data-product-name="<?= \App\Core\View::e($p->name) ?>"
-                onclick="window.Cart ? window.Cart.add(<?= $productId ?>, 1, this) : null"
+                data-product-price="<?= $effectivePrice ?>"
+                data-variant-id="<?= $firstVariantId ?: '' ?>"
+                onclick="window.Cart ? window.Cart.add(<?= $productId ?>, 1, this<?= $firstVariantId ? ', ' . $firstVariantId : '' ?>) : null"
                 aria-label="Add <?= \App\Core\View::e($p->name) ?> to cart"
             >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>

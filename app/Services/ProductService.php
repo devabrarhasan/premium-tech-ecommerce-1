@@ -434,18 +434,23 @@ class ProductService extends BaseService
 
         $isMobile = !empty($data['is_mobile']) ? 1 : 0;
         if ($isMobile && !empty($data['variants']) && is_array($data['variants'])) {
-            foreach ($data['variants'] as $v) {
+            $firstSet = false;
+            foreach ($data['variants'] as &$v) {
                 if (!is_array($v)) continue;
-                if (isset($v['price']) && is_numeric($v['price'])) {
+                if (!$firstSet && isset($v['price']) && is_numeric($v['price'])) {
                     $data['price'] = (float) $v['price'];
                     if (isset($v['sale_price']) && is_numeric($v['sale_price']) && $v['sale_price'] !== '') {
                         $data['sale_price'] = (float) $v['sale_price'];
                     } else {
                         $data['sale_price'] = null;
                     }
-                    break;
+                    $firstSet = true;
+                }
+                if (empty($v['stock']) && !empty($data['stock'])) {
+                    $v['stock'] = (int) $data['stock'];
                 }
             }
+            unset($v);
         }
 
         $validator = Validator::make($data, [
@@ -700,18 +705,25 @@ class ProductService extends BaseService
 
         $isMobile = isset($data['is_mobile']) ? (!empty($data['is_mobile']) ? 1 : 0) : (int) ($existing->is_mobile ?? 0);
         if ($isMobile && !empty($data['variants']) && is_array($data['variants'])) {
-            foreach ($data['variants'] as $v) {
+            $firstSet = false;
+            foreach ($data['variants'] as &$v) {
                 if (!is_array($v)) continue;
-                if (isset($v['price']) && is_numeric($v['price'])) {
+                if (!$firstSet && isset($v['price']) && is_numeric($v['price'])) {
                     $data['price'] = (float) $v['price'];
                     if (isset($v['sale_price']) && is_numeric($v['sale_price']) && $v['sale_price'] !== '') {
                         $data['sale_price'] = (float) $v['sale_price'];
                     } else {
                         $data['sale_price'] = null;
                     }
-                    break;
+                    $firstSet = true;
+                }
+                if (empty($v['stock']) && !empty($data['stock'])) {
+                    $v['stock'] = (int) $data['stock'];
+                } elseif (empty($v['stock']) && !empty($existing->stock)) {
+                    $v['stock'] = (int) $existing->stock;
                 }
             }
+            unset($v);
         }
 
         $validator = Validator::make($data, [

@@ -2627,7 +2627,17 @@ input[type="search"]::-ms-reveal {
 }
 
 .variant-selected-name {
-    color: var(--text-primary);
+    color: #EA580C !important;
+    font-weight: 700;
+}
+
+.colors-label strong {
+    color: #EA580C !important;
+    font-weight: 700;
+}
+
+.variant-label strong {
+    color: #EA580C !important;
     font-weight: 700;
 }
 
@@ -2652,15 +2662,26 @@ input[type="search"]::-ms-reveal {
 }
 
 .variant-pill:hover:not(:disabled) {
-    border-color: rgba(0, 0, 0, 0.2);
-    background: var(--color-surface-hover);
+    border-color: #EA580C;
+    background: #FFF7ED;
     transform: translateY(-1px);
 }
 
 .variant-pill.active {
-    border-color: var(--accent-primary);
-    background: rgba(26, 26, 46, 0.08);
-    box-shadow: 0 0 14px rgba(26, 26, 46, 0.15);
+    border-color: #EA580C !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25) !important;
+}
+
+.variant-pill.active .variant-pill-name {
+    color: #EA580C !important;
+    font-weight: 700 !important;
+}
+
+.variant-pill.active .variant-pill-price {
+    color: #EA580C !important;
+    font-weight: 700 !important;
 }
 
 .variant-pill.disabled {

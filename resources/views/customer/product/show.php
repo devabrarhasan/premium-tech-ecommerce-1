@@ -384,12 +384,13 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                 $vSale = !empty($variant->sale_price) ? (float) $variant->sale_price : null;
                                 $vHasSale = ($vSale !== null && $vSale > 0 && $vSale < $vPrice);
                                 $vEff = $vHasSale ? $vSale : $vPrice;
-                                $vStock = (int) ($variant->stock ?? $stock);
-                                $vIsOut = $vStock <= 0;
+                                $vStock = (!empty($variant->stock) && (int) $variant->stock > 0) ? (int) $variant->stock : (int) $stock;
+                                $vIsOut = $isOutOfStock || ($vStock <= 0);
                             ?>
                                 <button 
                                     type="button" 
                                     class="variant-pill <?= $vIdx === 0 ? 'active' : '' ?> <?= $vIsOut ? 'disabled' : '' ?>"
+                                    data-id="<?= $variant->id ?>"
                                     data-variant-id="<?= $variant->id ?>"
                                     data-name="<?= View::e($variant->name) ?>"
                                     data-sku="<?= View::e($variant->sku ?? '') ?>"
@@ -445,6 +446,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             data-product-name="<?= View::e($product->name) ?>"
                             data-product-price="<?= $effectivePrice ?>"
                             data-product-thumbnail="<?= View::e($mainImage) ?>"
+                            data-variant-id="<?= !empty($variants) ? $variants[0]->id : '' ?>"
+                            data-variant-name="<?= !empty($variants) ? View::e($variants[0]->name) : '' ?>"
                             <?= $isOutOfStock ? 'disabled' : '' ?>
                         >
                             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -461,6 +464,9 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                             class="btn btn-buy-now" 
                             id="btn-buy-now"
                             data-product-id="<?= $product->id ?>"
+                            data-product-price="<?= $effectivePrice ?>"
+                            data-variant-id="<?= !empty($variants) ? $variants[0]->id : '' ?>"
+                            data-variant-name="<?= !empty($variants) ? View::e($variants[0]->name) : '' ?>"
                             <?= $isOutOfStock ? 'disabled' : '' ?>
                         >
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -1835,8 +1841,9 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     letter-spacing: 0.04em;
     color: #475569;
 }
-.colors-label strong {
-    color: #2563EB;
+.colors-label strong,
+#selected-color-name {
+    color: #EA580C !important;
     font-weight: 700;
     margin-left: 4px;
 }
@@ -1872,11 +1879,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 .product-color-btn:hover {
     transform: scale(1.1);
-    border-color: #94A3B8;
+    border-color: #EA580C;
 }
 .product-color-btn.active {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    border-color: #EA580C !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25) !important;
     transform: scale(1.08);
 }
 
@@ -1895,8 +1902,11 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     letter-spacing: 0.04em;
     margin-bottom: 8px;
 }
-.variant-label strong {
-    color: #2563EB;
+.variant-label strong,
+.variant-selected-name,
+#variant-selected-name {
+    color: #EA580C !important;
+    font-weight: 700;
 }
 .variant-pills-list {
     display: flex;
@@ -1918,14 +1928,18 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     transition: all 0.15s;
 }
 .variant-pill:hover {
-    border-color: #CBD5E1;
-    background: #F8FAFC;
-}
-.variant-pill.active {
     border-color: #EA580C;
     background: #FFF7ED;
-    color: #EA580C;
-    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.15);
+}
+.variant-pill.active {
+    border-color: #EA580C !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25) !important;
+}
+.variant-pill.active .variant-pill-name {
+    color: #EA580C !important;
+    font-weight: 700 !important;
 }
 .variant-pill-pricing-wrap {
     display: inline-flex;
@@ -1938,7 +1952,8 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     font-weight: 700;
 }
 .variant-pill.active .variant-pill-price {
-    color: #EA580C;
+    color: #EA580C !important;
+    font-weight: 700 !important;
 }
 .variant-pill-regular-price {
     font-size: 10.5px;

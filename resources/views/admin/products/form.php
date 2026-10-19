@@ -43,6 +43,7 @@ $existingVariants = [];
 if (!empty($variants)) {
     foreach ($variants as $v) {
         $existingVariants[] = [
+            'id' => is_array($v) ? ($v['id'] ?? '') : ($v->id ?? ''),
             'name' => is_array($v) ? ($v['name'] ?? '') : ($v->name ?? ''),
             'price' => is_array($v) ? ($v['price'] ?? '') : ($v->price ?? ''),
             'sale_price' => is_array($v) ? ($v['sale_price'] ?? '') : ($v->sale_price ?? ''),
@@ -2232,7 +2233,7 @@ if (!empty($product->specifications)) {
         }
     }
 
-    function addMobileVariantRow(name = '', price = '', salePrice = '') {
+    function addMobileVariantRow(name = '', price = '', salePrice = '', id = '') {
         const container = document.getElementById('mobile-variants-container');
         if (!container) return;
 
@@ -2243,6 +2244,7 @@ if (!empty($product->specifications)) {
         div.className = 'mobile-variant-row';
 
         div.innerHTML = `
+            ${id ? `<input type="hidden" name="variants[${curIdx}][id]" value="${escapeFormHtml(String(id))}">` : ''}
             <div>
                 <label class="mobile-variant-label">
                     RAM / ROM <span style="color: #EF4444;">*</span>
@@ -2503,7 +2505,7 @@ if (!empty($product->specifications)) {
 
         if (Array.isArray(existingVariants) && existingVariants.length > 0) {
             existingVariants.forEach(function(v) {
-                addMobileVariantRow(v.name, v.price, v.sale_price);
+                addMobileVariantRow(v.name, v.price, v.sale_price, v.id);
             });
         } else if (isMobileChecked) {
             addMobileVariantRow('', '', '');

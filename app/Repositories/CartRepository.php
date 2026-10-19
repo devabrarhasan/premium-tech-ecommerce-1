@@ -329,12 +329,23 @@ class CartRepository extends BaseRepository
         // Available inventory check
         $availableStock = (int) ($product['stock'] ?? 0);
 
+        // If mobile product and no variant provided, select 1st variant by default per requirement
+        if (($variantId === null || $variantId <= 0) && !empty($product['is_mobile'])) {
+            $firstVarStmt = $db->prepare("SELECT id FROM `product_variants` WHERE `product_id` = ? ORDER BY id ASC LIMIT 1");
+            $firstVarStmt->execute([$productId]);
+            $firstVarId = $firstVarStmt->fetchColumn();
+            if ($firstVarId) {
+                $variantId = (int) $firstVarId;
+            }
+        }
+
         if ($variantId !== null && $variantId > 0) {
             $vStmt = $db->prepare("SELECT * FROM `product_variants` WHERE `id` = ? AND `product_id` = ? LIMIT 1");
             $vStmt->execute([$variantId, $productId]);
             $variant = $vStmt->fetch(PDO::FETCH_ASSOC);
             if ($variant) {
-                $availableStock = (int) ($variant['stock'] ?? 0);
+                $varStock = (int) ($variant['stock'] ?? 0);
+                $availableStock = $varStock > 0 ? $varStock : (int) ($product['stock'] ?? 0);
             }
         }
 
@@ -362,7 +373,9 @@ class CartRepository extends BaseRepository
         }
 
         if (isset($variant) && !empty($variant['price']) && (float) $variant['price'] > 0) {
-            $unitPrice = (float) $variant['price'];
+            $vReg = (float) $variant['price'];
+            $vSale = (!empty($variant['sale_price']) && (float) $variant['sale_price'] > 0 && (float) $variant['sale_price'] < $vReg) ? (float) $variant['sale_price'] : null;
+            $unitPrice = $vSale !== null ? $vSale : $vReg;
             if ($promo) {
                 $varPromoPrice = (new \App\Repositories\PromotionRepository())->calculatePromotionalPrice($unitPrice, $promo);
                 if ($varPromoPrice < $unitPrice) {

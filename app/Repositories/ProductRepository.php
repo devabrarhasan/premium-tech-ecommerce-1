@@ -448,6 +448,13 @@ class ProductRepository extends BaseRepository
 
     public function syncVariants(int $productId, array $variants): void
     {
+        // Fetch parent product info
+        $prodStmt = $this->getConnection()->prepare("SELECT stock, is_mobile FROM `products` WHERE `id` = :pid");
+        $prodStmt->execute(['pid' => $productId]);
+        $prodInfo = $prodStmt->fetch(PDO::FETCH_ASSOC);
+        $parentStock = $prodInfo ? (int) ($prodInfo['stock'] ?? 0) : 0;
+        $isMobile = $prodInfo ? (int) ($prodInfo['is_mobile'] ?? 0) : 0;
+
         // Fetch existing variant IDs
         $existingStmt = $this->getConnection()->prepare("SELECT id FROM `product_variants` WHERE `product_id` = :pid");
         $existingStmt->execute(['pid' => $productId]);
@@ -477,8 +484,8 @@ class ProductRepository extends BaseRepository
             }
 
             $varSku = !empty($var['sku']) ? trim((string) $var['sku']) : 'VAR-' . $productId . '-' . strtoupper(bin2hex(random_bytes(3)));
-
             $varStatus = (!empty($var['status']) && in_array($var['status'], ['active', 'inactive'], true)) ? $var['status'] : 'active';
+            $varStock = (isset($var['stock']) && $var['stock'] !== '' && (int) $var['stock'] > 0) ? (int) $var['stock'] : $parentStock;
 
             if (!empty($var['id']) && in_array((int) $var['id'], $existingIds, true)) {
                 $varId = (int) $var['id'];
@@ -488,7 +495,7 @@ class ProductRepository extends BaseRepository
                     'sku' => $varSku,
                     'price' => (float) $var['price'],
                     'sale_price' => !empty($var['sale_price']) ? (float) $var['sale_price'] : null,
-                    'stock' => isset($var['stock']) ? (int) $var['stock'] : 0,
+                    'stock' => $varStock,
                     'status' => $varStatus,
                 ]);
                 $keptIds[] = $varId;
@@ -499,7 +506,7 @@ class ProductRepository extends BaseRepository
                     'sku' => $varSku,
                     'price' => (float) $var['price'],
                     'sale_price' => !empty($var['sale_price']) ? (float) $var['sale_price'] : null,
-                    'stock' => isset($var['stock']) ? (int) $var['stock'] : 0,
+                    'stock' => $varStock,
                     'status' => $varStatus,
                 ]);
                 $keptIds[] = (int) $this->getConnection()->lastInsertId();
@@ -511,6 +518,22 @@ class ProductRepository extends BaseRepository
         if (!empty($toDelete)) {
             $inClause = implode(',', array_map('intval', $toDelete));
             $this->getConnection()->exec("DELETE FROM `product_variants` WHERE `id` IN ({$inClause})");
+        }
+
+        // If product is mobile, sync main product price & sale_price from 1st variant per requirement
+        if ($isMobile === 1 && !empty($variants)) {
+            foreach ($variants as $firstV) {
+                if (!is_array($firstV) || !isset($firstV['price']) || !is_numeric($firstV['price'])) continue;
+                $fPrice = (float) $firstV['price'];
+                $fSale = (isset($firstV['sale_price']) && is_numeric($firstV['sale_price']) && $firstV['sale_price'] !== '') ? (float) $firstV['sale_price'] : null;
+                $syncProd = $this->getConnection()->prepare("UPDATE `products` SET `price` = :p, `sale_price` = :sp WHERE `id` = :pid");
+                $syncProd->execute([
+                    'p' => $fPrice,
+                    'sp' => $fSale,
+                    'pid' => $productId
+                ]);
+                break;
+            }
         }
     }
 

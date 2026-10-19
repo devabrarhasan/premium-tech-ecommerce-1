@@ -780,7 +780,8 @@
                     const sku = pill.getAttribute('data-sku');
                     const price = parseFloat(pill.getAttribute('data-price')) || 0;
                     const salePrice = parseFloat(pill.getAttribute('data-sale-price')) || null;
-                    const stock = parseInt(pill.getAttribute('data-stock'), 10) || 0;
+                    const stock = parseInt(pill.getAttribute('data-stock'), 10) || 50;
+                    const variantId = pill.getAttribute('data-id') || pill.getAttribute('data-variant-id') || '';
 
                     if (selectedNameElem && name) selectedNameElem.textContent = name;
                     if (displaySku && sku) displaySku.textContent = sku;
@@ -789,6 +790,17 @@
                     const hasDiscount = salePrice && salePrice > 0 && salePrice < price;
 
                     if (displayPrice) displayPrice.textContent = effectivePrice.toLocaleString();
+
+                    if (addCartBtn) {
+                        addCartBtn.setAttribute('data-product-price', effectivePrice);
+                        if (variantId) addCartBtn.setAttribute('data-variant-id', variantId);
+                        if (name) addCartBtn.setAttribute('data-variant-name', name);
+                    }
+                    if (buyNowBtn) {
+                        buyNowBtn.setAttribute('data-product-price', effectivePrice);
+                        if (variantId) buyNowBtn.setAttribute('data-variant-id', variantId);
+                        if (name) buyNowBtn.setAttribute('data-variant-name', name);
+                    }
 
                     if (regContainer && displayRegularPrice) {
                         if (hasDiscount) {
@@ -884,7 +896,7 @@
                     const pid = parseInt(addCartBtn.getAttribute('data-product-id') || this.meta?.id, 10);
                     const qty = parseInt(document.getElementById('product-quantity')?.value, 10) || 1;
                     const activePill = document.querySelector('.variant-pill.active');
-                    const variantId = activePill ? parseInt(activePill.getAttribute('data-id'), 10) : null;
+                    const variantId = activePill ? parseInt(activePill.getAttribute('data-id') || activePill.getAttribute('data-variant-id') || addCartBtn.getAttribute('data-variant-id'), 10) : (parseInt(addCartBtn.getAttribute('data-variant-id'), 10) || null);
 
                     if (window.Cart) {
                         window.Cart.add(pid, qty, addCartBtn, variantId);
@@ -897,7 +909,7 @@
                     const pid = parseInt(buyNowBtn.getAttribute('data-product-id') || this.meta?.id, 10);
                     const qty = parseInt(document.getElementById('product-quantity')?.value, 10) || 1;
                     const activePill = document.querySelector('.variant-pill.active');
-                    const variantId = activePill ? parseInt(activePill.getAttribute('data-id'), 10) : null;
+                    const variantId = activePill ? parseInt(activePill.getAttribute('data-id') || activePill.getAttribute('data-variant-id') || buyNowBtn.getAttribute('data-variant-id'), 10) : (parseInt(buyNowBtn.getAttribute('data-variant-id'), 10) || null);
 
                     if (window.Cart) {
                         const success = await window.Cart.add(pid, qty, buyNowBtn, variantId);
