@@ -2416,13 +2416,13 @@ input[type="search"]::-ms-reveal {
 }
 
 .gallery-thumb:hover {
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: #EA580C;
     transform: translateY(-2px);
 }
 
 .gallery-thumb.active {
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 12px rgba(37, 99, 235, 0.35);
+    border-color: #EA580C !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22) !important;
 }
 
 /* Product Info Column (PRD Section 44) */
@@ -2436,10 +2436,11 @@ input[type="search"]::-ms-reveal {
 .product-brand-tag {
     font-size: 12px;
     font-weight: 700;
-    color: var(--accent-primary);
+    color: #EA580C !important;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    background: rgba(37, 99, 235, 0.12);
+    background: #FFF7ED !important;
+    border: 1px solid #FFEDD5 !important;
     padding: 4px 12px;
     border-radius: 6px;
     text-decoration: none;
@@ -2447,8 +2448,9 @@ input[type="search"]::-ms-reveal {
 }
 
 .product-brand-tag:hover {
-    background: var(--accent-primary);
-    color: #FFF;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
+    color: #FFF !important;
 }
 
 .product-sku-tag {

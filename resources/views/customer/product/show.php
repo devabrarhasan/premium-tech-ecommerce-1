@@ -1535,13 +1535,13 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 .gallery-thumbnails-vertical .gallery-thumb:hover,
 .gallery-thumb:hover {
-    border-color: #94A3B8;
+    border-color: #EA580C;
     transform: translateY(-2px);
 }
 .gallery-thumbnails-vertical .gallery-thumb.active,
 .gallery-thumb.active {
-    border: 2px solid #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    border: 2px solid #EA580C !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22) !important;
 }
 
 .gallery-thumb-video {
@@ -1553,7 +1553,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
     align-items: center;
     justify-content: center;
     gap: 3px;
-    color: #2563EB;
+    color: #EA580C;
     width: 100%;
     height: 100%;
 }
@@ -1596,19 +1596,20 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 .product-brand-tag {
     font-size: 11.5px;
     font-weight: 700;
-    color: #2563EB;
+    color: #EA580C !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED !important;
+    border: 1px solid #FFEDD5 !important;
     padding: 3px 10px;
     border-radius: 6px;
     text-decoration: none;
-    transition: background 0.15s;
+    transition: all 0.15s ease;
 }
 .product-brand-tag:hover {
-    background: #2563EB;
-    color: #FFFFFF;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
 }
 .product-sku-tag {
     font-size: 12px;
