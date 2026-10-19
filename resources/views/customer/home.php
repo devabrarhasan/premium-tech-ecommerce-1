@@ -597,7 +597,7 @@
                 $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : null;
             ?>
                 <?php if (!empty($sDeskImg)): ?>
-                    <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
+                    <div class="ubuyee-hero-bg-slide img-skeleton-wrap <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
                         <picture style="width: 100%; height: 100%; display: block;">
                             <?php if (!empty($sMobImg) && $sMobImg !== $sDeskImg): ?>
                                 <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
@@ -605,7 +605,8 @@
                             <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
                                  alt="<?= htmlspecialchars($sTitle) ?>" 
                                  class="ubuyee-hero-bg-img"
-                                 decoding="async">
+                                 decoding="async"
+                                 onload="this.classList.add('is-loaded'); if(this.parentElement && this.parentElement.parentElement) this.parentElement.parentElement.classList.add('loaded');">
                         </picture>
                     </div>
                 <?php endif; ?>

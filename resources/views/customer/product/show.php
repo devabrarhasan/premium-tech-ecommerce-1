@@ -106,25 +106,25 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                 <?php foreach ($images as $index => $img): ?>
                                     <button 
                                         type="button" 
-                                        class="gallery-thumb <?= $index === 0 ? 'active' : '' ?>" 
+                                        class="gallery-thumb img-skeleton-wrap <?= $index === 0 ? 'active' : '' ?>" 
                                         data-full-src="<?= View::e(asset($img->image_path)) ?>"
                                         data-index="<?= $index ?>"
                                         data-type="image"
                                         aria-label="Thumbnail <?= $index + 1 ?>"
                                     >
-                                        <img src="<?= View::e(asset($img->image_path)) ?>" alt="<?= View::e($img->alt_text ?: $product->name) ?>" loading="lazy">
+                                        <img src="<?= View::e(asset($img->image_path)) ?>" alt="<?= View::e($img->alt_text ?: $product->name) ?>" loading="lazy" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
                                     </button>
                                 <?php endforeach; ?>
                             <?php elseif (!empty($product->thumbnail)): ?>
                                 <button 
                                     type="button" 
-                                    class="gallery-thumb active" 
+                                    class="gallery-thumb img-skeleton-wrap active" 
                                     data-full-src="<?= View::e(asset($product->thumbnail)) ?>"
                                     data-index="0"
                                     data-type="image"
                                     aria-label="Thumbnail 1"
                                 >
-                                    <img src="<?= View::e(asset($product->thumbnail)) ?>" alt="<?= View::e($product->name) ?>" loading="lazy">
+                                    <img src="<?= View::e(asset($product->thumbnail)) ?>" alt="<?= View::e($product->name) ?>" loading="lazy" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
                                 </button>
                             <?php endif; ?>
 
@@ -152,7 +152,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 
                         <!-- Right Sub-column: Main Display Viewport -->
                         <div class="gallery-main-container">
-                            <div class="gallery-viewport" id="gallery-viewport">
+                            <div class="gallery-viewport img-skeleton-wrap" id="gallery-viewport">
                                 <!-- Main Image -->
                                 <img 
                                     id="gallery-main-image" 
@@ -160,6 +160,7 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                     alt="<?= View::e($product->name) ?>" 
                                     data-zoom-src="<?= View::e(asset($mainImage)) ?>"
                                     loading="eager"
+                                    onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');"
                                 >
 
                                 <!-- Video Player (Hidden by default, shown when video thumbnail is clicked) -->
@@ -3055,12 +3056,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     mainImg.style.display = 'block';
                     var newSrc = thumb.getAttribute('data-full-src');
                     if (newSrc) {
+                        var vp = document.getElementById('gallery-viewport');
+                        if (vp) vp.classList.remove('loaded');
+                        mainImg.classList.remove('is-loaded');
                         mainImg.style.opacity = '0';
-                        setTimeout(function() {
+                        var tempImg = new Image();
+                        tempImg.onload = function() {
                             mainImg.src = newSrc;
                             mainImg.setAttribute('data-zoom-src', newSrc);
+                            mainImg.classList.add('is-loaded');
+                            if (vp) vp.classList.add('loaded');
                             mainImg.style.opacity = '1';
-                        }, 100);
+                        };
+                        tempImg.src = newSrc;
                     }
                 }
             }

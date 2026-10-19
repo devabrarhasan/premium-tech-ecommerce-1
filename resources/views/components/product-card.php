@@ -77,9 +77,9 @@
     </button>
 
     <!-- Thumbnail Area -->
-    <a href="<?= url('/products/' . $productSlug) ?>" class="card-thumb-link" tabindex="-1">
+    <a href="<?= url('/products/' . $productSlug) ?>" class="card-thumb-link img-skeleton-wrap" tabindex="-1">
         <?php if (!empty($p->thumbnail)): ?>
-            <img src="<?= \App\Core\View::e(asset($p->thumbnail)) ?>" alt="<?= \App\Core\View::e($p->name) ?>" class="card-thumb-img" loading="lazy" decoding="async">
+            <img src="<?= \App\Core\View::e(asset($p->thumbnail)) ?>" alt="<?= \App\Core\View::e($p->name) ?>" class="card-thumb-img" loading="lazy" decoding="async" onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
         <?php else: ?>
             <div class="card-thumb-placeholder">
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

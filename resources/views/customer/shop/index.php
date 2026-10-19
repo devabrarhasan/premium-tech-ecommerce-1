@@ -297,7 +297,7 @@
                             <select 
                                 id="sort-dropdown" 
                                 class="sort-select" 
-                                onchange="location.href = '<?= $buildFilterUrl(['sort' => '__SORT__']) ?>'.replace('__SORT__', this.value);"
+                                onchange="applyShopSort(this.value);"
                             >
                                 <option value="featured" <?= $sort === 'featured' ? 'selected' : '' ?>>Featured</option>
                                 <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest Arrivals</option>
@@ -1078,7 +1078,40 @@ function onPriceSliderChange() {
     if (hMax) hMax.value = maxVal < totalMax ? maxVal : '';
 }
 
+window.showShopSkeleton = function() {
+    var grid = document.querySelector('.catalog-products-grid');
+    if (!grid) return;
+    grid.classList.add('is-loading-skeleton');
+    var card = '<div class="skeleton-product-card" aria-hidden="true">' +
+        '<div class="skeleton-shimmer sk-thumb"></div>' +
+        '<div class="sk-badge-row">' +
+            '<div class="skeleton-shimmer sk-badge"></div>' +
+        '</div>' +
+        '<div class="skeleton-shimmer sk-brand"></div>' +
+        '<div class="skeleton-shimmer sk-title-1"></div>' +
+        '<div class="skeleton-shimmer sk-title-2"></div>' +
+        '<div class="skeleton-shimmer sk-rating"></div>' +
+        '<div class="sk-price-row">' +
+            '<div class="skeleton-shimmer sk-price"></div>' +
+            '<div class="skeleton-shimmer sk-btn"></div>' +
+        '</div>' +
+    '</div>';
+    var count = Math.max(4, grid.children.length || 8);
+    var html = '';
+    for (var i = 0; i < count; i++) {
+        html += card;
+    }
+    grid.innerHTML = html;
+};
+
+function applyShopSort(sortVal) {
+    if (window.showShopSkeleton) window.showShopSkeleton();
+    var targetUrl = '<?= $buildFilterUrl(['sort' => '__SORT__']) ?>'.replace('__SORT__', sortVal);
+    location.href = targetUrl;
+}
+
 function applyPriceFilterSubmit() {
+    if (window.showShopSkeleton) window.showShopSkeleton();
     var form = document.getElementById('filter-form');
     if (form) form.submit();
 }
@@ -1096,5 +1129,20 @@ function toggleFilterCollapse(contentId, headerEl) {
 
 document.addEventListener('DOMContentLoaded', function() {
     onPriceSliderChange();
+
+    // Hook filter and pagination clicks for instant skeleton feedback
+    var filterLinks = document.querySelectorAll('.category-tree-link, .filter-option-row, .filter-chip-remove, .clear-all-link, .pagination a');
+    filterLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+            if (window.showShopSkeleton) window.showShopSkeleton();
+        });
+    });
+
+    var filterForms = document.querySelectorAll('#filter-form, #mobile-filter-drawer form');
+    filterForms.forEach(function(form) {
+        form.addEventListener('submit', function() {
+            if (window.showShopSkeleton) window.showShopSkeleton();
+        });
+    });
 });
 </script>

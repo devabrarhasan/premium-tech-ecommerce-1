@@ -61,6 +61,34 @@
         }
     });
 
+    // Global Ultra-Smooth Skeleton Image Handler
+    function initGlobalSkeletonImages() {
+        var skeletonWraps = document.querySelectorAll('.img-skeleton-wrap');
+        skeletonWraps.forEach(function(wrap) {
+            var img = wrap.querySelector('img');
+            if (!img) return;
+            if (img.complete && img.naturalHeight !== 0) {
+                img.classList.add('is-loaded');
+                wrap.classList.add('loaded');
+            } else {
+                img.addEventListener('load', function() {
+                    img.classList.add('is-loaded');
+                    wrap.classList.add('loaded');
+                }, { once: true });
+                img.addEventListener('error', function() {
+                    wrap.classList.add('loaded');
+                }, { once: true });
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGlobalSkeletonImages);
+    } else {
+        initGlobalSkeletonImages();
+    }
+    window.initGlobalSkeletonImages = initGlobalSkeletonImages;
+
     // Helper to resolve application URLs taking subdirectory base path into account
     function resolveAppUrl(path) {
         if (!path) path = '/';
