@@ -230,7 +230,7 @@ $hasActiveFilters = !empty($filters['search'])
                                                     <span class="tag-feat">Featured</span>
                                                 <?php endif; ?>
                                                 <?php if ($prod->isBestseller()): ?>
-                                                    <span class="tag-best">Bestseller</span>
+                                                    <span class="tag-best">Best Seller</span>
                                                 <?php endif; ?>
                                                 <?php if ($prod->isNew()): ?>
                                                     <span class="tag-new" title="New Product (Added within 48 hours)">New</span>
@@ -833,29 +833,32 @@ $hasActiveFilters = !empty($filters['search'])
 .sku-tag {
     font-family: monospace;
 }
-.tag-feat {
-    background: #FEF3C7;
-    color: #92400E;
-    font-size: 9.5px;
+.tag-feat,
+.tag-best,
+.tag-new {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
     font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 4px;
+    padding: 1.5px 7px;
+    border-radius: 9999px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+}
+.tag-feat {
+    background: #EFF6FF;
+    color: #2563EB;
+    border: 1px solid #DBEAFE;
 }
 .tag-best {
-    background: #F3E8FF;
-    color: #7E22CE;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 4px;
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
 }
 .tag-new {
-    background: #E0F2FE;
-    color: #0369A1;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 1px 5px;
-    border-radius: 4px;
+    background: #F3E8FF;
+    color: #9333EA;
+    border: 1px solid #E9D5FF;
 }
 
 /* Category & Brand Column */
