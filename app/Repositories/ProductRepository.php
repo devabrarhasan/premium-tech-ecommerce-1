@@ -849,6 +849,29 @@ class ProductRepository extends BaseRepository
     }
 
     /**
+     * Get published products by category ID.
+     */
+    public function getByCategory(int $categoryId, int $limit = 8, int $offset = 0): array
+    {
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name, b.slug AS brand_slug
+                FROM `{$this->table}` p
+                LEFT JOIN `categories` c ON p.category_id = c.id
+                LEFT JOIN `brands` b ON p.brand_id = b.id
+                WHERE p.status = 'published' AND p.category_id = :cid
+                ORDER BY p.is_featured DESC, p.sales_count DESC, p.id DESC
+                LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':cid', $categoryId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($r) => new Product($r), $rows);
+    }
+
+    /**
      * Get related products matching category or brand.
      */
     public function getRelatedProducts(int $productId, ?int $categoryId, ?int $brandId, int $limit = 4): array
