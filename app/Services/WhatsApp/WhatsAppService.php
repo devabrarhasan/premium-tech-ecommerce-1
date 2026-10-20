@@ -99,6 +99,11 @@ class WhatsAppService
             return $number;
         }
 
+        $envNum = env('WHATSAPP_NUMBER');
+        if (!empty($envNum)) {
+            return (string) $envNum;
+        }
+
         $storePhone = $this->getSetting('store_phone');
         if (!empty($storePhone)) {
             return $storePhone;

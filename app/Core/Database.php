@@ -67,6 +67,25 @@ class Database
             $dsn = "mysql:host={$host};port={$port};dbname={$database};charset={$charset}";
             $this->pdo = new PDO($dsn, $username, $password, $options);
         } catch (PDOException $e) {
+            // If running on local machine (localhost/127.0.0.1) and credentials are for remote production,
+            // fall back gracefully to local root so developer can work seamlessly with production .env
+            if (($host === 'localhost' || $host === '127.0.0.1') && ($e->getCode() === 1045 || str_contains($e->getMessage(), 'Access denied'))) {
+                try {
+                    $this->pdo = new PDO($dsn, 'root', '', $options);
+                    return;
+                } catch (PDOException $eFallback) {
+                    if (str_contains($eFallback->getMessage(), 'Unknown database') || $eFallback->getCode() === 1049) {
+                        try {
+                            $dsnFallback = "mysql:host={$host};port={$port};dbname=premium_tech_db;charset={$charset}";
+                            $this->pdo = new PDO($dsnFallback, 'root', '', $options);
+                            return;
+                        } catch (PDOException $eDouble) {
+                            // fall through
+                        }
+                    }
+                }
+            }
+
             // If the database does not exist (error 1049), attempt to automatically create it
             if ($e->getCode() === 1049 || str_contains($e->getMessage(), 'Unknown database')) {
                 $this->createDatabaseIfNotExists($host, $port, $username, $password, $database, $charset);

@@ -316,7 +316,13 @@ class SettingService
             }
         }
 
+        if (isset($dataToSave['whatsapp_number'])) {
+            $otherGroup = ($group === 'general') ? 'social' : 'general';
+            $this->repository->updateGroup($otherGroup, ['whatsapp_number' => $dataToSave['whatsapp_number']]);
+        }
+
         $this->repository->updateGroup($group, $dataToSave);
+        $this->syncToEnv($dataToSave);
         $this->clearCache();
 
         return [
@@ -330,9 +336,61 @@ class SettingService
      */
     public function updateGroup(string $group, array $data): bool
     {
+        if (isset($data['whatsapp_number'])) {
+            $otherGroup = ($group === 'general') ? 'social' : 'general';
+            $this->repository->updateGroup($otherGroup, ['whatsapp_number' => $data['whatsapp_number']]);
+        }
         $res = $this->repository->updateGroup($group, $data);
+        $this->syncToEnv($data);
         $this->clearCache();
         return $res;
+    }
+
+    /**
+     * Synchronize modified settings with .env file where applicable.
+     */
+    private function syncToEnv(array $data): void
+    {
+        $mapping = [
+            'whatsapp_number'          => 'WHATSAPP_NUMBER',
+            'store_name'               => 'APP_NAME',
+            'store_email'              => 'MAIL_ADMIN_ADDRESS',
+            'smtp_host'                => 'MAIL_HOST',
+            'smtp_port'                => 'MAIL_PORT',
+            'smtp_encryption'          => 'MAIL_ENCRYPTION',
+            'smtp_username'            => 'MAIL_USER',
+            'smtp_password'            => 'MAIL_PASSWORD',
+            'email_sender_name'        => 'MAIL_FROM_NAME',
+            'email_sender_address'     => 'MAIL_FROM_ADDRESS',
+            'order_notification_email' => 'MAIL_ADMIN_ADDRESS',
+            'zinipay_api_key'          => 'ZINIPAY_API_KEY',
+            'zinipay_webhook_secret'   => 'ZINIPAY_WEBHOOK_SECRET',
+            'zinipay_sandbox'          => 'ZINIPAY_MODE',
+            'delivery_inside_dhaka'    => 'SHIPPING_INSIDE_DHAKA',
+            'delivery_outside_dhaka'   => 'SHIPPING_OUTSIDE_DHAKA',
+            'free_shipping_threshold'  => 'SHIPPING_FREE_THRESHOLD',
+            'analytics_id'             => 'GOOGLE_ANALYTICS_ID',
+            'google_verification_code' => 'GOOGLE_SEARCH_CONSOLE_VERIFICATION',
+        ];
+
+        $envUpdates = [];
+        foreach ($data as $k => $v) {
+            if (isset($mapping[$k])) {
+                $envKey = $mapping[$k];
+                if ($k === 'zinipay_sandbox') {
+                    $envUpdates[$envKey] = ($v === '1' || $v === 1 || $v === true || $v === 'true') ? 'sandbox' : 'live';
+                } elseif ($k === 'whatsapp_number') {
+                    $clean = preg_replace('/[^0-9]/', '', (string) $v);
+                    $envUpdates[$envKey] = !empty($clean) ? $clean : (string) $v;
+                } else {
+                    $envUpdates[$envKey] = (string) $v;
+                }
+            }
+        }
+
+        if (!empty($envUpdates)) {
+            \App\Helpers\Env::write($envUpdates);
+        }
     }
 
     /**
