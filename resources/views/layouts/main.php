@@ -56,6 +56,9 @@
         <style><?= $extraCss ?></style>
     <?php endif; ?>
 
+    <!-- Google Analytics GA4 (PRD Section 104 & Step 40) -->
+    <?= function_exists('analytics') ? analytics()->renderHeadScript() : '' ?>
+
 </head>
 <body>
     <!-- Global Storefront Header -->

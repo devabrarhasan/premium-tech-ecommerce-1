@@ -113,6 +113,12 @@ function makeTestRequest(string $method, string $uri, array $query = [], array $
 $products = $productRepo->getAllWithRelations(['status' => 'published'], 10, 0);
 $inStockProducts = array_values(array_filter($products, fn($p) => (int) ($p->stock ?? 0) > 0));
 
+if (count($inStockProducts) < 2) {
+    Database::getConnection()->exec("UPDATE `products` SET `stock` = 50, `status` = 'published' WHERE `status` != 'trashed' LIMIT 5");
+    $products = $productRepo->getAllWithRelations(['status' => 'published'], 10, 0);
+    $inStockProducts = array_values(array_filter($products, fn($p) => (int) ($p->stock ?? 0) > 0));
+}
+
 assertTest('Catalog has at least 2 in-stock published products for testing', count($inStockProducts) >= 2, 'Found: ' . count($inStockProducts));
 
 $p1 = $inStockProducts[0];

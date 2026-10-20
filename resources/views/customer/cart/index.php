@@ -326,7 +326,7 @@
                         <!-- Coupon Application Box (PRD Section 57) -->
                         <div class="cart-coupon-box" id="cart-coupon-box">
                             <div class="coupon-box-header">
-                                <span class="coupon-box-title">🎟️ Have a promo coupon?</span>
+                                <span class="coupon-box-title">🎟️ Have a coupon?</span>
                             </div>
 
                             <!-- Active Coupon State -->

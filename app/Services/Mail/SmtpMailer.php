@@ -109,7 +109,15 @@ class SmtpMailer implements MailerInterface
     {
         $timeout = 8; // 8 seconds timeout to ensure non-blocking UI
         $protocol = ($this->encryption === 'ssl' || $this->port === 465) ? 'ssl://' : '';
-        $socket = @fsockopen($protocol . $this->host, $this->port, $errno, $errstr, $timeout);
+        $context = stream_context_create([
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true,
+            ],
+        ]);
+        $target = $protocol . $this->host . ':' . $this->port;
+        $socket = @stream_socket_client($target, $errno, $errstr, $timeout, STREAM_CLIENT_CONNECT, $context);
 
         if (!$socket) {
             throw new \RuntimeException("Could not connect to SMTP host {$this->host}:{$this->port} ({$errno}: {$errstr})");
