@@ -440,6 +440,8 @@ $storeName = config('app.name', 'ubuyee');
 .btn-whatsapp-minimal:hover {
     opacity: 0.9;
 }
+</style>
+
 <div class="about-minimal-page">
     <!-- About Page Skeleton Loading Overlay -->
     <div class="about-skeleton-overlay" id="about-skeleton-loader" aria-hidden="true">
