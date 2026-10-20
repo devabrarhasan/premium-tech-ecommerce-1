@@ -238,7 +238,7 @@
              5. Rating (5-star ratings breakdown)
              6. Free Shipping Promo Banner
              ========================================== -->
-        <aside class="shop-sidebar" style="position: relative; overflow: hidden;">
+        <aside class="shop-sidebar">
             <!-- Part 3: Shop Sidebar Filters Dedicated Skeleton (Specific to every filter block & element) -->
             <div class="shop-part-skeleton sk-shop-sidebar" id="shop-sidebar-skeleton" aria-hidden="true">
                 <!-- Sidebar Header: Filters Title & Clear All -->
@@ -1078,11 +1078,38 @@
 
 /* --- SCREENSHOT 2 SIDEBAR STYLES --- */
 .shop-sidebar {
+    position: sticky;
+    top: 96px;
     background: #FFFFFF;
     border: 1px solid #F1F5F9;
     border-radius: 20px;
     padding: 24px 22px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(234, 88, 12, 0.35) transparent;
     box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.04);
+}
+.shop-sidebar:has(#shop-sidebar-skeleton:not(.is-hidden)) {
+    overflow-y: hidden !important;
+}
+.shop-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+.shop-sidebar::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 8px;
+}
+.shop-sidebar::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+.shop-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
 }
 .filter-card-head {
     display: flex;
@@ -1211,8 +1238,22 @@
     flex-shrink: 0;
 }
 .brands-options-scroll {
-    max-height: none;
-    overflow: visible;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+}
+.brands-options-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.brands-options-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.brands-options-scroll::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
 }
 
 /* Dual Range Slider in Orange */
@@ -1458,13 +1499,21 @@ document.addEventListener('DOMContentLoaded', function() {
 // Progressive Part-by-Part Shop Page Skeleton Dismiss Handler
 (function() {
     function hideShopSkeletons() {
+        var sb = document.querySelector('.shop-sidebar');
+        if (sb) {
+            sb.style.overflowY = 'auto';
+        }
         var skeletons = document.querySelectorAll('.shop-part-skeleton');
-        if (!skeletons || !skeletons.length) return;
+        if (!skeletons || !skeletons.length) {
+            if (sb) sb.style.overflowY = 'auto';
+            return;
+        }
         skeletons.forEach(function(sk, index) {
             setTimeout(function() {
                 sk.classList.add('is-hidden');
                 setTimeout(function() {
                     sk.style.display = 'none';
+                    if (sb) sb.style.overflowY = 'auto';
                 }, 350);
             }, index * 35);
         });
