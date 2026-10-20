@@ -45,7 +45,150 @@
     $hasActiveFilters = !empty($activeFilters) || $minPrice !== null || $maxPrice !== null || !empty($availability) || (!empty($request->query('category')) && empty($currentCategory));
 ?>
 
-<div class="container" style="padding-top: 28px; padding-bottom: 72px;">
+<style>
+/* -------------------------------------------------------------
+   Shop Page High-Fidelity Skeleton Loading Overlay
+------------------------------------------------------------- */
+.shop-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    z-index: 45;
+    padding: 28px 15px 72px;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+}
+.shop-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.sk-shop-breadcrumbs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.sk-crumb { width: 75px; height: 16px; border-radius: 4px; }
+
+.sk-shop-header {
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.sk-header-badge { width: 150px; height: 24px; border-radius: 9999px; }
+.sk-header-title { width: 340px; height: 38px; border-radius: 8px; }
+.sk-header-subtitle { width: 480px; max-width: 90%; height: 18px; border-radius: 6px; }
+
+.sk-shop-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 32px;
+}
+@media (max-width: 991px) {
+    .sk-shop-layout { grid-template-columns: 1fr; }
+    .sk-shop-sidebar { display: none; }
+}
+.sk-shop-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.sk-filter-title { width: 140px; height: 26px; border-radius: 6px; }
+.sk-filter-list { display: flex; flex-direction: column; gap: 10px; }
+.sk-filter-row { width: 100%; height: 24px; border-radius: 6px; }
+.sk-filter-box { width: 100%; border-radius: 12px; }
+
+.sk-shop-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.sk-shop-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 44px;
+}
+.sk-tool-count { width: 140px; height: 20px; border-radius: 6px; }
+.sk-tool-sort { width: 160px; height: 38px; border-radius: 8px; }
+
+.sk-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+@media (max-width: 1200px) {
+    .sk-shop-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .sk-shop-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="container" style="padding-top: 28px; padding-bottom: 72px; position: relative;">
+    <!-- 0. High-Fidelity Shop Page Skeleton Overlay -->
+    <div class="shop-skeleton-overlay" id="shop-skeleton-loader" aria-hidden="true">
+        <!-- Breadcrumbs Skeleton -->
+        <div class="sk-shop-breadcrumbs">
+            <div class="skeleton-shimmer sk-crumb"></div>
+            <div class="skeleton-shimmer sk-crumb"></div>
+            <div class="skeleton-shimmer sk-crumb"></div>
+        </div>
+
+        <!-- Catalog Header Skeleton -->
+        <div class="sk-shop-header">
+            <div class="skeleton-shimmer sk-header-badge"></div>
+            <div class="skeleton-shimmer sk-header-title"></div>
+            <div class="skeleton-shimmer sk-header-subtitle"></div>
+        </div>
+
+        <!-- 2-Column Layout Skeleton -->
+        <div class="sk-shop-layout">
+            <!-- Sidebar Skeleton -->
+            <div class="sk-shop-sidebar">
+                <div class="skeleton-shimmer sk-filter-title"></div>
+                <div class="sk-filter-list">
+                    <div class="skeleton-shimmer sk-filter-row"></div>
+                    <div class="skeleton-shimmer sk-filter-row"></div>
+                    <div class="skeleton-shimmer sk-filter-row"></div>
+                    <div class="skeleton-shimmer sk-filter-row"></div>
+                    <div class="skeleton-shimmer sk-filter-row"></div>
+                </div>
+                <div class="skeleton-shimmer sk-filter-box" style="height: 90px; margin-top: 16px;"></div>
+                <div class="skeleton-shimmer sk-filter-box" style="height: 140px; margin-top: 16px;"></div>
+            </div>
+
+            <!-- Content Area Skeleton -->
+            <div class="sk-shop-content">
+                <!-- Toolbar Skeleton -->
+                <div class="sk-shop-toolbar">
+                    <div class="skeleton-shimmer sk-tool-count"></div>
+                    <div class="skeleton-shimmer sk-tool-sort"></div>
+                </div>
+
+                <!-- Product Grid Skeleton (6 cards) -->
+                <div class="sk-shop-grid">
+                    <?php for ($sI = 0; $sI < 6; $sI++): ?>
+                        <div class="skeleton-product-card" aria-hidden="true">
+                            <div class="skeleton-shimmer sk-thumb"></div>
+                            <div class="sk-badge-row">
+                                <div class="skeleton-shimmer sk-badge"></div>
+                            </div>
+                            <div class="skeleton-shimmer sk-brand"></div>
+                            <div class="skeleton-shimmer sk-title-1"></div>
+                            <div class="skeleton-shimmer sk-title-2"></div>
+                            <div class="skeleton-shimmer sk-rating"></div>
+                            <div class="sk-price-row">
+                                <div class="skeleton-shimmer sk-price"></div>
+                                <div class="skeleton-shimmer sk-btn"></div>
+                            </div>
+                        </div>
+                    <?php endfor; ?>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- 1. Breadcrumbs Navigation -->
     <div style="margin-bottom: 24px;">
@@ -1145,4 +1288,26 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Ultra-Smooth Shop Page Skeleton Dismiss Handler
+(function() {
+    function hideShopSkeleton() {
+        var sk = document.getElementById('shop-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideShopSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideShopSkeleton, 200);
+        });
+        setTimeout(hideShopSkeleton, 600);
+    }
+})();
 </script>
+

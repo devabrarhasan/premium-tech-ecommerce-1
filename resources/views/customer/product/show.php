@@ -62,7 +62,171 @@ $isLowStock = !$isOutOfStock && $stock <= $lowStockThreshold;
 $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product->thumbnail ?: '/assets/images/placeholder.svg');
 ?>
 
+<style>
+/* -------------------------------------------------------------
+   Product Details High-Fidelity Skeleton Loading Overlay
+------------------------------------------------------------- */
+.product-details-page {
+    position: relative;
+    width: 100%;
+}
+
+.pdp-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 100vh;
+    background: #FFFFFF;
+    z-index: 50;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+    padding-top: 24px;
+    padding-bottom: 80px;
+}
+.pdp-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.sk-pdp-breadcrumbs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.sk-crumb { width: 85px; height: 16px; border-radius: 4px; }
+
+.sk-pdp-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+}
+@media (max-width: 991px) {
+    .sk-pdp-hero-grid { grid-template-columns: 1fr; }
+}
+.sk-pdp-gallery-wrap {
+    display: flex;
+    gap: 16px;
+}
+.sk-pdp-thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.sk-pdp-thumb-box { width: 64px; height: 64px; border-radius: 10px; }
+.sk-pdp-main-img { flex: 1; height: 460px; border-radius: 20px; }
+
+.sk-pdp-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.sk-pdp-brand { width: 130px; height: 24px; border-radius: 9999px; }
+.sk-pdp-title-1 { width: 95%; height: 34px; border-radius: 8px; }
+.sk-pdp-title-2 { width: 75%; height: 34px; border-radius: 8px; }
+.sk-pdp-rating { width: 160px; height: 20px; border-radius: 6px; }
+.sk-pdp-price-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: #FAFAFA;
+    border-radius: 14px;
+}
+.sk-pdp-price-main { width: 140px; height: 36px; border-radius: 8px; }
+.sk-pdp-price-sub { width: 80px; height: 22px; border-radius: 6px; }
+
+.sk-pdp-options-row { display: flex; gap: 10px; margin-top: 6px; }
+.sk-pdp-option-pill { width: 85px; height: 38px; border-radius: 10px; }
+
+.sk-pdp-cta-row { display: flex; gap: 14px; margin-top: 8px; }
+.sk-pdp-qty { width: 120px; height: 48px; border-radius: 12px; }
+.sk-pdp-btn { flex: 1; height: 48px; border-radius: 12px; }
+
+.sk-pdp-trust-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+}
+.sk-pdp-trust-card { height: 64px; border-radius: 12px; }
+
+.sk-pdp-tabs {
+    display: flex;
+    gap: 16px;
+    border-bottom: 2px solid #F1F5F9;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+}
+.sk-pdp-tab-item { width: 120px; height: 28px; border-radius: 6px; }
+.sk-pdp-body-line { width: 100%; height: 18px; border-radius: 4px; margin-bottom: 10px; }
+</style>
+
 <div class="product-details-page">
+    <!-- Integrated Smooth Skeleton Loading Overlay -->
+    <div class="pdp-skeleton-overlay" id="product-skeleton-loader" aria-hidden="true">
+        <div class="container">
+            <!-- Breadcrumbs Skeleton -->
+            <div class="sk-pdp-breadcrumbs">
+                <div class="skeleton-shimmer sk-crumb"></div>
+                <div class="skeleton-shimmer sk-crumb"></div>
+                <div class="skeleton-shimmer sk-crumb"></div>
+            </div>
+
+            <!-- 2-Column Hero Skeleton -->
+            <div class="sk-pdp-hero-grid">
+                <!-- Left: Media Gallery -->
+                <div class="sk-pdp-gallery-wrap">
+                    <div class="sk-pdp-thumbs">
+                        <div class="skeleton-shimmer sk-pdp-thumb-box"></div>
+                        <div class="skeleton-shimmer sk-pdp-thumb-box"></div>
+                        <div class="skeleton-shimmer sk-pdp-thumb-box"></div>
+                        <div class="skeleton-shimmer sk-pdp-thumb-box"></div>
+                    </div>
+                    <div class="skeleton-shimmer sk-pdp-main-img"></div>
+                </div>
+
+                <!-- Right: Product Summary -->
+                <div class="sk-pdp-info">
+                    <div class="skeleton-shimmer sk-pdp-brand"></div>
+                    <div class="skeleton-shimmer sk-pdp-title-1"></div>
+                    <div class="skeleton-shimmer sk-pdp-title-2"></div>
+                    <div class="skeleton-shimmer sk-pdp-rating"></div>
+                    <div class="sk-pdp-price-box">
+                        <div class="skeleton-shimmer sk-pdp-price-main"></div>
+                        <div class="skeleton-shimmer sk-pdp-price-sub"></div>
+                    </div>
+                    <div class="sk-pdp-options-row">
+                        <div class="skeleton-shimmer sk-pdp-option-pill"></div>
+                        <div class="skeleton-shimmer sk-pdp-option-pill"></div>
+                        <div class="skeleton-shimmer sk-pdp-option-pill"></div>
+                    </div>
+                    <div class="sk-pdp-cta-row">
+                        <div class="skeleton-shimmer sk-pdp-qty"></div>
+                        <div class="skeleton-shimmer sk-pdp-btn"></div>
+                        <div class="skeleton-shimmer sk-pdp-btn" style="opacity: 0.85;"></div>
+                    </div>
+                    <div class="sk-pdp-trust-row">
+                        <div class="skeleton-shimmer sk-pdp-trust-card"></div>
+                        <div class="skeleton-shimmer sk-pdp-trust-card"></div>
+                        <div class="skeleton-shimmer sk-pdp-trust-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Skeleton -->
+            <div class="sk-pdp-tabs">
+                <div class="skeleton-shimmer sk-pdp-tab-item"></div>
+                <div class="skeleton-shimmer sk-pdp-tab-item"></div>
+                <div class="skeleton-shimmer sk-pdp-tab-item"></div>
+                <div class="skeleton-shimmer sk-pdp-tab-item"></div>
+            </div>
+            <div class="skeleton-shimmer sk-pdp-body-line" style="width: 100%;"></div>
+            <div class="skeleton-shimmer sk-pdp-body-line" style="width: 92%;"></div>
+            <div class="skeleton-shimmer sk-pdp-body-line" style="width: 78%;"></div>
+        </div>
+    </div>
+
     <div class="container">
 
         <!-- 1. Breadcrumbs -->
@@ -3327,5 +3491,26 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 });
+
+// Ultra-Smooth Product Details Skeleton Dismiss Handler
+(function() {
+    function hideProductSkeleton() {
+        var sk = document.getElementById('product-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideProductSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideProductSkeleton, 200);
+        });
+        setTimeout(hideProductSkeleton, 600);
+    }
+})();
 </script>
 

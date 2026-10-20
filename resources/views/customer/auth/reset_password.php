@@ -17,6 +17,20 @@ $token = $token ?? '';
         <!-- Top Tech Gradient Accent Bar -->
         <div class="auth-card-accent-bar"></div>
 
+        <!-- Skeleton Loading State -->
+        <div class="auth-skeleton-overlay" id="auth-skeleton-loader" aria-hidden="true">
+            <div class="sk-brand-row">
+                <div class="skeleton-shimmer sk-logo"></div>
+                <div class="skeleton-shimmer sk-chip"></div>
+            </div>
+            <div class="skeleton-shimmer sk-title"></div>
+            <div class="skeleton-shimmer sk-subtitle"></div>
+            <div class="skeleton-shimmer sk-input-group" style="height: 48px; margin-top: 10px;"></div>
+            <div class="skeleton-shimmer sk-input-group" style="height: 48px;"></div>
+            <div class="skeleton-shimmer sk-btn-primary"></div>
+            <div class="skeleton-shimmer sk-footer"></div>
+        </div>
+
         <!-- Brand Logo & Header -->
         <div class="auth-header">
             <?php
@@ -257,7 +271,7 @@ $token = $token ?? '';
 
 <style>
 /* -------------------------------------------------------------
-   TechStore Premium Customer Reset Password Stylesheet
+   TechStore Premium Customer Reset Password Stylesheet (Orange Theme)
 ------------------------------------------------------------- */
 .auth-page-wrapper {
     min-height: calc(100vh - 140px);
@@ -266,8 +280,8 @@ $token = $token ?? '';
     justify-content: center;
     padding: 50px 20px;
     background: 
-        radial-gradient(ellipse 60% 40% at 50% 10%, rgba(37, 99, 235, 0.05) 0%, transparent 80%),
-        radial-gradient(ellipse 40% 30% at 85% 85%, rgba(99, 102, 241, 0.03) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 10%, rgba(234, 88, 12, 0.06) 0%, transparent 80%),
+        radial-gradient(ellipse 40% 30% at 85% 85%, rgba(249, 115, 22, 0.04) 0%, transparent 70%),
         #F8FAFC;
     position: relative;
     overflow: hidden;
@@ -287,7 +301,7 @@ $token = $token ?? '';
     height: 380px;
     top: -120px;
     left: calc(50% - 190px);
-    background: rgba(37, 99, 235, 0.07);
+    background: rgba(234, 88, 12, 0.08);
 }
 
 .auth-glow-2 {
@@ -295,7 +309,7 @@ $token = $token ?? '';
     height: 320px;
     bottom: -80px;
     right: 15%;
-    background: rgba(59, 130, 246, 0.04);
+    background: rgba(249, 115, 22, 0.05);
 }
 
 .auth-card {
@@ -319,7 +333,7 @@ $token = $token ?? '';
     left: 36px;
     right: 36px;
     height: 3px;
-    background: linear-gradient(90deg, #2563EB, #3B82F6, #6366F1);
+    background: linear-gradient(90deg, #EA580C, #F97316, #FB923C);
     border-radius: 0 0 4px 4px;
 }
 
@@ -556,12 +570,12 @@ $token = $token ?? '';
 
 .auth-input:focus {
     background: #FFFFFF;
-    border-color: #2563EB;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    border-color: #EA580C;
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12);
 }
 
 .auth-input-wrapper:focus-within .auth-input-icon {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 .auth-input::placeholder {
@@ -585,8 +599,8 @@ $token = $token ?? '';
 }
 
 .auth-password-toggle:hover {
-    color: #334155;
-    background: #F1F5F9;
+    color: #EA580C;
+    background: #FFF7ED;
 }
 
 /* Password Strength Meter */
@@ -685,8 +699,8 @@ $token = $token ?? '';
 }
 
 .btn-auth-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
     transform: translateY(-1px);
 }
 
@@ -715,14 +729,14 @@ $token = $token ?? '';
 }
 
 .auth-switch-link {
-    color: #2563EB;
+    color: #EA580C;
     font-weight: 700;
     text-decoration: none;
     transition: color 0.15s ease;
 }
 
 .auth-switch-link:hover {
-    color: #1D4ED8;
+    color: #C2410C;
     text-decoration: underline;
 }
 
@@ -748,6 +762,84 @@ $token = $token ?? '';
     color: #CBD5E1;
 }
 
+/* -------------------------------------------------------------
+   Page Skeleton Loader Overlay
+------------------------------------------------------------- */
+.auth-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 38px 34px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+}
+
+.auth-skeleton-overlay.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.sk-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 40px;
+    background: transparent !important;
+    animation: none !important;
+}
+
+.sk-logo {
+    width: 130px;
+    height: 36px;
+    border-radius: 8px;
+}
+
+.sk-chip {
+    width: 170px;
+    height: 28px;
+    border-radius: 20px;
+}
+
+.sk-title {
+    width: 65%;
+    height: 28px;
+    margin: 4px auto 0;
+    border-radius: 8px;
+}
+
+.sk-subtitle {
+    width: 85%;
+    height: 16px;
+    margin: 0 auto 10px;
+    border-radius: 6px;
+}
+
+.sk-input-group {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.sk-btn-primary {
+    width: 100%;
+    height: 50px;
+    border-radius: 12px;
+    margin-top: 6px;
+}
+
+.sk-footer {
+    width: 60%;
+    height: 16px;
+    margin: 10px auto 0;
+    border-radius: 6px;
+}
+
 @media (max-width: 480px) {
     .auth-card {
         padding: 30px 22px;
@@ -755,6 +847,10 @@ $token = $token ?? '';
     }
     .auth-title {
         font-size: 22px;
+    }
+    .auth-skeleton-overlay {
+        padding: 30px 22px;
+        border-radius: 20px;
     }
 }
 </style>
@@ -819,10 +915,10 @@ function evaluatePasswordStrength(val) {
         if (b1) b1.style.backgroundColor = '#F59E0B';
         if (b2) b2.style.backgroundColor = '#F59E0B';
     } else if (score === 3) {
-        if (label) { label.textContent = 'Good'; label.style.color = '#3B82F6'; }
-        if (b1) b1.style.backgroundColor = '#3B82F6';
-        if (b2) b2.style.backgroundColor = '#3B82F6';
-        if (b3) b3.style.backgroundColor = '#3B82F6';
+        if (label) { label.textContent = 'Good'; label.style.color = '#EA580C'; }
+        if (b1) b1.style.backgroundColor = '#EA580C';
+        if (b2) b2.style.backgroundColor = '#EA580C';
+        if (b3) b3.style.backgroundColor = '#EA580C';
     } else {
         if (label) { label.textContent = 'Strong'; label.style.color = '#10B981'; }
         bars.forEach(b => { if (b) b.style.backgroundColor = '#10B981'; });
@@ -871,4 +967,25 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// Ultra-Smooth Page Skeleton Loader Handler
+(function() {
+    function hideSkeleton() {
+        var sk = document.getElementById('auth-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideSkeleton, 200);
+        });
+        setTimeout(hideSkeleton, 600);
+    }
+})();
 </script>

@@ -313,6 +313,164 @@
 }
 </style>
 
+<style>
+/* -------------------------------------------------------------
+   Homepage Ultra-Smooth Skeleton Loading Overlay
+------------------------------------------------------------- */
+.home-page-container {
+    position: relative;
+    width: 100%;
+}
+
+.home-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 100vh;
+    background: #FFFFFF;
+    z-index: 99;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+    padding-bottom: 80px;
+}
+
+.home-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+.sk-home-ticker {
+    height: 44px;
+    background: #0F172A;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+}
+.sk-ticker-pill { width: 110px; height: 26px; border-radius: 9999px; }
+.sk-ticker-line { width: 340px; height: 16px; border-radius: 4px; }
+
+.sk-home-hero {
+    padding: 60px 0;
+    background: #FAFAFA;
+    border-bottom: 1px solid #F1F5F9;
+}
+.sk-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+}
+@media (max-width: 991px) {
+    .sk-hero-grid { grid-template-columns: 1fr; }
+    .sk-hero-right { display: none; }
+}
+.sk-hero-left { display: flex; flex-direction: column; gap: 14px; }
+.sk-hero-badge { width: 140px; height: 28px; border-radius: 9999px; }
+.sk-hero-title-1 { width: 90%; height: 44px; border-radius: 8px; }
+.sk-hero-title-2 { width: 70%; height: 44px; border-radius: 8px; }
+.sk-hero-desc { width: 85%; height: 20px; border-radius: 6px; }
+.sk-hero-btn-row { display: flex; gap: 12px; margin-top: 8px; }
+.sk-hero-btn { width: 150px; height: 46px; border-radius: 12px; }
+.sk-hero-card { width: 100%; height: 380px; border-radius: 20px; }
+
+.sk-home-section-header { margin-bottom: 24px; display: flex; flex-direction: column; gap: 8px; }
+.sk-sec-badge { width: 120px; height: 22px; border-radius: 9999px; }
+.sk-sec-title { width: 260px; height: 32px; border-radius: 6px; }
+
+.sk-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+@media (max-width: 768px) {
+    .sk-categories-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.sk-cat-card { height: 120px; border-radius: 16px; }
+
+.sk-products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+@media (max-width: 1024px) {
+    .sk-products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .sk-products-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="home-page-container">
+    <!-- Homepage High-Fidelity Skeleton Overlay -->
+    <div class="home-skeleton-overlay" id="home-skeleton-loader" aria-hidden="true">
+        <!-- Ticker Skeleton -->
+        <div class="sk-home-ticker">
+            <div class="skeleton-shimmer sk-ticker-pill"></div>
+            <div class="skeleton-shimmer sk-ticker-line"></div>
+        </div>
+        
+        <!-- Hero Section Skeleton -->
+        <div class="sk-home-hero">
+            <div class="sk-hero-grid container">
+                <div class="sk-hero-left">
+                    <div class="skeleton-shimmer sk-hero-badge"></div>
+                    <div class="skeleton-shimmer sk-hero-title-1"></div>
+                    <div class="skeleton-shimmer sk-hero-title-2"></div>
+                    <div class="skeleton-shimmer sk-hero-desc"></div>
+                    <div class="sk-hero-btn-row">
+                        <div class="skeleton-shimmer sk-hero-btn"></div>
+                        <div class="skeleton-shimmer sk-hero-btn" style="opacity: 0.6;"></div>
+                    </div>
+                </div>
+                <div class="sk-hero-right">
+                    <div class="skeleton-shimmer sk-hero-card"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Categories Strip Skeleton -->
+        <div class="container" style="margin-top: 40px;">
+            <div class="sk-home-section-header">
+                <div class="skeleton-shimmer sk-sec-badge"></div>
+                <div class="skeleton-shimmer sk-sec-title"></div>
+            </div>
+            <div class="sk-categories-grid">
+                <div class="skeleton-shimmer sk-cat-card"></div>
+                <div class="skeleton-shimmer sk-cat-card"></div>
+                <div class="skeleton-shimmer sk-cat-card"></div>
+                <div class="skeleton-shimmer sk-cat-card"></div>
+            </div>
+        </div>
+
+        <!-- Featured Products Showcase Skeleton -->
+        <div class="container" style="margin-top: 48px;">
+            <div class="sk-home-section-header">
+                <div class="skeleton-shimmer sk-sec-badge"></div>
+                <div class="skeleton-shimmer sk-sec-title"></div>
+            </div>
+            <div class="sk-products-grid">
+                <?php for ($skI = 0; $skI < 4; $skI++): ?>
+                    <div class="skeleton-product-card" aria-hidden="true">
+                        <div class="skeleton-shimmer sk-thumb"></div>
+                        <div class="sk-badge-row">
+                            <div class="skeleton-shimmer sk-badge"></div>
+                        </div>
+                        <div class="skeleton-shimmer sk-brand"></div>
+                        <div class="skeleton-shimmer sk-title-1"></div>
+                        <div class="skeleton-shimmer sk-title-2"></div>
+                        <div class="skeleton-shimmer sk-rating"></div>
+                        <div class="sk-price-row">
+                            <div class="skeleton-shimmer sk-price"></div>
+                            <div class="skeleton-shimmer sk-btn"></div>
+                        </div>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
+
 <?php if (!empty($marqueeOffers)): ?>
 <!-- DYNAMIC RUNNING MARQUEE TICKER (Right Above Banner Bento Showcase) -->
 <style>
@@ -3354,4 +3512,27 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Ultra-Smooth Homepage Skeleton Dismiss Handler
+(function() {
+    function hideHomeSkeleton() {
+        var sk = document.getElementById('home-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideHomeSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideHomeSkeleton, 200);
+        });
+        setTimeout(hideHomeSkeleton, 600);
+    }
+})();
 </script>
+</div>
+
