@@ -677,9 +677,9 @@
 .btn-auth-primary {
     width: 100%;
     height: 50px;
-    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
     color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     font-size: 15px;
     font-weight: 700;
@@ -688,14 +688,14 @@
     justify-content: center;
     gap: 8px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     margin-top: 6px;
 }
 
-.btn-auth-primary:hover {
-    background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%);
-    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.4);
+.btn-auth-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
     transform: translateY(-1px);
 }
 
@@ -703,11 +703,16 @@
     transform: translateY(0);
 }
 
+.btn-auth-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
 .btn-auth-primary svg {
     transition: transform 0.2s ease;
 }
 
-.btn-auth-primary:hover svg {
+.btn-auth-primary:hover:not(:disabled) svg {
     transform: translateX(3px);
 }
 
