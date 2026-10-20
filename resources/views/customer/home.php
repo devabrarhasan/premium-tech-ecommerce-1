@@ -315,162 +315,219 @@
 
 <style>
 /* -------------------------------------------------------------
-   Homepage Ultra-Smooth Skeleton Loading Overlay
+   Homepage Part-by-Part Section Skeleton Loading System
 ------------------------------------------------------------- */
 .home-page-container {
     position: relative;
     width: 100%;
 }
 
-.home-skeleton-overlay {
+.section-skeleton-overlay {
     position: absolute;
     inset: 0;
     width: 100%;
-    min-height: 100vh;
+    height: 100%;
     background: #FFFFFF;
-    z-index: 99;
+    z-index: 25;
     pointer-events: none;
     transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
     overflow: hidden;
-    padding-bottom: 80px;
+    padding: 72px 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-.home-skeleton-overlay.is-hidden {
+.section-skeleton-overlay.surface-bg {
+    background: #F8FAFC;
+    padding: 60px 0;
+}
+
+.section-skeleton-overlay.hero-bg {
+    background: #FAFAFA;
+    padding: 56px 0 48px;
+}
+
+.section-skeleton-overlay.flash-bg {
+    background: #0B0F19;
+    padding: 44px 0 40px;
+}
+
+.section-skeleton-overlay.is-hidden {
     opacity: 0 !important;
     visibility: hidden !important;
 }
 
-.sk-home-ticker {
-    height: 44px;
-    background: #0F172A;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 0 24px;
+/* Shimmer Animation */
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #F1F5F9 0%, #E2E8F0 50%, #F1F5F9 100%);
+    background-size: 200% 100%;
+    animation: secSkeletonShimmer 1.5s infinite linear;
 }
-.sk-ticker-pill { width: 110px; height: 26px; border-radius: 9999px; }
-.sk-ticker-line { width: 340px; height: 16px; border-radius: 4px; }
 
-.sk-home-hero {
-    padding: 60px 0;
-    background: #FAFAFA;
-    border-bottom: 1px solid #F1F5F9;
+.flash-bg .skeleton-shimmer {
+    background: linear-gradient(90deg, #1E293B 0%, #334155 50%, #1E293B 100%);
+    background-size: 200% 100%;
 }
-.sk-hero-grid {
+
+@keyframes secSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Center Section Header Skeleton */
+.sk-sec-head-center {
+    text-align: center;
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.sk-badge-center { width: 140px; height: 20px; border-radius: 9999px; }
+.sk-title-center { width: 320px; height: 34px; border-radius: 8px; }
+.sk-subtitle-center { width: 440px; height: 18px; border-radius: 6px; }
+
+/* 1. Shop by Category Grid Skeletons */
+.sk-category-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+}
+@media (max-width: 1023px) {
+    .sk-category-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+}
+@media (max-width: 640px) {
+    .sk-category-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+.sk-category-card {
+    background: #FFFFFF;
+    border: 1px solid #EDF2F7;
+    border-radius: 18px;
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.sk-cat-icon { width: 58px; height: 58px; border-radius: 50%; }
+.sk-cat-name { width: 75%; height: 16px; border-radius: 6px; }
+.sk-cat-count { width: 50%; height: 12px; border-radius: 4px; }
+
+/* 2. Hero Section Skeletons */
+.sk-hero-wrap {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 48px;
     align-items: center;
 }
 @media (max-width: 991px) {
-    .sk-hero-grid { grid-template-columns: 1fr; }
-    .sk-hero-right { display: none; }
+    .sk-hero-wrap { grid-template-columns: 1fr; }
+    .sk-hero-card-col { display: none; }
 }
-.sk-hero-left { display: flex; flex-direction: column; gap: 14px; }
-.sk-hero-badge { width: 140px; height: 28px; border-radius: 9999px; }
-.sk-hero-title-1 { width: 90%; height: 44px; border-radius: 8px; }
-.sk-hero-title-2 { width: 70%; height: 44px; border-radius: 8px; }
-.sk-hero-desc { width: 85%; height: 20px; border-radius: 6px; }
-.sk-hero-btn-row { display: flex; gap: 12px; margin-top: 8px; }
-.sk-hero-btn { width: 150px; height: 46px; border-radius: 12px; }
-.sk-hero-card { width: 100%; height: 380px; border-radius: 20px; }
+.sk-hero-col { display: flex; flex-direction: column; gap: 16px; }
+.sk-hero-eyebrow { width: 150px; height: 22px; border-radius: 9999px; }
+.sk-hero-title-l1 { width: 90%; height: 46px; border-radius: 8px; }
+.sk-hero-title-l2 { width: 70%; height: 46px; border-radius: 8px; }
+.sk-hero-desc-l { width: 85%; height: 20px; border-radius: 6px; }
+.sk-hero-btns { display: flex; gap: 14px; margin-top: 6px; }
+.sk-hero-btn { width: 140px; height: 46px; border-radius: 12px; }
+.sk-hero-card-box { width: 100%; height: 360px; border-radius: 24px; }
 
-.sk-home-section-header { margin-bottom: 24px; display: flex; flex-direction: column; gap: 8px; }
-.sk-sec-badge { width: 120px; height: 22px; border-radius: 9999px; }
-.sk-sec-title { width: 260px; height: 32px; border-radius: 6px; }
+/* 3. Featured Showcase Skeletons */
+.sk-featured-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+@media (max-width: 991px) {
+    .sk-featured-grid { grid-template-columns: 1fr; }
+}
+.sk-feat-left { display: flex; flex-direction: column; gap: 14px; }
+.sk-feat-badge { width: 160px; height: 22px; border-radius: 9999px; }
+.sk-feat-title { width: 85%; height: 38px; border-radius: 8px; }
+.sk-feat-tagline { width: 75%; height: 18px; border-radius: 6px; }
+.sk-feat-price { width: 180px; height: 32px; border-radius: 8px; }
+.sk-feat-btn { width: 160px; height: 44px; border-radius: 12px; }
+.sk-feat-right { width: 100%; height: 340px; border-radius: 20px; }
 
-.sk-categories-grid {
+/* 4. Why-Us Skeletons */
+.sk-whyus-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 20px;
 }
-@media (max-width: 768px) {
-    .sk-categories-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 991px) {
+    .sk-whyus-grid { grid-template-columns: repeat(2, 1fr); }
 }
-.sk-cat-card { height: 120px; border-radius: 16px; }
+.sk-whyus-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+}
+.sk-whyus-icon { width: 54px; height: 54px; border-radius: 50%; }
+.sk-whyus-title { width: 120px; height: 18px; border-radius: 6px; }
+.sk-whyus-sub { width: 160px; height: 14px; border-radius: 4px; }
 
-.sk-products-grid {
+/* 5. Bestselling Categories Skeletons */
+.sk-bestselling-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
 }
 @media (max-width: 1024px) {
-    .sk-products-grid { grid-template-columns: repeat(2, 1fr); }
+    .sk-bestselling-grid { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 600px) {
-    .sk-products-grid { grid-template-columns: 1fr; }
+.sk-bestselling-card {
+    height: 120px;
+    border-radius: 20px;
+}
+
+/* 6. Reviews Skeletons */
+.sk-reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+@media (max-width: 991px) {
+    .sk-reviews-grid { grid-template-columns: 1fr; }
+}
+.sk-review-card {
+    background: #FFFFFF;
+    border: 1px solid #EDF2F7;
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.sk-review-stars { width: 100px; height: 16px; border-radius: 4px; }
+.sk-review-text-1 { width: 95%; height: 16px; border-radius: 4px; }
+.sk-review-text-2 { width: 80%; height: 16px; border-radius: 4px; }
+.sk-review-user { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.sk-review-avatar { width: 42px; height: 42px; border-radius: 50%; }
+.sk-review-name { width: 110px; height: 16px; border-radius: 4px; }
+
+/* 7. Brands Skeletons */
+.sk-brands-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px 0;
+}
+.sk-brand-pill {
+    width: 120px;
+    height: 36px;
+    border-radius: 10px;
 }
 </style>
 
 <div class="home-page-container">
-    <!-- Homepage High-Fidelity Skeleton Overlay -->
-    <div class="home-skeleton-overlay" id="home-skeleton-loader" aria-hidden="true">
-        <!-- Ticker Skeleton -->
-        <div class="sk-home-ticker">
-            <div class="skeleton-shimmer sk-ticker-pill"></div>
-            <div class="skeleton-shimmer sk-ticker-line"></div>
-        </div>
-        
-        <!-- Hero Section Skeleton -->
-        <div class="sk-home-hero">
-            <div class="sk-hero-grid container">
-                <div class="sk-hero-left">
-                    <div class="skeleton-shimmer sk-hero-badge"></div>
-                    <div class="skeleton-shimmer sk-hero-title-1"></div>
-                    <div class="skeleton-shimmer sk-hero-title-2"></div>
-                    <div class="skeleton-shimmer sk-hero-desc"></div>
-                    <div class="sk-hero-btn-row">
-                        <div class="skeleton-shimmer sk-hero-btn"></div>
-                        <div class="skeleton-shimmer sk-hero-btn" style="opacity: 0.6;"></div>
-                    </div>
-                </div>
-                <div class="sk-hero-right">
-                    <div class="skeleton-shimmer sk-hero-card"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Top Categories Strip Skeleton -->
-        <div class="container" style="margin-top: 40px;">
-            <div class="sk-home-section-header">
-                <div class="skeleton-shimmer sk-sec-badge"></div>
-                <div class="skeleton-shimmer sk-sec-title"></div>
-            </div>
-            <div class="sk-categories-grid">
-                <div class="skeleton-shimmer sk-cat-card"></div>
-                <div class="skeleton-shimmer sk-cat-card"></div>
-                <div class="skeleton-shimmer sk-cat-card"></div>
-                <div class="skeleton-shimmer sk-cat-card"></div>
-            </div>
-        </div>
-
-        <!-- Featured Products Showcase Skeleton -->
-        <div class="container" style="margin-top: 48px;">
-            <div class="sk-home-section-header">
-                <div class="skeleton-shimmer sk-sec-badge"></div>
-                <div class="skeleton-shimmer sk-sec-title"></div>
-            </div>
-            <div class="sk-products-grid">
-                <?php for ($skI = 0; $skI < 4; $skI++): ?>
-                    <div class="skeleton-product-card" aria-hidden="true">
-                        <div class="skeleton-shimmer sk-thumb"></div>
-                        <div class="sk-badge-row">
-                            <div class="skeleton-shimmer sk-badge"></div>
-                        </div>
-                        <div class="skeleton-shimmer sk-brand"></div>
-                        <div class="skeleton-shimmer sk-title-1"></div>
-                        <div class="skeleton-shimmer sk-title-2"></div>
-                        <div class="skeleton-shimmer sk-rating"></div>
-                        <div class="sk-price-row">
-                            <div class="skeleton-shimmer sk-price"></div>
-                            <div class="skeleton-shimmer sk-btn"></div>
-                        </div>
-                    </div>
-                <?php endfor; ?>
-            </div>
-        </div>
-    </div>
-
 <?php if (!empty($marqueeOffers)): ?>
 <!-- DYNAMIC RUNNING MARQUEE TICKER (Right Above Banner Bento Showcase) -->
 <style>
@@ -745,7 +802,27 @@
 <?php endif; ?>
 
 <!-- FULL-WIDTH BRAND HERO SHOWCASE (WITH FULL-WIDTH HERO BG IMAGES - MAX 3) -->
-<section class="ubuyee-hero-section" id="bannerSlidesTrack" data-section="ubuyee-hero">
+<section class="ubuyee-hero-section" id="bannerSlidesTrack" data-section="ubuyee-hero" style="position: relative; overflow: hidden;">
+    <!-- Hero Section Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay hero-bg home-skeleton-loader" id="hero-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%; position: relative; z-index: 2;">
+            <div class="sk-hero-wrap">
+                <div class="sk-hero-col">
+                    <div class="skeleton-shimmer sk-hero-eyebrow"></div>
+                    <div class="skeleton-shimmer sk-hero-title-l1"></div>
+                    <div class="skeleton-shimmer sk-hero-title-l2"></div>
+                    <div class="skeleton-shimmer sk-hero-desc-l"></div>
+                    <div class="sk-hero-btns">
+                        <div class="skeleton-shimmer sk-hero-btn"></div>
+                        <div class="skeleton-shimmer sk-hero-btn" style="opacity: 0.6;"></div>
+                    </div>
+                </div>
+                <div class="sk-hero-card-col">
+                    <div class="skeleton-shimmer sk-hero-card-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
     <?php if (!empty($heroSlides)): ?>
         <!-- Full-Width Background Slider Layer (Covering 100% monitor width) -->
         <div class="ubuyee-hero-bg-container" id="ubuyeeHeroBgContainer">
@@ -1373,7 +1450,22 @@
 }
 </style>
 
-<section class="flash-sale-home-section" id="flash-sale-section" aria-label="Limited Time Flash Deals">
+<section class="flash-sale-home-section" id="flash-sale-section" aria-label="Limited Time Flash Deals" style="position: relative; overflow: hidden;">
+    <!-- Flash Sale Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay flash-bg" id="flash-sale-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+            </div>
+            <div class="sk-bestselling-grid">
+                <div class="skeleton-shimmer sk-bestselling-card"></div>
+                <div class="skeleton-shimmer sk-bestselling-card"></div>
+                <div class="skeleton-shimmer sk-bestselling-card"></div>
+                <div class="skeleton-shimmer sk-bestselling-card"></div>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <!-- Flash Sale Header Row -->
         <div class="flash-sale-header">
@@ -1611,7 +1703,26 @@
 
 <?php if ($isCategoriesActive): ?>
 <!-- 2. TECHNOLOGY CATEGORIES GRID -->
-<section style="padding: 72px 0; background: #FFFFFF;" id="categories">
+<section style="padding: 72px 0; background: #FFFFFF; position: relative; overflow: hidden;" id="categories">
+    <!-- Shop by Category Dedicated Skeleton Loader (User Requested Specific Part-by-Part Section) -->
+    <div class="section-skeleton-overlay" id="categories-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+                <div class="skeleton-shimmer sk-subtitle-center"></div>
+            </div>
+            <div class="sk-category-grid">
+                <?php for ($skC = 0; $skC < 6; $skC++): ?>
+                    <div class="sk-category-card">
+                        <div class="skeleton-shimmer sk-cat-icon"></div>
+                        <div class="skeleton-shimmer sk-cat-name"></div>
+                        <div class="skeleton-shimmer sk-cat-count"></div>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 44px;">
             <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
@@ -1756,7 +1867,22 @@
 
 <?php if ($isFeaturedActive): ?>
 <!-- 3. FEATURED PRODUCTS SHOWCASE SECTION (Flagship MacBook Air M3 Style) -->
-<section style="padding: 60px 0; background: var(--color-surface, #F8FAFC);" id="featured">
+<section style="padding: 60px 0; background: var(--color-surface, #F8FAFC); position: relative; overflow: hidden;" id="featured">
+    <!-- Featured Showcase Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay surface-bg" id="featured-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-featured-grid">
+                <div class="sk-feat-left">
+                    <div class="skeleton-shimmer sk-feat-badge"></div>
+                    <div class="skeleton-shimmer sk-feat-title"></div>
+                    <div class="skeleton-shimmer sk-feat-tagline"></div>
+                    <div class="skeleton-shimmer sk-feat-price"></div>
+                    <div class="skeleton-shimmer sk-feat-btn"></div>
+                </div>
+                <div class="sk-feat-right skeleton-shimmer"></div>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <?php if (!empty($featuredProducts)): ?>
             <div class="featured-showcase-wrapper" id="featuredShowcase">
@@ -2441,7 +2567,26 @@ function navigateFeaturedSlide(direction) {
 
 <?php if ($isWhyUsActive): ?>
 <!-- 6. WHY CHOOSE US / VALUE PROPOSITION -->
-<section style="padding: 72px 0; background: #FFFFFF;" id="why-us">
+<section style="padding: 72px 0; background: #FFFFFF; position: relative; overflow: hidden;" id="why-us">
+    <!-- Why Us Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay" id="whyus-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+                <div class="skeleton-shimmer sk-subtitle-center"></div>
+            </div>
+            <div class="sk-whyus-grid">
+                <?php for ($skW = 0; $skW < 4; $skW++): ?>
+                    <div class="sk-whyus-item">
+                        <div class="skeleton-shimmer sk-whyus-icon"></div>
+                        <div class="skeleton-shimmer sk-whyus-title"></div>
+                        <div class="skeleton-shimmer sk-whyus-sub"></div>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 48px;">
             <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
@@ -2585,7 +2730,22 @@ function navigateFeaturedSlide(direction) {
 <?php endif; ?>
 
 <!-- 6.5 BESTSELLING CATEGORIES SHOWCASE -->
-<section style="padding: 72px 0; background: #FFFFFF;" id="bestselling-categories">
+<section style="padding: 72px 0; background: #FFFFFF; position: relative; overflow: hidden;" id="bestselling-categories">
+    <!-- Bestselling Categories Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay" id="bestselling-cat-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+                <div class="skeleton-shimmer sk-subtitle-center"></div>
+            </div>
+            <div class="sk-bestselling-grid">
+                <?php for ($skB = 0; $skB < 4; $skB++): ?>
+                    <div class="skeleton-shimmer sk-bestselling-card"></div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 44px;">
             <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
@@ -2962,7 +3122,30 @@ function navigateFeaturedSlide(direction) {
 
 <?php if ($isReviewsActive): ?>
 <!-- 8. CUSTOMER REVIEWS & FEEDBACK -->
-<section style="padding: 72px 0; background: #FFFFFF;" id="reviews">
+<section style="padding: 72px 0; background: #FFFFFF; position: relative; overflow: hidden;" id="reviews">
+    <!-- Reviews Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay" id="reviews-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+                <div class="skeleton-shimmer sk-subtitle-center"></div>
+            </div>
+            <div class="sk-reviews-grid">
+                <?php for ($skR = 0; $skR < 3; $skR++): ?>
+                    <div class="sk-review-card">
+                        <div class="skeleton-shimmer sk-review-stars"></div>
+                        <div class="skeleton-shimmer sk-review-text-1"></div>
+                        <div class="skeleton-shimmer sk-review-text-2"></div>
+                        <div class="sk-review-user">
+                            <div class="skeleton-shimmer sk-review-avatar"></div>
+                            <div class="skeleton-shimmer sk-review-name"></div>
+                        </div>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <?php
             // 1. Initial 4 fake reviews matching user's design & screenshot (no DB storage required)
@@ -3297,7 +3480,22 @@ function navigateFeaturedSlide(direction) {
 <?php endif; ?>
 
 <!-- 10.5 SHOP TOP BRANDS SHOWCASE -->
-<section style="padding: 72px 0; background: #FFFFFF; border-top: 1px solid #F1F5F9;" id="top-brands">
+<section style="padding: 72px 0; background: #FFFFFF; border-top: 1px solid #F1F5F9; position: relative; overflow: hidden;" id="top-brands">
+    <!-- Top Brands Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay" id="brands-skeleton-loader" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-sec-head-center">
+                <div class="skeleton-shimmer sk-badge-center"></div>
+                <div class="skeleton-shimmer sk-title-center"></div>
+                <div class="skeleton-shimmer sk-subtitle-center"></div>
+            </div>
+            <div class="sk-brands-grid">
+                <?php for ($skBr = 0; $skBr < 6; $skBr++): ?>
+                    <div class="skeleton-shimmer sk-brand-pill"></div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <div class="section-head animate-reveal" style="text-align: center; margin-bottom: 40px;">
             <div class="section-eyebrow" style="color: #FF6B00; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">
@@ -3513,25 +3711,30 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Ultra-Smooth Homepage Skeleton Dismiss Handler
+// Progressive Part-by-Part Section Skeleton Dismiss Handler
 (function() {
-    function hideHomeSkeleton() {
-        var sk = document.getElementById('home-skeleton-loader');
-        if (sk && !sk.classList.contains('is-hidden')) {
-            sk.classList.add('is-hidden');
+    function hideSectionSkeletons() {
+        var skeletons = document.querySelectorAll('.section-skeleton-overlay');
+        skeletons.forEach(function(sk, idx) {
             setTimeout(function() {
-                sk.style.display = 'none';
-            }, 350);
-        }
+                if (sk && !sk.classList.contains('is-hidden')) {
+                    sk.classList.add('is-hidden');
+                    setTimeout(function() {
+                        sk.style.display = 'none';
+                    }, 350);
+                }
+            }, idx * 40);
+        });
     }
     if (document.readyState === 'complete') {
-        setTimeout(hideHomeSkeleton, 200);
+        setTimeout(hideSectionSkeletons, 180);
     } else {
         window.addEventListener('load', function() {
-            setTimeout(hideHomeSkeleton, 200);
+            setTimeout(hideSectionSkeletons, 180);
         });
-        setTimeout(hideHomeSkeleton, 600);
+        setTimeout(hideSectionSkeletons, 600);
     }
+    window.hideAllSectionSkeletons = hideSectionSkeletons;
 })();
 </script>
 </div>
