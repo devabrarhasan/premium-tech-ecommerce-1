@@ -525,6 +525,74 @@
     height: 36px;
     border-radius: 10px;
 }
+
+/* 8. Trust & Social Proof Banner Skeletons */
+.sk-trust-banner {
+    background: #FFFDF8;
+    border: 1px solid #F6EBE2;
+    border-radius: 22px;
+    padding: 30px 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px -2px rgba(255, 107, 0, 0.04);
+}
+.sk-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    justify-content: center;
+}
+.sk-trust-icon {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 50%;
+}
+.sk-trust-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.sk-trust-title {
+    width: 85px;
+    height: 22px;
+    border-radius: 6px;
+}
+.sk-trust-desc {
+    width: 110px;
+    height: 14px;
+    border-radius: 4px;
+}
+.sk-trust-divider {
+    width: 1px;
+    height: 48px;
+    background: #EFE4D8;
+    margin: 0 16px;
+    flex-shrink: 0;
+}
+@media (max-width: 1024px) {
+    .sk-trust-banner {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 20px;
+        padding: 24px 20px;
+    }
+    .sk-trust-divider {
+        display: none;
+    }
+    .sk-trust-item {
+        justify-content: flex-start;
+    }
+}
+@media (max-width: 600px) {
+    .sk-trust-banner {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 20px 16px;
+    }
+}
 </style>
 
 <div class="home-page-container">
@@ -2968,7 +3036,26 @@ function navigateFeaturedSlide(direction) {
 </section>
 
 <!-- 7. TRUST & SOCIAL PROOF METRICS -->
-<section style="padding: 10px 0 60px 0; background: #FFFFFF;" id="trust">
+<section style="padding: 10px 0 60px 0; background: #FFFFFF; position: relative; overflow: hidden;" id="trust">
+    <!-- Trust Metrics Dedicated Skeleton Loader -->
+    <div class="section-skeleton-overlay" id="trust-skeleton-loader" style="padding: 10px 0 60px 0; background: #FFFFFF;" aria-hidden="true">
+        <div class="container" style="width: 100%;">
+            <div class="sk-trust-banner">
+                <?php for ($skT = 0; $skT < 4; $skT++): ?>
+                    <div class="sk-trust-item">
+                        <div class="skeleton-shimmer sk-trust-icon"></div>
+                        <div class="sk-trust-text">
+                            <div class="skeleton-shimmer sk-trust-title"></div>
+                            <div class="skeleton-shimmer sk-trust-desc"></div>
+                        </div>
+                    </div>
+                    <?php if ($skT < 3): ?>
+                        <div class="sk-trust-divider"></div>
+                    <?php endif; ?>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </div>
     <div class="container">
         <style>
         .trust-feature-banner {
