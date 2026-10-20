@@ -1238,22 +1238,9 @@
     flex-shrink: 0;
 }
 .brands-options-scroll {
-    max-height: 220px;
-    overflow-y: auto;
-    padding-right: 4px;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #CBD5E1 transparent;
-}
-.brands-options-scroll::-webkit-scrollbar {
-    width: 4px;
-}
-.brands-options-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-.brands-options-scroll::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
-    border-radius: 4px;
+    max-height: none;
+    overflow: visible;
+    height: auto;
 }
 
 /* Dual Range Slider in Orange */
