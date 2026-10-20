@@ -47,157 +47,137 @@
 
 <style>
 /* -------------------------------------------------------------
-   Shop Page High-Fidelity Skeleton Loading Overlay
+   Shop Page Part-by-Part Localized Skeleton Loading System
 ------------------------------------------------------------- */
-.shop-skeleton-overlay {
+.shop-part-skeleton {
     position: absolute;
     inset: 0;
     background: #FFFFFF;
-    z-index: 45;
-    padding: 28px 15px 72px;
+    z-index: 25;
     pointer-events: none;
     transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
     overflow: hidden;
 }
-.shop-skeleton-overlay.is-hidden {
+.shop-part-skeleton.is-hidden {
     opacity: 0 !important;
     visibility: hidden !important;
 }
-.sk-shop-breadcrumbs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 24px;
-}
-.sk-crumb { width: 75px; height: 16px; border-radius: 4px; }
 
-.sk-shop-header {
-    margin-bottom: 32px;
+/* 1. Breadcrumbs Skeleton */
+.sk-shop-breadcrumbs-overlay {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    padding: 2px 0;
+}
+
+/* 2. Category Hero / Catalog Header Skeletons */
+.sk-hero-card-overlay {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+    padding: 40px 36px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    justify-content: center;
+    border-radius: 20px;
 }
-.sk-header-badge { width: 150px; height: 24px; border-radius: 9999px; }
-.sk-header-title { width: 340px; height: 38px; border-radius: 8px; }
-.sk-header-subtitle { width: 480px; max-width: 90%; height: 18px; border-radius: 6px; }
+.sk-hero-card-overlay .skeleton-shimmer {
+    background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.05) 100%) !important;
+    background-size: 200% 100% !important;
+}
 
-.sk-shop-layout {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 32px;
+.sk-catalog-header-overlay {
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-bottom: 4px;
 }
-@media (max-width: 991px) {
-    .sk-shop-layout { grid-template-columns: 1fr; }
-    .sk-shop-sidebar { display: none; }
-}
+
+/* 3. Sidebar Filters Skeleton */
 .sk-shop-sidebar {
+    background: #FFFFFF;
+    padding: 24px 22px;
+    border-radius: 20px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    justify-content: flex-start;
 }
-.sk-filter-title { width: 140px; height: 26px; border-radius: 6px; }
-.sk-filter-list { display: flex; flex-direction: column; gap: 10px; }
-.sk-filter-row { width: 100%; height: 24px; border-radius: 6px; }
-.sk-filter-box { width: 100%; border-radius: 12px; }
 
-.sk-shop-content {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-.sk-shop-toolbar {
+/* 4. Toolbar Skeleton */
+.sk-shop-toolbar-overlay {
+    background: #FFFFFF;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 44px;
+    padding: 14px 22px;
+    border-radius: 16px;
 }
-.sk-tool-count { width: 140px; height: 20px; border-radius: 6px; }
-.sk-tool-sort { width: 160px; height: 38px; border-radius: 8px; }
 
+/* 5. Products Grid Skeleton */
 .sk-shop-grid {
+    background: #FFFFFF;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    align-content: start;
+    border-radius: 16px;
 }
-@media (max-width: 1200px) {
-    .sk-shop-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1280px) {
+    .sk-shop-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
-@media (max-width: 600px) {
-    .sk-shop-grid { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+    .sk-shop-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 520px) {
+    .sk-shop-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 6. Pagination Skeleton */
+.sk-shop-pagination-overlay {
+    background: #FFFFFF;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    border-radius: 12px;
 }
 </style>
 
-<div class="container" style="padding-top: 28px; padding-bottom: 72px; position: relative;">
-    <!-- 0. High-Fidelity Shop Page Skeleton Overlay -->
-    <div class="shop-skeleton-overlay" id="shop-skeleton-loader" aria-hidden="true">
-        <!-- Breadcrumbs Skeleton -->
-        <div class="sk-shop-breadcrumbs">
-            <div class="skeleton-shimmer sk-crumb"></div>
-            <div class="skeleton-shimmer sk-crumb"></div>
-            <div class="skeleton-shimmer sk-crumb"></div>
-        </div>
-
-        <!-- Catalog Header Skeleton -->
-        <div class="sk-shop-header">
-            <div class="skeleton-shimmer sk-header-badge"></div>
-            <div class="skeleton-shimmer sk-header-title"></div>
-            <div class="skeleton-shimmer sk-header-subtitle"></div>
-        </div>
-
-        <!-- 2-Column Layout Skeleton -->
-        <div class="sk-shop-layout">
-            <!-- Sidebar Skeleton -->
-            <div class="sk-shop-sidebar">
-                <div class="skeleton-shimmer sk-filter-title"></div>
-                <div class="sk-filter-list">
-                    <div class="skeleton-shimmer sk-filter-row"></div>
-                    <div class="skeleton-shimmer sk-filter-row"></div>
-                    <div class="skeleton-shimmer sk-filter-row"></div>
-                    <div class="skeleton-shimmer sk-filter-row"></div>
-                    <div class="skeleton-shimmer sk-filter-row"></div>
-                </div>
-                <div class="skeleton-shimmer sk-filter-box" style="height: 90px; margin-top: 16px;"></div>
-                <div class="skeleton-shimmer sk-filter-box" style="height: 140px; margin-top: 16px;"></div>
-            </div>
-
-            <!-- Content Area Skeleton -->
-            <div class="sk-shop-content">
-                <!-- Toolbar Skeleton -->
-                <div class="sk-shop-toolbar">
-                    <div class="skeleton-shimmer sk-tool-count"></div>
-                    <div class="skeleton-shimmer sk-tool-sort"></div>
-                </div>
-
-                <!-- Product Grid Skeleton (6 cards) -->
-                <div class="sk-shop-grid">
-                    <?php for ($sI = 0; $sI < 6; $sI++): ?>
-                        <div class="skeleton-product-card" aria-hidden="true">
-                            <div class="skeleton-shimmer sk-thumb"></div>
-                            <div class="sk-badge-row">
-                                <div class="skeleton-shimmer sk-badge"></div>
-                            </div>
-                            <div class="skeleton-shimmer sk-brand"></div>
-                            <div class="skeleton-shimmer sk-title-1"></div>
-                            <div class="skeleton-shimmer sk-title-2"></div>
-                            <div class="skeleton-shimmer sk-rating"></div>
-                            <div class="sk-price-row">
-                                <div class="skeleton-shimmer sk-price"></div>
-                                <div class="skeleton-shimmer sk-btn"></div>
-                            </div>
-                        </div>
-                    <?php endfor; ?>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="container" style="padding-top: 28px; padding-bottom: 72px;">
     
     <!-- 1. Breadcrumbs Navigation -->
-    <div style="margin-bottom: 24px;">
+    <div class="shop-breadcrumbs-wrapper" style="position: relative; margin-bottom: 24px; min-height: 22px;">
+        <!-- Part 1: Breadcrumbs Dedicated Skeleton -->
+        <div class="shop-part-skeleton sk-shop-breadcrumbs-overlay" id="shop-breadcrumbs-skeleton" aria-hidden="true">
+            <div class="skeleton-shimmer" style="width: 52px; height: 15px; border-radius: 4px;"></div>
+            <span style="color: #CBD5E1; font-size: 14px; user-select: none;">›</span>
+            <div class="skeleton-shimmer" style="width: 78px; height: 15px; border-radius: 4px;"></div>
+            <span style="color: #CBD5E1; font-size: 14px; user-select: none;">›</span>
+            <div class="skeleton-shimmer" style="width: 110px; height: 15px; border-radius: 4px;"></div>
+        </div>
         <?php require ROOT_PATH . '/resources/views/components/breadcrumbs.php'; ?>
     </div>
 
     <!-- 2. Category Hero Banner or Catalog Header -->
     <?php if ($currentCategory): ?>
         <div class="category-hero-card" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border: 1px solid rgba(234, 88, 12, 0.2); border-radius: 20px; padding: 40px 36px; margin-bottom: 36px; position: relative; overflow: hidden; box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.4);">
+            <!-- Part 2a: Category Hero Banner Dedicated Skeleton (Dark Theme) -->
+            <div class="shop-part-skeleton sk-hero-card-overlay" id="shop-header-skeleton" aria-hidden="true">
+                <div class="skeleton-shimmer" style="width: 140px; height: 26px; border-radius: 9999px; margin-bottom: 14px;"></div>
+                <div class="skeleton-shimmer" style="width: 340px; max-width: 85%; height: 38px; border-radius: 8px; margin-bottom: 12px;"></div>
+                <div class="skeleton-shimmer" style="width: 580px; max-width: 95%; height: 18px; border-radius: 6px;"></div>
+            </div>
+
             <!-- Subtle decorative background light -->
             <div style="position: absolute; top: -60px; right: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(234, 88, 12, 0.25) 0%, rgba(234, 88, 12, 0) 70%); border-radius: 50%; pointer-events: none;"></div>
             
@@ -215,7 +195,14 @@
             </div>
         </div>
     <?php else: ?>
-        <div class="catalog-header" style="margin-bottom: 32px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div class="catalog-header" style="margin-bottom: 32px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; position: relative; min-height: 85px;">
+            <!-- Part 2b: Catalog Header Dedicated Skeleton (Light Theme) -->
+            <div class="shop-part-skeleton sk-catalog-header-overlay" id="shop-header-skeleton" aria-hidden="true">
+                <div class="skeleton-shimmer" style="width: 145px; height: 24px; border-radius: 9999px; margin-bottom: 10px;"></div>
+                <div class="skeleton-shimmer" style="width: 380px; max-width: 85%; height: 34px; border-radius: 8px; margin-bottom: 8px;"></div>
+                <div class="skeleton-shimmer" style="width: 520px; max-width: 90%; height: 18px; border-radius: 6px;"></div>
+            </div>
+
             <div>
                 <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: #FFF7ED; border: 1px solid rgba(234, 88, 12, 0.22); color: #EA580C; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
                     <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #EA580C;"></span>
@@ -251,7 +238,136 @@
              5. Rating (5-star ratings breakdown)
              6. Free Shipping Promo Banner
              ========================================== -->
-        <aside class="shop-sidebar">
+        <aside class="shop-sidebar" style="position: relative; overflow: hidden;">
+            <!-- Part 3: Shop Sidebar Filters Dedicated Skeleton (Specific to every filter block & element) -->
+            <div class="shop-part-skeleton sk-shop-sidebar" id="shop-sidebar-skeleton" aria-hidden="true">
+                <!-- Sidebar Header: Filters Title & Clear All -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #F1F5F9;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="skeleton-shimmer" style="width: 18px; height: 18px; border-radius: 4px;"></div>
+                        <div class="skeleton-shimmer" style="width: 80px; height: 20px; border-radius: 5px;"></div>
+                    </div>
+                    <div class="skeleton-shimmer" style="width: 55px; height: 14px; border-radius: 4px;"></div>
+                </div>
+
+                <!-- Filter Block 1: Categories -->
+                <div style="margin-bottom: 22px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <div class="skeleton-shimmer" style="width: 95px; height: 16px; border-radius: 4px;"></div>
+                        <div class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 3px;"></div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 9px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 95px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 26px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 115px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 22px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 85px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 24px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 130px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 20px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 100px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 24px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Block 2: Price Range (Dual Slider) -->
+                <div style="margin-bottom: 22px; padding-top: 14px; border-top: 1px solid #F1F5F9;">
+                    <div class="skeleton-shimmer" style="width: 90px; height: 16px; border-radius: 4px; margin-bottom: 14px;"></div>
+                    <div class="skeleton-shimmer" style="width: 100%; height: 6px; border-radius: 9999px; margin-bottom: 14px;"></div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="skeleton-shimmer" style="width: 68px; height: 26px; border-radius: 6px;"></div>
+                        <div class="skeleton-shimmer" style="width: 82px; height: 26px; border-radius: 6px;"></div>
+                    </div>
+                </div>
+
+                <!-- Filter Block 3: Brand -->
+                <div style="margin-bottom: 22px; padding-top: 14px; border-top: 1px solid #F1F5F9;">
+                    <div class="skeleton-shimmer" style="width: 60px; height: 16px; border-radius: 4px; margin-bottom: 12px;"></div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 80px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 22px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 68px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 20px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 95px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 24px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 28px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
+                                <div class="skeleton-shimmer" style="width: 74px; height: 14px; border-radius: 4px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 20px; height: 18px; border-radius: 9999px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Block 4: Rating -->
+                <div style="padding-top: 14px; border-top: 1px solid #F1F5F9;">
+                    <div class="skeleton-shimmer" style="width: 60px; height: 16px; border-radius: 4px; margin-bottom: 12px;"></div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 26px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="skeleton-shimmer" style="width: 72px; height: 13px; border-radius: 3px;"></div>
+                                <div class="skeleton-shimmer" style="width: 48px; height: 12px; border-radius: 3px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 22px; height: 16px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 26px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="skeleton-shimmer" style="width: 72px; height: 13px; border-radius: 3px;"></div>
+                                <div class="skeleton-shimmer" style="width: 70px; height: 12px; border-radius: 3px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 20px; height: 16px; border-radius: 9999px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; height: 26px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="skeleton-shimmer" style="width: 72px; height: 13px; border-radius: 3px;"></div>
+                                <div class="skeleton-shimmer" style="width: 70px; height: 12px; border-radius: 3px;"></div>
+                            </div>
+                            <div class="skeleton-shimmer" style="width: 18px; height: 16px; border-radius: 9999px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="filter-card-head">
                 <span class="filter-head-title">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
@@ -416,7 +532,16 @@
         <main style="min-width: 0;">
             
             <!-- Top Toolbar -->
-            <div class="shop-toolbar">
+            <div class="shop-toolbar" style="position: relative; overflow: hidden;">
+                <!-- Part 4: Top Toolbar Dedicated Skeleton -->
+                <div class="shop-part-skeleton sk-shop-toolbar-overlay" id="shop-toolbar-skeleton" aria-hidden="true">
+                    <div class="skeleton-shimmer" style="width: 210px; max-width: 45%; height: 20px; border-radius: 6px;"></div>
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div class="skeleton-shimmer" style="width: 160px; height: 38px; border-radius: 8px;"></div>
+                        <div class="skeleton-shimmer" style="width: 72px; height: 38px; border-radius: 8px;"></div>
+                    </div>
+                </div>
+
                 <div class="toolbar-stats">
                     Showing <strong style="color: #FF6B00; font-weight: 800;"><?= count($products) ?></strong> of <strong><?= $totalProducts ?></strong> products found
                 </div>
@@ -488,24 +613,64 @@
                 </div>
             <?php endif; ?>
 
-            <!-- Products Grid or List -->
-            <?php if (!empty($products)): ?>
-                <?php if ($viewMode === 'list'): ?>
-                    <div style="display: flex; flex-direction: column; gap: 16px;">
-                        <?php foreach ($products as $product): ?>
-                            <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
-                        <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="catalog-products-grid">
-                        <?php foreach ($products as $product): ?>
-                            <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
+            <!-- Products Grid or List Container -->
+            <div class="catalog-products-container" style="position: relative; min-height: 480px;">
+                <!-- Part 5: Catalog Products Grid Dedicated Skeleton (8 Cards) -->
+                <div class="shop-part-skeleton sk-shop-grid" id="shop-skeleton-loader" aria-hidden="true">
+                    <?php for ($sI = 0; $sI < 8; $sI++): ?>
+                        <div class="skeleton-product-card" aria-hidden="true">
+                            <div class="skeleton-shimmer sk-thumb"></div>
+                            <div class="sk-badge-row">
+                                <div class="skeleton-shimmer sk-badge"></div>
+                            </div>
+                            <div class="skeleton-shimmer sk-brand"></div>
+                            <div class="skeleton-shimmer sk-title-1"></div>
+                            <div class="skeleton-shimmer sk-title-2"></div>
+                            <div class="skeleton-shimmer sk-rating"></div>
+                            <div class="sk-price-row">
+                                <div class="skeleton-shimmer sk-price"></div>
+                                <div class="skeleton-shimmer sk-btn"></div>
+                            </div>
+                        </div>
+                    <?php endfor; ?>
+                </div>
 
-                <!-- Pagination Component -->
-                <div style="margin-top: 48px;">
+                <!-- Products Grid or List -->
+                <?php if (!empty($products)): ?>
+                    <?php if ($viewMode === 'list'): ?>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <?php foreach ($products as $product): ?>
+                                <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <div class="catalog-products-grid">
+                            <?php foreach ($products as $product): ?>
+                                <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <!-- Empty State Component -->
+                    <?php 
+                        $title = $emptyTitle = "No Products Match Your Criteria";
+                        $message = $emptyMessage = "We couldn't find any hardware matching your selected criteria. Try adjusting your price range or clearing active filters.";
+                        $actionUrl = $emptyActionUrl = $resetUrl;
+                        $actionText = $emptyActionText = "Clear All Filters";
+                        require ROOT_PATH . '/resources/views/components/empty-state.php'; 
+                    ?>
+                <?php endif; ?>
+            </div>
+
+            <!-- Part 6: Pagination Dedicated Skeleton & Component -->
+            <?php if (!empty($products) && $totalPages > 1): ?>
+                <div class="shop-pagination-wrap" style="position: relative; margin-top: 48px; min-height: 44px;">
+                    <div class="shop-part-skeleton sk-shop-pagination-overlay" id="shop-pagination-skeleton" aria-hidden="true">
+                        <div class="skeleton-shimmer" style="width: 38px; height: 38px; border-radius: 10px;"></div>
+                        <div class="skeleton-shimmer" style="width: 38px; height: 38px; border-radius: 10px;"></div>
+                        <div class="skeleton-shimmer" style="width: 38px; height: 38px; border-radius: 10px;"></div>
+                        <div class="skeleton-shimmer" style="width: 38px; height: 38px; border-radius: 10px;"></div>
+                    </div>
                     <?php 
                         $currentPage = $page;
                         $totalPages = $totalPages;
@@ -514,16 +679,6 @@
                         require ROOT_PATH . '/resources/views/components/pagination.php'; 
                     ?>
                 </div>
-
-            <?php else: ?>
-                <!-- Empty State Component -->
-                <?php 
-                    $title = $emptyTitle = "No Products Match Your Criteria";
-                    $message = $emptyMessage = "We couldn't find any hardware matching your selected criteria. Try adjusting your price range or clearing active filters.";
-                    $actionUrl = $emptyActionUrl = $resetUrl;
-                    $actionText = $emptyActionText = "Clear All Filters";
-                    require ROOT_PATH . '/resources/views/components/empty-state.php'; 
-                ?>
             <?php endif; ?>
         </main>
     </div>
@@ -1222,29 +1377,40 @@ function onPriceSliderChange() {
 }
 
 window.showShopSkeleton = function() {
-    var grid = document.querySelector('.catalog-products-grid');
-    if (!grid) return;
-    grid.classList.add('is-loading-skeleton');
-    var card = '<div class="skeleton-product-card" aria-hidden="true">' +
-        '<div class="skeleton-shimmer sk-thumb"></div>' +
-        '<div class="sk-badge-row">' +
-            '<div class="skeleton-shimmer sk-badge"></div>' +
-        '</div>' +
-        '<div class="skeleton-shimmer sk-brand"></div>' +
-        '<div class="skeleton-shimmer sk-title-1"></div>' +
-        '<div class="skeleton-shimmer sk-title-2"></div>' +
-        '<div class="skeleton-shimmer sk-rating"></div>' +
-        '<div class="sk-price-row">' +
-            '<div class="skeleton-shimmer sk-price"></div>' +
-            '<div class="skeleton-shimmer sk-btn"></div>' +
-        '</div>' +
-    '</div>';
-    var count = Math.max(4, grid.children.length || 8);
-    var html = '';
-    for (var i = 0; i < count; i++) {
-        html += card;
+    var skGrid = document.getElementById('shop-skeleton-loader');
+    if (skGrid) {
+        skGrid.style.display = '';
+        skGrid.classList.remove('is-hidden');
     }
-    grid.innerHTML = html;
+    var skToolbar = document.getElementById('shop-toolbar-skeleton');
+    if (skToolbar) {
+        skToolbar.style.display = '';
+        skToolbar.classList.remove('is-hidden');
+    }
+    var grid = document.querySelector('.catalog-products-grid');
+    if (grid && (!skGrid || skGrid.classList.contains('is-hidden'))) {
+        grid.classList.add('is-loading-skeleton');
+        var card = '<div class="skeleton-product-card" aria-hidden="true">' +
+            '<div class="skeleton-shimmer sk-thumb"></div>' +
+            '<div class="sk-badge-row">' +
+                '<div class="skeleton-shimmer sk-badge"></div>' +
+            '</div>' +
+            '<div class="skeleton-shimmer sk-brand"></div>' +
+            '<div class="skeleton-shimmer sk-title-1"></div>' +
+            '<div class="skeleton-shimmer sk-title-2"></div>' +
+            '<div class="skeleton-shimmer sk-rating"></div>' +
+            '<div class="sk-price-row">' +
+                '<div class="skeleton-shimmer sk-price"></div>' +
+                '<div class="skeleton-shimmer sk-btn"></div>' +
+            '</div>' +
+        '</div>';
+        var count = Math.max(4, grid.children.length || 8);
+        var html = '';
+        for (var i = 0; i < count; i++) {
+            html += card;
+        }
+        grid.innerHTML = html;
+    }
 };
 
 function applyShopSort(sortVal) {
@@ -1289,24 +1455,28 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Ultra-Smooth Shop Page Skeleton Dismiss Handler
+// Progressive Part-by-Part Shop Page Skeleton Dismiss Handler
 (function() {
-    function hideShopSkeleton() {
-        var sk = document.getElementById('shop-skeleton-loader');
-        if (sk && !sk.classList.contains('is-hidden')) {
-            sk.classList.add('is-hidden');
+    function hideShopSkeletons() {
+        var skeletons = document.querySelectorAll('.shop-part-skeleton');
+        if (!skeletons || !skeletons.length) return;
+        skeletons.forEach(function(sk, index) {
             setTimeout(function() {
-                sk.style.display = 'none';
-            }, 350);
-        }
+                sk.classList.add('is-hidden');
+                setTimeout(function() {
+                    sk.style.display = 'none';
+                }, 350);
+            }, index * 35);
+        });
     }
+
     if (document.readyState === 'complete') {
-        setTimeout(hideShopSkeleton, 200);
+        setTimeout(hideShopSkeletons, 180);
     } else {
         window.addEventListener('load', function() {
-            setTimeout(hideShopSkeleton, 200);
+            setTimeout(hideShopSkeletons, 180);
         });
-        setTimeout(hideShopSkeleton, 600);
+        setTimeout(hideShopSkeletons, 600);
     }
 })();
 </script>
