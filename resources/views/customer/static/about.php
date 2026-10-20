@@ -15,10 +15,61 @@ $storeName = config('app.name', 'ubuyee');
    ABOUT PAGE — MINIMALIST, REFINED & PROFESSIONAL UI/UX
    ========================================================================== */
 .about-minimal-page {
+    position: relative;
     background: #FFFFFF;
     color: #0F172A;
     padding-bottom: 80px;
     font-family: inherit;
+    min-height: 80vh;
+}
+
+/* Skeleton Loading Overlay */
+.about-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+    padding-bottom: 80px;
+}
+.about-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.sk-about-hero {
+    padding: 72px 20px 56px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+.sk-about-pill { width: 140px; height: 26px; border-radius: 9999px; }
+.sk-about-title-1 { width: clamp(240px, 45%, 460px); height: 42px; border-radius: 10px; }
+.sk-about-title-2 { width: clamp(200px, 35%, 380px); height: 42px; border-radius: 10px; }
+.sk-about-desc { width: clamp(260px, 60%, 620px); height: 20px; border-radius: 6px; }
+.sk-about-actions { display: flex; gap: 12px; margin-top: 8px; }
+.sk-about-btn { width: 150px; height: 44px; border-radius: 10px; }
+.sk-about-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+}
+.sk-metric-box { height: 90px; border-radius: 14px; }
+.sk-about-mission-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 32px;
+}
+.sk-mission-left { height: 320px; border-radius: 16px; }
+.sk-mission-right { height: 320px; border-radius: 16px; }
+@media (max-width: 900px) {
+    .sk-about-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .sk-about-mission-grid { grid-template-columns: 1fr; }
 }
 
 /* 1. Hero Section — Clean, Editorial & Spacious */
@@ -389,9 +440,32 @@ $storeName = config('app.name', 'ubuyee');
 .btn-whatsapp-minimal:hover {
     opacity: 0.9;
 }
-</style>
-
 <div class="about-minimal-page">
+    <!-- About Page Skeleton Loading Overlay -->
+    <div class="about-skeleton-overlay" id="about-skeleton-loader" aria-hidden="true">
+        <div class="sk-about-hero">
+            <div class="skeleton-shimmer sk-about-pill"></div>
+            <div class="skeleton-shimmer sk-about-title-1"></div>
+            <div class="skeleton-shimmer sk-about-title-2"></div>
+            <div class="skeleton-shimmer sk-about-desc"></div>
+            <div class="sk-about-actions">
+                <div class="skeleton-shimmer sk-about-btn"></div>
+                <div class="skeleton-shimmer sk-about-btn"></div>
+            </div>
+        </div>
+        <div class="container" style="padding-top: 36px;">
+            <div class="sk-about-metrics-grid">
+                <div class="skeleton-shimmer sk-metric-box"></div>
+                <div class="skeleton-shimmer sk-metric-box"></div>
+                <div class="skeleton-shimmer sk-metric-box"></div>
+                <div class="skeleton-shimmer sk-metric-box"></div>
+            </div>
+            <div class="sk-about-mission-grid">
+                <div class="skeleton-shimmer sk-mission-left"></div>
+                <div class="skeleton-shimmer sk-mission-right"></div>
+            </div>
+        </div>
+    </div>
     <!-- Breadcrumb Nav -->
     <div class="container" style="padding-top: 18px; padding-bottom: 12px;">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -582,3 +656,26 @@ $storeName = config('app.name', 'ubuyee');
 
     </div>
 </div>
+
+<script>
+// Ultra-Smooth Page Skeleton Loader Handler
+(function() {
+    function hideAboutSkeleton() {
+        var sk = document.getElementById('about-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideAboutSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideAboutSkeleton, 200);
+        });
+        setTimeout(hideAboutSkeleton, 600);
+    }
+})();
+</script>

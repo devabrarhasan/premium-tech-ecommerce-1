@@ -1,6 +1,8 @@
 <?php
 /**
- * Terms of Service Page — Step 46
+ * Terms of Service Page — Ultra-Premium Minimalist Production Edition
+ * Designed with Orange Theme (#EA580C) & Integrated Skeleton Loading
+ *
  * @var string $pageTitle
  * @var string $metaDesc
  * @var string $updatedAt
@@ -10,155 +12,787 @@ use App\Core\View;
 $storeName = config('app.name', 'ubuyee');
 ?>
 
-<!-- Reuse policy styles from privacy page (both share layouts/main) -->
 <style>
-.policy-hero { padding: 52px 0 36px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); text-align: center; }
-.policy-hero h1 { font-family: var(--font-display); font-size: clamp(24px, 3.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 10px; }
-.policy-hero p { color: var(--text-secondary); font-size: 14px; }
-.policy-layout { display: grid; grid-template-columns: 220px 1fr; gap: 36px; padding: 48px 0 80px; align-items: start; }
-.policy-nav { position: sticky; top: 90px; background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
-.policy-nav h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
-.policy-nav a { display: block; font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 5px 0; transition: color var(--transition-fast); border-left: 2px solid transparent; padding-left: 10px; margin-left: -10px; }
-.policy-nav a:hover { color: var(--accent-primary); border-left-color: var(--accent-primary); }
-.policy-body { min-width: 0; }
-.policy-section { background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 28px 32px; margin-bottom: 20px; scroll-margin-top: 90px; box-shadow: var(--shadow-sm); }
-.policy-section h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
-.policy-section p { color: var(--text-secondary); font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
-.policy-section ul { list-style: none; padding: 0; margin: 8px 0 12px; }
-.policy-section ul li { display: flex; align-items: flex-start; gap: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; padding: 3px 0; }
-.policy-section ul li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-primary); margin-top: 8px; flex-shrink: 0; }
-.policy-section p:last-child { margin-bottom: 0; }
-@media (max-width: 860px) { .policy-layout { grid-template-columns: 1fr; } .policy-nav { position: static; } }
-@media (max-width: 600px) { .policy-section { padding: 20px 18px; } }
+/* ==========================================================================
+   TERMS OF SERVICE — MINIMALIST, EDITORIAL & ULTRA-PREMIUM PRODUCTION STYLES
+   ========================================================================== */
+.terms-page-wrapper {
+    background: #FFFFFF;
+    color: #0F172A;
+    padding-bottom: 96px;
+    position: relative;
+    font-family: inherit;
+    min-height: 80vh;
+}
+
+/* 1. Page Skeleton Loader Overlay */
+.policy-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+    padding-bottom: 100px;
+}
+.policy-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.sk-hero-box {
+    padding: 72px 20px 48px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+.sk-hero-badge { width: 180px; height: 28px; border-radius: 9999px; }
+.sk-hero-title { width: clamp(240px, 45%, 440px); height: 42px; border-radius: 10px; }
+.sk-hero-meta { width: clamp(200px, 35%, 320px); height: 18px; border-radius: 6px; }
+.sk-trust-strip {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+.sk-trust-card { height: 76px; border-radius: 12px; }
+.sk-main-layout {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+}
+.sk-sidebar { height: 440px; border-radius: 16px; }
+.sk-body-col { display: flex; flex-direction: column; gap: 24px; }
+.sk-card-item { height: 160px; border-radius: 16px; }
+
+@media (max-width: 900px) {
+    .sk-trust-strip { grid-template-columns: repeat(2, 1fr); }
+    .sk-main-layout { grid-template-columns: 1fr; }
+    .sk-sidebar { display: none; }
+}
+
+/* 2. Editorial Hero Header */
+.terms-hero-section {
+    padding: 68px 0 44px;
+    background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 100%);
+    border-bottom: 1px solid #F1F5F9;
+    position: relative;
+    text-align: center;
+}
+.terms-hero-inner {
+    max-width: 760px;
+    margin: 0 auto;
+}
+.legal-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+    line-height: 1;
+}
+.legal-badge-pill .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #EA580C;
+}
+.terms-hero-title {
+    font-family: 'Manrope', var(--font-display, sans-serif);
+    font-size: clamp(30px, 4.2vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0F172A;
+    margin: 0 0 14px;
+    line-height: 1.18;
+}
+.terms-hero-subtitle {
+    font-size: 15px;
+    color: #64748B;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+.terms-hero-meta-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: #64748B;
+    background: #FFFFFF;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.terms-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+.terms-meta-sep {
+    color: #CBD5E1;
+    font-size: 10px;
+}
+
+/* 3. Trust Highlights Strip */
+.terms-trust-strip {
+    padding: 32px 0 12px;
+}
+.terms-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+.terms-trust-card {
+    background: #FAFAFA;
+    border: 1px solid #F1F5F9;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s ease;
+}
+.terms-trust-card:hover {
+    background: #FFFFFF;
+    border-color: #FFEDD5;
+    box-shadow: 0 6px 18px -4px rgba(234, 88, 12, 0.08);
+    transform: translateY(-2px);
+}
+.terms-trust-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #EA580C;
+    flex-shrink: 0;
+}
+.terms-trust-card-content h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0 0 2px;
+}
+.terms-trust-card-content p {
+    font-size: 12px;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.4;
+}
+
+@media (max-width: 992px) {
+    .terms-trust-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+    .terms-trust-grid { grid-template-columns: 1fr; }
+}
+
+/* 4. Two-Column Layout */
+.terms-layout-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+    padding-top: 36px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .terms-layout-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+}
+
+/* 5. Sticky Navigation Sidebar */
+.terms-sidebar-sticky {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.terms-nav-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 22px 20px;
+    box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
+}
+.terms-nav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F1F5F9;
+}
+.terms-nav-header h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #94A3B8;
+    margin: 0;
+}
+.terms-nav-count-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #EA580C;
+    background: #FFF7ED;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    border: 1px solid #FFEDD5;
+}
+.terms-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.terms-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.terms-nav-link .nav-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94A3B8;
+    width: 20px;
+    flex-shrink: 0;
+}
+.terms-nav-link:hover {
+    background: #FFF7ED;
+    color: #EA580C;
+    transform: translateX(2px);
+}
+.terms-nav-link:hover .nav-num {
+    color: #EA580C;
+}
+
+/* Sidebar Action Card */
+.terms-sidebar-action-card {
+    background: #FAFAFA;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.btn-print-policy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-print-policy:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+    color: #0F172A;
+}
+.terms-help-box {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    color: #64748B;
+    line-height: 1.45;
+}
+.terms-help-box a {
+    color: #EA580C;
+    font-weight: 600;
+    text-decoration: none;
+}
+.terms-help-box a:hover {
+    text-decoration: underline;
+}
+
+/* 6. Policy Body Sections */
+.terms-body-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+.terms-card-section {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 32px 34px;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+    scroll-margin-top: 110px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.terms-card-section:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+}
+.terms-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #F1F5F9;
+}
+.terms-section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+.terms-card-section h2 {
+    font-family: 'Manrope', var(--font-display, sans-serif);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #0F172A;
+    margin: 0;
+}
+.terms-card-section p {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: #334155;
+    margin: 0 0 12px;
+}
+.terms-card-section p:last-child {
+    margin-bottom: 0;
+}
+.terms-card-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.terms-card-section ul li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #475569;
+}
+.terms-card-section ul li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #EA580C;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+.terms-highlight-callout {
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.terms-highlight-callout svg {
+    color: #EA580C;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.terms-highlight-callout p {
+    font-size: 13.5px;
+    color: #9A3412;
+    margin: 0;
+    line-height: 1.55;
+}
+.terms-highlight-callout a {
+    color: #EA580C;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .terms-card-section {
+        padding: 24px 20px;
+        border-radius: 14px;
+    }
+    .terms-card-section h2 {
+        font-size: 17px;
+    }
+}
+
+@media print {
+    .policy-skeleton-overlay,
+    .terms-sidebar-sticky,
+    .terms-trust-strip,
+    .breadcrumb-nav {
+        display: none !important;
+    }
+    .terms-layout-grid {
+        display: block !important;
+    }
+    .terms-card-section {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        page-break-inside: avoid;
+    }
+}
 </style>
 
-<!-- Hero -->
-<section class="policy-hero">
-    <div class="container">
-        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; background: rgba(37,99,235,0.1); border: 1px solid rgba(59,130,246,0.3); border-radius: var(--radius-pill); color: #93C5FD; font-size: 12px; font-weight: 600; margin-bottom: 18px;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            Legal
+<div class="terms-page-wrapper">
+    <!-- Integrated Smooth Skeleton Loading Overlay -->
+    <div class="policy-skeleton-overlay" id="terms-skeleton-loader" aria-hidden="true">
+        <div class="sk-hero-box">
+            <div class="skeleton-shimmer sk-hero-badge"></div>
+            <div class="skeleton-shimmer sk-hero-title"></div>
+            <div class="skeleton-shimmer sk-hero-meta"></div>
         </div>
-        <h1>Terms of Service</h1>
-        <p>Last updated: <?= View::e($updatedAt) ?> — By using <?= View::e($storeName) ?>, you agree to these terms.</p>
-    </div>
-</section>
-
-<!-- Breadcrumb -->
-<div class="container" style="padding-top: 20px;">
-    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-        <ol class="breadcrumb-list">
-            <?php foreach ($breadcrumbs as $crumb): ?>
-                <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
-                    <?php if ($crumb['url'] !== null): ?>
-                        <a href="<?= View::e($crumb['url']) ?>"><?= View::e($crumb['name']) ?></a>
-                    <?php else: ?>
-                        <span><?= View::e($crumb['name']) ?></span>
-                    <?php endif; ?>
-                </li>
-            <?php endforeach; ?>
-        </ol>
-    </nav>
-</div>
-
-<section>
-    <div class="container">
-        <div class="policy-layout">
-
-            <!-- Side Nav -->
-            <nav class="policy-nav" aria-label="Terms sections">
-                <h3>Contents</h3>
-                <a href="#acceptance">Acceptance</a>
-                <a href="#eligibility">Eligibility</a>
-                <a href="#ordering">Placing Orders</a>
-                <a href="#pricing">Pricing & Payment</a>
-                <a href="#delivery">Delivery</a>
-                <a href="#returns-terms">Returns</a>
-                <a href="#warranty-terms">Warranty</a>
-                <a href="#accounts">Accounts</a>
-                <a href="#ip">Intellectual Property</a>
-                <a href="#liability">Liability</a>
-                <a href="#changes">Changes</a>
-                <a href="#governing">Governing Law</a>
-            </nav>
-
-            <!-- Body -->
-            <div class="policy-body">
-
-                <div class="policy-section" id="acceptance">
-                    <h2>1. Acceptance of Terms</h2>
-                    <p>By accessing or using <?= View::e($storeName) ?> ("the Site"), placing an order, or creating an account, you confirm that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree, you must not use this Site.</p>
-                </div>
-
-                <div class="policy-section" id="eligibility">
-                    <h2>2. Eligibility</h2>
-                    <p>To place an order on <?= View::e($storeName) ?>, you must be at least 18 years of age or have explicit parental consent. By placing an order, you confirm that all information you provide is accurate and complete.</p>
-                </div>
-
-                <div class="policy-section" id="ordering">
-                    <h2>3. Placing Orders</h2>
-                    <p>All orders placed through <?= View::e($storeName) ?> are subject to acceptance. We reserve the right to refuse or cancel any order for reasons including but not limited to:</p>
-                    <ul>
-                        <li>Product unavailability or stock discrepancy at time of processing.</li>
-                        <li>Errors in product description or pricing.</li>
-                        <li>Suspected fraudulent activity or policy violations.</li>
-                        <li>Failure of payment verification by ZiniPay.</li>
-                    </ul>
-                    <p>You will receive an email confirmation when your order is successfully placed. This confirmation does not constitute acceptance — acceptance occurs when we dispatch your order.</p>
-                </div>
-
-                <div class="policy-section" id="pricing">
-                    <h2>4. Pricing &amp; Payment</h2>
-                    <p>All prices displayed on the Site are in Bangladeshi Taka (BDT) and include applicable taxes unless otherwise stated. We reserve the right to change prices at any time without notice.</p>
-                    <p>Payments are processed securely via ZiniPay. ZiniPay holds funds in escrow until delivery is confirmed, protecting both buyer and seller. We do not store your payment credentials.</p>
-                    <p>In the event of a pricing error, we will notify you and offer the option to proceed at the correct price or receive a full refund.</p>
-                </div>
-
-                <div class="policy-section" id="delivery">
-                    <h2>5. Delivery</h2>
-                    <p>Delivery timelines are estimates and not guaranteed. <?= View::e($storeName) ?> is not responsible for delays caused by courier services, weather, or circumstances beyond our control. See our <a href="/shipping" style="color: var(--accent-primary);">Shipping Policy</a> for detailed zone and rate information.</p>
-                </div>
-
-                <div class="policy-section" id="returns-terms">
-                    <h2>6. Returns &amp; Replacements</h2>
-                    <p>Products eligible for return or replacement must be reported within 7 days of delivery. Products must be unused, in original packaging, and accompanied by proof of purchase. See our full <a href="/returns" style="color: var(--accent-primary);">Returns Policy</a> for details and exclusions.</p>
-                </div>
-
-                <div class="policy-section" id="warranty-terms">
-                    <h2>7. Warranty</h2>
-                    <p>All products sold by <?= View::e($storeName) ?> are covered by the official manufacturer warranty. We do not provide any additional warranty beyond what the manufacturer offers. See our <a href="/warranty" style="color: var(--accent-primary);">Warranty Policy</a> for claim procedures.</p>
-                </div>
-
-                <div class="policy-section" id="accounts">
-                    <h2>8. Accounts &amp; Security</h2>
-                    <p>You are responsible for maintaining the confidentiality of your account credentials. Do not share your password with anyone. Notify us immediately at <a href="/contact" style="color: var(--accent-primary);">our contact page</a> if you suspect unauthorized access to your account.</p>
-                    <p><?= View::e($storeName) ?> reserves the right to suspend or terminate accounts that violate these Terms or engage in fraudulent behavior.</p>
-                </div>
-
-                <div class="policy-section" id="ip">
-                    <h2>9. Intellectual Property</h2>
-                    <p>All content on this Site — including text, images, logos, UI design, and source code — is the property of <?= View::e($storeName) ?> or its licensors. You may not reproduce, distribute, or create derivative works without explicit written permission.</p>
-                    <p>Product names and trademarks belong to their respective manufacturers and are used solely for identification purposes.</p>
-                </div>
-
-                <div class="policy-section" id="liability">
-                    <h2>10. Limitation of Liability</h2>
-                    <p><?= View::e($storeName) ?> is not liable for indirect, incidental, or consequential damages arising from the use of our Site or products. Our maximum liability in any claim is limited to the value of the order in question.</p>
-                    <p>We do not guarantee uninterrupted access to the Site. Scheduled maintenance, security updates, or unforeseen technical issues may cause temporary unavailability.</p>
-                </div>
-
-                <div class="policy-section" id="changes">
-                    <h2>11. Changes to Terms</h2>
-                    <p>We may update these Terms at any time. The "Last Updated" date at the top of this page reflects the most recent revision. Continued use of the Site following any changes constitutes your acceptance of the updated Terms.</p>
-                </div>
-
-                <div class="policy-section" id="governing">
-                    <h2>12. Governing Law</h2>
-                    <p>These Terms are governed by and construed in accordance with the laws of the People's Republic of Bangladesh. Any disputes arising from these Terms shall be subject to the exclusive jurisdiction of the courts of Dhaka, Bangladesh.</p>
-                    <p>Questions? <a href="/contact" style="color: var(--accent-primary);">Contact us</a>.</p>
-                </div>
-
+        <div class="sk-trust-strip">
+            <div class="skeleton-shimmer sk-trust-card"></div>
+            <div class="skeleton-shimmer sk-trust-card"></div>
+            <div class="skeleton-shimmer sk-trust-card"></div>
+            <div class="skeleton-shimmer sk-trust-card"></div>
+        </div>
+        <div class="sk-main-layout">
+            <div class="skeleton-shimmer sk-sidebar"></div>
+            <div class="sk-body-col">
+                <div class="skeleton-shimmer sk-card-item"></div>
+                <div class="skeleton-shimmer sk-card-item"></div>
+                <div class="skeleton-shimmer sk-card-item"></div>
             </div>
         </div>
     </div>
-</section>
+
+    <!-- Editorial Hero Header -->
+    <section class="terms-hero-section">
+        <div class="container">
+            <div class="terms-hero-inner">
+                <div class="legal-badge-pill">
+                    <span class="pill-dot"></span>
+                    <span>OFFICIAL LEGAL AGREEMENT</span>
+                </div>
+                <h1 class="terms-hero-title">Terms of Service</h1>
+                <p class="terms-hero-subtitle">
+                    Please read these terms carefully before accessing or ordering hardware from <?= View::e($storeName) ?>. 
+                    By using our portal, you enter into a binding contract governed by Bangladesh e-commerce regulations.
+                </p>
+                <div class="terms-hero-meta-row">
+                    <span class="terms-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Last revised: <?= View::e($updatedAt) ?>
+                    </span>
+                    <span class="terms-meta-sep">•</span>
+                    <span class="terms-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Est. read: 5 minutes
+                    </span>
+                    <span class="terms-meta-sep">•</span>
+                    <span class="terms-meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Verified Legal Documentation
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Breadcrumb Navigation -->
+    <div class="container" style="padding-top: 18px;">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <ol class="breadcrumb-list">
+                <?php foreach ($breadcrumbs as $crumb): ?>
+                    <li class="breadcrumb-item <?= $crumb['url'] === null ? 'active' : '' ?>">
+                        <?php if ($crumb['url'] !== null): ?>
+                            <a href="<?= View::e($crumb['url']) ?>"><?= View::e($crumb['name']) ?></a>
+                        <?php else: ?>
+                            <span><?= View::e($crumb['name']) ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Trust & Policy Highlights -->
+    <div class="container terms-trust-strip">
+        <div class="terms-trust-grid">
+            <div class="terms-trust-card">
+                <div class="terms-trust-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="terms-trust-card-content">
+                    <h4>Escrow Protected</h4>
+                    <p>ZiniPay holds payment until parcel arrival</p>
+                </div>
+            </div>
+            <div class="terms-trust-card">
+                <div class="terms-trust-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="terms-trust-card-content">
+                    <h4>100% Genuine Tech</h4>
+                    <p>Direct authentic manufacturer sourcing</p>
+                </div>
+            </div>
+            <div class="terms-trust-card">
+                <div class="terms-trust-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                </div>
+                <div class="terms-trust-card-content">
+                    <h4>7-Day Replacements</h4>
+                    <p>Transparent return &amp; exchange process</p>
+                </div>
+            </div>
+            <div class="terms-trust-card">
+                <div class="terms-trust-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </div>
+                <div class="terms-trust-card-content">
+                    <h4>Official Warranty</h4>
+                    <p>Full manufacturer warranty honoring</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Layout -->
+    <section>
+        <div class="container">
+            <div class="terms-layout-grid">
+
+                <!-- Sticky Sidebar -->
+                <aside class="terms-sidebar-sticky">
+                    <nav class="terms-nav-card" aria-label="Terms of Service Table of Contents">
+                        <div class="terms-nav-header">
+                            <h3>Table of Contents</h3>
+                            <span class="terms-nav-count-badge">12 SECTIONS</span>
+                        </div>
+                        <div class="terms-nav-list">
+                            <a href="#acceptance" class="terms-nav-link"><span class="nav-num">01</span><span>Acceptance of Terms</span></a>
+                            <a href="#eligibility" class="terms-nav-link"><span class="nav-num">02</span><span>Eligibility &amp; Age</span></a>
+                            <a href="#ordering" class="terms-nav-link"><span class="nav-num">03</span><span>Placing Orders</span></a>
+                            <a href="#pricing" class="terms-nav-link"><span class="nav-num">04</span><span>Pricing &amp; Payment</span></a>
+                            <a href="#delivery" class="terms-nav-link"><span class="nav-num">05</span><span>Delivery &amp; Transit</span></a>
+                            <a href="#returns-terms" class="terms-nav-link"><span class="nav-num">06</span><span>Returns &amp; Replacements</span></a>
+                            <a href="#warranty-terms" class="terms-nav-link"><span class="nav-num">07</span><span>Official Warranty</span></a>
+                            <a href="#accounts" class="terms-nav-link"><span class="nav-num">08</span><span>Accounts &amp; Security</span></a>
+                            <a href="#ip" class="terms-nav-link"><span class="nav-num">09</span><span>Intellectual Property</span></a>
+                            <a href="#liability" class="terms-nav-link"><span class="nav-num">10</span><span>Limitation of Liability</span></a>
+                            <a href="#changes" class="terms-nav-link"><span class="nav-num">11</span><span>Changes to Terms</span></a>
+                            <a href="#governing" class="terms-nav-link"><span class="nav-num">12</span><span>Governing Law</span></a>
+                        </div>
+                    </nav>
+
+                    <div class="terms-sidebar-action-card">
+                        <button type="button" class="btn-print-policy" onclick="window.print()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                            <span>Print or Save PDF</span>
+                        </button>
+                        <div class="terms-help-box">
+                            Have legal questions? Speak to our customer compliance desk at <a href="<?= url('/contact') ?>">Legal &amp; Support</a>.
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Policy Body Column -->
+                <div class="terms-body-col">
+
+                    <article class="terms-card-section" id="acceptance">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">01</span>
+                            <h2>1. Acceptance of Terms</h2>
+                        </div>
+                        <p>By accessing, browsing, or using <?= View::e($storeName) ?> ("the Site", "our platform"), registering an account, or purchasing consumer technology items, you explicitly confirm that you have read, understood, and consented to be legally bound by these Terms of Service.</p>
+                        <p>If you disagree with any portion of these provisions, you must immediately terminate your session and refrain from placing orders.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="eligibility">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">02</span>
+                            <h2>2. Eligibility</h2>
+                        </div>
+                        <p>To conclude a commercial transaction on <?= View::e($storeName) ?>, you must be at least 18 years of age or possess authorized consent from a legal guardian under Bangladesh Contract Act 1872.</p>
+                        <p>By checking out, you guarantee that all credentials, delivery coordinates, and payment ownership proofs submitted are accurate, current, and legally valid.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="ordering">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">03</span>
+                            <h2>3. Placing Orders</h2>
+                        </div>
+                        <p>All checkout submissions on <?= View::e($storeName) ?> represent purchase offers subject to commercial verification and stock validation. We reserve explicit discretion to decline or void orders under justifiable circumstances, including:</p>
+                        <ul>
+                            <li>Unforeseen catalog discrepancies, stock exhaustion, or supplier allocation delays.</li>
+                            <li>Pricing typographical errors or algorithmic calculation anomalies.</li>
+                            <li>High-risk fraud score alerts triggered by our automated checkout firewall.</li>
+                            <li>ZiniPay payment gateway clearance refusal or unverified transaction tokens.</li>
+                        </ul>
+                        <div class="terms-highlight-callout">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <p><strong>Order Acceptance Notice:</strong> Dispatch notice via SMS/Email constitutes legal contract fulfillment. Prior automated receipts simply confirm digital cart submission.</p>
+                        </div>
+                    </article>
+
+                    <article class="terms-card-section" id="pricing">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">04</span>
+                            <h2>4. Pricing &amp; Payment</h2>
+                        </div>
+                        <p>All prices listed across our catalog are denominated in <strong>Bangladeshi Taka (BDT ৳)</strong> and incorporate applicable VAT and taxes unless explicitly itemized otherwise during final checkout calculation.</p>
+                        <p>Payments are transacted through <strong>ZiniPay</strong>, an accredited financial gateway operating with rigorous 256-bit TLS encryption and escrow mechanisms. Buyer funds are safeguarded in transit until successful parcel handoff.</p>
+                        <p>In the rare event of an inadvertent pricing oversight, we will promptly notify you prior to parcel packaging, offering either order re-confirmation at the verified price or a 100% immediate refund.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="delivery">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">05</span>
+                            <h2>5. Delivery</h2>
+                        </div>
+                        <p>Delivery timelines indicated during checkout represent standard courier expectations across Dhaka Metro and regional districts. While we dispatch 96% of verified orders within 24 hours, <?= View::e($storeName) ?> cannot be held liable for third-party courier disruptions, extreme weather, or regional transit constraints.</p>
+                        <p>For complete breakdown of zone thresholds and free shipping privileges, please consult our official <a href="<?= url('/shipping') ?>" style="color: #EA580C; font-weight: 600;">Shipping Policy</a>.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="returns-terms">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">06</span>
+                            <h2>6. Returns &amp; Replacements</h2>
+                        </div>
+                        <p>Eligible hardware items exhibiting factory faults or transit discrepancies must be registered for return inspection within <strong>7 calendar days</strong> following courier parcel delivery.</p>
+                        <ul>
+                            <li>Hardware must remain unblemished with original protective films, serial number stickers, and packaging intact.</li>
+                            <li>Proof of purchase (invoice or digital order ID) must accompany all customer return parcels.</li>
+                            <li>Consumables and software activation licenses are exempt from return privileges once unsealed.</li>
+                        </ul>
+                        <p>Detailed escalation procedures and RMA claim documentation are outlined in our <a href="<?= url('/returns') ?>" style="color: #EA580C; font-weight: 600;">Returns Policy</a>.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="warranty-terms">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">07</span>
+                            <h2>7. Warranty</h2>
+                        </div>
+                        <p>Every flagship unit sold via <?= View::e($storeName) ?> carries authentic manufacturer warranty certificates honored by accredited brand service centers throughout Bangladesh.</p>
+                        <p>Physical trauma, liquid infiltration, improper overclocking, unauthorized disassembly, or altered serial labels instantly invalidate warranty coverage. See our dedicated <a href="<?= url('/warranty') ?>" style="color: #EA580C; font-weight: 600;">Warranty Policy</a>.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="accounts">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">08</span>
+                            <h2>8. Accounts &amp; Security</h2>
+                        </div>
+                        <p>Registered members hold sole responsibility for safeguarding their authentication credentials. We strongly advise using high-entropy passwords and distinct logins.</p>
+                        <p>If you observe suspicious activity on your profile, notify our security officers immediately through <a href="<?= url('/contact') ?>" style="color: #EA580C; font-weight: 600;">our contact portal</a>. We reserve statutory rights to suspend or terminate accounts that breach platform safety.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="ip">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">09</span>
+                            <h2>9. Intellectual Property</h2>
+                        </div>
+                        <p>All graphical assets, typography, custom codebases, user interfaces, branding badges, and product copy presented on <?= View::e($storeName) ?> remain the intellectual property of <?= View::e($storeName) ?> or its licensed partners.</p>
+                        <p>Manufacturer logos, brand names, and hardware trademarks belong entirely to their respective proprietary holders and are referenced strictly for customer hardware identification.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="liability">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">10</span>
+                            <h2>10. Limitation of Liability</h2>
+                        </div>
+                        <p>In no event shall <?= View::e($storeName) ?>, its founders, directors, or logistics partners be held responsible for indirect, punitive, or consequential damages resulting from digital platform usage or hardware operation.</p>
+                        <p>Our cumulative financial liability for any validated dispute is strictly capped at the exact total amount paid by the customer for the specific item in question.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="changes">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">11</span>
+                            <h2>11. Changes to Terms</h2>
+                        </div>
+                        <p>We retain full prerogative to update, restructure, or amend these Terms of Service periodically to mirror regulatory enhancements or store feature upgrades.</p>
+                        <p>The revised timestamp displayed at the apex of this document denotes current legal standing. Continued engagement with our services following updates indicates complete agreement.</p>
+                    </article>
+
+                    <article class="terms-card-section" id="governing">
+                        <div class="terms-section-header">
+                            <span class="terms-section-num">12</span>
+                            <h2>12. Governing Law</h2>
+                        </div>
+                        <p>These Terms shall be interpreted, construed, and enforced in full accordance with the legal statutes of the <strong>People's Republic of Bangladesh</strong>, including the Digital Security Act and Consumer Rights Protection Act 2009.</p>
+                        <p>Any unresolved dispute arising hereunder shall fall under the exclusive judicial jurisdiction of the competent courts of <strong>Dhaka, Bangladesh</strong>.</p>
+                        <p>Questions or contractual inquiries? <a href="<?= url('/contact') ?>" style="color: #EA580C; font-weight: 700;">Reach out to our customer compliance team</a>.</p>
+                    </article>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+// Ultra-Smooth Page Skeleton Loader Handler
+(function() {
+    function hideTermsSkeleton() {
+        var sk = document.getElementById('terms-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideTermsSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideTermsSkeleton, 200);
+        });
+        setTimeout(hideTermsSkeleton, 600);
+    }
+})();
+</script>

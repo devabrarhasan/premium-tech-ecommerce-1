@@ -16,31 +16,54 @@ $errors = \App\Core\Session::getFlash('errors', []);
         <!-- Top Tech Gradient Accent Bar -->
         <div class="auth-card-accent-bar"></div>
 
+        <!-- Skeleton Loading State -->
+        <div class="auth-skeleton-overlay" id="auth-skeleton-loader" aria-hidden="true">
+            <div class="sk-brand-row">
+                <div class="skeleton-shimmer sk-logo"></div>
+                <div class="skeleton-shimmer sk-chip"></div>
+            </div>
+            <div class="skeleton-shimmer sk-title"></div>
+            <div class="skeleton-shimmer sk-subtitle"></div>
+            <div class="skeleton-shimmer sk-btn-social"></div>
+            <div class="skeleton-shimmer sk-btn-social"></div>
+            <div class="skeleton-shimmer sk-divider"></div>
+            <div class="skeleton-shimmer sk-input-group"></div>
+            <div class="skeleton-shimmer sk-input-group"></div>
+            <div class="sk-row-2col">
+                <div class="skeleton-shimmer sk-input-half"></div>
+                <div class="skeleton-shimmer sk-input-half"></div>
+            </div>
+            <div class="skeleton-shimmer sk-btn-primary"></div>
+            <div class="skeleton-shimmer sk-footer"></div>
+        </div>
+
         <!-- Brand Logo & Registration Header -->
         <div class="auth-header">
             <?php
                 $authLogo = function_exists('setting') ? setting('site_logo') : null;
                 $storeName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
             ?>
-            <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
-                <?php if (!empty($authLogo)): ?>
-                    <img src="<?= \App\Core\View::e(asset($authLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="auth-brand-logo-img" style="height: 48px; max-height: 52px; width: auto; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 6px;">
-                <?php else: ?>
-                    <div class="auth-brand-icon">
-                        <span><?= mb_strtoupper(mb_substr($storeName, 0, 1)) ?></span>
-                    </div>
-                    <span class="auth-brand-name"><?= \App\Core\View::e($storeName) ?><span>.</span></span>
-                <?php endif; ?>
-            </a>
+            <div class="auth-brand-row">
+                <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
+                    <?php if (!empty($authLogo)): ?>
+                        <img src="<?= \App\Core\View::e(asset($authLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="auth-brand-logo-img">
+                    <?php else: ?>
+                        <div class="auth-brand-icon">
+                            <span><?= mb_strtoupper(mb_substr($storeName, 0, 1)) ?></span>
+                        </div>
+                        <span class="auth-brand-name"><?= \App\Core\View::e($storeName) ?><span>.</span></span>
+                    <?php endif; ?>
+                </a>
 
-            <div class="auth-status-chip">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="8.5" cy="7" r="4"></circle>
-                    <line x1="20" y1="8" x2="20" y2="14"></line>
-                    <line x1="23" y1="11" x2="17" y2="11"></line>
-                </svg>
-                <span>NEW MEMBER REGISTRATION</span>
+                <div class="auth-status-chip">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <span>NEW MEMBER REGISTRATION</span>
+                </div>
             </div>
 
             <h1 class="auth-title">Create an Account</h1>
@@ -376,17 +399,37 @@ $errors = \App\Core\Session::getFlash('errors', []);
     margin-bottom: 24px;
 }
 
+.auth-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
 .auth-brand-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    margin-bottom: 14px;
+    margin-bottom: 0;
     transition: transform 0.2s ease;
+    line-height: 1;
 }
 
 .auth-brand-badge:hover {
     transform: translateY(-1px);
+}
+
+.auth-brand-logo-img {
+    height: 38px;
+    max-height: 42px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    display: block;
+    margin: 0 !important;
 }
 
 .auth-brand-icon {
@@ -423,16 +466,18 @@ $errors = \App\Core\Session::getFlash('errors', []);
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
     border-radius: 20px;
     color: #EA580C;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    margin-bottom: 12px;
+    margin-bottom: 0;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .auth-title {
@@ -810,6 +855,107 @@ $errors = \App\Core\Session::getFlash('errors', []);
     color: #CBD5E1;
 }
 
+/* Auth Card Skeleton Loading Overlay */
+.auth-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 38px 34px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+}
+
+.auth-skeleton-overlay.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.sk-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 40px;
+    background: transparent !important;
+    animation: none !important;
+}
+
+.sk-logo {
+    width: 130px;
+    height: 36px;
+    border-radius: 8px;
+}
+
+.sk-chip {
+    width: 170px;
+    height: 28px;
+    border-radius: 20px;
+}
+
+.sk-title {
+    width: 65%;
+    height: 28px;
+    margin: 4px auto 0;
+    border-radius: 8px;
+}
+
+.sk-subtitle {
+    width: 85%;
+    height: 16px;
+    margin: 0 auto 8px;
+    border-radius: 6px;
+}
+
+.sk-btn-social {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+}
+
+.sk-divider {
+    width: 70%;
+    height: 12px;
+    margin: 4px auto;
+    border-radius: 4px;
+}
+
+.sk-input-group {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.sk-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.sk-input-half {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.sk-btn-primary {
+    width: 100%;
+    height: 50px;
+    border-radius: 12px;
+    margin-top: 4px;
+}
+
+.sk-footer {
+    width: 60%;
+    height: 16px;
+    margin: 8px auto 0;
+    border-radius: 6px;
+}
+
 @media (max-width: 520px) {
     .auth-card {
         padding: 30px 22px;
@@ -821,6 +967,10 @@ $errors = \App\Core\Session::getFlash('errors', []);
     .auth-form-row {
         grid-template-columns: 1fr;
         gap: 16px;
+    }
+    .auth-skeleton-overlay {
+        padding: 30px 22px;
+        border-radius: 20px;
     }
 }
 </style>
@@ -839,4 +989,25 @@ function togglePasswordVisibility(inputId, btn) {
         eyeHide.style.display = isPassword ? 'block' : 'none';
     }
 }
+
+// Ultra-Smooth Page Skeleton Loader Handler
+(function() {
+    function hideSkeleton() {
+        var sk = document.getElementById('auth-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideSkeleton, 200);
+        });
+        setTimeout(hideSkeleton, 600);
+    }
+})();
 </script>

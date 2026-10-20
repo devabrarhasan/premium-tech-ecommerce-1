@@ -23,26 +23,39 @@ $token = $token ?? '';
                 $authLogo = function_exists('setting') ? setting('site_logo') : null;
                 $storeName = function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee');
             ?>
-            <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
-                <?php if (!empty($authLogo)): ?>
-                    <img src="<?= \App\Core\View::e(asset($authLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="auth-brand-logo-img" style="height: 48px; max-height: 52px; width: auto; max-width: 220px; object-fit: contain; display: block; margin: 0 auto 6px;">
-                <?php else: ?>
-                    <div class="auth-brand-icon">
-                        <span><?= mb_strtoupper(mb_substr($storeName, 0, 1)) ?></span>
+            <div class="auth-brand-row">
+                <a href="<?= url('/') ?>" class="auth-brand-badge" aria-label="<?= \App\Core\View::e($storeName) ?> Home">
+                    <?php if (!empty($authLogo)): ?>
+                        <img src="<?= \App\Core\View::e(asset($authLogo)) ?>?v=<?= time() ?>" alt="<?= \App\Core\View::e($storeName) ?>" class="auth-brand-logo-img">
+                    <?php else: ?>
+                        <div class="auth-brand-icon">
+                            <span><?= mb_strtoupper(mb_substr($storeName, 0, 1)) ?></span>
+                        </div>
+                        <span class="auth-brand-name"><?= \App\Core\View::e($storeName) ?><span>.</span></span>
+                    <?php endif; ?>
+                </a>
+
+                <?php if ($isValidToken): ?>
+                    <div class="auth-status-chip">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>CREATE CREDENTIALS</span>
                     </div>
-                    <span class="auth-brand-name"><?= \App\Core\View::e($storeName) ?><span>.</span></span>
+                <?php else: ?>
+                    <div class="auth-status-chip auth-chip-expired">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span>LINK EXPIRED</span>
+                    </div>
                 <?php endif; ?>
-            </a>
+            </div>
 
             <?php if ($isValidToken): ?>
-                <div class="auth-status-chip">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                    <span>CREATE CREDENTIALS</span>
-                </div>
-
                 <h1 class="auth-title">New Password</h1>
                 <p class="auth-subtitle">Set a strong, protected password for your verified account.</p>
 
@@ -56,15 +69,6 @@ $token = $token ?? '';
                     </div>
                 <?php endif; ?>
             <?php else: ?>
-                <div class="auth-status-chip auth-chip-expired">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg>
-                    <span>LINK EXPIRED</span>
-                </div>
-
                 <h1 class="auth-title">Reset Link Expired</h1>
                 <p class="auth-subtitle">For your security, password reset links can only be used once and expire after 60 minutes.</p>
             <?php endif; ?>
@@ -324,17 +328,37 @@ $token = $token ?? '';
     margin-bottom: 24px;
 }
 
+.auth-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
 .auth-brand-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    margin-bottom: 14px;
+    margin-bottom: 0;
     transition: transform 0.2s ease;
+    line-height: 1;
 }
 
 .auth-brand-badge:hover {
     transform: translateY(-1px);
+}
+
+.auth-brand-logo-img {
+    height: 38px;
+    max-height: 42px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+    display: block;
+    margin: 0 !important;
 }
 
 .auth-brand-icon {
@@ -364,23 +388,25 @@ $token = $token ?? '';
 }
 
 .auth-brand-name span {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 .auth-status-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
-    background: rgba(37, 99, 235, 0.06);
-    border: 1px solid rgba(37, 99, 235, 0.15);
+    padding: 5px 12px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     border-radius: 20px;
-    color: #2563EB;
-    font-size: 10.5px;
+    color: #EA580C;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    margin-bottom: 12px;
+    margin-bottom: 0;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .auth-chip-expired {

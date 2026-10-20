@@ -19,10 +19,53 @@ $old = $old ?? [];
    CONTACT PAGE — MINIMALIST & PROFESSIONAL PRODUCTION STYLES
    ========================================================================== */
 .contact-page-wrapper {
+    position: relative;
     background: #FFFFFF;
     color: #0F172A;
     padding-bottom: 80px;
     font-family: inherit;
+    min-height: 80vh;
+}
+
+/* Skeleton Loading Overlay */
+.contact-skeleton-overlay {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    z-index: 40;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
+    overflow: hidden;
+    padding-bottom: 80px;
+}
+.contact-skeleton-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+.sk-contact-hero {
+    padding: 64px 20px 48px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+.sk-contact-pill { width: 140px; height: 26px; border-radius: 9999px; }
+.sk-contact-title { width: clamp(240px, 45%, 440px); height: 42px; border-radius: 10px; }
+.sk-contact-desc { width: clamp(260px, 60%, 580px); height: 20px; border-radius: 6px; }
+.sk-contact-layout {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 32px;
+}
+.sk-contact-info-col { height: 460px; border-radius: 18px; }
+.sk-contact-form-col { height: 460px; border-radius: 18px; }
+@media (max-width: 900px) {
+    .sk-contact-layout { grid-template-columns: 1fr; }
 }
 
 /* 1. Hero Header */
@@ -454,6 +497,18 @@ $old = $old ?? [];
 </style>
 
 <div class="contact-page-wrapper">
+    <!-- Contact Page Skeleton Loading Overlay -->
+    <div class="contact-skeleton-overlay" id="contact-skeleton-loader" aria-hidden="true">
+        <div class="sk-contact-hero">
+            <div class="skeleton-shimmer sk-contact-pill"></div>
+            <div class="skeleton-shimmer sk-contact-title"></div>
+            <div class="skeleton-shimmer sk-contact-desc"></div>
+        </div>
+        <div class="sk-contact-layout">
+            <div class="skeleton-shimmer sk-contact-info-col"></div>
+            <div class="skeleton-shimmer sk-contact-form-col"></div>
+        </div>
+    </div>
     <!-- Breadcrumb Bar -->
     <div class="container" style="padding-top: 18px; padding-bottom: 12px;">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -918,5 +973,24 @@ $old = $old ?? [];
         if (successState) successState.style.display = 'none';
         hideAlert();
     };
+
+    // Ultra-Smooth Page Skeleton Loader Handler
+    function hideContactSkeleton() {
+        var sk = document.getElementById('contact-skeleton-loader');
+        if (sk && !sk.classList.contains('is-hidden')) {
+            sk.classList.add('is-hidden');
+            setTimeout(function() {
+                sk.style.display = 'none';
+            }, 350);
+        }
+    }
+    if (document.readyState === 'complete') {
+        setTimeout(hideContactSkeleton, 200);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(hideContactSkeleton, 200);
+        });
+        setTimeout(hideContactSkeleton, 600);
+    }
 })();
 </script>
