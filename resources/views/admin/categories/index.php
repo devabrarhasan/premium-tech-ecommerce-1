@@ -93,11 +93,6 @@
                                 </div>
                                 <h4 class="empty-heading">No Categories Found</h4>
                                 <p class="empty-subtext">No categories match your search filters or the catalog is empty.</p>
-                                <?php if ($hasActiveCatFilters): ?>
-                                    <a href="/admin/categories" id="btn-clear-cat-filters" class="btn-clear-table-filters">Clear Applied Filters</a>
-                                <?php else: ?>
-                                    <a href="/admin/categories/create" class="btn-create-category">+ Add Category</a>
-                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
@@ -307,7 +302,7 @@
     font-size: 13px;
     color: #64748B;
     line-height: 1.5;
-    margin-bottom: 16px;
+    margin-bottom: 0;
 }
 .btn-clear-table-filters {
     background: #FFFFFF;

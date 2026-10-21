@@ -866,25 +866,24 @@
 .btn-edit-features {
     width: 100%;
     padding: 8px 14px;
-    background: #EA580C;
-    border: 1px solid #EA580C;
-    color: #FFFFFF !important;
-    font-weight: 700;
+    background: #FFF7ED;
+    color: #EA580C !important;
+    border: 1px solid #FFEDD5;
+    border-radius: 9px;
     font-size: 13px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border-radius: 9px;
-    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
     cursor: pointer;
     transition: all 0.2s ease;
 }
 .btn-edit-features:hover {
-    background: #C2410C;
-    border-color: #C2410C;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
 }
 .btn-danger-soft {
     width: 100%;
