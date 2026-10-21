@@ -126,7 +126,7 @@ $hasActiveFilters = !empty($filters['search'])
         </div>
 
         <!-- Card 3: Low Stock Alert (Amber Theme) -->
-        <div class="kpi-premium-card" style="border-top-color: #F59E0B;">
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important; <?= ($stats['low_stock_count'] ?? 0) > 0 ? 'border-color: #FDE68A;' : '' ?>">
             <div>
                 <div class="kpi-card-header">
                     <span class="kpi-card-label" style="color: <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#D97706' : '#64748B' ?>;">Low Stock Alert</span>
@@ -145,11 +145,11 @@ $hasActiveFilters = !empty($filters['search'])
             <div class="kpi-card-footer">
                 <span>Threshold rule:</span>
                 <?php if (($stats['low_stock_count'] ?? 0) > 0): ?>
-                    <span class="kpi-status-badge" style="color: #B45309; background: #FEF3C7; border-color: #FDE68A;">
+                    <span class="kpi-status-badge" style="color: #D97706; background: #FFFBEB; border-color: #FDE68A;">
                         Restock soon
                     </span>
                 <?php else: ?>
-                    <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    <span class="kpi-status-badge" style="color: #D97706; background: #FFFBEB; border-color: #FDE68A;">
                         Optimal
                     </span>
                 <?php endif; ?>
@@ -157,7 +157,7 @@ $hasActiveFilters = !empty($filters['search'])
         </div>
 
         <!-- Card 4: Out of Stock (Red Theme) -->
-        <div class="kpi-premium-card" style="border-top-color: #DC2626; border-color: <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? '#FECACA' : '#E2E8F0' ?>;">
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #DC2626 !important; border-top-color: #DC2626 !important; <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? 'border-color: #FECACA;' : '' ?>">
             <div>
                 <div class="kpi-card-header">
                     <span class="kpi-card-label" style="color: <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? '#DC2626' : '#64748B' ?>;">Out of Stock</span>
@@ -180,7 +180,7 @@ $hasActiveFilters = !empty($filters['search'])
                         Restock required
                     </span>
                 <?php else: ?>
-                    <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    <span class="kpi-status-badge" style="color: #DC2626; background: #FEF2F2; border-color: #FECACA;">
                         Zero out
                     </span>
                 <?php endif; ?>
