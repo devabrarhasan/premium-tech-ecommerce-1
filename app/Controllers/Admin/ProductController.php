@@ -50,8 +50,8 @@ class ProductController extends Controller
         ];
 
         $listData = $this->productService->list($filters, $limit, $offset);
-        $categories = $this->categoryService->list(['status' => 'active']);
-        $brands = $this->brandService->getBrandsWithProducts();
+        $categories = $this->categoryService->list();
+        $brands = $this->brandService->list();
 
         $totalPages = max(1, (int) ceil($listData['total'] / $limit));
 

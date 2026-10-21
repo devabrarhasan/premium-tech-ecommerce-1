@@ -166,13 +166,11 @@ $csrfToken = csrf_token();
                 </div>
 
                 <!-- Search Filter Form -->
-                <form action="<?= url('/admin/brands') ?>" method="GET" class="search-filter-form">
+                <form action="<?= url('/admin/brands') ?>" method="GET" class="search-filter-form" id="brandsSearchForm" data-no-auto-submit="true">
                     <div class="search-input-wrap-custom">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <input type="text" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom" autocomplete="off">
-                        <?php if (!empty($filters['search'])): ?>
-                            <a href="<?= url('/admin/brands') ?>" class="clear-search-link">&times;</a>
-                        <?php endif; ?>
+                        <input type="text" name="search" id="brandSearchInput" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom" autocomplete="off" data-no-auto-submit="true">
+                        <a href="<?= url('/admin/brands') ?>" id="brandSearchClear" class="clear-search-link" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">&times;</a>
                     </div>
                 </form>
             </div>
@@ -268,11 +266,16 @@ $csrfToken = csrf_token();
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5" class="empty-table-cell">
-                                    <div class="empty-state-wrap">
-                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                                        <div class="empty-title">No Brands Found</div>
-                                        <div class="empty-desc">Use the form on the left to add your first brand with its logo.</div>
+                                <td colspan="5" class="empty-state-cell">
+                                    <div class="empty-layout">
+                                        <div class="empty-icon-circle">
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                                                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                                            </svg>
+                                        </div>
+                                        <h4 class="empty-heading">No Brands Found</h4>
+                                        <p class="empty-subtext">No brands match your search keyword or no brands have been registered yet.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -949,20 +952,39 @@ $csrfToken = csrf_token();
     color: #FFFFFF;
 }
 
-.empty-state-wrap {
-    padding: 48px 24px;
+/* Empty State (Orders Page Style) */
+.empty-state-cell {
+    padding: 60px 20px !important;
     text-align: center;
-    color: #94A3B8;
 }
-.empty-title {
-    font-size: 15px;
+.empty-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 360px;
+    margin: 0 auto;
+}
+.empty-icon-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.empty-heading {
+    font-size: 16px;
     font-weight: 700;
-    color: #475569;
-    margin: 12px 0 4px 0;
+    color: #0F172A;
+    margin-bottom: 6px;
 }
-.empty-desc {
+.empty-subtext {
     font-size: 13px;
-    color: #94A3B8;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 0;
 }
 
 /* Modal */
@@ -1294,4 +1316,95 @@ function showToast(message, type) {
         }, 300);
     }, 3500);
 }
+
+// Live AJAX Brand Search Filter (maintains focus and cursor seamlessly)
+(function() {
+    var searchInput = document.getElementById('brandSearchInput');
+    var searchForm = document.getElementById('brandsSearchForm');
+    var clearBtn = document.getElementById('brandSearchClear');
+    var tableWrap = document.querySelector('.table-responsive');
+    var countBadge = document.querySelector('.list-count-badge');
+    var searchTimer = null;
+    var abortCtrl = null;
+
+    if (!searchInput || !searchForm) return;
+
+    function updateClearBtn() {
+        if (clearBtn) {
+            clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
+        }
+    }
+
+    function performBrandFilter() {
+        var query = searchInput.value.trim();
+        var targetUrl = window.location.pathname + (query ? '?search=' + encodeURIComponent(query) : '');
+
+        if (abortCtrl) abortCtrl.abort();
+        abortCtrl = new AbortController();
+
+        if (tableWrap) tableWrap.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: abortCtrl.signal
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('Network error');
+            return res.text();
+        })
+        .then(function(html) {
+            var parser = new DOMParser();
+            var doc = parser.parseFromString(html, 'text/html');
+
+            var newTable = doc.querySelector('.table-responsive');
+            if (newTable && tableWrap) {
+                tableWrap.innerHTML = newTable.innerHTML;
+            }
+
+            var newCount = doc.querySelector('.list-count-badge');
+            if (newCount && countBadge) {
+                countBadge.innerHTML = newCount.innerHTML;
+            }
+
+            window.history.replaceState({}, '', targetUrl);
+        })
+        .catch(function(err) {
+            if (err.name !== 'AbortError') console.error('Brand filter error:', err);
+        })
+        .finally(function() {
+            if (tableWrap) tableWrap.style.opacity = '1';
+        });
+    }
+
+    searchInput.addEventListener('input', function() {
+        updateClearBtn();
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(performBrandFilter, 240);
+    });
+
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (searchTimer) clearTimeout(searchTimer);
+            performBrandFilter();
+        }
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            searchInput.value = '';
+            searchInput.focus();
+            updateClearBtn();
+            performBrandFilter();
+        });
+    }
+
+    // Auto focus with cursor at end if page loaded with existing search query
+    if (searchInput.value.trim().length > 0) {
+        var len = searchInput.value.length;
+        searchInput.focus();
+        searchInput.setSelectionRange(len, len);
+    }
+})();
 </script>

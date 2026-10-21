@@ -84,15 +84,21 @@
             <tbody>
                 <?php if (empty($categories)): ?>
                     <tr>
-                        <td colspan="5" style="padding: 56px 24px; text-align: center; color: #64748B;">
-                            <div style="font-size: 36px; margin-bottom: 10px;">📁</div>
-                            <div style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">No Categories Found</div>
-                            <div style="font-size: 13px; margin-bottom: 18px; color: #64748B;">No categories match your search filters or the catalog is empty.</div>
-                            <?php if ($hasActiveCatFilters): ?>
-                                <a href="/admin/categories" id="btn-clear-cat-filters" style="display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; color: #334155; padding: 7px 18px; border-radius: 8px; font-size: 12.5px; text-decoration: none; font-weight: 600;">Clear Filters</a>
-                            <?php else: ?>
-                                <a href="/admin/categories/create" style="display: inline-flex; align-items: center; gap: 6px; background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; padding: 8px 20px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 700; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);">+ Add Category</a>
-                            <?php endif; ?>
+                        <td colspan="5" class="empty-state-cell">
+                            <div class="empty-layout">
+                                <div class="empty-icon-circle">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                </div>
+                                <h4 class="empty-heading">No Categories Found</h4>
+                                <p class="empty-subtext">No categories match your search filters or the catalog is empty.</p>
+                                <?php if ($hasActiveCatFilters): ?>
+                                    <a href="/admin/categories" id="btn-clear-cat-filters" class="btn-clear-table-filters">Clear Applied Filters</a>
+                                <?php else: ?>
+                                    <a href="/admin/categories/create" class="btn-create-category">+ Add Category</a>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                 <?php else: ?>
@@ -268,6 +274,69 @@
     border-color: #EF4444;
     color: #FFFFFF;
 }
+
+/* Empty State (Orders Page Style) */
+.empty-state-cell {
+    padding: 60px 20px !important;
+    text-align: center;
+}
+.empty-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 360px;
+    margin: 0 auto;
+}
+.empty-icon-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+.empty-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+}
+.empty-subtext {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.btn-clear-table-filters {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+.btn-clear-table-filters:hover { background: #F8FAFC; color: #0F172A; }
+.btn-create-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #EA580C;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #FFF !important;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
+    transition: opacity 0.15s;
+}
+.btn-create-category:hover { opacity: 0.92; }
 </style>
 
 <script>

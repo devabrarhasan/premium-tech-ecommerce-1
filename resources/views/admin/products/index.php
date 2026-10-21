@@ -190,14 +190,17 @@ $hasActiveFilters = !empty($filters['search'])
                 <tbody>
                     <?php if (empty($products)): ?>
                         <tr>
-                            <td colspan="6" class="empty-cell">
-                                <div class="empty-box">
-                                    <div class="empty-icon">📦</div>
-                                    <div class="empty-title">No Products Found</div>
-                                    <p class="empty-desc">No products match your current filters or catalog is empty.</p>
-                                    <?php if ($hasActiveFilters): ?>
-                                        <a href="<?= url('/admin/products') ?>" class="btn-clear-filter">Clear Filters</a>
-                                    <?php endif; ?>
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-layout">
+                                    <div class="empty-icon-circle">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                    <h4 class="empty-heading">No Products Found</h4>
+                                    <p class="empty-subtext">No products match your current filters or catalog is empty.</p>
                                 </div>
                             </td>
                         </tr>
@@ -1067,39 +1070,39 @@ $hasActiveFilters = !empty($filters['search'])
     color: #FFFFFF;
 }
 
-/* Empty State */
-.empty-cell {
-    padding: 50px 20px !important;
+/* Empty State (Orders Page Style) */
+.empty-state-cell {
+    padding: 60px 20px !important;
     text-align: center;
 }
-.empty-box {
-    max-width: 320px;
+.empty-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 360px;
     margin: 0 auto;
 }
-.empty-icon {
-    font-size: 32px;
-    margin-bottom: 8px;
-}
-.empty-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #0F172A;
-    margin-bottom: 4px;
-}
-.empty-desc {
-    font-size: 12.5px;
-    color: #64748B;
+.empty-icon-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 14px;
 }
-.btn-clear-filter {
-    display: inline-block;
-    padding: 6px 14px;
-    background: #F1F5F9;
-    color: #334155;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
+.empty-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+}
+.empty-subtext {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 0;
 }
 
 /* Pagination Footer */
