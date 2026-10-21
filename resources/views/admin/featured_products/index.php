@@ -216,7 +216,7 @@
                                 <span>Edit Features</span>
                             </button>
 
-                            <form action="<?= url('/admin/featured-products/' . $item['id'] . '/toggle') ?>" method="POST" onsubmit="return confirm('Remove \'<?= addslashes($item['name']) ?>\' from featured products?');">
+                            <form action="<?= url('/admin/featured-products/' . $item['id'] . '/toggle') ?>" method="POST" onsubmit="return confirm('Remove \'<?= addslashes($item['name']) ?>\' from featured products?');" style="margin: 0; padding: 0; width: 100%; display: block;">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-danger-soft">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -225,7 +225,7 @@
                             </form>
 
                             <a href="<?= url('/product/' . htmlspecialchars($item['slug'])) ?>" target="_blank" class="btn btn-light-soft">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 <span>Preview</span>
                             </a>
                         </div>
@@ -863,20 +863,40 @@
     gap: 9px;
     justify-content: center;
 }
+.featured-card-actions form {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    display: block !important;
+}
+.featured-card-actions .btn {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    border-radius: 9px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+.featured-card-actions .btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+}
+
 .btn.btn-edit-features,
 .btn-edit-features {
-    width: 100%;
-    padding: 8px 14px;
     background: #FFF7ED !important;
     color: #EA580C !important;
     border: 1px solid #FFEDD5 !important;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
     cursor: pointer;
     box-shadow: none !important;
     transition: all 0.2s ease;
@@ -896,18 +916,9 @@
 
 .btn.btn-danger-soft,
 .btn-danger-soft {
-    width: 100%;
-    padding: 8px 14px;
     background: #FEF2F2 !important;
     color: #EF4444 !important;
     border: 1px solid #FEE2E2 !important;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
     cursor: pointer;
     box-shadow: none !important;
     transition: all 0.2s ease;
@@ -927,18 +938,9 @@
 
 .btn.btn-light-soft,
 .btn-light-soft {
-    width: 100%;
-    padding: 8px 14px;
     background: #EFF6FF !important;
     color: #2563EB !important;
     border: 1px solid #BFDBFE !important;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
     text-decoration: none;
     box-shadow: none !important;
     transition: all 0.2s ease;
