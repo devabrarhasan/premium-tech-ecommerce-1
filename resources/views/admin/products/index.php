@@ -1006,19 +1006,19 @@ $hasActiveFilters = !empty($filters['search'])
     background: #F0FDF4;
 }
 .btn-act-toggle.is-published:hover {
-    background: #FEF3C7;
-    border-color: #FDE68A;
-    color: #D97706;
+    background: #059669;
+    border-color: #059669;
+    color: #FFFFFF;
 }
 .btn-act-toggle.is-draft {
-    color: #64748B;
-    background: #F8FAFC;
-    border-color: #E2E8F0;
+    color: #D97706;
+    background: #FFFBEB;
+    border-color: #FDE68A;
 }
 .btn-act-toggle.is-draft:hover {
-    background: #FFF7ED;
-    border-color: #FFEDD5;
-    color: #EA580C;
+    background: #D97706;
+    border-color: #D97706;
+    color: #FFFFFF;
 }
 
 /* Featured Checkbox Action Button */
@@ -1028,9 +1028,9 @@ $hasActiveFilters = !empty($filters['search'])
     background: #EFF6FF;
 }
 .btn-act-featured.is-featured:hover {
-    background: #DBEAFE;
-    border-color: #93C5FD;
-    color: #1D4ED8;
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
 }
 .btn-act-featured.not-featured {
     color: #94A3B8;
@@ -1038,9 +1038,9 @@ $hasActiveFilters = !empty($filters['search'])
     border-color: #E2E8F0;
 }
 .btn-act-featured.not-featured:hover {
-    background: #FFF7ED;
-    border-color: #FDBA74;
-    color: #EA580C;
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
 }
 
 /* Edit Button */
