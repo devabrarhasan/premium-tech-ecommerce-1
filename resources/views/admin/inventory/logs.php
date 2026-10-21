@@ -312,9 +312,9 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     margin: 0;
 }
 .count-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 11.5px;
     font-weight: 700;
     padding: 2px 9px;
@@ -387,7 +387,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     transition: border-color 0.15s;
 }
 .filter-search-box input:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .search-clear-btn {
     position: absolute;
@@ -416,8 +416,8 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: liveSpin 0.6s linear infinite;
 }
@@ -438,7 +438,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     transition: border-color 0.15s;
 }
 .filter-select:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .btn-reset {
     font-size: 12.5px;
@@ -534,12 +534,12 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     transition: color 0.15s;
 }
 .product-name:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .variant-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 10px;
     font-weight: 600;
     padding: 1px 6px;
@@ -568,7 +568,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
 .badge-sale    { background: #F3E8FF; color: #7E22CE; border: 1px solid #DDD6FE; }
 .badge-return  { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
 .badge-refund  { background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC; }
-.badge-adjust  { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.badge-adjust  { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 
 /* Shift Column */
 .shift-value {
@@ -699,8 +699,8 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     border-color: #CBD5E1;
 }
 .pg-active {
-    background: #2563EB !important;
-    border-color: #2563EB !important;
+    background: #F97316 !important;
+    border-color: #F97316 !important;
     color: #FFFFFF !important;
 }
 .pg-dots {

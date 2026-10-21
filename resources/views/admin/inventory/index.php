@@ -74,69 +74,117 @@ $hasActiveFilters = !empty($filters['search'])
         </div>
     <?php endif; ?>
 
-    <!-- 3. Clean & Minimal KPI Summary Cards -->
+    <!-- 3. KPI Summary Cards (Dashboard Live Performance UI/UX Pattern) -->
     <div class="stats-grid">
-        <!-- Tracked Items -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Tracked Items</span>
-                <div class="stat-icon-wrap icon-neutral">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                    </svg>
+        <!-- Card 1: Tracked Items (Orangish Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #EA580C;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Tracked Items</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num">
+                    <?= number_format((int) ($stats['total_items'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value"><?= (int) ($stats['total_items'] ?? 0) ?></div>
-            <div class="stat-foot"><?= number_format((int) ($stats['total_units'] ?? 0)) ?> total units recorded</div>
+            <div class="kpi-card-footer">
+                <span>Total warehouse stock:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    <?= number_format((int) ($stats['total_units'] ?? 0)) ?> units
+                </span>
+            </div>
         </div>
 
-        <!-- In Stock -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">In Stock</span>
-                <div class="stat-icon-wrap icon-success">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
+        <!-- Card 2: In Stock (Green Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #10B981;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">In Stock</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #059669;">
+                    <?= number_format((int) ($stats['in_stock_count'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value text-success"><?= (int) ($stats['in_stock_count'] ?? 0) ?></div>
-            <div class="stat-foot text-success">Healthy inventory levels</div>
+            <div class="kpi-card-footer">
+                <span>Inventory condition:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Healthy
+                </span>
+            </div>
         </div>
 
-        <!-- Low Stock Alert -->
-        <div class="stat-card <?= ($stats['low_stock_count'] ?? 0) > 0 ? 'card-warning-active' : '' ?>">
-            <div class="stat-top">
-                <span class="stat-label">Low Stock Alert</span>
-                <div class="stat-icon-wrap icon-warning">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
+        <!-- Card 3: Low Stock Alert (Amber Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #F59E0B;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#D97706' : '#64748B' ?>;">Low Stock Alert</span>
+                    <div class="kpi-icon-bubble" style="background: #FFFBEB; color: #D97706; border-color: #FDE68A; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= ($stats['low_stock_count'] ?? 0) > 0 ? '#D97706' : '#0F172A' ?>;">
+                    <?= number_format((int) ($stats['low_stock_count'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value text-warning"><?= (int) ($stats['low_stock_count'] ?? 0) ?></div>
-            <div class="stat-foot text-warning">At or below alert threshold</div>
+            <div class="kpi-card-footer">
+                <span>Threshold rule:</span>
+                <?php if (($stats['low_stock_count'] ?? 0) > 0): ?>
+                    <span class="kpi-status-badge" style="color: #B45309; background: #FEF3C7; border-color: #FDE68A;">
+                        Restock soon
+                    </span>
+                <?php else: ?>
+                    <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                        Optimal
+                    </span>
+                <?php endif; ?>
+            </div>
         </div>
 
-        <!-- Out of Stock -->
-        <div class="stat-card <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? 'card-danger-active' : '' ?>">
-            <div class="stat-top">
-                <span class="stat-label">Out of Stock</span>
-                <div class="stat-icon-wrap icon-danger">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                    </svg>
+        <!-- Card 4: Out of Stock (Red Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #DC2626; border-color: <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? '#FECACA' : '#E2E8F0' ?>;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? '#DC2626' : '#64748B' ?>;">Out of Stock</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF2F2; color: #DC2626; border-color: #FECACA; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= ($stats['out_of_stock_count'] ?? 0) > 0 ? '#DC2626' : '#0F172A' ?>;">
+                    <?= number_format((int) ($stats['out_of_stock_count'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value text-danger"><?= (int) ($stats['out_of_stock_count'] ?? 0) ?></div>
-            <div class="stat-foot text-danger">Immediate restock required</div>
+            <div class="kpi-card-footer">
+                <span>Immediate status:</span>
+                <?php if (($stats['out_of_stock_count'] ?? 0) > 0): ?>
+                    <span class="kpi-status-badge" style="color: #DC2626; background: #FEF2F2; border-color: #FECACA;">
+                        Restock required
+                    </span>
+                <?php else: ?>
+                    <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                        Zero out
+                    </span>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 
@@ -579,9 +627,9 @@ $hasActiveFilters = !empty($filters['search'])
     margin: 0;
 }
 .count-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 11.5px;
     font-weight: 700;
     padding: 2px 9px;
@@ -638,73 +686,79 @@ $hasActiveFilters = !empty($filters['search'])
     color: #991B1B;
 }
 
-/* KPI Summary Cards */
+/* KPI Summary Cards (Matching Dashboard Live Performance Cards Design & UI) */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
 }
-.stat-card {
+.kpi-premium-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 18px 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-top: 3.5px solid #EA580C;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    user-select: none;
 }
-.stat-card:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
 }
-.card-warning-active {
-    border-color: #FDE68A;
-    background: #FFFDF5;
-}
-.card-danger-active {
-    border-color: #FECACA;
-    background: #FFFAF9;
-}
-.stat-top {
+.kpi-card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 14px;
 }
-.stat-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #64748B;
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    color: #64748B;
 }
-.stat-icon-wrap {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
-.icon-neutral { background: #F1F5F9; color: #475569; }
-.icon-success { background: #ECFDF5; color: #059669; }
-.icon-warning { background: #FFFBEB; color: #D97706; }
-.icon-danger  { background: #FEF2F2; color: #DC2626; }
-
-.stat-value {
-    font-size: 26px;
+.card-metric-num {
+    font-size: 27px;
     font-weight: 800;
     color: #0F172A;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
 }
-.text-success { color: #059669; }
-.text-warning { color: #D97706; }
-.text-danger  { color: #DC2626; }
-
-.stat-foot {
+.kpi-card-footer {
     font-size: 12px;
     color: #64748B;
-    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
 }
 
 /* Filters Card */
@@ -744,7 +798,7 @@ $hasActiveFilters = !empty($filters['search'])
     transition: border-color 0.15s;
 }
 .filter-search-box input:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .search-clear-btn {
     position: absolute;
@@ -773,8 +827,8 @@ $hasActiveFilters = !empty($filters['search'])
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: liveSpin 0.6s linear infinite;
 }
@@ -795,7 +849,7 @@ $hasActiveFilters = !empty($filters['search'])
     transition: border-color 0.15s;
 }
 .filter-select:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .select-narrow {
     min-width: 120px;
@@ -901,12 +955,12 @@ $hasActiveFilters = !empty($filters['search'])
     transition: color 0.15s;
 }
 .product-name:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .variant-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 10px;
     font-weight: 600;
     padding: 1px 6px;
@@ -961,9 +1015,9 @@ $hasActiveFilters = !empty($filters['search'])
     transition: all 0.15s ease;
 }
 .btn-threshold-pill:hover {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
 }
 
 /* Status Pill */
@@ -1008,7 +1062,7 @@ $hasActiveFilters = !empty($filters['search'])
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #2563EB;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     border: none;
     padding: 6.5px 13px;
@@ -1016,10 +1070,13 @@ $hasActiveFilters = !empty($filters['search'])
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
+    transition: all 0.15s ease;
 }
 .btn-adjust:hover {
-    background: #1D4ED8;
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    transform: translateY(-1px);
 }
 
 /* Empty State */
@@ -1108,8 +1165,8 @@ $hasActiveFilters = !empty($filters['search'])
     border-color: #CBD5E1;
 }
 .pg-active {
-    background: #2563EB !important;
-    border-color: #2563EB !important;
+    background: #F97316 !important;
+    border-color: #F97316 !important;
     color: #FFFFFF !important;
 }
 .pg-dots {
@@ -1208,7 +1265,7 @@ $hasActiveFilters = !empty($filters['search'])
 .strip-count {
     font-size: 16px;
     font-weight: 800;
-    color: #2563EB;
+    color: #EA580C;
 }
 .modal-field {
     margin-bottom: 16px;
@@ -1240,7 +1297,7 @@ $hasActiveFilters = !empty($filters['search'])
     box-sizing: border-box;
 }
 .modal-input:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .modal-input-lg {
     font-size: 16px;
@@ -1260,7 +1317,7 @@ $hasActiveFilters = !empty($filters['search'])
     box-sizing: border-box;
 }
 .modal-select:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 
 /* Operation Grid */
@@ -1315,11 +1372,11 @@ $hasActiveFilters = !empty($filters['search'])
 .op-card input[type="radio"]:checked + .op-sub .op-desc { color: #DC2626; }
 
 .op-card input[type="radio"]:checked + .op-set {
-    background: #EFF6FF;
-    border-color: #3B82F6;
-    color: #1E40AF;
+    background: #FFF7ED;
+    border-color: #F97316;
+    color: #9A3412;
 }
-.op-card input[type="radio"]:checked + .op-set .op-desc { color: #2563EB; }
+.op-card input[type="radio"]:checked + .op-set .op-desc { color: #EA580C; }
 
 /* Preview Strip */
 .preview-strip {
@@ -1367,17 +1424,19 @@ $hasActiveFilters = !empty($filters['search'])
 }
 .btn-modal-submit {
     padding: 8px 16px;
-    background: #2563EB;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     border: none;
     border-radius: 6px;
     font-size: 12.5px;
     font-weight: 600;
     color: #FFFFFF;
     cursor: pointer;
-    transition: background 0.15s ease;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
+    transition: all 0.15s ease;
 }
 .btn-modal-submit:hover {
-    background: #1D4ED8;
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
 }
 </style>
 
@@ -1422,7 +1481,7 @@ function updatePreview() {
         color = newStock <= 0 ? '#DC2626' : '#D97706';
     } else if (op === 'set') {
         newStock = amount;
-        color = '#2563EB';
+        color = '#EA580C';
     }
 
     projEl.style.color = color;

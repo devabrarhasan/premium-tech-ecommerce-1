@@ -58,7 +58,7 @@
             <div style="width: 200px;">
                 <select name="is_featured" id="category-featured-select" style="width: 100%; padding: 8.5px 12px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; cursor: pointer;">
                     <option value="">All Categories</option>
-                    <option value="1" <?= ($filters['is_featured'] ?? '') === '1' ? 'selected' : '' ?>>⭐ Added to Homepage</option>
+                    <option value="1" <?= ($filters['is_featured'] ?? '') === '1' ? 'selected' : '' ?>>Added to Homepage</option>
                     <option value="0" <?= ($filters['is_featured'] ?? '') === '0' ? 'selected' : '' ?>>Not on Homepage</option>
                 </select>
             </div>
@@ -139,12 +139,12 @@
                             <!-- 4. Homepage Status (Added / Not Added) -->
                             <td style="padding: 14px 16px; text-align: center;">
                                 <?php if ($cat->isFeatured()): ?>
-                                    <span style="display: inline-flex; align-items: center; gap: 5px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 9999px;">
-                                        <span style="font-size: 13px;">⭐</span> Added to Homepage
+                                    <span style="display: inline-flex; align-items: center; justify-content: center; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 11.5px; font-weight: 700; padding: 4px 14px; border-radius: 9999px;">
+                                        Added to Homepage
                                     </span>
                                 <?php else: ?>
-                                    <span style="display: inline-flex; align-items: center; gap: 4px; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 4px 12px; border-radius: 9999px;">
-                                        <span>—</span> Not on Homepage
+                                    <span style="display: inline-flex; align-items: center; justify-content: center; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; font-size: 11.5px; font-weight: 600; padding: 4px 14px; border-radius: 9999px;">
+                                        Not on Homepage
                                     </span>
                                 <?php endif; ?>
                             </td>

@@ -22,22 +22,30 @@ if (!in_array($currentStatus, ['all', 'confirmed', 'processing', 'shipped', 'del
     $currentStatus = 'all';
 }
 
-// 9 Top Cards definition
+// 9 Top Cards definition (Dashboard Live Performance UI/UX Pattern)
 $cards = [
     'total' => [
         'key' => 'all',
         'label' => 'Total Orders',
         'count' => (int) ($kpis['total_orders'] ?? 0),
         'sub' => 'All lifetime orders',
-        'theme' => 'card-total',
-        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+        'accent' => '#EA580C',
+        'icon_bg' => '#FFF7ED',
+        'icon_color' => '#EA580C',
+        'icon_border' => '#FFEDD5',
+        'badge' => 'Lifetime',
+        'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
     ],
     'confirmed' => [
         'key' => 'confirmed',
         'label' => 'Confirmed Orders',
         'count' => (int) ($kpis['confirmed'] ?? 0),
         'sub' => 'Awaiting processing',
-        'theme' => 'card-confirmed',
+        'accent' => '#059669',
+        'icon_bg' => '#ECFDF5',
+        'icon_color' => '#059669',
+        'icon_border' => '#A7F3D0',
+        'badge' => 'Action required',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
     ],
     'processing' => [
@@ -45,7 +53,11 @@ $cards = [
         'label' => 'Processing Orders',
         'count' => (int) ($kpis['processing'] ?? 0),
         'sub' => 'Packaging & dispatch',
-        'theme' => 'card-processing',
+        'accent' => '#9333EA',
+        'icon_bg' => '#F3E8FF',
+        'icon_color' => '#9333EA',
+        'icon_border' => '#E9D5FF',
+        'badge' => 'Warehouse',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     ],
     'shipped' => [
@@ -53,7 +65,11 @@ $cards = [
         'label' => 'Shipped Orders',
         'count' => (int) ($kpis['shipped'] ?? 0),
         'sub' => 'In courier transit',
-        'theme' => 'card-shipped',
+        'accent' => '#0284C7',
+        'icon_bg' => '#F0F9FF',
+        'icon_color' => '#0284C7',
+        'icon_border' => '#BAE6FD',
+        'badge' => 'In transit',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
     ],
     'delivered' => [
@@ -61,7 +77,11 @@ $cards = [
         'label' => 'Delivered Orders',
         'count' => (int) ($kpis['delivered'] ?? 0),
         'sub' => 'Successfully fulfilled',
-        'theme' => 'card-delivered',
+        'accent' => '#047857',
+        'icon_bg' => '#ECFDF5',
+        'icon_color' => '#047857',
+        'icon_border' => '#A7F3D0',
+        'badge' => 'Fulfilled',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
     ],
     'cancelled' => [
@@ -69,7 +89,11 @@ $cards = [
         'label' => 'Cancelled Orders',
         'count' => (int) ($kpis['cancelled'] ?? 0),
         'sub' => 'Voided & restocked',
-        'theme' => 'card-cancelled',
+        'accent' => '#E11D48',
+        'icon_bg' => '#FFF1F2',
+        'icon_color' => '#E11D48',
+        'icon_border' => '#FECDD3',
+        'badge' => 'Voided',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
     ],
     'returned' => [
@@ -77,7 +101,11 @@ $cards = [
         'label' => 'Returned Orders',
         'count' => (int) ($kpis['returned'] ?? 0),
         'sub' => 'Sent back by courier',
-        'theme' => 'card-returned',
+        'accent' => '#D97706',
+        'icon_bg' => '#FFFBEB',
+        'icon_color' => '#D97706',
+        'icon_border' => '#FDE68A',
+        'badge' => 'Returned',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
     ],
     'refunded' => [
@@ -85,7 +113,11 @@ $cards = [
         'label' => 'Refunded Orders',
         'count' => (int) ($kpis['refunded'] ?? 0),
         'sub' => 'Settled payment refunds',
-        'theme' => 'card-refunded',
+        'accent' => '#7C3AED',
+        'icon_bg' => '#F5F3FF',
+        'icon_color' => '#7C3AED',
+        'icon_border' => '#DDD6FE',
+        'badge' => 'Settled',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
     ],
     'failed' => [
@@ -93,7 +125,11 @@ $cards = [
         'label' => 'Failed Orders',
         'count' => (int) ($kpis['failed'] ?? 0),
         'sub' => 'Payment/system failures',
-        'theme' => 'card-failed',
+        'accent' => '#DC2626',
+        'icon_bg' => '#FEF2F2',
+        'icon_color' => '#DC2626',
+        'icon_border' => '#FECACA',
+        'badge' => 'Failed',
         'icon' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     ],
 ];
@@ -140,17 +176,26 @@ $tabs = [
         </div>
     <?php endif; ?>
 
-    <!-- 3. TOP 9 STATUS CARDS -->
+    <!-- 3. TOP 9 STATUS CARDS (Dashboard Live Performance UI/UX Pattern) -->
     <div class="top-cards-grid">
-        <?php foreach ($cards as $c): ?>
-            <div class="top-stat-card <?= $c['theme'] ?>">
-                <div class="card-icon-bubble">
-                    <?= $c['icon'] ?>
+        <?php foreach ($cards as $cKey => $c): ?>
+            <div class="kpi-premium-card card-kpi-<?= $cKey ?>" style="border-top-color: <?= $c['accent'] ?>;">
+                <div>
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-label"><?= View::e($c['label']) ?></span>
+                        <div class="kpi-icon-bubble" style="background: <?= $c['icon_bg'] ?>; color: <?= $c['icon_color'] ?>; border-color: <?= $c['icon_border'] ?>; box-shadow: 0 2px 6px <?= $c['icon_bg'] ?>;">
+                            <?= $c['icon'] ?>
+                        </div>
+                    </div>
+                    <div class="card-metric-num" data-kpi-key="<?= $c['key'] ?>">
+                        <?= number_format($c['count']) ?>
+                    </div>
                 </div>
-                <div class="card-content-wrap">
-                    <span class="card-heading-label"><?= View::e($c['label']) ?></span>
-                    <div class="card-metric-num" data-kpi-key="<?= $c['key'] ?>"><?= number_format($c['count']) ?></div>
-                    <span class="card-caption-sub"><?= View::e($c['sub']) ?></span>
+                <div class="kpi-card-footer">
+                    <span><?= View::e($c['sub']) ?></span>
+                    <span class="kpi-status-badge" style="color: <?= $c['icon_color'] ?>; background: <?= $c['icon_bg'] ?>; border-color: <?= $c['icon_border'] ?>;">
+                        <?= View::e($c['badge']) ?>
+                    </span>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -963,87 +1008,79 @@ $tabs = [
 .alert-box-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
 .alert-box-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
 
-/* 9 Top Status Cards Grid */
+/* 9 Top Status Cards Grid (Matching Dashboard Live Performance Cards Design & UI) */
 .top-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
     margin-bottom: 24px;
 }
-.top-stat-card {
+.kpi-premium-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 16px;
-    text-decoration: none;
-    color: inherit;
+    border-top: 3.5px solid #EA580C;
+    border-radius: 16px;
+    padding: 22px 24px;
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: default;
-    user-select: none;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    position: relative;
+    user-select: none;
 }
-.top-stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    border-color: #CBD5E1;
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
 }
-.card-current-active {
-    border-color: #2563EB !important;
-    background: #F8FAFC !important;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+.kpi-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
 }
-
-.card-icon-bubble {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
-
-/* Card Themes */
-.card-total .card-icon-bubble { background: #EFF6FF; color: #2563EB; }
-.card-confirmed .card-icon-bubble { background: #ECFDF5; color: #059669; }
-.card-processing .card-icon-bubble { background: #F3E8FF; color: #9333EA; }
-.card-shipped .card-icon-bubble { background: #F0F9FF; color: #0284C7; }
-.card-delivered .card-icon-bubble { background: #ECFDF5; color: #047857; }
-.card-cancelled .card-icon-bubble { background: #FFF1F2; color: #E11D48; }
-.card-returned .card-icon-bubble { background: #FFF7ED; color: #EA580C; }
-.card-refunded .card-icon-bubble { background: #F5F3FF; color: #7C3AED; }
-.card-failed .card-icon-bubble { background: #FEF2F2; color: #DC2626; }
-
-.card-content-wrap {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-.card-heading-label {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #64748B;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 2px;
-}
 .card-metric-num {
-    font-size: 22px;
+    font-size: 27px;
     font-weight: 800;
     color: #0F172A;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
     line-height: 1.2;
-    letter-spacing: -0.02em;
 }
-.card-caption-sub {
+.kpi-card-footer {
+    font-size: 12px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
     font-size: 11.5px;
-    color: #94A3B8;
-    margin-top: 3px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* 9 Tabs Scroll Bar */
