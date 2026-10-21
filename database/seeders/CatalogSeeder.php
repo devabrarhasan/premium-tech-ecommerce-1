@@ -11,15 +11,7 @@ class CatalogSeeder extends Seeder
         // Seeding disabled to prevent demo products from overwriting live user database
         return;
         $categories = [
-            [
-                'name' => 'Laptops & MacBooks',
-                'slug' => 'laptops-macbooks',
-                'description' => 'Apple Silicon M3/M4 & Intel Core Ultra flagship workstations.',
-                'image' => 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
-                'is_featured' => 1,
-                'status' => 'active',
-                'sort_order' => 1,
-            ],
+
             [
                 'name' => 'Smartphones & Tablets',
                 'slug' => 'smartphones-tablets',
@@ -122,7 +114,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'Apple MacBook Pro 16" M3 Max',
                 'slug' => 'macbook-pro-16-m3-max',
                 'sku' => 'MBP16-M3MAX-128',
-                'category_slug' => 'laptops-macbooks',
+                'category_slug' => 'laptop',
                 'brand_slug' => 'apple',
                 'short_description' => 'Apple M3 Max chip with 16-core CPU, 40-core GPU, 128GB Unified Memory, and 2TB SSD.',
                 'description' => 'Engineered for extreme creative workloads, 3D rendering, and software compilation. Features a Liquid Retina XDR display with 1600 nits peak brightness and up to 22 hours of battery life.',
@@ -143,7 +135,7 @@ class CatalogSeeder extends Seeder
                 'name' => 'ASUS ROG Zephyrus G16 (2026 OLED)',
                 'slug' => 'asus-rog-zephyrus-g16',
                 'sku' => 'ROG-G16-RTX5090',
-                'category_slug' => 'laptops-macbooks',
+                'category_slug' => 'laptop',
                 'brand_slug' => 'asus-rog',
                 'short_description' => 'Intel Core Ultra 9, NVIDIA GeForce RTX 5090 16GB, 2.5K 240Hz OLED Display, 64GB DDR5.',
                 'description' => 'Precision CNC aluminum chassis with slash lighting. Powered by the groundbreaking RTX 5090 GPU and ultra-vibrant ROG Nebula OLED 0.2ms display.',
@@ -430,8 +422,8 @@ class CatalogSeeder extends Seeder
 
         // 5. Seed Subcategories (Hierarchy)
         $subcategories = [
-            ['parent' => 'laptops-macbooks', 'name' => 'Pro Workstations', 'slug' => 'pro-workstations', 'sort' => 1],
-            ['parent' => 'laptops-macbooks', 'name' => 'Gaming Laptops', 'slug' => 'gaming-laptops', 'sort' => 2],
+            ['parent' => 'laptop', 'name' => 'Pro Workstations', 'slug' => 'pro-workstations', 'sort' => 1],
+            ['parent' => 'laptop', 'name' => 'Gaming Laptops', 'slug' => 'gaming-laptops', 'sort' => 2],
             ['parent' => 'smartphones-tablets', 'name' => 'Flagship Phones', 'slug' => 'flagship-phones', 'sort' => 1],
             ['parent' => 'studio-acoustics', 'name' => 'ANC Headphones', 'slug' => 'anc-headphones', 'sort' => 1],
             ['parent' => 'displays-monitors', 'name' => 'Curved OLEDs', 'slug' => 'curved-oleds', 'sort' => 1],
@@ -455,7 +447,7 @@ class CatalogSeeder extends Seeder
         }
 
         // 6. Seed Technical Specifications for Dynamic Filtering
-        $laptopCatId = $catIds['laptops-macbooks'] ?? null;
+        $laptopCatId = $catIds['laptop'] ?? null;
         if ($laptopCatId) {
             $specGroupStmt = $db->prepare("
                 INSERT INTO `specification_groups` (`category_id`, `name`, `sort_order`)

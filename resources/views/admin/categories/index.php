@@ -4,14 +4,14 @@
         <div>
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
                 <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em;">Categories</h1>
-                <span class="count-pill" id="categories-total-count" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                <span class="count-pill" id="categories-total-count" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
                     <?= count($categories) ?> total
                 </span>
             </div>
             <p style="font-size: 13px; color: #64748B; margin: 0;">Manage product catalog categories, icons, and homepage showcase</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="/admin/categories/create" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+            <a href="/admin/categories/create" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                 <span style="font-size: 15px;">+</span> Add Category
             </a>
         </div>
@@ -47,7 +47,7 @@
                     autocomplete="off"
                     data-no-auto-submit="true"
                     style="width: 100%; padding: 8.5px 36px 8.5px 36px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; transition: border-color 0.15s;"
-                    onfocus="this.style.borderColor='#2563EB';"
+                    onfocus="this.style.borderColor='#F97316';"
                     onblur="this.style.borderColor='#CBD5E1';"
                 >
                 <button type="button" id="category-search-clear" class="cat-search-clear" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">
@@ -91,7 +91,7 @@
                             <?php if ($hasActiveCatFilters): ?>
                                 <a href="/admin/categories" id="btn-clear-cat-filters" style="display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; color: #334155; padding: 7px 18px; border-radius: 8px; font-size: 12.5px; text-decoration: none; font-weight: 600;">Clear Filters</a>
                             <?php else: ?>
-                                <a href="/admin/categories/create" style="display: inline-flex; align-items: center; gap: 6px; background: #2563EB; color: #FFF; padding: 8px 20px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">+ Add Category</a>
+                                <a href="/admin/categories/create" style="display: inline-flex; align-items: center; gap: 6px; background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; padding: 8px 20px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 700; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);">+ Add Category</a>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -127,7 +127,7 @@
                             </td>
 
                             <!-- 2. Slug -->
-                            <td style="padding: 14px 16px; font-family: monospace; font-size: 12.5px; color: #2563EB; font-weight: 600;">
+                            <td style="padding: 14px 16px; font-family: monospace; font-size: 12.5px; color: #64748B; font-weight: 600;">
                                 /<?= \App\Core\View::e($cat->slug) ?>
                             </td>
 
@@ -151,24 +151,22 @@
 
                             <!-- 5. Actions (Edit & Delete) -->
                             <td style="padding: 14px 20px; text-align: right;">
-                                <div style="display: inline-flex; gap: 8px; align-items: center;">
-                                    <a href="/admin/categories/<?= $cat->id ?>/edit" class="btn-cat-act btn-cat-edit" data-tooltip="Edit Category">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <div class="actions-group">
+                                    <a href="/admin/categories/<?= $cat->id ?>/edit" class="btn-act btn-act-edit" data-tooltip="Edit Category" aria-label="Edit Category">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                         </svg>
-                                        <span>Edit</span>
                                     </a>
-                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete category \'<?= \App\Core\View::e($cat->name) ?>\'?');">
+                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete category \'<?= \App\Core\View::e(addslashes($cat->name)) ?>\'?');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="btn-cat-act btn-cat-del" data-tooltip="Delete Category">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Category" aria-label="Delete Category">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <polyline points="3 6 5 6 21 6"></polyline>
                                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                 <line x1="10" y1="11" x2="10" y2="17"></line>
                                                 <line x1="14" y1="11" x2="14" y2="17"></line>
                                             </svg>
-                                            <span>Delete</span>
                                         </button>
                                     </form>
                                 </div>
@@ -209,49 +207,65 @@
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: catSpin 0.6s linear infinite;
 }
 @keyframes catSpin {
     to { transform: rotate(360deg); }
 }
-.btn-cat-act {
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
+/* Action Buttons Matching Products Catalog */
+.actions-group {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+}
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
     cursor: pointer;
-    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.btn-cat-act:hover {
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
     transform: translateY(-1px);
-    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
 }
-.btn-cat-edit {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    color: #2563EB;
+.btn-act:hover svg {
+    transform: scale(1.08);
 }
-.btn-cat-edit:hover {
-    background: #2563EB;
-    border-color: #2563EB;
+.btn-act-edit {
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+.btn-act-edit:hover {
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
 }
-.btn-cat-del {
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FEE2E2;
     background: #FEF2F2;
-    border: 1px solid #FECACA;
-    color: #DC2626;
 }
-.btn-cat-del:hover {
-    background: #DC2626;
-    border-color: #DC2626;
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
     color: #FFFFFF;
 }
 </style>

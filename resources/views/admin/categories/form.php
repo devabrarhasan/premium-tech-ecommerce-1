@@ -16,7 +16,7 @@
             <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 Cancel
             </a>
-            <button type="submit" form="category-form" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+            <button type="submit" form="category-form" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                 <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
             </button>
         </div>
@@ -50,7 +50,7 @@
                     required 
                     autofocus
                     style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 14.5px; outline: none; transition: all 0.2s;"
-                    onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37, 99, 235, 0.1)';"
+                    onfocus="this.style.borderColor='#F97316'; this.style.boxShadow='0 0 0 3px rgba(249, 115, 22, 0.15)';"
                     onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                 >
             </div>
@@ -75,7 +75,7 @@
                             value="<?= \App\Core\View::e($category->image ?? '') ?>" 
                             placeholder="Paste icon image address (e.g. https://cdn-icons-png.flaticon.com/... or /assets/...)" 
                             style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.2s;"
-                            onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37, 99, 235, 0.1)';"
+                            onfocus="this.style.borderColor='#F97316'; this.style.boxShadow='0 0 0 3px rgba(249, 115, 22, 0.15)';"
                             onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                         >
                         <div id="url-convert-notice" style="display: none; margin-top: 6px; font-size: 12px; color: #16A34A; font-weight: 600;">
@@ -89,7 +89,7 @@
             </div>
 
             <!-- 3. Show on Homepage Featured Categories Section (Toggle Card) -->
-            <div style="background: #F8FAFC !important; border: 1.5px solid #CBD5E1 !important; border-radius: 14px; padding: 18px 22px; margin-bottom: 28px; transition: all 0.2s;" onmouseover="this.style.borderColor='#93C5FD'; this.style.background='#F0F9FF';" onmouseout="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+            <div style="background: #F8FAFC !important; border: 1.5px solid #CBD5E1 !important; border-radius: 14px; padding: 18px 22px; margin-bottom: 28px; transition: all 0.2s;" onmouseover="this.style.borderColor='#FDBA74'; this.style.background='#FFF7ED';" onmouseout="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
                 <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 16px; user-select: none;">
                     <div style="display: flex; align-items: flex-start; gap: 12px;">
                         <span style="width: 32px; height: 32px; border-radius: 8px; background: #FEF3C7; color: #D97706; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;">⭐</span>
@@ -109,7 +109,7 @@
                             name="is_featured" 
                             value="1" 
                             <?= (!empty($category->is_featured)) ? 'checked' : '' ?>
-                            style="width: 22px; height: 22px; cursor: pointer; accent-color: #2563EB; border-radius: 6px;"
+                            style="width: 22px; height: 22px; cursor: pointer; accent-color: #EA580C; border-radius: 6px;"
                         >
                     </div>
                 </label>
@@ -120,7 +120,7 @@
                 <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                     Cancel
                 </a>
-                <button type="submit" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+                <button type="submit" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                     <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
                 </button>
             </div>

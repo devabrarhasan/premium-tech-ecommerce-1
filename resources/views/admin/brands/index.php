@@ -169,7 +169,7 @@ $csrfToken = csrf_token();
                 <form action="<?= url('/admin/brands') ?>" method="GET" class="search-filter-form">
                     <div class="search-input-wrap-custom">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <input type="text" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom">
+                        <input type="text" name="search" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom" autocomplete="off">
                         <?php if (!empty($filters['search'])): ?>
                             <a href="<?= url('/admin/brands') ?>" class="clear-search-link">&times;</a>
                         <?php endif; ?>
@@ -233,10 +233,10 @@ $csrfToken = csrf_token();
                                     </td>
 
                                     <!-- Actions -->
-                                    <td style="text-align: right;">
-                                        <div class="action-buttons-group">
+                                    <td style="text-align: right; padding-right: 20px;">
+                                        <div class="actions-group">
                                             <!-- Edit Button -->
-                                            <button type="button" class="btn-action-edit" title="Edit Brand" onclick='openEditModal(<?= json_encode([
+                                            <button type="button" class="btn-act btn-act-edit" data-tooltip="Edit Brand" aria-label="Edit Brand" title="Edit Brand" onclick='openEditModal(<?= json_encode([
                                                 "id" => (int) $brand->id,
                                                 "name" => $brand->name,
                                                 "slug" => $brand->slug,
@@ -244,14 +244,22 @@ $csrfToken = csrf_token();
                                                 "raw_logo" => (string) ($brand->logo ?? ""),
                                                 "status" => $brand->status,
                                             ]) ?>)'>
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                </svg>
                                             </button>
 
                                             <!-- Delete Button -->
-                                            <form action="<?= url('/admin/brands/' . $brand->id . '/delete') ?>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete brand \'<?= addslashes(View::e($brand->name)) ?>\'?');">
+                                            <form action="<?= url('/admin/brands/' . $brand->id . '/delete') ?>" method="POST" style="margin: 0; display: inline-block;" onsubmit="return confirm('Are you sure you want to delete brand \'<?= addslashes(View::e($brand->name)) ?>\'?');">
                                                 <?= csrf_field() ?>
-                                                <button type="submit" class="btn-action-delete" title="Delete Brand">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                                <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Brand" aria-label="Delete Brand" title="Delete Brand">
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                    </svg>
                                                 </button>
                                             </form>
                                         </div>
@@ -411,13 +419,13 @@ $csrfToken = csrf_token();
     margin: 0;
 }
 .badge-total-count {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     font-size: 12px;
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 9999px;
-    border: 1px solid #BFDBFE;
+    border: 1px solid #FFEDD5;
 }
 .badge-status-live {
     background: #ECFDF5;
@@ -769,35 +777,46 @@ $csrfToken = csrf_token();
     border-radius: 9999px;
 }
 .search-input-wrap-custom {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 6px 12px;
-    position: relative;
-    width: 220px;
-    transition: all 0.2s ease;
+    width: 240px;
 }
-.search-input-wrap-custom:focus-within {
-    border-color: #FF6B00;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+.search-input-wrap-custom svg {
+    position: absolute;
+    left: 11px;
+    pointer-events: none;
+    z-index: 2;
+    color: #94A3B8;
 }
 .filter-input-custom {
-    border: none;
-    background: transparent;
-    font-size: 13px;
-    color: #0F172A;
-    width: 100%;
-    outline: none;
+    width: 100% !important;
+    padding: 7.5px 32px 7.5px 34px !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    color: #0F172A !important;
+    outline: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.filter-input-custom:focus {
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
 .clear-search-link {
+    position: absolute;
+    right: 9px;
     color: #94A3B8;
     text-decoration: none;
     font-size: 16px;
     line-height: 1;
+    z-index: 2;
+    padding: 2px 4px;
+}
+.clear-search-link:hover {
+    color: #0F172A;
 }
 
 /* Table */
@@ -876,30 +895,55 @@ $csrfToken = csrf_token();
 .status-indicator-text.active { color: #059669; }
 .status-indicator-text.inactive { color: #94A3B8; }
 
-.action-buttons-group {
+/* Action Buttons Matching Products Catalog */
+.actions-group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
-.btn-action-edit, .btn-action-delete {
+.btn-act {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
-    border: 1px solid #E2E8F0;
+    padding: 0;
+    border-radius: 7px;
     background: #FFFFFF;
+    border: 1px solid #E2E8F0;
     color: #475569;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.btn-action-edit:hover {
-    background: #0F172A;
-    border-color: #0F172A;
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+.btn-act-edit {
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+.btn-act-edit:hover {
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
 }
-.btn-action-delete:hover {
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FEE2E2;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
     background: #EF4444;
     border-color: #EF4444;
     color: #FFFFFF;

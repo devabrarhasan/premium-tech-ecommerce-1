@@ -106,27 +106,21 @@ assertCondition($dealsRes instanceof Response && $dealsRes->getStatusCode() === 
 // ----------------------------------------------------
 echo "\nTest 2: Category & Flat Architecture Resolution\n";
 
-// Ensure a test category exists for testing
+// Use existing category for testing without modifying catalog
 $testCatRepo = new \App\Repositories\CategoryRepository();
-$existingTestCat = $testCatRepo->findBySlug('laptops-macbooks');
-if (!$existingTestCat) {
-    $testCatRepo->create([
-        'name' => 'Laptops & MacBooks',
-        'slug' => 'laptops-macbooks',
-        'status' => 'active',
-        'parent_id' => null,
-    ]);
-}
+$targetTestCat = $testCatRepo->findBySlug('laptop') ?? ($testCatRepo->getParents()[0] ?? null);
+$targetSlug = $targetTestCat ? $targetTestCat->slug : 'laptop';
+$targetName = $targetTestCat ? $targetTestCat->name : 'Laptop';
 
 // 1. Category page
-$catReq = makeTestRequest('GET', '/category/laptops-macbooks');
+$catReq = makeTestRequest('GET', '/category/' . $targetSlug);
 $catRes = $router->dispatch($catReq);
-assertCondition($catRes->getStatusCode() === 200, "GET /category/laptops-macbooks returns HTTP 200 OK");
+assertCondition($catRes->getStatusCode() === 200, "GET /category/{$targetSlug} returns HTTP 200 OK");
 $catHtml = $catRes->getContent();
-assertCondition(str_contains($catHtml, 'Laptops &amp; MacBooks') || str_contains($catHtml, 'Laptops & MacBooks'), "Category banner displays category title");
+assertCondition(str_contains($catHtml, htmlspecialchars($targetName)) || str_contains($catHtml, $targetName), "Category banner displays category title");
 
 // 2. Legacy subcategory URL redirects to flat main category (301)
-$subReq = makeTestRequest('GET', '/category/laptops-macbooks/pro-workstations');
+$subReq = makeTestRequest('GET', '/category/' . $targetSlug . '/pro-workstations');
 $subRes = $router->dispatch($subReq);
 assertCondition($subRes->getStatusCode() === 301, "GET /category/{parent}/{sub} returns HTTP 301 Redirect to flat category");
 

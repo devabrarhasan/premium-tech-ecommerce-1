@@ -98,9 +98,6 @@
                                 </div>
                             <?php endif; ?>
                             <span class="featured-badge-pill">Featured</span>
-                            <?php if ($isCustomImg): ?>
-                                <span class="featured-custom-badge" title="Custom showcase hero image is active">Custom Hero</span>
-                            <?php endif; ?>
                         </div>
 
                         <!-- 2. Product Core Info (Name, Prices, Real Rating, Highlights preview) -->
@@ -473,7 +470,7 @@
     font-weight: 500;
 }
 .breadcrumb-trail a:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .breadcrumb-trail .cur {
     color: #0F172A;
@@ -542,7 +539,7 @@
     min-width: 280px;
 }
 .stat-tip svg {
-    color: #2563EB;
+    color: #EA580C;
     flex-shrink: 0;
 }
 
@@ -641,7 +638,7 @@
     position: absolute;
     top: 8px;
     left: 8px;
-    background: #EA580C;
+    background: #2563EB;
     color: #FFFFFF;
     font-size: 10px;
     font-weight: 700;
@@ -649,21 +646,7 @@
     letter-spacing: 0.06em;
     padding: 3px 8px;
     border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
-}
-.featured-custom-badge {
-    position: absolute;
-    bottom: 8px;
-    left: 8px;
-    background: #0284C7;
-    color: #FFFFFF;
-    font-size: 9.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 2.5px 7px;
-    border-radius: 5px;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
 }
 
 /* Content Column */
@@ -687,8 +670,9 @@
     border-radius: 5px;
 }
 .brand-tag {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
 }
 .cat-tag {
     background: #F1F5F9;
@@ -952,15 +936,15 @@
     box-sizing: border-box;
 }
 .btn-primary {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF !important;
-    border-color: #2563EB;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    border-color: #EA580C;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
 }
 .btn-primary:hover {
-    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
-    border-color: #1D4ED8;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+    border-color: #C2410C;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
     transform: translateY(-1px);
 }
 .btn-primary:active {
@@ -999,9 +983,9 @@
     box-sizing: border-box;
 }
 .form-control:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
     background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
 }
 .form-control::placeholder {
     color: #94A3B8;
@@ -1185,9 +1169,9 @@
     gap: 6px;
     font-size: 12px;
     font-weight: 800;
-    color: #2563EB;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
+    color: #EA580C;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     padding: 4px 10px;
     border-radius: 8px;
     text-transform: uppercase;
@@ -1198,7 +1182,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #2563EB;
+    background: #EA580C;
 }
 .feature-rule-notice {
     display: inline-flex;
@@ -1306,13 +1290,13 @@
     transition: all 0.2s ease;
 }
 .file-input-field:hover {
-    border-color: #2563EB;
+    border-color: #F97316;
     background: #F8FAFC;
 }
 .file-input-field::file-selector-button {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     padding: 5px 11px;
     border-radius: 7px;
     font-family: inherit;
@@ -1323,8 +1307,8 @@
     transition: all 0.15s ease;
 }
 .file-input-field::file-selector-button:hover {
-    background: #DBEAFE;
-    color: #1D4ED8;
+    background: #FFEDD5;
+    color: #C2410C;
 }
 .file-input-field:disabled {
     opacity: 0.5;
@@ -1344,8 +1328,8 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     border-radius: 10px;
     padding: 10px 14px;
     margin-bottom: 12px;
@@ -1354,14 +1338,14 @@
     width: 42px;
     height: 42px;
     background: #FFFFFF;
-    border: 1.5px solid #93C5FD;
+    border: 1.5px solid #FDBA74;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 1px 3px rgba(249, 115, 22, 0.1);
 }
 .icon-preview-bubble img {
     max-width: 28px;
@@ -1377,7 +1361,7 @@
 .icon-label {
     font-size: 12.5px;
     font-weight: 700;
-    color: #1E40AF;
+    color: #9A3412;
     display: block;
 }
 .icon-subtext {
@@ -1451,9 +1435,9 @@
     border: 1px solid #E2E8F0;
 }
 .image-type-badge.pending {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
 }
 .main-image-edit-layout {
     display: grid;
