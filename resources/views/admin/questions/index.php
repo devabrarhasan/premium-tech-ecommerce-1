@@ -218,6 +218,65 @@ $search = $filters['search'] ?? '';
         background: #EA580C;
         color: #FFFFFF;
     }
+
+    /* Empty State (Customers & Promotions Page Style) */
+    .empty-state-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 56px 24px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .empty-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+    .empty-icon-wrap {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: #F1F5F9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+    }
+    .empty-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 4px;
+    }
+    .empty-subtitle {
+        font-size: 13px;
+        color: #64748B;
+        line-height: 1.45;
+        margin-bottom: 16px;
+    }
+    .btn-clear-empty {
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        color: #334155;
+        padding: 7px 16px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+    .btn-clear-empty:hover {
+        background: #FFF7ED;
+        color: #EA580C;
+        border-color: #FFEDD5;
+    }
     </style>
 
     <!-- 2. Top 3 KPI Cards for the 3 Status Tabs (Dashboard Live Performance UI/UX Pattern) -->
@@ -345,12 +404,32 @@ $search = $filters['search'] ?? '';
 
     <!-- 3. Question Cards Feed -->
     <?php if (empty($questions)): ?>
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 60px 24px; text-align: center;">
-            <div style="font-size: 42px; margin-bottom: 12px;">💬</div>
-            <h3 style="font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0;">No Questions Found</h3>
-            <p style="font-size: 13.5px; color: #64748B; margin: 0;">
-                <?= !empty($search) || !empty($currentStatus) ? 'Try adjusting your search query or status filter.' : 'Customer product questions will appear here once submitted on product details pages.' ?>
-            </p>
+        <?php $hasFilterActive = (!empty($search) || !empty($currentStatus)); ?>
+        <div class="empty-state-card">
+            <div class="empty-box">
+                <div class="empty-icon-wrap">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <div class="empty-title">No Asked Questions Found</div>
+                <div class="empty-subtitle">
+                    <?= $hasFilterActive 
+                        ? 'No product questions match your current status filter or search keyword.' 
+                        : 'Customer product questions will appear here once submitted on product details pages.' ?>
+                </div>
+                <?php if ($hasFilterActive): ?>
+                    <a href="/admin/questions" class="btn-clear-empty">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        <span>Clear Active Filters</span>
+                    </a>
+                <?php endif; ?>
+            </div>
         </div>
     <?php else: ?>
         <div style="display: flex; flex-direction: column; gap: 20px;">

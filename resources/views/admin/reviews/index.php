@@ -207,6 +207,61 @@ $currentSort = $filters['sort'] ?? 'newest';
         color: #FFFFFF;
     }
 
+    /* Empty State (Customers & Promotions Page Style) */
+    .empty-state-cell {
+        padding: 56px 20px;
+        text-align: center;
+    }
+    .empty-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+    .empty-icon-wrap {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: #F1F5F9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+    }
+    .empty-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 4px;
+    }
+    .empty-subtitle {
+        font-size: 13px;
+        color: #64748B;
+        line-height: 1.45;
+        margin-bottom: 16px;
+    }
+    .btn-clear-empty {
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        color: #334155;
+        padding: 7px 16px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+    .btn-clear-empty:hover {
+        background: #FFF7ED;
+        color: #EA580C;
+        border-color: #FFEDD5;
+    }
+
     /* Tab Pills */
     .review-tab-item {
         padding: 9px 18px;
@@ -550,25 +605,28 @@ $currentSort = $filters['sort'] ?? 'newest';
                 </thead>
                 <tbody style="divide-y: 1px solid #F1F5F9;">
                     <?php if (empty($reviews)): ?>
+                        <?php $hasFilterActive = (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'); ?>
                         <tr>
-                            <td colspan="6" style="padding: 56px 24px; text-align: center;">
-                                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 400px; margin: 0 auto;">
-                                    <div style="width: 68px; height: 68px; border-radius: 20px; background: #F8FAFC; border: 1.5px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);">
-                                        ⭐
+                            <td colspan="6" class="empty-state-cell">
+                                <div class="empty-box">
+                                    <div class="empty-icon-wrap">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
                                     </div>
-                                    <h3 style="font-size: 17px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
-                                        No Reviews Found
-                                    </h3>
-                                    <p style="font-size: 13.5px; color: #64748B; margin: 0 0 16px 0; line-height: 1.5;">
-                                        <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'): ?>
-                                            No reviews matched your status tab or filter criteria. Try resetting filters.
-                                        <?php else: ?>
-                                            There are no customer reviews submitted yet. When customers review products, they will appear here.
-                                        <?php endif; ?>
-                                    </p>
-                                    <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'): ?>
-                                        <a href="/admin/reviews?status=all" style="background: #EA580C; color: #FFFFFF; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(234,88,12,0.25);">
-                                            Clear Filters
+                                    <div class="empty-title">No Reviews Found</div>
+                                    <div class="empty-subtitle">
+                                        <?= $hasFilterActive 
+                                            ? 'No customer reviews match your active status tab, rating selection, or search keyword.' 
+                                            : 'There are currently no reviews in this queue. When customers review products, they will appear here.' ?>
+                                    </div>
+                                    <?php if ($hasFilterActive): ?>
+                                        <a href="/admin/reviews?status=all" class="btn-clear-empty">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                            <span>Clear Active Filters</span>
                                         </a>
                                     <?php endif; ?>
                                 </div>
