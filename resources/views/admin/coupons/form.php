@@ -32,12 +32,24 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 
     <!-- Header -->
     <div class="cf-header">
-        <a href="<?= url('/admin/coupons') ?>" class="btn-back">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            Back to Coupons
-        </a>
-        <h1 class="cf-title"><?= View::e($heading) ?></h1>
-        <p class="cf-subtitle"><?= View::e($subheading) ?></p>
+        <div class="cf-header-left">
+            <a href="<?= url('/admin/coupons') ?>" class="btn-back-square" title="Back to Coupons">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </a>
+            <div>
+                <h1 class="cf-title"><?= View::e($heading) ?></h1>
+                <p class="cf-subtitle"><?= View::e($subheading) ?></p>
+            </div>
+        </div>
+        <div class="cf-header-right">
+            <a href="<?= url('/admin/coupons') ?>" class="btn-cancel">
+                Cancel
+            </a>
+            <button type="submit" form="coupon-form" class="btn-submit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span><?= $isEdit ? 'Update Coupon' : 'Save & Publish' ?></span>
+            </button>
+        </div>
     </div>
 
     <!-- Flash Alerts -->
@@ -50,7 +62,7 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 
     <!-- Form Card -->
     <div class="cf-card">
-        <form method="POST" action="<?= $actionUrl ?>">
+        <form id="coupon-form" method="POST" action="<?= $actionUrl ?>">
             <?= csrf_field() ?>
 
             <!-- Section 1: Code & Status -->
@@ -193,8 +205,9 @@ $statusVal        = $coupon ? $coupon->status : 'active';
             <!-- Form Actions -->
             <div class="cf-form-actions">
                 <a href="<?= url('/admin/coupons') ?>" class="btn-cancel">Cancel</a>
-                <button type="submit" class="btn-submit">
-                    <?= $isEdit ? 'Update Coupon' : 'Create Coupon' ?>
+                <button type="submit" form="coupon-form" class="btn-submit">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    <span><?= $isEdit ? 'Update Coupon' : 'Save & Publish' ?></span>
                 </button>
             </div>
 
@@ -204,23 +217,53 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 
 <style>
 .coupon-form-page {
-    max-width: 860px;
+    width: 100%;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 4px 0 36px;
+    padding: 4px 0 60px;
     font-family: inherit;
     color: #0F172A;
 }
 
 /* Header */
-.cf-header { margin-bottom: 22px; }
-.btn-back {
-    display: inline-flex; align-items: center; gap: 6px;
-    color: #64748B; font-size: 13px; text-decoration: none;
-    margin-bottom: 10px;
-    transition: color 0.15s;
+.cf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
-.btn-back:hover { color: #2563EB; }
-.cf-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 4px; letter-spacing: -0.02em; }
+.cf-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.cf-header-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.btn-back-square {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+.btn-back-square:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: #0F172A;
+}
+.cf-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 3px; letter-spacing: -0.02em; }
 .cf-subtitle { font-size: 13px; color: #64748B; margin: 0; }
 
 /* Alert */
@@ -236,10 +279,11 @@ $statusVal        = $coupon ? $coupon->status : 'active';
     border: 1px solid #E2E8F0;
     border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
 /* Sections */
-.cf-section { padding: 20px 24px; border-bottom: 1px solid #F1F5F9; }
+.cf-section { padding: 22px 28px; border-bottom: 1px solid #F1F5F9; }
 .cf-section:last-child { border-bottom: none; }
 .cf-section-box {
     background: #FAFBFC;
@@ -251,10 +295,10 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 }
 
 /* Grids */
-.cf-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-.cf-grid-2   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.cf-grid-3   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-@media (max-width: 640px) {
+.cf-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.cf-grid-2   { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cf-grid-3   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) {
     .cf-grid-2-1, .cf-grid-2, .cf-grid-3 { grid-template-columns: 1fr; }
 }
 
@@ -274,11 +318,14 @@ $statusVal        = $coupon ? $coupon->status : 'active';
     color: #0F172A;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.15s ease;
     width: 100%;
     box-sizing: border-box;
 }
-.cf-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.07); }
+.cf-input:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+}
 .cf-input-code {
     font-family: monospace;
     font-weight: 700;
@@ -295,11 +342,14 @@ $statusVal        = $coupon ? $coupon->status : 'active';
     background: #FFFFFF;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s;
+    transition: all 0.15s ease;
     width: 100%;
     box-sizing: border-box;
 }
-.cf-select:focus { border-color: #2563EB; }
+.cf-select:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+}
 .cf-hint { font-size: 11.5px; color: #94A3B8; line-height: 1.4; }
 
 /* Code input row */
@@ -307,18 +357,22 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 .code-input-row .cf-input { flex: 1; }
 .btn-generate {
     padding: 0 14px;
-    background: #F1F5F9;
-    border: 1px solid #E2E8F0;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     border-radius: 7px;
     font-size: 12.5px;
-    font-weight: 600;
-    color: #475569;
+    font-weight: 700;
+    color: #EA580C;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
     flex-shrink: 0;
 }
-.btn-generate:hover { background: #E2E8F0; color: #0F172A; }
+.btn-generate:hover {
+    background: #FFEDD5;
+    border-color: #FDBA74;
+    color: #C2410C;
+}
 
 /* Form actions */
 .cf-form-actions {
@@ -331,27 +385,42 @@ $statusVal        = $coupon ? $coupon->status : 'active';
     background: #FAFBFC;
 }
 .btn-cancel {
-    padding: 9px 20px;
-    border: 1px solid #E2E8F0;
-    border-radius: 7px;
+    padding: 9px 18px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
     font-size: 13px; font-weight: 600;
-    color: #64748B;
+    color: #334155;
     text-decoration: none;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
     background: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
 }
-.btn-cancel:hover { background: #F8FAFC; color: #0F172A; border-color: #CBD5E1; }
+.btn-cancel:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+    color: #0F172A;
+}
 .btn-submit {
     padding: 9px 22px;
-    background: #2563EB;
+    background: #F97316;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     border: none;
-    border-radius: 7px;
-    font-size: 13px; font-weight: 600;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
-.btn-submit:hover { background: #1D4ED8; }
+.btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4);
+}
 </style>
 
 <script>

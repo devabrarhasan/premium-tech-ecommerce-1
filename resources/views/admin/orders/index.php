@@ -270,8 +270,6 @@ $tabs = [
                 <input type="date" name="date_to" value="<?= View::e($filters['date_to'] ?? '') ?>" class="filter-date" title="End Date" data-no-auto-submit="true">
             </div>
 
-            <button type="submit" class="btn-filter">Filter</button>
-
             <?php
             $hasFilterApplied = !empty($filters['search'])
                 || (!empty($filters['payment_method']) && $filters['payment_method'] !== 'all')
@@ -2399,7 +2397,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     params.append(key, sVal);
                 }
             }
-            targetUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+            const baseUrl = filterForm.getAttribute('action') || window.location.pathname;
+            targetUrl = baseUrl + (params.toString() ? '?' + params.toString() : '');
         }
 
         if (abortCtrl) {
@@ -2506,12 +2505,25 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Dropdown filters (Payment Method, Payment Status, Dates)
+    // Dropdown & date filters (Payment Method, Payment Status, Dates) -> Auto filter immediately
     filterForm?.querySelectorAll('select, input[type="date"]').forEach(elem => {
         elem.addEventListener('change', function () {
             performLiveFilter();
         });
     });
+
+    // Reset button click interceptor
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            filterForm.reset();
+            if (searchInput) searchInput.value = '';
+            filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+            filterForm.querySelectorAll('input[type="date"]').forEach(d => d.value = '');
+            updateClearButton();
+            performLiveFilter(this.getAttribute('href') || window.location.pathname);
+        });
+    }
 
     // Form submit prevention (triggers live filter instead)
     filterForm?.addEventListener('submit', function (e) {

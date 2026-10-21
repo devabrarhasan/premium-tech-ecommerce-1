@@ -67,7 +67,6 @@ use App\Core\Session;
                 <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
                 <option value="expired"  <?= ($filters['status'] ?? '') === 'expired'  ? 'selected' : '' ?>>Expired</option>
             </select>
-            <button type="submit" class="btn-apply">Apply</button>
             <?php $hasFilterActive = !empty($filters['search']) || !empty($filters['status']); ?>
             <a href="<?= url('/admin/coupons') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasFilterActive ? '' : 'display:none;' ?>">Reset</a>
         </form>
@@ -256,21 +255,27 @@ use App\Core\Session;
 .title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
 .page-title { font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0; }
 .count-pill {
-    background: #EFF6FF; color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED; color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 11.5px; font-weight: 700;
     padding: 2px 9px; border-radius: 9999px;
 }
 .page-subtitle { font-size: 13px; color: #64748B; margin: 0; }
 .btn-primary {
     display: inline-flex; align-items: center; gap: 7px;
-    background: #2563EB; color: #FFFFFF;
+    background: #EA580C; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #FFFFFF;
     padding: 8px 16px; border-radius: 8px;
     font-size: 13px; font-weight: 600; text-decoration: none;
-    transition: background 0.15s;
+    transition: all 0.15s ease;
     border: none; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
 }
-.btn-primary:hover { background: #1D4ED8; }
+.btn-primary:hover {
+    background: #C2410C;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+}
 
 /* Alerts */
 .alert { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
@@ -292,7 +297,10 @@ use App\Core\Session;
     font-size: 13px; color: #0F172A; background: #FFFFFF;
     outline: none; transition: border-color 0.15s;
 }
-.filter-search-box input:focus { border-color: #2563EB; }
+.filter-search-box input:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+}
 .search-clear-btn {
     position: absolute;
     right: 9px;
@@ -320,8 +328,8 @@ use App\Core\Session;
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: liveSearchSpin 0.6s linear infinite;
     pointer-events: none;
@@ -336,17 +344,12 @@ use App\Core\Session;
     font-size: 13px; color: #0F172A; background: #FFFFFF;
     outline: none; cursor: pointer; transition: border-color 0.15s;
 }
-.filter-select:focus { border-color: #2563EB; }
-.btn-apply {
-    padding: 7.5px 16px;
-    background: #2563EB; color: #FFFFFF;
-    border: none; border-radius: 6px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    transition: background 0.15s;
+.filter-select:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
 }
-.btn-apply:hover { background: #1D4ED8; }
 .btn-reset { font-size: 12.5px; color: #64748B; text-decoration: none; padding: 6px 4px; }
-.btn-reset:hover { color: #0F172A; text-decoration: underline; }
+.btn-reset:hover { color: #EA580C; text-decoration: underline; }
 
 /* Table */
 .table-card {
@@ -373,8 +376,8 @@ use App\Core\Session;
 /* Coupon code */
 .coupon-code {
     font-family: monospace; font-size: 13px; font-weight: 700;
-    background: #EFF6FF; color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED; color: #EA580C;
+    border: 1px solid #FFEDD5;
     padding: 3px 8px; border-radius: 4px;
     letter-spacing: 0.04em;
 }
@@ -403,7 +406,7 @@ use App\Core\Session;
 }
 .tag-exhausted { background: #FEF3C7; color: #D97706; border: 1px solid #FDE68A; }
 .tag-expired   { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
-.tag-scheduled { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+.tag-scheduled { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 
 /* Validity */
 .validity-perpetual { font-size: 12px; font-weight: 600; color: #059669; }
@@ -426,8 +429,8 @@ use App\Core\Session;
 .pill-expired   .status-dot { background: #94A3B8; }
 .pill-exhausted { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
 .pill-exhausted .status-dot { background: #D97706; }
-.pill-scheduled { background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; }
-.pill-scheduled .status-dot { background: #0284C7; }
+.pill-scheduled { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
+.pill-scheduled .status-dot { background: #EA580C; }
 
 /* Actions */
 .actions-group { display: inline-flex; align-items: center; gap: 6px; }
@@ -439,7 +442,7 @@ use App\Core\Session;
     border: 1px solid #E2E8F0;
     text-decoration: none; transition: all 0.15s;
 }
-.btn-edit:hover { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+.btn-edit:hover { background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; }
 .btn-toggle {
     display: inline-flex; align-items: center;
     padding: 5px 10px; border-radius: 6px;
@@ -502,7 +505,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     params.append(key, sVal);
                 }
             }
-            targetUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+            const baseUrl = filterForm.getAttribute('action') || window.location.pathname;
+            targetUrl = baseUrl + (params.toString() ? '?' + params.toString() : '');
         }
 
         if (abortCtrl) {
@@ -596,10 +600,22 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Dropdown filter
-    if (statusSelect) {
-        statusSelect.addEventListener('change', function () {
+    // Dropdown filters -> Auto filter on option change
+    filterForm?.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('change', function () {
             performLiveFilter();
+        });
+    });
+
+    // Reset button click interceptor
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            filterForm.reset();
+            if (searchInput) searchInput.value = '';
+            filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+            updateClearButton();
+            performLiveFilter(this.getAttribute('href') || window.location.pathname);
         });
     }
 
