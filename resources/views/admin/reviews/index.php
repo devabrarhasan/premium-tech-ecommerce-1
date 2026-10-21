@@ -262,36 +262,48 @@ $currentSort = $filters['sort'] ?? 'newest';
         border-color: #FFEDD5;
     }
 
-    /* Tab Pills */
+    /* Status Tabs (Orders Page Orange Theme - 1st Screenshot) */
     .review-tab-item {
-        padding: 9px 18px;
-        background: #FFFFFF;
-        border: 1px solid #CBD5E1;
-        border-radius: 9999px;
-        color: #475569;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        white-space: nowrap;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748B;
+        text-decoration: none;
+        background: transparent;
         transition: all 0.15s ease;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        border: 1px solid transparent;
+        white-space: nowrap;
     }
     .review-tab-item:hover {
-        background: #F8FAFC;
-        border-color: #94A3B8;
         color: #0F172A;
+        background: #F1F5F9;
     }
     .review-tab-item.active {
-        background: #EA580C !important;
-        border-color: #EA580C !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25) !important;
+        color: #EA580C !important;
+        background: #FFF7ED !important;
+        border-color: #FFEDD5 !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+    }
+    .tab-counter {
+        background: #E2E8F0;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 9999px;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.4;
     }
     .review-tab-item.active .tab-counter {
-        background: rgba(255, 255, 255, 0.25) !important;
+        background: #EA580C !important;
         color: #FFFFFF !important;
     }
 
@@ -336,23 +348,59 @@ $currentSort = $filters['sort'] ?? 'newest';
         word-break: break-word;
     }
 
+    /* Filter Search Box (Orders Page Style) */
+    .filter-search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+    .filter-search-box .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #94A3B8;
+        z-index: 2;
+    }
+    .filter-search-box input {
+        width: 100%;
+        padding: 9px 36px 9px 34px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13.5px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+        transition: all 0.15s ease;
+    }
+    .filter-search-box input:focus {
+        border-color: #EA580C;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+    }
+    .filter-search-box input::placeholder {
+        color: #94A3B8;
+    }
+
     /* Search clear & live spinner */
     .search-clear-btn {
         position: absolute;
-        right: 12px;
+        right: 10px;
         top: 50%;
         transform: translateY(-50%);
         background: #E2E8F0;
         color: #475569;
         border: none;
-        width: 22px;
-        height: 22px;
+        width: 19px;
+        height: 19px;
         border-radius: 50%;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1;
         font-weight: 700;
         transition: all 0.15s ease;
@@ -365,7 +413,7 @@ $currentSort = $filters['sort'] ?? 'newest';
     }
     .search-live-indicator {
         position: absolute;
-        right: 38px;
+        right: 32px;
         top: 50%;
         transform: translateY(-50%);
         width: 14px;
@@ -485,7 +533,7 @@ $currentSort = $filters['sort'] ?? 'newest';
     </div>
 
     <!-- 3. Status Tabs Navigation (3 Tabs: All Reviews, Pending Reviews, Approved Reviews) -->
-    <div id="reviews-tabs-container" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; -webkit-overflow-scrolling: touch;">
+    <div id="reviews-tabs-container" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; -webkit-overflow-scrolling: touch;">
         <?php
         $baseParams = $filters;
         unset($baseParams['status']);
@@ -495,22 +543,16 @@ $currentSort = $filters['sort'] ?? 'newest';
         };
         ?>
         <a href="<?= $makeTabUrl('all') ?>" class="review-tab-item <?= $currentStatus === 'all' ? 'active' : '' ?>">
-            <span>📋 All Reviews</span>
-            <span class="tab-counter" style="background: #F1F5F9; color: #475569; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
-                <?= (int) ($tabCounts['all'] ?? 0) ?>
-            </span>
+            <span>All Reviews</span>
+            <span class="tab-counter"><?= (int) ($tabCounts['all'] ?? 0) ?></span>
         </a>
         <a href="<?= $makeTabUrl('pending') ?>" class="review-tab-item <?= $currentStatus === 'pending' ? 'active' : '' ?>">
-            <span>⏳ Pending Reviews</span>
-            <span class="tab-counter" style="background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
-                <?= (int) ($tabCounts['pending'] ?? 0) ?>
-            </span>
+            <span>Pending Reviews</span>
+            <span class="tab-counter"><?= (int) ($tabCounts['pending'] ?? 0) ?></span>
         </a>
         <a href="<?= $makeTabUrl('approved') ?>" class="review-tab-item <?= $currentStatus === 'approved' ? 'active' : '' ?>">
-            <span>✓ Approved Reviews</span>
-            <span class="tab-counter" style="background: #D1FAE5; color: #065F46; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
-                <?= (int) ($tabCounts['approved'] ?? 0) ?>
-            </span>
+            <span>Approved Reviews</span>
+            <span class="tab-counter"><?= (int) ($tabCounts['approved'] ?? 0) ?></span>
         </a>
     </div>
 
@@ -519,19 +561,27 @@ $currentSort = $filters['sort'] ?? 'newest';
         <form id="reviews-filter-form" data-no-auto-submit="true" method="GET" action="/admin/reviews" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;">
             <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
 
-            <!-- Search Field -->
+            <!-- Search Field (Orders Page Style with Search Icon & Auto-Searching) -->
             <div style="flex: 1; min-width: 260px;">
                 <label for="searchInput" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
                     Search Reviews
                 </label>
-                <div style="position: relative;">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                <div class="filter-search-box">
+                    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="searchInput" name="search" data-no-auto-submit="true" autocomplete="off" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search product name, customer name, review comment..." style="width: 100%; padding: 10px 42px 10px 42px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.1)';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC'; this.style.boxShadow='none';">
-                    <span id="search-live-indicator" class="search-live-indicator" style="display: none;" title="Filtering..."></span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        name="search"
+                        data-no-auto-submit="true"
+                        autocomplete="off"
+                        value="<?= View::e($filters['search'] ?? '') ?>"
+                        placeholder="Search product name, customer name, review comment..."
+                    >
                     <button type="button" id="search-clear-btn" class="search-clear-btn" style="display: none;" title="Clear search">&times;</button>
+                    <span id="search-live-indicator" class="search-live-indicator" style="display: none;" title="Filtering..."></span>
                 </div>
             </div>
 
