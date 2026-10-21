@@ -198,7 +198,7 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                     <div class="form-group" style="margin-top: 14px;">
                         <label for="alert_before_end_at" class="form-label" style="display: flex; align-items: center; justify-content: space-between;">
                             <span>Ending Alert Notification Date &amp; Time <span class="req">*</span></span>
-                            <span style="font-size: 11.5px; font-weight: 600; color: #2563EB;">Trigger alert before campaign ends</span>
+                            <span style="font-size: 11.5px; font-weight: 600; color: #EA580C;">Trigger alert before campaign ends</span>
                         </label>
                         <input 
                             type="datetime-local" 
@@ -383,7 +383,7 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     transition: color 0.15s;
 }
 .btn-back:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .page-title {
     font-size: 22px;
@@ -513,8 +513,8 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     font-family: inherit;
 }
 .form-input:focus, .form-select:focus, .form-textarea:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
 }
 .font-mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -576,7 +576,8 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     box-sizing: border-box;
 }
 .filter-input:focus {
-    border-color: #2563EB;
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
 }
 
 /* Products Checklist Grid */
@@ -607,7 +608,7 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 .prod-checkbox {
-    accent-color: #2563EB;
+    accent-color: #EA580C;
     cursor: pointer;
     width: 15px;
     height: 15px;
@@ -726,7 +727,8 @@ $selectedSet = array_flip($selectedProductIds ?? []);
 }
 .btn-submit {
     width: 100%;
-    background: #2563EB;
+    background: #F97316;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     padding: 10px;
     border: none;
@@ -734,11 +736,12 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
-    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.15);
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
 }
 .btn-submit:hover {
-    background: #1D4ED8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.38);
 }
 .btn-cancel {
     width: 100%;

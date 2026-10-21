@@ -204,22 +204,51 @@ use App\Core\Session;
                                 <!-- Actions -->
                                 <td style="padding-right: 20px; text-align: right;">
                                     <div class="actions-group">
-                                        <a href="<?= url('/admin/coupons/' . $c['id'] . '/edit') ?>" class="btn-edit" data-tooltip="Edit Coupon">Edit</a>
-
                                         <?php if (!$isExpired): ?>
-                                            <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/toggle-status') ?>" style="display: inline;">
+                                            <!-- 1. Pause / Resume (Toggle Status) -->
+                                            <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/toggle-status') ?>" style="margin: 0; display: inline-block;">
                                                 <?= csrf_field() ?>
-                                                <button type="submit" class="btn-toggle" data-tooltip="<?= $c['status'] === 'active' ? 'Disable Coupon' : 'Enable Coupon' ?>">
-                                                    <?= $c['status'] === 'active' ? 'Disable' : 'Enable' ?>
+                                                <button 
+                                                    type="submit" 
+                                                    class="btn-act btn-act-toggle <?= $c['status'] === 'active' ? 'is-published' : 'is-draft' ?>" 
+                                                    data-tooltip="<?= $c['status'] === 'active' ? 'Pause Coupon' : 'Resume Coupon' ?>"
+                                                    aria-label="<?= $c['status'] === 'active' ? 'Pause Coupon' : 'Resume Coupon' ?>"
+                                                >
+                                                    <?php if ($c['status'] === 'active'): ?>
+                                                        <!-- Pause Icon -->
+                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                                            <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                                                            <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+                                                        </svg>
+                                                    <?php else: ?>
+                                                        <!-- Play / Resume Icon -->
+                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                                            <polygon points="6 4 19 12 6 20"></polygon>
+                                                        </svg>
+                                                    <?php endif; ?>
                                                 </button>
                                             </form>
                                         <?php endif; ?>
 
-                                        <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/delete') ?>" style="display: inline;"
-                                              onsubmit="return confirm('Delete coupon <?= View::e($c['code']) ?>? This cannot be undone.');">
+                                        <!-- 2. Edit -->
+                                        <a href="<?= url('/admin/coupons/' . $c['id'] . '/edit') ?>" class="btn-act btn-act-edit" data-tooltip="Edit Coupon" aria-label="Edit Coupon">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                            </svg>
+                                        </a>
+
+                                        <!-- 3. Delete -->
+                                        <form method="POST" action="<?= url('/admin/coupons/' . $c['id'] . '/delete') ?>" style="margin: 0; display: inline-block;"
+                                              onsubmit="return confirm('Delete coupon <?= View::e(addslashes($c['code'])) ?>? This cannot be undone.');">
                                             <?= csrf_field() ?>
-                                            <button type="submit" class="btn-delete" data-tooltip="Delete Coupon">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                                            <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Coupon" aria-label="Delete Coupon">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>
@@ -433,32 +462,84 @@ use App\Core\Session;
 .pill-scheduled .status-dot { background: #EA580C; }
 
 /* Actions */
-.actions-group { display: inline-flex; align-items: center; gap: 6px; }
-.btn-edit {
-    display: inline-flex; align-items: center;
-    padding: 5px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 600;
-    background: #F8FAFC; color: #334155;
+.actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    text-decoration: none; transition: all 0.15s;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.btn-edit:hover { background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; }
-.btn-toggle {
-    display: inline-flex; align-items: center;
-    padding: 5px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 600;
-    background: #F8FAFC; color: #64748B;
-    border: 1px solid #E2E8F0;
-    cursor: pointer; transition: all 0.15s;
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
 }
-.btn-toggle:hover { background: #E2E8F0; color: #0F172A; }
-.btn-delete {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 28px; height: 28px; border-radius: 6px;
-    background: #FEF2F2; color: #DC2626;
-    border: 1px solid #FEE2E2; cursor: pointer; transition: all 0.15s;
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
 }
-.btn-delete:hover { background: #FEE2E2; border-color: #FECACA; }
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+
+/* Status Toggle Button (Unpublish to Draft / Pause-Resume Style) */
+.btn-act-toggle.is-published {
+    color: #059669;
+    border-color: #D1FAE5;
+    background: #F0FDF4;
+}
+.btn-act-toggle.is-published:hover {
+    background: #FEF3C7;
+    border-color: #FDE68A;
+    color: #D97706;
+}
+.btn-act-toggle.is-draft {
+    color: #64748B;
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+}
+.btn-act-toggle.is-draft:hover {
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
+}
+
+/* Edit Button */
+.btn-act-edit {
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+.btn-act-edit:hover {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
+}
+
+/* Delete Button */
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FEE2E2;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
 
 /* Empty state */
 .empty-cell { padding: 52px 20px; text-align: center; }
