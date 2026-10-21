@@ -142,7 +142,7 @@ class ProductionConfigTester
         $this->assert("File .gitignore exists", file_exists($gitignorePath));
 
         $gitignore = file_get_contents($gitignorePath);
-        $this->assert(".gitignore shields .env", preg_match('/^\.env$/m', $gitignore) === 1);
+        $this->assert(".gitignore shields .env", preg_match('/^\.env\r?$/m', $gitignore) === 1);
         $this->assert(".gitignore shields .env.local", str_contains($gitignore, '.env.local'));
         $this->assert(".gitignore shields storage/logs", str_contains($gitignore, 'storage/logs'));
 

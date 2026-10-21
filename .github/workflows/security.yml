@@ -1,0 +1,79 @@
+name: Security & Supply Chain Verification Pipeline
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  schedule:
+    # Automated weekly security scan every Monday at 02:00 UTC
+    - cron: '0 2 * * 1'
+
+# Least Privilege Principle (Deny write permissions by default)
+permissions:
+  contents: read
+
+jobs:
+  security-audit:
+    name: Code, Dependency & Secret Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, mbstring, openssl
+          coverage: none
+
+      - name: 1. Secret Scanning (Automated Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: 2. Setup Test Environment
+        run: |
+          cp .env.example .env
+          php -r "echo 'APP_KEY=base64:' . base64_encode(random_bytes(32)) . PHP_EOL;" >> .env
+
+      - name: 3. Run Static Application Security Testing (SAST)
+        run: |
+          php -r "
+            define('ROOT_PATH', __DIR__);
+            require 'app/Helpers/Env.php';
+            require 'app/Helpers/Config.php';
+            require 'app/Helpers/functions.php';
+            spl_autoload_register(function(\$c){
+              \$f = 'app/' . str_replace('\\\\', '/', substr(\$c, 4)) . '.php';
+              if (file_exists(\$f)) require \$f;
+            });
+            \$sast = \App\Core\Security\SecurityScanner::runSastScan();
+            if (!\$sast['clean']) {
+              echo 'SAST Violations detected:' . PHP_EOL;
+              print_r(\$sast['issues']);
+              exit(1);
+            }
+            echo 'SAST Scan Clean!' . PHP_EOL;
+          "
+
+      - name: 4. Run Supply Chain & Codebase Integrity Verification Suite
+        run: |
+          php tests/test_supply_chain_security_suite.php
+
+      - name: 5. Run Master 21-Point Security Testing Suite
+        run: |
+          php tests/test_security_testing_suite.php
+
+      - name: 6. Lint Dockerfile Security
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: error
+          ignore: DL3018,DL3059

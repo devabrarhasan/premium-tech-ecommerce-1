@@ -567,13 +567,26 @@ img {
     border-color: rgba(0, 0, 0, 0.08);
 }
 
-.badge-bestseller, .card-badge-bestseller {
+/* Perpetual Product Status Badges (Always fixed colors) */
+.badge-bestseller, .card-badge-bestseller, .tag-best {
     background: #DCFCE7 !important;
-    color: #16A34A !important;
+    color: #15803D !important;
     border: 1px solid #BBF7D0 !important;
 }
 
-.badge-new, .card-badge-new {
+.badge-featured, .card-badge-featured, .tag-feat {
+    background: #EFF6FF !important;
+    color: #2563EB !important;
+    border: 1px solid #DBEAFE !important;
+}
+
+.badge-discount, .card-badge-discount, .tag-disc, .discount-badge {
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FFEDD5 !important;
+}
+
+.badge-new, .card-badge-new, .tag-new {
     background: #F3E8FF !important;
     color: #9333EA !important;
     border: 1px solid #E9D5FF !important;

@@ -1,0 +1,38 @@
+# ==============================================================================
+# Docker Build Context Ignore List (.dockerignore)
+# Prevents sensitive credentials, VCS repositories, and local artifacts from image
+# ==============================================================================
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Git metadata
+.git
+.gitignore
+
+# Backups and temporary dumps
+storage/backups/*
+*.sql
+*.gz
+*.tar
+*.zip
+
+# Local logs and caches
+storage/logs/*.log
+storage/cache/*
+
+# Scratch and test files
+scratch/
+tests/
+.phpunit.result.cache
+
+# Operating System and IDE metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

@@ -27,7 +27,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
         <div>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #2563EB; background: #EFF6FF; padding: 2px 8px; border-radius: 6px; border: 1px solid #BFDBFE;">
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #EA580C; background: #FFF7ED; padding: 2px 8px; border-radius: 6px; border: 1px solid #FFEDD5;">
                     Console Overview
                 </span>
                 <span style="font-size: 12px; color: #94A3B8;">•</span>
@@ -47,7 +47,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 View Storefront
             </a>
-            <a href="/admin/products/create" class="admin-btn-primary" style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFFFFF !important; padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(37, 99, 235, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(37, 99, 235, 0.25)';">
+            <a href="/admin/products/create" class="admin-btn-primary" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF !important; padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.4)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.3)';">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #FFFFFF !important;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span style="color: #FFFFFF !important; font-weight: 700;">Add Product</span>
             </a>
@@ -58,12 +58,12 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     <div style="background: #FFFFFF; border: 1px solid <?= $isLimitReached ? '#FCA5A5' : ($isNearLimit ? '#FDE68A' : '#E2E8F0') ?>; border-radius: 16px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; position: relative; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
         <div style="display: flex; flex-direction: column; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: <?= $isLimitReached ? '#B91C1C' : ($isNearLimit ? '#B45309' : '#1D4ED8') ?>; background: <?= $isLimitReached ? '#FEF2F2' : ($isNearLimit ? '#FFFBEB' : '#EFF6FF') ?>; border: 1px solid <?= $isLimitReached ? '#FECACA' : ($isNearLimit ? '#FDE68A' : '#BFDBFE') ?>; padding: 2px 8px; border-radius: 6px;">
+                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: <?= $isLimitReached ? '#B91C1C' : ($isNearLimit ? '#B45309' : '#EA580C') ?>; background: <?= $isLimitReached ? '#FEF2F2' : ($isNearLimit ? '#FFFBEB' : '#FFF7ED') ?>; border: 1px solid <?= $isLimitReached ? '#FECACA' : ($isNearLimit ? '#FDE68A' : '#FFEDD5') ?>; padding: 2px 8px; border-radius: 6px;">
                     Commercial Catalog Limit
                 </span>
             </div>
             <div style="font-size: 14.5px; color: #0F172A; font-weight: 700; margin-top: 2px;">
-                Products: <span id="kpi-banner-active-products" style="color: <?= $isLimitReached ? '#EF4444' : '#2563EB' ?>;"><?= $activeProducts ?></span> / <?= $maxProducts ?> slots used
+                Products: <span id="kpi-banner-active-products" style="color: <?= $isLimitReached ? '#EF4444' : '#EA580C' ?>;"><?= $activeProducts ?></span> / <?= $maxProducts ?> slots used
                 <?php if ($isLimitReached): ?>
                     <span style="font-size: 12px; color: #EF4444; font-weight: 600; margin-left: 8px; background: #FEF2F2; padding: 2px 6px; border-radius: 4px;">• Limit Reached</span>
                 <?php elseif ($isNearLimit): ?>
@@ -83,7 +83,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 <span><strong id="kpi-banner-usage-text" style="color: #0F172A; font-weight: 700;"><?= $usagePercent ?>%</strong> (<span id="kpi-banner-remaining"><?= max(0, $maxProducts - $activeProducts) ?></span> remaining)</span>
             </div>
             <div style="background: #F1F5F9; height: 10px; border-radius: 9999px; overflow: hidden; border: 1px solid #E2E8F0;">
-                <div id="kpi-banner-progress-bar" style="width: <?= $usagePercent ?>%; height: 100%; background: <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : 'linear-gradient(90deg, #2563EB, #3B82F6)') ?>; border-radius: 9999px; transition: width 0.4s ease;"></div>
+                <div id="kpi-banner-progress-bar" style="width: <?= $usagePercent ?>%; height: 100%; background: <?= $isLimitReached ? '#EF4444' : ($isNearLimit ? '#F59E0B' : 'linear-gradient(90deg, #F97316, #EA580C)') ?>; border-radius: 9999px; transition: width 0.4s ease;"></div>
             </div>
         </div>
     </div>
@@ -237,7 +237,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     <button type="button" class="period-tab-btn" data-period="7d" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
                         7 Days
                     </button>
-                    <button type="button" class="period-tab-btn active-tab" data-period="30d" style="background: #2563EB; border: none; color: #FFFFFF; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);">
+                    <button type="button" class="period-tab-btn active-tab" data-period="30d" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border: none; color: #FFFFFF; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);">
                         30 Days
                     </button>
                     <button type="button" class="period-tab-btn" data-period="3m" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
@@ -259,8 +259,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 <svg id="revenue-svg-chart" viewBox="0 0 700 240" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block; overflow: visible;">
                     <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18"></stop>
-                            <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0"></stop>
+                            <stop offset="0%" stop-color="#F97316" stop-opacity="0.22"></stop>
+                            <stop offset="100%" stop-color="#F97316" stop-opacity="0.0"></stop>
                         </linearGradient>
                     </defs>
                 </svg>
@@ -305,7 +305,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             </div>
 
             <div style="border-top: 1px solid #F1F5F9; margin-top: 18px; padding-top: 14px;">
-                <a href="/admin/orders" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: color 0.15s;" onmouseover="this.style.color='#1D4ED8'" onmouseout="this.style.color='#2563EB'">
+                <a href="/admin/orders" style="font-size: 12.5px; color: #EA580C; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: color 0.15s;" onmouseover="this.style.color='#C2410C'" onmouseout="this.style.color='#EA580C'">
                     View All Orders &rarr;
                 </a>
             </div>
@@ -325,7 +325,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     </h2>
                     <p style="font-size: 12.5px; color: #64748B; margin: 0;">Best performers by units sold &amp; revenue</p>
                 </div>
-                <a href="/admin/products" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700;">
+                <a href="/admin/products" style="font-size: 12.5px; color: #EA580C; text-decoration: none; font-weight: 700; transition: color 0.15s;" onmouseover="this.style.color='#C2410C'" onmouseout="this.style.color='#EA580C'">
                     Manage Products &rarr;
                 </a>
             </div>
@@ -355,7 +355,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                             <?php endif; ?>
                                             <div>
                                                 <div style="font-weight: 600; color: #0F172A; line-height: 1.3;">
-                                                    <a href="/admin/products/<?= (int)$tp['id'] ?>/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#0F172A'">
+                                                    <a href="/admin/products/<?= (int)$tp['id'] ?>/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#EA580C'" onmouseout="this.style.color='#0F172A'">
                                                         <?= \App\Core\View::e($tp['name']) ?>
                                                     </a>
                                                 </div>
@@ -369,7 +369,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                         ৳ <?= number_format((float)($tp['sale_price'] ?? $tp['price']), 0) ?>
                                     </td>
                                     <td style="padding: 12px; text-align: center; border-bottom: 1px solid #F1F5F9;">
-                                        <span style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
+                                        <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
                                             <?= (int) ($tp['units_sold'] ?? 0) ?>
                                         </span>
                                     </td>
@@ -465,7 +465,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     </h2>
                     <p style="font-size: 12.5px; color: #64748B; margin: 0;">Latest transactions across the storefront</p>
                 </div>
-                <a href="/admin/orders" style="font-size: 12.5px; color: #2563EB; text-decoration: none; font-weight: 700;">
+                <a href="/admin/orders" style="font-size: 12.5px; color: #EA580C; text-decoration: none; font-weight: 700; transition: color 0.15s;" onmouseover="this.style.color='#C2410C'" onmouseout="this.style.color='#EA580C'">
                     All Orders &rarr;
                 </a>
             </div>
@@ -488,7 +488,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                             <?php foreach ($recentOrders as $ro): ?>
                                 <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                                     <td style="padding: 12px; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
-                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="color: #2563EB; text-decoration: none; font-family: monospace; font-size: 12.5px;">
+                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="color: #EA580C; text-decoration: none; font-family: monospace; font-size: 12.5px;">
                                             <?= \App\Core\View::e($ro['order_number']) ?>
                                         </a>
                                     </td>
@@ -504,7 +504,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                             $badgeStyle = match($st) {
                                                 'delivered' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;',
                                                 'shipped' => 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;',
-                                                'processing', 'confirmed' => 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;',
+                                                'processing', 'confirmed' => 'background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;',
                                                 'cancelled' => 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;',
                                                 default => 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;',
                                             };
@@ -520,7 +520,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                         </span>
                                     </td>
                                     <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
-                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#BFDBFE'; this.style.color='#2563EB';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
+                                        <a href="/admin/orders/<?= (int)$ro['id'] ?>" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
                                             Manage &rarr;
                                         </a>
                                     </td>
@@ -560,7 +560,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     <?php foreach ($recentLogs as $log): ?>
                         <div style="padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                <strong style="color: #2563EB; text-transform: uppercase; font-size: 10.5px; font-weight: 700;"><?= \App\Core\View::e($log['action'] ?? 'ACTION') ?></strong>
+                                <strong style="color: #EA580C; text-transform: uppercase; font-size: 10.5px; font-weight: 700;"><?= \App\Core\View::e($log['action'] ?? 'ACTION') ?></strong>
                                 <span style="font-size: 11px; color: #94A3B8;"><?= \App\Core\View::e($log['created_at'] ?? '') ?></span>
                             </div>
                             <div style="color: #334155; font-size: 12px; line-height: 1.4;">
@@ -689,7 +689,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         const linePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         linePath.setAttribute('d', pathD);
         linePath.setAttribute('fill', 'none');
-        linePath.setAttribute('stroke', '#2563EB');
+        linePath.setAttribute('stroke', '#F97316');
         linePath.setAttribute('stroke-width', '2.5');
         linePath.setAttribute('stroke-linecap', 'round');
         svg.appendChild(linePath);
@@ -717,7 +717,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             dot.setAttribute('cy', pt.y);
             dot.setAttribute('r', '4');
             dot.setAttribute('fill', '#FFFFFF');
-            dot.setAttribute('stroke', '#2563EB');
+            dot.setAttribute('stroke', '#F97316');
             dot.setAttribute('stroke-width', '2');
             dot.style.cursor = 'pointer';
             dot.style.transition = 'all 0.15s ease';
@@ -725,7 +725,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             // Hover interactions
             dot.addEventListener('mouseenter', function(e) {
                 dot.setAttribute('r', '6.5');
-                dot.setAttribute('fill', '#2563EB');
+                dot.setAttribute('fill', '#EA580C');
                 dot.setAttribute('stroke', '#FFFFFF');
 
                 if (tooltip && tooltipLabel && tooltipRev && tooltipOrders) {
@@ -746,7 +746,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             dot.addEventListener('mouseleave', function() {
                 dot.setAttribute('r', '4');
                 dot.setAttribute('fill', '#FFFFFF');
-                dot.setAttribute('stroke', '#2563EB');
+                dot.setAttribute('stroke', '#F97316');
                 if (tooltip) tooltip.style.display = 'none';
             });
 
@@ -770,9 +770,9 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 b.style.boxShadow = 'none';
                 b.classList.remove('active-tab');
             });
-            this.style.background = '#2563EB';
+            this.style.background = 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)';
             this.style.color = '#FFFFFF';
-            this.style.boxShadow = '0 2px 6px rgba(37, 99, 235, 0.25)';
+            this.style.boxShadow = '0 2px 6px rgba(249, 115, 22, 0.3)';
             this.classList.add('active-tab');
 
             try {
@@ -906,7 +906,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                             ${thumbHtml}
                                             <div>
                                                 <div style="font-weight: 600; color: #0F172A; line-height: 1.3;">
-                                                    <a href="${baseUrl}/admin/products/${tp.id}/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#0F172A'">
+                                                    <a href="${baseUrl}/admin/products/${tp.id}/edit" style="color: #0F172A; text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='#EA580C'" onmouseout="this.style.color='#0F172A'">
                                                         ${escapeHtml(tp.name)}
                                                     </a>
                                                 </div>
@@ -920,7 +920,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                         ৳ ${tp.formatted_price}
                                     </td>
                                     <td style="padding: 12px; text-align: center; border-bottom: 1px solid #F1F5F9;">
-                                        <span style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
+                                        <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">
                                             ${tp.units_sold}
                                         </span>
                                     </td>
@@ -975,7 +975,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                             let badgeStyle = 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;';
                             if (ro.order_status === 'delivered') badgeStyle = 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;';
                             else if (ro.order_status === 'shipped') badgeStyle = 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;';
-                            else if (ro.order_status === 'processing' || ro.order_status === 'confirmed') badgeStyle = 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;';
+                            else if (ro.order_status === 'processing' || ro.order_status === 'confirmed') badgeStyle = 'background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;';
                             else if (ro.order_status === 'cancelled') badgeStyle = 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;';
 
                             const isPaid = (ro.payment_status === 'paid' || ro.payment_status === 'completed');
@@ -986,7 +986,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                             return `
                                 <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
                                     <td style="padding: 12px; font-weight: 700; border-bottom: 1px solid #F1F5F9;">
-                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="color: #2563EB; text-decoration: none; font-family: monospace; font-size: 12.5px;">
+                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="color: #EA580C; text-decoration: none; font-family: monospace; font-size: 12.5px;">
                                             ${escapeHtml(ro.order_number)}
                                         </a>
                                     </td>
@@ -1007,7 +1007,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                         </span>
                                     </td>
                                     <td style="padding: 12px; text-align: right; border-bottom: 1px solid #F1F5F9;">
-                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#BFDBFE'; this.style.color='#2563EB';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
+                                        <a href="${baseUrl}/admin/orders/${ro.id}" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">
                                             Manage &rarr;
                                         </a>
                                     </td>

@@ -72,14 +72,14 @@ if (!empty($product->specifications)) {
     transition: all 0.2s ease !important;
 }
 .images-dropzone-box:hover {
-    border-color: #2563EB !important;
-    background-color: #EFF6FF !important;
+    border-color: #F97316 !important;
+    background-color: #FFF7ED !important;
 }
 
 .btn-add-color {
-    background-color: #EFF6FF !important;
-    border: 1px solid #BFDBFE !important;
-    color: #2563EB !important;
+    background-color: #FFF7ED !important;
+    border: 1px solid #FFEDD5 !important;
+    color: #EA580C !important;
     padding: 8px 16px !important;
     border-radius: 8px !important;
     font-size: 12.5px !important;
@@ -89,14 +89,14 @@ if (!empty($product->specifications)) {
     align-items: center !important;
     gap: 6px !important;
     transition: all 0.2s ease !important;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08) !important;
+    box-shadow: 0 1px 3px rgba(249, 115, 22, 0.08) !important;
 }
 .btn-add-color:hover {
-    background-color: #DBEAFE !important;
-    border-color: #3B82F6 !important;
-    color: #1D4ED8 !important;
+    background-color: #FFEDD5 !important;
+    border-color: #FDBA74 !important;
+    color: #C2410C !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16) !important;
+    box-shadow: 0 3px 8px rgba(249, 115, 22, 0.16) !important;
 }
 .btn-add-color:active {
     transform: translateY(0) !important;
@@ -129,9 +129,9 @@ if (!empty($product->specifications)) {
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .color-row-input:focus {
-    border-color: #2563EB !important;
+    border-color: #F97316 !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
 .btn-remove-color {
     background-color: #FEE2E2 !important;
@@ -165,10 +165,10 @@ if (!empty($product->specifications)) {
     position: relative !important;
 }
 .image-upload-card:hover {
-    background: #EFF6FF !important;
-    border-color: #3B82F6 !important;
+    background: #FFF7ED !important;
+    border-color: #F97316 !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1) !important;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.12) !important;
 }
 .image-external-card {
     background: #F8FAFC !important;
@@ -196,12 +196,12 @@ if (!empty($product->specifications)) {
     transition: all 0.15s ease !important;
 }
 .input-external-url:focus {
-    border-color: #2563EB !important;
+    border-color: #F97316 !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
 .btn-submit-external-url {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     padding: 10px 18px !important;
@@ -213,13 +213,13 @@ if (!empty($product->specifications)) {
     align-items: center !important;
     gap: 6px !important;
     white-space: nowrap !important;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25) !important;
     transition: all 0.15s ease !important;
 }
 .btn-submit-external-url:hover:not(:disabled) {
-    background: #1D4ED8 !important;
+    background: #EA580C !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35) !important;
 }
 .btn-submit-external-url:disabled {
     opacity: 0.5 !important;
@@ -239,8 +239,8 @@ if (!empty($product->specifications)) {
     transition: all 0.2s ease !important;
 }
 .gallery-image-card.is-main-thumbnail {
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 2px #2563EB, 0 4px 12px rgba(37, 99, 235, 0.15) !important;
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 2px #F97316, 0 4px 12px rgba(249, 115, 22, 0.15) !important;
 }
 .gallery-image-card:hover {
     transform: translateY(-2px) !important;
@@ -282,9 +282,9 @@ if (!empty($product->specifications)) {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -310,8 +310,8 @@ if (!empty($product->specifications)) {
 }
 
 .btn-add-section-top {
-    background: #2563EB !important;
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+    background: #F97316 !important;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     padding: 9px 18px !important;
@@ -322,13 +322,13 @@ if (!empty($product->specifications)) {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25) !important;
     transition: all 0.2s ease !important;
 }
 
 .btn-add-section-top:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
 }
 
 .spec-sections-grid-container {
@@ -382,9 +382,9 @@ if (!empty($product->specifications)) {
     align-items: center;
     gap: 6px;
     padding: 3px 10px;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
     font-size: 11px;
     font-weight: 700;
     border-radius: 20px;
@@ -396,7 +396,7 @@ if (!empty($product->specifications)) {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #2563EB;
+    background: #EA580C;
 }
 
 .spec-section-label {
@@ -420,8 +420,8 @@ if (!empty($product->specifications)) {
 }
 
 .spec-section-name-input:focus {
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
     outline: none !important;
 }
 
@@ -455,9 +455,9 @@ if (!empty($product->specifications)) {
 }
 
 .spec-preset-chip:hover {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
     transform: translateY(-1px);
 }
 
@@ -538,8 +538,8 @@ if (!empty($product->specifications)) {
 
 .spec-field-input:focus {
     background-color: #FFFFFF !important;
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
     outline: none !important;
 }
 
@@ -574,9 +574,9 @@ if (!empty($product->specifications)) {
 }
 
 .btn-add-spec-field {
-    background-color: #EFF6FF !important;
-    border: 1px dashed #3B82F6 !important;
-    color: #2563EB !important;
+    background-color: #FFF7ED !important;
+    border: 1px dashed #F97316 !important;
+    color: #EA580C !important;
     padding: 8px 16px !important;
     border-radius: 8px !important;
     font-size: 12.5px !important;
@@ -589,9 +589,9 @@ if (!empty($product->specifications)) {
 }
 
 .btn-add-spec-field:hover {
-    background-color: #DBEAFE !important;
+    background-color: #FFEDD5 !important;
     border-style: solid !important;
-    color: #1D4ED8 !important;
+    color: #C2410C !important;
     transform: translateY(-1px) !important;
 }
 
@@ -633,8 +633,8 @@ if (!empty($product->specifications)) {
 }
 
 .mobile-variant-input:focus {
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
     outline: none !important;
 }
 
@@ -659,14 +659,18 @@ if (!empty($product->specifications)) {
     border-color: #F87171 !important;
     color: #B91C1C !important;
 }
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
 </style>
 
 <div style="max-width: 1240px; margin: 0 auto; padding-bottom: 60px;">
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; font-weight: 700; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';">
-                &larr;
+            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';" title="Back to Products">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </a>
             <div>
                 <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 3px;"><?= $pageHeading ?></h1>
@@ -677,8 +681,9 @@ if (!empty($product->specifications)) {
             <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 Cancel
             </a>
-            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed;"' : 'style="background: #2563EB; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(37, 99, 235, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(37, 99, 235, 0.3)\';"' ?>>
-                <?= $isEdit ? 'Update Product' : 'Save & Publish' ?>
+            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px;"' : 'style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); display: inline-flex; align-items: center; gap: 8px;" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(249, 115, 22, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(249, 115, 22, 0.3)\';"' ?>>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span><?= $isEdit ? 'Update Product' : 'Save & Publish' ?></span>
             </button>
         </div>
     </div>
@@ -691,16 +696,18 @@ if (!empty($product->specifications)) {
         $percent = $limitStatus['percentage'] ?? 0;
         $isLimitReached = $limitStatus['is_limit_reached'] ?? false;
         
-        $barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
+        $barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#EA580C');
         $badgeBg = $isLimitReached ? '#FEE2E2' : '#DCFCE7';
         $badgeColor = $isLimitReached ? '#DC2626' : '#166534';
         $badgeBorder = $isLimitReached ? '#FECACA' : '#BBF7D0';
     ?>
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 16px;">⚡</span>
-                <span style="font-size: 13px; font-weight: 700; color: #0F172A;">Commercial Catalog Capacity</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </span>
+                <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Commercial Catalog Capacity</span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 13px; font-weight: 700; color: #0F172A;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
@@ -713,30 +720,35 @@ if (!empty($product->specifications)) {
             <div style="width: <?= min(100, $percent) ?>%; height: 100%; background: <?= $barColor ?>; border-radius: 9999px; transition: width 0.3s ease;"></div>
         </div>
         <?php if ($isLimitReached): ?>
-            <div style="margin-top: 8px; font-size: 12px; color: #DC2626; font-weight: 600;">
-                ⚠️ Maximum commercial limit of 50 active products reached. Archive inactive products to free up capacity.
+            <div style="margin-top: 10px; font-size: 12.5px; color: #DC2626; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>Maximum commercial limit of 50 active products reached. Archive inactive products to free up capacity.</span>
             </div>
         <?php endif; ?>
     </div>
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; font-weight: 500;">
-            <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
+        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-weight: 500;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span><?= \App\Core\View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
     <?php if (empty($categories)): ?>
         <div style="background: #FFF7ED; border: 1.5px solid #FDBA74; color: #C2410C; padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 24px;">🚫</span>
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 10px; background: #FFEDD5; color: #EA580C; flex-shrink: 0;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                </span>
                 <div>
                     <strong style="font-size: 14px; color: #9A3412; display: block; margin-bottom: 2px;">Category Required Before Adding Products</strong>
                     <span style="font-size: 13px; color: #C2410C;">No active category exists in the system. You cannot create a product without at least one category.</span>
                 </div>
             </div>
-            <a href="<?= url('/admin/categories/create') ?>" style="background: #EA580C; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);">
-                + Create Category First
+            <a href="<?= url('/admin/categories/create') ?>" style="background: #EA580C; color: #FFF; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25); display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Create Category First</span>
             </a>
         </div>
     <?php endif; ?>
@@ -753,7 +765,10 @@ if (!empty($product->specifications)) {
                 <!-- 1. Basic Information (Name, Category Dropdown, Free-Text Brand) -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>📋</span> Basic Information
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </span>
+                        Basic Information
                     </h3>
                     
                     <div style="display: flex; flex-direction: column; gap: 16px;">
@@ -787,7 +802,7 @@ if (!empty($product->specifications)) {
                                 >
                                     <option value="">-- Select Category --</option>
                                     <?php if (empty($categories)): ?>
-                                        <option value="" disabled selected>⚠️ No categories available! Please create a category first</option>
+                                        <option value="" disabled selected>No categories available! Please create a category first</option>
                                     <?php endif; ?>
                                     <?php foreach ($categories as $cat): 
                                         $catId = is_object($cat) ? $cat->id : ($cat['id'] ?? '');
@@ -800,8 +815,9 @@ if (!empty($product->specifications)) {
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if (empty($categories)): ?>
-                                    <span style="font-size: 11px; color: #DC2626; margin-top: 4px; display: block; font-weight: 600;">
-                                        ⚠️ You must <a href="<?= url('/admin/categories/create') ?>" style="color: #2563EB; text-decoration: underline;">create a category</a> before you can save this product.
+                                    <span style="font-size: 11px; color: #DC2626; margin-top: 5px; display: flex; align-items: center; gap: 4px; font-weight: 600;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                        You must <a href="<?= url('/admin/categories/create') ?>" style="color: #EA580C; text-decoration: underline; margin-left: 2px;">create a category</a> before you can save this product.
                                     </span>
                                 <?php else: ?>
                                     <span style="font-size: 11px; color: #64748B; margin-top: 4px; display: block;">
@@ -843,7 +859,7 @@ if (!empty($product->specifications)) {
                             <div>
                                 <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     <span>SKU (Stock Keeping Unit) <span style="color: #EF4444;">*</span></span>
-                                    <span style="font-size: 11px; color: #2563EB; font-weight: 600;">(Type, Auto, or System fills)</span>
+                                    <span style="font-size: 11px; color: #EA580C; font-weight: 600;">(Type, Auto, or System fills)</span>
                                 </label>
                                 <div style="display: flex; gap: 8px;">
                                     <input 
@@ -857,10 +873,11 @@ if (!empty($product->specifications)) {
                                     <button 
                                         type="button" 
                                         onclick="generateRandomSku()"
-                                        style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; padding: 0 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;"
+                                        style="background: #FFF7ED; border: 1px solid #FFEDD5; color: #EA580C; padding: 0 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px;"
                                         data-tooltip="Click to generate random SKU"
                                     >
-                                        Auto
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                        <span>Auto</span>
                                     </button>
                                 </div>
                             </div>
@@ -910,7 +927,10 @@ if (!empty($product->specifications)) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
-                                <span>📱</span> Mobile Variants (RAM / ROM &amp; Pricing)
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                                </span>
+                                Mobile Variants (RAM / ROM &amp; Pricing)
                             </h3>
                             <p style="font-size: 12px; color: #64748B; margin: 0;">
                                 Define the RAM/ROM configurations and pricing for this phone. The 1st variant will be selected by default on the details page.
@@ -922,7 +942,8 @@ if (!empty($product->specifications)) {
                             onclick="addMobileVariantRow('', '', '')"
                             style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%); color: #FFF; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);"
                         >
-                            <span style="font-size: 15px; line-height: 1;">+</span> Add More Variant
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Add More Variant</span>
                         </button>
                     </div>
 
@@ -934,7 +955,10 @@ if (!empty($product->specifications)) {
                 <!-- 2. Standard Pricing & Discounts (BDT ৳) -->
                 <div id="standard-pricing-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); <?= $isMobileProduct ? 'display: none;' : '' ?>;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>💰</span> Pricing &amp; Discounts (BDT ৳)
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                        </span>
+                        Pricing &amp; Discounts (BDT ৳)
                     </h3>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: center;">
@@ -985,7 +1009,10 @@ if (!empty($product->specifications)) {
                 <!-- 3. Descriptions (Short Summary & Big Detailed Description) -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                        <span>📝</span> Descriptions
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="3" y2="14"></line><line x1="17" y1="18" x2="3" y2="18"></line></svg>
+                        </span>
+                        Descriptions
                     </h3>
 
                     <div style="display: flex; flex-direction: column; gap: 16px;">
@@ -1045,7 +1072,8 @@ if (!empty($product->specifications)) {
                             onclick="addSpecSection('', [])"
                             class="btn-add-section-top"
                         >
-                            <span style="font-size: 16px; line-height: 1; font-weight: 800;">+</span> Add More Section
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Add More Section</span>
                         </button>
                     </div>
 
@@ -1059,7 +1087,10 @@ if (!empty($product->specifications)) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                         <div>
                             <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0;">
-                                <span>🎨</span> Product Colors &amp; Swatches <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+                                </span>
+                                Product Colors &amp; Swatches <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                             </h3>
                             <p style="font-size: 12px; color: #64748B; margin: 3px 0 0 0;">
                                 Optional: Add colors if this product has color variants. Type color name, select from picker, or enter HEX and RGB codes.
@@ -1070,7 +1101,8 @@ if (!empty($product->specifications)) {
                             onclick="addColorRow()" 
                             class="btn-add-color"
                         >
-                            <span style="font-size: 14px; font-weight: 800;">+</span> Add Color
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Add Color</span>
                         </button>
                     </div>
 
@@ -1086,9 +1118,11 @@ if (!empty($product->specifications)) {
                 <!-- 5. Product Media (Direct File Upload & External URLs, Max 5 Images & Max 60s Video) -->
                 <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
-                        <div>
-                            <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-                                <span style="font-size: 18px;">📷</span> Product Images
+                                              <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                </span>
+                                Product Images
                                 <span style="color: #EF4444;">*</span>
                             </h3>
                             <p style="font-size: 12.5px; color: var(--admin-muted); margin: 0;">
@@ -1108,7 +1142,7 @@ if (!empty($product->specifications)) {
                             class="image-upload-card"
                             onclick="triggerImageFilePicker()"
                         >
-                            <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center;">
+                            <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                     <polyline points="17 8 12 3 7 8"></polyline>
@@ -1136,7 +1170,7 @@ if (!empty($product->specifications)) {
                         <!-- Method 2: External Image URL -->
                         <div id="external-url-box" class="image-external-card">
                             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
                                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
@@ -1161,7 +1195,7 @@ if (!empty($product->specifications)) {
                                 >
                                 <button 
                                     type="button" 
-                                    id="btn-add-external-url"
+                                    id="btn-add-external-url" 
                                     onclick="addExternalImageUrl()" 
                                     class="btn-submit-external-url"
                                 >
@@ -1174,7 +1208,7 @@ if (!empty($product->specifications)) {
 
                     <!-- Maximum 5 Notice -->
                     <div id="max-images-notice" style="display: none; padding: 12px 16px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; color: #92400E; font-size: 12.5px; margin-bottom: 16px; align-items: center; gap: 10px;">
-                        <span style="font-size: 16px;">⚠️</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                         <span><strong>Maximum 5 images reached.</strong> To add another image or URL, please remove an existing card below first.</span>
                     </div>
 
@@ -1188,22 +1222,41 @@ if (!empty($product->specifications)) {
                                     
                                     <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
                                         <img src="<?= \App\Core\View::e(asset($img->image_path)) ?>" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: <?= str_starts_with($img->image_path, 'http') ? '#93C5FD' : '#86EFAC' ?>; backdrop-filter: blur(4px);">
-                                            <?= str_starts_with($img->image_path, 'http') ? '🔗 External' : '📁 Upload' ?>
+                                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: <?= str_starts_with($img->image_path, 'http') ? '#FDBA74' : '#86EFAC' ?>; backdrop-filter: blur(4px); display: inline-flex; align-items: center; gap: 4px;">
+                                            <?php if (str_starts_with($img->image_path, 'http')): ?>
+                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                                External
+                                            <?php else: ?>
+                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                                Upload
+                                            <?php endif; ?>
                                         </span>
                                     </div>
 
-                                    <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: <?= $idx === 0 ? '#EFF6FF' : '#F8FAFC' ?>; color: <?= $idx === 0 ? '#1D4ED8' : '#64748B' ?>;">
-                                        <?= $idx === 0 ? '★ Main Thumbnail' : 'Gallery #' . ($idx + 1) ?>
+                                    <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: <?= $idx === 0 ? '#FFF7ED' : '#F8FAFC' ?>; color: <?= $idx === 0 ? '#EA580C' : '#64748B' ?>;">
+                                        <?php if ($idx === 0): ?>
+                                            <span style="display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
+                                                <svg width="11" height="11" viewBox="0 0 24 24" fill="#EA580C" stroke="#EA580C" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                                Main Thumbnail
+                                            </span>
+                                        <?php else: ?>
+                                            Gallery #<?= $idx + 1 ?>
+                                        <?php endif; ?>
                                     </div>
 
                                     <!-- Controls: Move left, Move right, Remove -->
                                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
                                         <div style="display: flex; gap: 4px;">
-                                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
-                                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                            </button>
+                                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move right">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                            </button>
                                         </div>
-                                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+                                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Remove Image">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                        </button>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -1214,11 +1267,14 @@ if (!empty($product->specifications)) {
                     <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--admin-border);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                             <label style="font-size: 14px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px;">
-                                <span style="font-size: 16px;">🎬</span> Product Video
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                </span>
+                                Product Video
                                 <span style="font-size: 11.5px; color: var(--admin-muted); font-weight: 500;">(Optional • Max 60 Seconds duration)</span>
                             </label>
                             <span id="video-status-badge" style="font-size: 11.5px; color: var(--admin-muted); font-weight: 600;">
-                                <?= !empty($product->video) ? '✓ Current video saved' : 'No video selected' ?>
+                                <?= !empty($product->video) ? '<span style="display:inline-flex;align-items:center;gap:4px;color:#10B981;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Current video saved</span>' : 'No video selected' ?>
                             </span>
                         </div>
 
@@ -1228,7 +1284,7 @@ if (!empty($product->specifications)) {
                                     type="file" 
                                     id="product-video-input" 
                                     name="product_video" 
-                                    accept="video/mp4,video/webm,video/quicktime,video/ogg"
+                                    accept="video/mp4,video/webm,video/quicktime,video/ogg" 
                                     onchange="handleVideoFileSelection(this)"
                                     style="width: 100%; padding: 10px 12px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 12.5px; cursor: pointer;"
                                 >
@@ -1263,7 +1319,10 @@ if (!empty($product->specifications)) {
 
                 <!-- Publishing & Status -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px;">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        </span>
                         Publishing &amp; Status
                     </h3>
 
@@ -1310,7 +1369,10 @@ if (!empty($product->specifications)) {
 
                 <!-- Inventory Management -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
-                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px;">
+                    <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #FFF7ED; color: #EA580C; flex-shrink: 0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </span>
                         Inventory Management
                     </h3>
 
@@ -1510,13 +1572,13 @@ if (!empty($product->specifications)) {
         return null;
     }
 
-    function addColorRow(name = '', hex = '#2563eb', rgb = '') {
+    function addColorRow(name = '', hex = '#F97316', rgb = '') {
         const container = document.getElementById('colors-container');
         const noMsg = document.getElementById('no-colors-msg');
         if (noMsg) noMsg.style.display = 'none';
 
         const idx = colorCounter++;
-        const detected = detectColor(hex) || { hex: '#2563eb', rgb: 'rgb(37, 99, 235)' };
+        const detected = detectColor(hex) || { hex: '#F97316', rgb: 'rgb(249, 115, 22)' };
         const initHex = detected.hex;
         const initRgb = rgb || detected.rgb;
 
@@ -1589,7 +1651,7 @@ if (!empty($product->specifications)) {
                 class="btn-remove-color"
                 data-tooltip="Remove Color"
             >
-                ✕
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         `;
 
@@ -1649,7 +1711,7 @@ if (!empty($product->specifications)) {
     const preloadedColors = <?= json_encode($existingColors, JSON_UNESCAPED_UNICODE) ?>;
     if (Array.isArray(preloadedColors) && preloadedColors.length > 0) {
         preloadedColors.forEach(c => {
-            addColorRow(c.name || '', c.hex || '#2563eb', c.rgb || '');
+            addColorRow(c.name || '', c.hex || '#F97316', c.rgb || '');
         });
     }
 
@@ -1681,15 +1743,15 @@ if (!empty($product->specifications)) {
                 badge.style.color = '#DC2626';
                 badge.style.border = '1px solid #FECACA';
             } else if (totalSelectedImages >= 5) {
-                badge.innerHTML = `✓ 5 / 5 Max Reached`;
+                badge.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 5 / 5 Max Reached</span>`;
                 badge.style.background = '#ECFDF5';
                 badge.style.color = '#059669';
                 badge.style.border = '1px solid #A7F3D0';
             } else {
-                badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #2563EB; display: inline-block;"></span> ${totalSelectedImages} / 5 Selected`;
-                badge.style.background = '#EFF6FF';
-                badge.style.color = '#2563EB';
-                badge.style.border = '1px solid #BFDBFE';
+                badge.innerHTML = `<span style="width: 7px; height: 7px; border-radius: 50%; background: #F97316; display: inline-block;"></span> ${totalSelectedImages} / 5 Selected`;
+                badge.style.background = '#FFF7ED';
+                badge.style.color = '#EA580C';
+                badge.style.border = '1px solid #FFEDD5';
             }
         }
 
@@ -1729,9 +1791,9 @@ if (!empty($product->specifications)) {
             const slotBadge = card.querySelector('.img-slot-badge');
             if (slotBadge) {
                 if (isMain) {
-                    slotBadge.innerHTML = '★ Main Thumbnail';
-                    slotBadge.style.background = '#EFF6FF';
-                    slotBadge.style.color = '#1D4ED8';
+                    slotBadge.innerHTML = '<span style="display: inline-flex; align-items: center; justify-content: center; gap: 4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="#EA580C" stroke="#EA580C" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Main Thumbnail</span>';
+                    slotBadge.style.background = '#FFF7ED';
+                    slotBadge.style.color = '#EA580C';
                     slotBadge.style.fontWeight = '800';
                 } else {
                     slotBadge.innerHTML = `Gallery #${i + 1}`;
@@ -1790,8 +1852,8 @@ if (!empty($product->specifications)) {
             <input type="hidden" name="image_order[]" value="ext:${safeUrl}">
             <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
                 <img src="${safeUrl}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.src='/assets/images/placeholder.svg'; this.title='Image could not be loaded';">
-                <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #93C5FD; backdrop-filter: blur(4px);">
-                    🔗 External
+                <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #FDBA74; backdrop-filter: blur(4px); display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg> External
                 </span>
             </div>
             <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B;">
@@ -1799,10 +1861,16 @@ if (!empty($product->specifications)) {
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
                 <div style="display: flex; gap: 4px;">
-                    <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
-                    <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                    <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move right">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
                 </div>
-                <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+                <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Remove Image">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
             </div>
         `;
 
@@ -1863,8 +1931,8 @@ if (!empty($product->specifications)) {
                     <input type="hidden" name="image_order[]" value="file:new">
                     <div style="height: 110px; width: 100%; background: #F8FAFC; overflow: hidden; position: relative;">
                         <img src="${e.target.result}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #86EFAC; backdrop-filter: blur(4px);">
-                            📁 Upload
+                        <span class="img-source-badge" style="position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(15, 23, 42, 0.82); color: #86EFAC; backdrop-filter: blur(4px); display: inline-flex; align-items: center; gap: 4px;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg> Upload
                         </span>
                     </div>
                     <div class="img-slot-badge" style="padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: center; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B;">
@@ -1872,10 +1940,16 @@ if (!empty($product->specifications)) {
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #FFFFFF;">
                         <div style="display: flex; gap: 4px;">
-                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">◀</button>
-                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Move right">▶</button>
+                            <button type="button" class="btn-move-left" onclick="moveImageCard(this, -1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move towards Thumbnail">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="btn-move-right" onclick="moveImageCard(this, 1)" style="width: 24px; height: 24px; border-radius: 5px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Move right">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
                         </div>
-                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: all 0.15s;" data-tooltip="Remove Image">✕</button>
+                        <button type="button" onclick="removeImageCard(this)" style="width: 24px; height: 24px; border-radius: 5px; background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s;" data-tooltip="Remove Image">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
                     </div>
                 `;
 
@@ -1901,8 +1975,8 @@ if (!empty($product->specifications)) {
             imagesDropzone.addEventListener(eventName, function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                imagesDropzone.style.borderColor = '#2563EB';
-                imagesDropzone.style.backgroundColor = 'rgba(37, 99, 235, 0.08)';
+                imagesDropzone.style.borderColor = '#F97316';
+                imagesDropzone.style.backgroundColor = 'rgba(249, 115, 22, 0.08)';
             });
         });
 
@@ -1991,7 +2065,7 @@ if (!empty($product->specifications)) {
         tester.onloadedmetadata = function() {
             const duration = Math.round(tester.duration);
             if (duration > 60) {
-                alert(`⚠️ Video duration exceeds limit!\n\nThe selected video is ${duration} seconds long. A product video can have a maximum length of 60 seconds.`);
+                alert(`Video duration exceeds limit!\n\nThe selected video is ${duration} seconds long. A product video can have a maximum length of 60 seconds.`);
                 input.value = '';
                 URL.revokeObjectURL(objectUrl);
                 return;
@@ -2057,7 +2131,10 @@ if (!empty($product->specifications)) {
         alertBox.style.background = isError ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)';
         alertBox.style.border = isError ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(16, 185, 129, 0.4)';
         alertBox.style.color = isError ? '#F87171' : '#34D399';
-        alertBox.innerHTML = `<span>${isError ? '⚠️' : '✓'}</span> <span>${escapeHtml(message)}</span>`;
+        const alertIcon = isError 
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+        alertBox.innerHTML = `${alertIcon} <span>${escapeHtml(message)}</span>`;
         alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -2159,7 +2236,7 @@ if (!empty($product->specifications)) {
             submitBtns.forEach(b => {
                 b.disabled = true;
                 b.dataset.origText = b.innerHTML;
-                b.innerHTML = '⏳ Saving Product & Uploading Media...';
+                b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 1s linear infinite; vertical-align: middle; margin-right: 6px;"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg> Saving Product & Uploading Media...';
             });
 
             try {
@@ -2294,8 +2371,9 @@ if (!empty($product->specifications)) {
                     class="btn-remove-variant"
                     onclick="removeMobileVariantRow('${rowId}')" 
                     title="Remove Variant"
+                    style="display: flex; align-items: center; justify-content: center;"
                 >
-                    ✕
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
         `;
@@ -2389,8 +2467,10 @@ if (!empty($product->specifications)) {
                     type="button" 
                     class="btn-add-spec-field"
                     onclick="addSpecItem(${sIndex}, '', '')" 
+                    style="display: inline-flex; align-items: center; gap: 6px;"
                 >
-                    <span style="font-size: 15px; line-height: 1; font-weight: 800;">+</span> Add More Spec Field
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Add More Spec Field</span>
                 </button>
             </div>
         `;
@@ -2452,8 +2532,9 @@ if (!empty($product->specifications)) {
                     class="btn-remove-spec-item"
                     onclick="removeSpecItem('spec-item-${sIndex}-${itemIndex}')" 
                     title="Remove Spec Field" 
+                    style="display: flex; align-items: center; justify-content: center;"
                 >
-                    ✕
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
         `;

@@ -24,7 +24,7 @@ $remaining = (int) ($limitStatus['remaining_slots'] ?? max(0, $limit - $activeCo
 $percent = (int) ($limitStatus['percentage'] ?? round(($activeCount / max(1, $limit)) * 100));
 $isLimitReached = !empty($limitStatus['is_limit_reached']) || ($activeCount >= $limit);
 
-$barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#2563EB');
+$barColor = $percent >= 100 ? '#EF4444' : ($percent >= 80 ? '#F59E0B' : '#EA580C');
 
 // Active filter count
 $hasActiveFilters = !empty($filters['search']) 
@@ -456,9 +456,9 @@ $hasActiveFilters = !empty($filters['search'])
     margin: 0;
 }
 .count-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 11.5px;
     font-weight: 700;
     padding: 2px 8px;
@@ -498,16 +498,19 @@ $hasActiveFilters = !empty($filters['search'])
     align-items: center;
     gap: 6px;
     padding: 8.5px 16px;
-    background: #2563EB;
+    background: #F97316;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
 }
 .btn-create:hover {
-    background: #1D4ED8;
+    background: #EA580C;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
 }
 .btn-warning {
     background: #D97706 !important;
@@ -648,7 +651,7 @@ $hasActiveFilters = !empty($filters['search'])
     transition: border-color 0.15s;
 }
 .filter-search-box input:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .search-clear-btn {
     position: absolute;
@@ -677,8 +680,8 @@ $hasActiveFilters = !empty($filters['search'])
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #F97316;
     border-radius: 50%;
     animation: liveSearchSpin 0.6s linear infinite;
 }
@@ -702,7 +705,7 @@ $hasActiveFilters = !empty($filters['search'])
     transition: border-color 0.15s;
 }
 .filter-select:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .select-narrow {
     min-width: 110px;
@@ -821,7 +824,7 @@ $hasActiveFilters = !empty($filters['search'])
     transition: color 0.15s;
 }
 .product-name:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .product-sub {
     display: flex;
@@ -846,19 +849,19 @@ $hasActiveFilters = !empty($filters['search'])
     letter-spacing: 0.01em;
 }
 .tag-feat {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #DBEAFE;
+    background: #EFF6FF !important;
+    color: #2563EB !important;
+    border: 1px solid #DBEAFE !important;
 }
 .tag-best {
-    background: #DCFCE7;
-    color: #15803D;
-    border: 1px solid #BBF7D0;
+    background: #DCFCE7 !important;
+    color: #15803D !important;
+    border: 1px solid #BBF7D0 !important;
 }
 .tag-new {
-    background: #F3E8FF;
-    color: #9333EA;
-    border: 1px solid #E9D5FF;
+    background: #F3E8FF !important;
+    color: #9333EA !important;
+    border: 1px solid #E9D5FF !important;
 }
 
 /* Category & Brand Column */
@@ -892,12 +895,13 @@ $hasActiveFilters = !empty($filters['search'])
     font-size: 13.5px;
 }
 .discount-badge {
-    background: #ECFDF5;
-    color: #059669;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FFEDD5 !important;
     font-size: 10px;
     font-weight: 700;
-    padding: 1px 4px;
-    border-radius: 3px;
+    padding: 1.5px 5px;
+    border-radius: 4px;
 }
 .price-old {
     font-size: 11px;
@@ -1012,21 +1016,21 @@ $hasActiveFilters = !empty($filters['search'])
     border-color: #E2E8F0;
 }
 .btn-act-toggle.is-draft:hover {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
 }
 
 /* Featured Checkbox Action Button */
 .btn-act-featured.is-featured {
-    color: #EA580C;
-    border-color: #FDBA74;
-    background: #FFF7ED;
+    color: #2563EB;
+    border-color: #BFDBFE;
+    background: #EFF6FF;
 }
 .btn-act-featured.is-featured:hover {
-    background: #FFEDD5;
-    border-color: #FB923C;
-    color: #C2410C;
+    background: #DBEAFE;
+    border-color: #93C5FD;
+    color: #1D4ED8;
 }
 .btn-act-featured.not-featured {
     color: #94A3B8;
@@ -1041,13 +1045,13 @@ $hasActiveFilters = !empty($filters['search'])
 
 /* Edit Button */
 .btn-act-edit {
-    color: #2563EB;
-    border-color: #DBEAFE;
-    background: #EFF6FF;
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
 }
 .btn-act-edit:hover {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
 }
 
@@ -1132,8 +1136,8 @@ $hasActiveFilters = !empty($filters['search'])
     color: #0F172A;
 }
 .pg-active {
-    background: #2563EB !important;
-    border-color: #2563EB !important;
+    background: #F97316 !important;
+    border-color: #EA580C !important;
     color: #FFFFFF !important;
 }
 .pg-dots {
