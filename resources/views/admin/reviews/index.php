@@ -196,6 +196,16 @@ $currentSort = $filters['sort'] ?? 'newest';
         border-color: #0F172A;
         color: #FFFFFF;
     }
+    .btn-act-del {
+        color: #EF4444;
+        border-color: #FECACA;
+        background: #FEF2F2;
+    }
+    .btn-act-del:hover {
+        background: #EF4444;
+        border-color: #EF4444;
+        color: #FFFFFF;
+    }
 
     /* Tab Pills */
     .review-tab-item {
@@ -704,6 +714,24 @@ $currentSort = $filters['sort'] ?? 'newest';
                                                 <rect x="6" y="14" width="12" height="8"></rect>
                                             </svg>
                                         </button>
+
+                                        <!-- Delete Icon: Products Page Style -->
+                                        <form method="POST" action="<?= url('/admin/reviews/' . (int) $r['id'] . '/delete') ?>" style="margin: 0; display: inline-block;"
+                                              onsubmit="return confirm('Permanently delete review #<?= (int) $r['id'] ?> from <?= View::e(addslashes($reviewerName)) ?>? This cannot be undone.');">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" 
+                                                    class="btn-act btn-act-del" 
+                                                    title="Delete Review" 
+                                                    data-tooltip="Delete Review" 
+                                                    aria-label="Delete Review">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

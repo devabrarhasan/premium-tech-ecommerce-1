@@ -1020,6 +1020,18 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                         <div style="color: #475569; font-size: 12px; line-height: 1.5;">
                                             <?= nl2br(View::e($userRev['comment'])) ?>
                                         </div>
+                                        <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #E2E8F0; display: flex; justify-content: flex-end;">
+                                            <form action="/account/reviews/<?= (int)$userRev['id'] ?>/delete" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete your review? This will remove it from the store.');" style="margin: 0;">
+                                                <?= csrf_field() ?>
+                                                <button type="submit" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;" onmouseover="this.style.background='#DC2626'; this.style.color='#FFFFFF';" onmouseout="this.style.background='#FEF2F2'; this.style.color='#DC2626';">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    </svg>
+                                                    <span>Delete My Review</span>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
 
@@ -1118,6 +1130,17 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
                                                 <span class="review-date">
                                                     <?= !empty($rev->created_at) ? date('M d, Y', strtotime((string)$rev->created_at)) : 'Recently' ?>
                                                 </span>
+                                                <?php 
+                                                    $curUserId = \App\Core\Session::get('user')['id'] ?? null;
+                                                    if ($curUserId && (int)$rev->user_id === (int)$curUserId): 
+                                                ?>
+                                                    <form action="/account/reviews/<?= (int)$rev->id ?>/delete" method="POST" onsubmit="return confirm('Permanently delete your review?');" style="margin: 0; display: inline-block;">
+                                                        <?= csrf_field() ?>
+                                                        <button type="submit" style="background: none; border: none; color: #EF4444; font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0 4px;" title="Delete your review">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
 

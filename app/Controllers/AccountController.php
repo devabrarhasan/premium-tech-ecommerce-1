@@ -925,6 +925,11 @@ class AccountController extends Controller
             ]);
         }
 
+        $referer = $request->server('HTTP_REFERER');
+        if ($referer && (str_contains($referer, '/product/') || str_contains($referer, '/account/reviews'))) {
+            return $this->redirect($referer);
+        }
+
         return $this->redirect('/account/reviews');
     }
 

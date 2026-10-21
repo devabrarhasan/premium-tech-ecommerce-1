@@ -179,6 +179,45 @@ $search = $filters['search'] ?? '';
         border-color: #EF4444;
         color: #FFFFFF;
     }
+
+    /* Status Tabs (Orders Page Style) */
+    .status-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748B;
+        text-decoration: none;
+        background: transparent;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+    }
+    .status-tab-btn:hover {
+        color: #0F172A;
+        background: #F1F5F9;
+    }
+    .tab-btn-active {
+        color: #EA580C !important;
+        background: #FFF7ED !important;
+        border-color: #FFEDD5 !important;
+        font-weight: 700 !important;
+    }
+    .tab-btn-badge {
+        background: #E2E8F0;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 9999px;
+        transition: all 0.15s;
+    }
+    .tab-btn-active .tab-btn-badge {
+        background: #EA580C;
+        color: #FFFFFF;
+    }
     </style>
 
     <!-- 2. Top 3 KPI Cards for the 3 Status Tabs (Dashboard Live Performance UI/UX Pattern) -->
@@ -263,17 +302,22 @@ $search = $filters['search'] ?? '';
     <!-- 3. Filter & Search Bar -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <a href="/admin/questions?search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= empty($currentStatus) ? 'background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
-                All Questions (<?= number_format((int) ($totalAll ?? $total)) ?>)
+            <?php $isAll = empty($currentStatus); ?>
+            <a href="/admin/questions?search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isAll ? 'tab-btn-active' : '' ?>">
+                <span>All Questions</span>
+                <span class="tab-btn-badge"><?= number_format((int) ($totalAll ?? $total)) ?></span>
             </a>
-            <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= $currentStatus === 'pending' ? 'background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
-                Pending Answers (<?= $pendingCount ?>)
+
+            <?php $isPending = ($currentStatus === 'pending'); ?>
+            <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isPending ? 'tab-btn-active' : '' ?>">
+                <span>Pending Answers</span>
+                <span class="tab-btn-badge"><?= (int) $pendingCount ?></span>
             </a>
-            <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= $currentStatus === 'answered' ? 'background: #10B981; color: #FFFFFF; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
-                Answered (<?= number_format((int) ($answeredCount ?? max(0, ($totalAll ?? $total) - $pendingCount))) ?>)
+
+            <?php $isAnswered = ($currentStatus === 'answered'); ?>
+            <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isAnswered ? 'tab-btn-active' : '' ?>">
+                <span>Answered</span>
+                <span class="tab-btn-badge"><?= number_format((int) ($answeredCount ?? max(0, ($totalAll ?? $total) - $pendingCount))) ?></span>
             </a>
         </div>
 
