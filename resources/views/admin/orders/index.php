@@ -936,9 +936,9 @@ $tabs = [
     margin: 0;
 }
 .count-bubble {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 12px;
     font-weight: 700;
     padding: 3px 10px;
@@ -1078,9 +1078,9 @@ $tabs = [
     background: #F1F5F9;
 }
 .tab-btn-active {
-    color: #2563EB !important;
-    background: #EFF6FF !important;
-    border-color: #BFDBFE !important;
+    color: #EA580C !important;
+    background: #FFF7ED !important;
+    border-color: #FFEDD5 !important;
     font-weight: 700 !important;
 }
 .tab-btn-badge {
@@ -1093,7 +1093,7 @@ $tabs = [
     transition: all 0.15s;
 }
 .tab-btn-active .tab-btn-badge {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
 }
 
@@ -1135,7 +1135,7 @@ $tabs = [
     transition: border-color 0.15s;
 }
 .filter-search-box input:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .search-clear-btn {
     position: absolute;
@@ -1164,8 +1164,8 @@ $tabs = [
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #BFDBFE;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: liveSearchSpin 0.6s linear infinite;
     pointer-events: none;
@@ -1187,7 +1187,7 @@ $tabs = [
     transition: border-color 0.15s;
 }
 .filter-select:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .select-narrow {
     min-width: 110px;
@@ -1208,7 +1208,7 @@ $tabs = [
     transition: border-color 0.15s;
 }
 .filter-date:focus {
-    border-color: #2563EB;
+    border-color: #F97316;
 }
 .date-sep {
     color: #94A3B8;
