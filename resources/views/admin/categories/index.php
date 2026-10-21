@@ -139,7 +139,7 @@
                             <!-- 4. Homepage Status (Added / Not Added) -->
                             <td style="padding: 14px 16px; text-align: center;">
                                 <?php if ($cat->isFeatured()): ?>
-                                    <span style="display: inline-flex; align-items: center; gap: 5px; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 9999px;">
+                                    <span style="display: inline-flex; align-items: center; gap: 5px; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 9999px;">
                                         <span style="font-size: 13px;">⭐</span> Added to Homepage
                                     </span>
                                 <?php else: ?>
