@@ -194,7 +194,7 @@
                         <div class="featured-card-actions">
                             <button 
                                 type="button" 
-                                class="btn btn-primary btn-edit-features"
+                                class="btn btn-edit-features"
                                 onclick="openFeatureModal(<?= htmlspecialchars(json_encode([
                                     'id' => $item['id'],
                                     'name' => $item['name'],
@@ -863,12 +863,13 @@
     gap: 9px;
     justify-content: center;
 }
+.btn.btn-edit-features,
 .btn-edit-features {
     width: 100%;
     padding: 8px 14px;
-    background: #FFF7ED;
+    background: #FFF7ED !important;
     color: #EA580C !important;
-    border: 1px solid #FFEDD5;
+    border: 1px solid #FFEDD5 !important;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
@@ -877,20 +878,29 @@
     justify-content: center;
     gap: 7px;
     cursor: pointer;
+    box-shadow: none !important;
     transition: all 0.2s ease;
 }
+.btn.btn-edit-features:hover,
 .btn-edit-features:hover {
-    background: #EA580C;
-    border-color: #EA580C;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28) !important;
 }
+.btn.btn-edit-features svg,
+.btn-edit-features svg {
+    stroke: currentColor !important;
+    color: inherit !important;
+}
+
+.btn.btn-danger-soft,
 .btn-danger-soft {
     width: 100%;
     padding: 8px 14px;
-    background: #FEF2F2;
+    background: #FEF2F2 !important;
     color: #EF4444 !important;
-    border: 1px solid #FEE2E2;
+    border: 1px solid #FEE2E2 !important;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
@@ -899,19 +909,29 @@
     justify-content: center;
     gap: 7px;
     cursor: pointer;
+    box-shadow: none !important;
     transition: all 0.2s ease;
 }
+.btn.btn-danger-soft:hover,
 .btn-danger-soft:hover {
-    background: #EF4444;
-    border-color: #EF4444;
+    background: #EF4444 !important;
+    border-color: #EF4444 !important;
     color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28) !important;
 }
+.btn.btn-danger-soft svg,
+.btn-danger-soft svg {
+    stroke: currentColor !important;
+    color: inherit !important;
+}
+
+.btn.btn-light-soft,
 .btn-light-soft {
     width: 100%;
     padding: 8px 14px;
-    background: #EFF6FF;
+    background: #EFF6FF !important;
     color: #2563EB !important;
-    border: 1px solid #BFDBFE;
+    border: 1px solid #BFDBFE !important;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
@@ -920,12 +940,20 @@
     justify-content: center;
     gap: 7px;
     text-decoration: none;
+    box-shadow: none !important;
     transition: all 0.2s ease;
 }
+.btn.btn-light-soft:hover,
 .btn-light-soft:hover {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #2563EB !important;
+    border-color: #2563EB !important;
     color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+}
+.btn.btn-light-soft svg,
+.btn-light-soft svg {
+    stroke: currentColor !important;
+    color: inherit !important;
 }
 
 /* ========================================================
