@@ -98,10 +98,10 @@ function getNotificationMeta(array $notif): array {
         case 'customer':
             return [
                 'badge' => 'Customer',
-                'badge_bg' => '#EFF6FF',
-                'badge_color' => '#1D4ED8',
-                'icon_bg' => '#DBEAFE',
-                'icon_color' => '#2563EB',
+                'badge_bg' => '#FFF7ED',
+                'badge_color' => '#C2410C',
+                'icon_bg' => '#FFEDD5',
+                'icon_color' => '#EA580C',
                 'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>'
             ];
         case 'order':
@@ -181,6 +181,148 @@ function getNotificationMeta(array $notif): array {
 }
 ?>
 
+<style>
+/* Scoped High-Contrast Styles for Notifications Page */
+.kpi-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+.kpi-premium-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    user-select: none;
+}
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
+}
+.kpi-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.card-metric-num {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+.kpi-card-footer {
+    font-size: 12px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+/* Actions Group (Products Page Style) */
+.actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+
+/* Read Action Button */
+.btn-act-read {
+    color: #059669;
+    border-color: #A7F3D0;
+    background: #ECFDF5;
+}
+.btn-act-read:hover {
+    background: #059669;
+    border-color: #059669;
+    color: #FFFFFF;
+}
+
+/* Delete Action Button */
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FECACA;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+
+/* Active Tab pill */
+.notif-tab-pill.active {
+    background: #EA580C !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+}
+</style>
+
 <div style="max-width: 1350px; margin: 0 auto; padding-bottom: 60px;">
 
     <!-- 1. Header Section -->
@@ -190,7 +332,7 @@ function getNotificationMeta(array $notif): array {
                 <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
                     Notifications Center
                 </h1>
-                <span id="badge-total-live" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                <span id="badge-total-live" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
                     <?= number_format($stats['total'] ?? $total) ?> Total
                 </span>
             </div>
@@ -200,8 +342,8 @@ function getNotificationMeta(array $notif): array {
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <!-- Global Mark All Read Button -->
-            <button type="button" id="btn-global-mark-all-read" style="background: #2563EB; color: #FFFFFF; border: 1px solid #2563EB; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#1D4ED8';" onmouseout="this.style.background='#2563EB';">
+            <!-- Global Mark All Read Button (Orangish Theme) -->
+            <button type="button" id="btn-global-mark-all-read" style="background: #EA580C; color: #FFFFFF; border: 1px solid #EA580C; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>Mark All Read</span>
             </button>
@@ -227,90 +369,102 @@ function getNotificationMeta(array $notif): array {
         </div>
     <?php endif; ?>
 
-    <!-- 2. KPI Metric Cards (Requirement 3: 4 Specific Cards) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <!-- 2. KPI Metric Cards (Live Performance Dashboard Style) -->
+    <div class="kpi-cards-grid">
         
-        <!-- Card 1: Total Notifications -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                </svg>
-            </div>
+        <!-- Card 1: Total Notifications (Orange Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
-                    Total Notifications
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Notifications</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </div>
                 </div>
-                <div id="stat-total" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                <div id="stat-total" class="card-metric-num">
                     <?= number_format($stats['total'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #2563EB; margin-top: 3px; font-weight: 600;">
-                    All logged activity alerts
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Activity stream:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    All logged alerts
+                </span>
             </div>
         </div>
 
-        <!-- Card 2: Marked Notifications -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #ECFDF5; border: 1.5px solid #A7F3D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-            </div>
+        <!-- Card 2: Marked Notifications (Emerald) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
-                    Marked Notifications
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Marked Notifications</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
                 </div>
-                <div id="stat-marked" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                <div id="stat-marked" class="card-metric-num">
                     <?= number_format($stats['marked'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #059669; margin-top: 3px; font-weight: 600;">
-                    Archived &amp; reviewed items
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Read history:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Archived &amp; reviewed
+                </span>
             </div>
         </div>
 
-        <!-- Card 3: Order Notifications -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #6366F1; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EEF2FF; border: 1.5px solid #C7D2FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <path d="M16 10a4 4 0 0 1-8 0"></path>
-                </svg>
-            </div>
+        <!-- Card 3: Order Notifications (Indigo) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #6366F1 !important; border-top-color: #6366F1 !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
-                    Order Notifications
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Order Notifications</span>
+                    <div class="kpi-icon-bubble" style="background: #EEF2FF; color: #4F46E5; border-color: #C7D2FE; box-shadow: 0 2px 6px rgba(99, 102, 241, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                    </div>
                 </div>
-                <div id="stat-orders" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                <div id="stat-orders" class="card-metric-num">
                     <?= number_format($stats['order_alerts'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #4F46E5; margin-top: 3px; font-weight: 600;">
-                    Orders &amp; status milestones
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Commerce alerts:</span>
+                <span class="kpi-status-badge" style="color: #4F46E5; background: #EEF2FF; border-color: #C7D2FE;">
+                    Orders &amp; milestones
+                </span>
             </div>
         </div>
 
-        <!-- Card 4: Payment Notifications -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #F59E0B; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #FEF3C7; border: 1.5px solid #FDE68A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="20" height="14" x="2" y="5" rx="2"></rect>
-                    <line x1="2" y1="10" x2="22" y2="10"></line>
-                </svg>
-            </div>
+        <!-- Card 4: Payment Notifications (Amber) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;">
-                    Payment Notifications
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Payment Notifications</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF3C7; color: #D97706; border-color: #FDE68A; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                    </div>
                 </div>
-                <div id="stat-payments" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
+                <div id="stat-payments" class="card-metric-num">
                     <?= number_format($stats['payment_alerts'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #B45309; margin-top: 3px; font-weight: 600;">
-                    Completed gateway payments
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Financial log:</span>
+                <span class="kpi-status-badge" style="color: #D97706; background: #FEF3C7; border-color: #FDE68A;">
+                    Transaction alerts
+                </span>
             </div>
         </div>
     </div>
@@ -339,8 +493,8 @@ function getNotificationMeta(array $notif): array {
                 <?php $isActive = ($tab === $tKey); ?>
                 <a href="/admin/notifications?tab=<?= $tKey ?>" 
                    class="notif-tab-pill <?= $isActive ? 'active' : '' ?>"
-                   style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#2563EB' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#2563EB' : 'transparent' ?>;"
-                   onmouseover="if (!this.classList.contains('active')) { this.style.background='#F1F5F9'; this.style.color='#0F172A'; }"
+                   style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#EA580C' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#EA580C' : 'transparent' ?>; <?= $isActive ? 'box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : '' ?>"
+                   onmouseover="if (!this.classList.contains('active')) { this.style.background='#FFF7ED'; this.style.color='#EA580C'; }"
                    onmouseout="if (!this.classList.contains('active')) { this.style.background='transparent'; this.style.color='#475569'; }">
                     <span><?= View::e($tMeta['label']) ?></span>
                     <span id="badge-tab-<?= $tKey ?>" style="font-size: 11px; padding: 1px 7px; border-radius: 9999px; font-weight: 700; background: <?= $isActive ? 'rgba(255,255,255,0.25)' : '#E2E8F0' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>;">
@@ -436,7 +590,7 @@ function getNotificationMeta(array $notif): array {
                                         <span>•</span>
                                         <span><?= $dateStr ?></span>
                                         <span>•</span>
-                                        <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+                                        <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #EA580C; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
                                             <span>View</span>
                                             <span>→</span>
                                         </a>
@@ -444,20 +598,20 @@ function getNotificationMeta(array $notif): array {
                                 </div>
                             </div>
 
-                            <!-- Right: Action Buttons (Tick & Delete) -->
-                            <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                            <!-- Right: Action Buttons (Tick & Delete - Products Page Style) -->
+                            <div class="actions-group">
                                 <?php if ($tab !== 'marked'): ?>
                                     <!-- Tick Button: Marks as Read / Moves to Marked tab -->
-                                    <button type="button" class="btn-action-read" data-id="<?= $nId ?>" title="Mark as read (Move to Marked tab)" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #10B981; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.background='#ECFDF5'; this.style.borderColor='#A7F3D0';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#E2E8F0';">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <button type="button" class="btn-act btn-act-read btn-action-read" data-id="<?= $nId ?>" title="Mark as read (Move to Marked tab)" aria-label="Mark as read">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="20 6 9 17 4 12"/>
                                         </svg>
                                     </button>
                                 <?php endif; ?>
 
                                 <!-- Delete Button: Permanent removal from DB, backend, frontend -->
-                                <button type="button" class="btn-action-delete" data-id="<?= $nId ?>" title="Delete permanently" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #94A3B8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.color='#EF4444'; this.style.borderColor='#FECACA'; this.style.background='#FEF2F2';" onmouseout="this.style.color='#94A3B8'; this.style.borderColor='#E2E8F0'; this.style.background='#FFFFFF';">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <button type="button" class="btn-act btn-act-del btn-action-delete" data-id="<?= $nId ?>" title="Delete permanently" aria-label="Delete permanently">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <polyline points="3 6 5 6 21 6"/>
                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                     </svg>
@@ -478,10 +632,10 @@ function getNotificationMeta(array $notif): array {
                 </span>
                 <div style="display: flex; gap: 8px;">
                     <?php if ($currentPage > 1): ?>
-                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage - 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600;">Previous</a>
+                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage - 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Previous</a>
                     <?php endif; ?>
                     <?php if ($currentPage < $totalPages): ?>
-                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage + 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600;">Next</a>
+                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage + 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Next</a>
                     <?php endif; ?>
                 </div>
             </div>

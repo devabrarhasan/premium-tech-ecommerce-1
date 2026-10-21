@@ -31,7 +31,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                 <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
                     Reviews Moderation
                 </h1>
-                <span id="reviews-total-badge" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                <span id="reviews-total-badge" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
                     <?= number_format($kpis['total_reviews'] ?? $total) ?> Total
                 </span>
             </div>
@@ -56,7 +56,7 @@ $currentSort = $filters['sort'] ?? 'newest';
     <?php endif; ?>
 
     <?php if ($msg = Session::getFlash('info')): ?>
-        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(37, 99, 235, 0.05);">
+        <div style="background: #FFF7ED; border: 1px solid #FFEDD5; color: #EA580C; padding: 12px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: 0 1px 2px rgba(234, 88, 12, 0.05);">
             <span style="font-size: 16px;">ℹ</span> <?= View::e($msg) ?>
         </div>
     <?php endif; ?>
@@ -69,57 +69,132 @@ $currentSort = $filters['sort'] ?? 'newest';
 
     <style>
     /* Scoped High-Contrast Styles for Reviews Page */
-    .content .review-kpi-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
+    .kpi-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .kpi-premium-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3.5px solid #EA580C;
+        border-radius: 16px;
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        user-select: none;
+    }
+    .kpi-premium-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
+    }
+    .kpi-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+    .kpi-card-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748B;
+    }
+    .kpi-icon-bubble {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid transparent;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
-    .content .review-icon-blue {
-        background-color: #EFF6FF !important;
-        border: 1.5px solid #BFDBFE !important;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12) !important;
+    .card-metric-num {
+        font-size: 27px;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.03em;
+        margin-bottom: 6px;
+        line-height: 1.2;
     }
-    .content .review-icon-blue svg,
-    .content .review-icon-blue svg * {
-        stroke: #2563EB !important;
-        color: #2563EB !important;
+    .kpi-card-footer {
+        font-size: 12px;
+        color: #64748B;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        border-top: 1px solid #F1F5F9;
+        padding-top: 12px;
     }
-
-    .content .review-icon-amber {
-        background-color: #FFFBEB !important;
-        border: 1.5px solid #FDE68A !important;
-        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12) !important;
-    }
-    .content .review-icon-amber svg,
-    .content .review-icon-amber svg * {
-        stroke: #D97706 !important;
-        color: #D97706 !important;
-    }
-
-    .content .review-icon-green {
-        background-color: #ECFDF5 !important;
-        border: 1.5px solid #A7F3D0 !important;
-        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12) !important;
-    }
-    .content .review-icon-green svg,
-    .content .review-icon-green svg * {
-        stroke: #059669 !important;
-        color: #059669 !important;
+    .kpi-status-badge {
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid;
+        padding: 2px 7px;
+        border-radius: 5px;
+        white-space: nowrap;
     }
 
-    .content .review-icon-gold {
-        background-color: #FEF9C3 !important;
-        border: 1.5px solid #FDE047 !important;
-        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.12) !important;
+    /* Actions Group (Products Page Style) */
+    .actions-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
-    .content .review-icon-gold svg {
-        fill: #CA8A04 !important;
-        stroke: #CA8A04 !important;
-        color: #CA8A04 !important;
+    .btn-act {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 7px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .btn-act svg {
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+    }
+    .btn-act:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .btn-act:hover svg {
+        transform: scale(1.08);
+    }
+    .btn-act-view {
+        color: #EA580C;
+        border-color: #FFEDD5;
+        background: #FFF7ED;
+    }
+    .btn-act-view:hover {
+        background: #EA580C;
+        border-color: #EA580C;
+        color: #FFFFFF;
+    }
+    .btn-act-print {
+        color: #475569;
+        border-color: #CBD5E1;
+        background: #F8FAFC;
+    }
+    .btn-act-print:hover {
+        background: #0F172A;
+        border-color: #0F172A;
+        color: #FFFFFF;
     }
 
     /* Tab Pills */
@@ -145,10 +220,10 @@ $currentSort = $filters['sort'] ?? 'newest';
         color: #0F172A;
     }
     .review-tab-item.active {
-        background: #2563EB !important;
-        border-color: #2563EB !important;
+        background: #EA580C !important;
+        border-color: #EA580C !important;
         color: #FFFFFF !important;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25) !important;
     }
     .review-tab-item.active .tab-counter {
         background: rgba(255, 255, 255, 0.25) !important;
@@ -181,52 +256,6 @@ $currentSort = $filters['sort'] ?? 'newest';
         background: #FEF2F2;
         color: #DC2626;
         border: 1px solid #FECACA;
-    }
-
-    /* Action Buttons */
-    .action-btn {
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: all 0.15s ease;
-        border: 1px solid transparent;
-    }
-    .action-btn-approve {
-        background: #ECFDF5;
-        color: #059669;
-        border-color: #A7F3D0;
-    }
-    .action-btn-approve:hover {
-        background: #059669;
-        color: #FFFFFF;
-        border-color: #059669;
-    }
-    .action-btn-reject {
-        background: #FFFBEB;
-        color: #D97706;
-        border-color: #FDE68A;
-    }
-    .action-btn-reject:hover {
-        background: #D97706;
-        color: #FFFFFF;
-        border-color: #D97706;
-    }
-    .action-btn-delete {
-        background: #FEF2F2;
-        color: #DC2626;
-        border-color: #FECACA;
-        padding: 6px 9px;
-    }
-    .action-btn-delete:hover {
-        background: #DC2626;
-        color: #FFFFFF;
-        border-color: #DC2626;
     }
 
     /* Review Text */
@@ -276,8 +305,8 @@ $currentSort = $filters['sort'] ?? 'newest';
         transform: translateY(-50%);
         width: 14px;
         height: 14px;
-        border: 2px solid #BFDBFE;
-        border-top-color: #2563EB;
+        border: 2px solid #FFEDD5;
+        border-top-color: #EA580C;
         border-radius: 50%;
         animation: spin 0.6s linear infinite;
         pointer-events: none;
@@ -291,88 +320,100 @@ $currentSort = $filters['sort'] ?? 'newest';
     }
     </style>
 
-    <!-- 2. KPI Metric Cards (4 Cards Grid) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <!-- 2. KPI Metric Cards (Dashboard Live Performance UI/UX Pattern) -->
+    <div class="kpi-cards-grid">
         
-        <!-- Card 1: Total Reviews -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(37, 99, 235, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
-            <div class="review-kpi-icon review-icon-blue" style="width: 52px; height: 52px; border-radius: 14px; background-color: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #2563EB !important; color: #2563EB !important; display: block;">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-            </div>
+        <!-- Card 1: Total Reviews (Orangish Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                    Total Reviews
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Reviews</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
                 </div>
-                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                <div class="card-metric-num">
                     <?= number_format($kpis['total_reviews'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #2563EB; margin-top: 4px; font-weight: 600;">
-                    💬 All user submissions
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Feedback volume:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    All user submissions
+                </span>
             </div>
         </div>
 
-        <!-- Card 2: Pending Moderation -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #F59E0B; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(245, 158, 11, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
-            <div class="review-kpi-icon review-icon-amber" style="width: 52px; height: 52px; border-radius: 14px; background-color: #FFFBEB; border: 1.5px solid #FDE68A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #D97706 !important; color: #D97706 !important; display: block;">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-            </div>
+        <!-- Card 2: Pending Moderation (Amber Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                    Pending Moderation
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '#D97706' : '#64748B' ?>;">Pending Moderation</span>
+                    <div class="kpi-icon-bubble" style="background: #FFFBEB; color: #D97706; border-color: #FDE68A; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
                 </div>
-                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                <div class="card-metric-num" style="color: <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '#D97706' : '#0F172A' ?>;">
                     <?= number_format($kpis['pending_reviews'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '#D97706' : '#64748B' ?>; margin-top: 4px; font-weight: 600;">
-                    <?= ($kpis['pending_reviews'] ?? 0) > 0 ? '⏳ Requires review' : '✓ No pending queue' ?>
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Moderation queue:</span>
+                <span class="kpi-status-badge" style="color: #D97706; background: #FFFBEB; border-color: #FDE68A;">
+                    <?= ($kpis['pending_reviews'] ?? 0) > 0 ? 'Requires review' : 'Queue clear' ?>
+                </span>
             </div>
         </div>
 
-        <!-- Card 3: Approved Reviews -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(16, 185, 129, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
-            <div class="review-kpi-icon review-icon-green" style="width: 52px; height: 52px; border-radius: 14px; background-color: #ECFDF5; border: 1.5px solid #A7F3D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #059669 !important; color: #059669 !important; display: block;">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-            </div>
+        <!-- Card 3: Approved Reviews (Emerald Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                    Approved Reviews
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Approved Reviews</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
                 </div>
-                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                <div class="card-metric-num" style="color: #059669;">
                     <?= number_format($kpis['approved_reviews'] ?? 0) ?>
                 </div>
-                <div style="font-size: 11.5px; color: #059669; margin-top: 4px; font-weight: 600;">
-                    ✓ Live on storefront
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Storefront status:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Live on storefront
+                </span>
             </div>
         </div>
 
-        <!-- Card 4: Average Store Rating -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EAB308; border-radius: 16px; padding: 22px 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(234, 179, 8, 0.10)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02)';">
-            <div class="review-kpi-icon review-icon-gold" style="width: 52px; height: 52px; border-radius: 14px; background-color: #FEF9C3; border: 1.5px solid #FDE047; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="#CA8A04" stroke="#CA8A04" stroke-width="1.5" style="fill: #CA8A04 !important; stroke: #CA8A04 !important; color: #CA8A04 !important; display: block;">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-            </div>
+        <!-- Card 4: Average Store Rating (Gold Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #EAB308 !important; border-top-color: #EAB308 !important;">
             <div>
-                <div style="font-size: 11.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                    Average Store Rating
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Average Store Rating</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF9C3; color: #CA8A04; border-color: #FDE047; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#CA8A04" stroke="#CA8A04" stroke-width="1.5">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                    </div>
                 </div>
-                <div style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1; letter-spacing: -0.02em;">
+                <div class="card-metric-num">
                     <?= number_format((float) ($kpis['average_rating'] ?? 0.0), 1) ?> <span style="font-size: 20px; color: #EAB308;">★</span>
                 </div>
-                <div style="font-size: 11.5px; color: #CA8A04; margin-top: 4px; font-weight: 600;">
-                    ⭐ Overall store satisfaction
-                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Customer sentiment:</span>
+                <span class="kpi-status-badge" style="color: #CA8A04; background: #FEF9C3; border-color: #FDE047;">
+                    Overall satisfaction
+                </span>
             </div>
         </div>
 
@@ -423,7 +464,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="searchInput" name="search" data-no-auto-submit="true" autocomplete="off" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search product name, customer name, review comment..." style="width: 100%; padding: 10px 42px 10px 42px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.1)';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC'; this.style.boxShadow='none';">
+                    <input type="text" id="searchInput" name="search" data-no-auto-submit="true" autocomplete="off" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search product name, customer name, review comment..." style="width: 100%; padding: 10px 42px 10px 42px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.1)';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC'; this.style.boxShadow='none';">
                     <span id="search-live-indicator" class="search-live-indicator" style="display: none;" title="Filtering..."></span>
                     <button type="button" id="search-clear-btn" class="search-clear-btn" style="display: none;" title="Clear search">&times;</button>
                 </div>
@@ -434,7 +475,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                 <label for="ratingSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
                     Star Rating
                 </label>
-                <select id="ratingSelect" name="rating" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                <select id="ratingSelect" name="rating" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
                     <option value="all" <?= $currentRating === 'all' ? 'selected' : '' ?>>All Ratings (1–5 ★)</option>
                     <option value="5" <?= $currentRating === '5' ? 'selected' : '' ?>>5 Stars (★★★★★)</option>
                     <option value="4" <?= $currentRating === '4' ? 'selected' : '' ?>>4 Stars (★★★★☆)</option>
@@ -449,7 +490,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                 <label for="sortSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
                     Sort Order
                 </label>
-                <select id="sortSelect" name="sort" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#2563EB'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                <select id="sortSelect" name="sort" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
                     <option value="newest" <?= $currentSort === 'newest' ? 'selected' : '' ?>>Newest First</option>
                     <option value="oldest" <?= $currentSort === 'oldest' ? 'selected' : '' ?>>Oldest First</option>
                     <option value="rating_desc" <?= $currentSort === 'rating_desc' ? 'selected' : '' ?>>Highest Rating</option>
@@ -516,7 +557,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                                         <?php endif; ?>
                                     </p>
                                     <?php if (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || $currentStatus !== 'all'): ?>
-                                        <a href="/admin/reviews?status=all" style="background: #2563EB; color: #FFFFFF; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,99,235,0.2);">
+                                        <a href="/admin/reviews?status=all" style="background: #EA580C; color: #FFFFFF; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(234,88,12,0.25);">
                                             Clear Filters
                                         </a>
                                     <?php endif; ?>
@@ -548,7 +589,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                                             </div>
                                         <?php endif; ?>
                                         <div style="display: flex; flex-direction: column; gap: 2px;">
-                                            <a href="/product/<?= View::e($r['product_slug']) ?>" target="_blank" style="color: #0F172A; font-weight: 700; font-size: 13.5px; text-decoration: none; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.15s;" onmouseover="this.style.color='#2563EB';" onmouseout="this.style.color='#0F172A';">
+                                            <a href="/product/<?= View::e($r['product_slug']) ?>" target="_blank" style="color: #0F172A; font-weight: 700; font-size: 13.5px; text-decoration: none; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.15s;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#0F172A';">
                                                 <?= View::e($r['product_name']) ?>
                                             </a>
                                             <span style="font-size: 11px; color: #94A3B8;">Product ID: #<?= (int) ($r['product_id'] ?? 0) ?></span>
@@ -559,7 +600,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                                 <!-- Reviewer Info -->
                                 <td style="padding: 16px 18px; vertical-align: top;">
                                     <div style="display: flex; align-items: flex-start; gap: 10px;">
-                                        <div style="width: 34px; height: 34px; border-radius: 9999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <div style="width: 34px; height: 34px; border-radius: 9999px; background: #FFF7ED; border: 1px solid #FFEDD5; color: #EA580C; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                             <?= View::e($initials) ?>
                                         </div>
                                         <div style="display: flex; flex-direction: column; gap: 2px;">
@@ -628,22 +669,20 @@ $currentSort = $filters['sort'] ?? 'newest';
                                     </div>
                                 </td>
 
-                                <!-- Actions: Eye Icon & Print Icon -->
-                                <td style="padding: 16px 20px; vertical-align: top; text-align: right;">
-                                    <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+                                <!-- Actions: Eye Icon & Print Icon (Products Page Style) -->
+                                <td style="padding: 14px 20px; vertical-align: top; text-align: right;">
+                                    <div class="actions-group" style="justify-content: flex-end;">
                                         <!-- Eye Icon: View Details Modal -->
                                         <button type="button" 
-                                                class="review-action-btn review-btn-view"
+                                                class="btn-act btn-act-view review-btn-view"
                                                 title="View Review Details"
                                                 data-tooltip="View Details"
+                                                aria-label="View Details"
                                                 data-customer-name="<?= View::e($reviewerName) ?>"
                                                 data-product-name="<?= View::e($r['product_name'] ?? '') ?>"
                                                 data-rating="<?= (int) $r['rating'] ?>"
-                                                data-comment="<?= View::e($r['comment'] ?? '') ?>"
-                                                style="width: 36px; height: 36px; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
-                                                onmouseover="this.style.background='#2563EB'; this.style.color='#FFFFFF'; this.style.borderColor='#2563EB';"
-                                                onmouseout="this.style.background='#EFF6FF'; this.style.color='#2563EB'; this.style.borderColor='#BFDBFE';">
-                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                data-comment="<?= View::e($r['comment'] ?? '') ?>">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                 <circle cx="12" cy="12" r="3"></circle>
                                             </svg>
@@ -651,17 +690,15 @@ $currentSort = $filters['sort'] ?? 'newest';
 
                                         <!-- Print Icon: Print Details -->
                                         <button type="button" 
-                                                class="review-action-btn review-btn-print"
+                                                class="btn-act btn-act-print review-btn-print"
                                                 title="Print Review Details"
                                                 data-tooltip="Print Review"
+                                                aria-label="Print Review"
                                                 data-customer-name="<?= View::e($reviewerName) ?>"
                                                 data-product-name="<?= View::e($r['product_name'] ?? '') ?>"
                                                 data-rating="<?= (int) $r['rating'] ?>"
-                                                data-comment="<?= View::e($r['comment'] ?? '') ?>"
-                                                style="width: 36px; height: 36px; border-radius: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
-                                                onmouseover="this.style.background='#0F172A'; this.style.color='#FFFFFF'; this.style.borderColor='#0F172A';"
-                                                onmouseout="this.style.background='#F8FAFC'; this.style.color='#475569'; this.style.borderColor='#CBD5E1';">
-                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                data-comment="<?= View::e($r['comment'] ?? '') ?>">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
                                                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                                                 <rect x="6" y="14" width="12" height="8"></rect>
@@ -698,7 +735,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                             $queryParams['page'] = $p;
                             $isActive = ($p === $currentPage);
                     ?>
-                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; <?= $isActive ? 'background: #2563EB; border: 1px solid #2563EB; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 4px rgba(37,99,235,0.2);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-weight: 600;' ?> text-decoration: none; font-size: 12.5px;">
+                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; <?= $isActive ? 'background: #EA580C; border: 1px solid #EA580C; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 4px rgba(234,88,12,0.25);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-weight: 600;' ?> text-decoration: none; font-size: 12.5px;">
                             <?= $p ?>
                         </a>
                     <?php elseif ($p === 2 || $p === $totalPages - 1): ?>
@@ -723,7 +760,7 @@ $currentSort = $filters['sort'] ?? 'newest';
             <!-- Modal Header -->
             <div style="padding: 20px 24px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: #F8FAFC;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; color: #2563EB;">
+                    <div style="width: 36px; height: 36px; border-radius: 10px; background: #FFF7ED; border: 1.5px solid #FFEDD5; display: flex; align-items: center; justify-content: center; color: #EA580C;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     </div>
                     <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em;">Review Details</h3>
@@ -742,7 +779,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                 <!-- 2. Product Name -->
                 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 16px;">
                     <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Product</div>
-                    <div id="modalProductName" style="font-size: 15px; font-weight: 700; color: #2563EB;">-</div>
+                    <div id="modalProductName" style="font-size: 15px; font-weight: 700; color: #EA580C;">-</div>
                 </div>
 
                 <!-- 3. Rating -->
@@ -767,7 +804,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                     <span>Print</span>
                 </button>
-                <button type="button" id="modalCloseBtn" style="background: #2563EB; border: 1px solid #2563EB; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 9px 20px; border-radius: 8px; cursor: pointer;">
+                <button type="button" id="modalCloseBtn" style="background: #EA580C; border: 1px solid #EA580C; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 9px 20px; border-radius: 8px; cursor: pointer;">
                     Close
                 </button>
             </div>
@@ -859,7 +896,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .info-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
         .label { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
         .value { font-size: 15px; font-weight: 700; color: #0F172A; }
-        .product-val { color: #2563EB; }
+        .product-val { color: #EA580C; }
         .rating-box { display: flex; align-items: center; justify-content: space-between; }
         .stars { font-size: 20px; color: #F59E0B; letter-spacing: 2px; }
         .feedback-box { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 18px 20px; margin-top: 18px; }

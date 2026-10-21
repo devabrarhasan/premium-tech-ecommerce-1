@@ -41,16 +41,20 @@ class AdminQuestionController extends Controller
         $total = $this->questionRepo->countForAdmin($filters);
         $totalPages = max(1, (int) ceil($total / $perPage));
         $pendingCount = $this->questionRepo->countPending();
+        $answeredCount = $this->questionRepo->countAnswered();
+        $totalAll = $this->questionRepo->countTotal();
 
         return $this->view('admin/questions/index', [
             'pageTitle' => 'Asked Questions — ' . config('app.name', 'TechStore') . ' Admin',
             'questions' => $questions,
             'total' => $total,
+            'totalAll' => $totalAll,
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'perPage' => $perPage,
             'filters' => $filters,
             'pendingCount' => $pendingCount,
+            'answeredCount' => $answeredCount,
         ], 'layouts/admin');
     }
 

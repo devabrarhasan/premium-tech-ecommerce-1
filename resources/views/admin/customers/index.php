@@ -72,66 +72,102 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
 
     <!-- 3. Minimal KPI Cards -->
     <div class="stats-grid">
-        <!-- Card 1: Total Customers -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Total Customers</span>
-                <div class="stat-icon-wrap icon-neutral">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
+        <!-- Card 1: Total Customers (Orangish Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Customers</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num">
+                    <?= number_format((int) ($kpis['total_customers'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value"><?= number_format((int) ($kpis['total_customers'] ?? 0)) ?></div>
-            <div class="stat-foot">Registered customer profiles</div>
+            <div class="kpi-card-footer">
+                <span>Account registry:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    Registered profiles
+                </span>
+            </div>
         </div>
 
-        <!-- Card 2: Active Accounts -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Active Accounts</span>
-                <div class="stat-icon-wrap icon-success">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
+        <!-- Card 2: Active Accounts (Emerald Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Active Accounts</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #059669;">
+                    <?= number_format((int) ($kpis['active_customers'] ?? 0)) ?>
                 </div>
             </div>
-            <div class="stat-value text-success"><?= number_format((int) ($kpis['active_customers'] ?? 0)) ?></div>
-            <div class="stat-foot text-success">Verified &amp; active buyers</div>
+            <div class="kpi-card-footer">
+                <span>Buying status:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Verified &amp; active
+                </span>
+            </div>
         </div>
 
-        <!-- Card 3: Suspended / Inactive -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Suspended / Inactive</span>
-                <div class="stat-icon-wrap icon-danger">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    </svg>
+        <!-- Card 3: Suspended / Inactive (Red Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #DC2626 !important; border-top-color: #DC2626 !important;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Suspended / Inactive</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF2F2; color: #DC2626; border-color: #FECACA; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= (($kpis['banned_customers'] ?? 0) + ($kpis['inactive_customers'] ?? 0)) > 0 ? '#DC2626' : '#0F172A' ?>;">
+                    <?= number_format((int) (($kpis['banned_customers'] ?? 0) + ($kpis['inactive_customers'] ?? 0))) ?>
                 </div>
             </div>
-            <div class="stat-value text-danger"><?= number_format((int) (($kpis['banned_customers'] ?? 0) + ($kpis['inactive_customers'] ?? 0))) ?></div>
-            <div class="stat-foot text-danger">Restricted customer access</div>
+            <div class="kpi-card-footer">
+                <span>Access control:</span>
+                <span class="kpi-status-badge" style="color: #DC2626; background: #FEF2F2; border-color: #FECACA;">
+                    Restricted access
+                </span>
+            </div>
         </div>
 
-        <!-- Card 4: Lifetime Spend -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span class="stat-label">Customer Lifetime Value</span>
-                <div class="stat-icon-wrap icon-purple">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
+        <!-- Card 4: Customer Lifetime Value (Amber Theme) -->
+        <div class="kpi-premium-card" style="border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Customer Lifetime Value</span>
+                    <div class="kpi-icon-bubble" style="background: #FFFBEB; color: #D97706; border-color: #FDE68A; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #D97706;">
+                    $<?= number_format((float) ($kpis['total_revenue'] ?? 0), 2) ?>
                 </div>
             </div>
-            <div class="stat-value text-purple">$<?= number_format((float) ($kpis['total_revenue'] ?? 0), 2) ?></div>
-            <div class="stat-foot text-purple">Cumulative order volume</div>
+            <div class="kpi-card-footer">
+                <span>Revenue volume:</span>
+                <span class="kpi-status-badge" style="color: #D97706; background: #FFFBEB; border-color: #FDE68A;">
+                    Cumulative spend
+                </span>
+            </div>
         </div>
     </div>
 
@@ -348,15 +384,16 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
                                     </div>
                                 </td>
 
-                                <!-- Actions -->
+                                <!-- Actions (Products Style Icon) -->
                                 <td style="padding-right: 20px; text-align: right;">
-                                    <a href="<?= url('/admin/customers/' . (int) $c['id']) ?>" class="btn-action-view" data-tooltip="View detailed customer dossier">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                        <span>View Profile</span>
-                                    </a>
+                                    <div class="actions-group" style="justify-content: flex-end;">
+                                        <a href="<?= url('/admin/customers/' . (int) $c['id']) ?>" class="btn-act btn-act-view" data-tooltip="View Customer Profile" aria-label="View Customer Profile">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -433,9 +470,9 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     margin: 0;
 }
 .count-pill {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 11.5px;
     font-weight: 700;
     padding: 3px 10px;
@@ -494,64 +531,79 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     color: #991B1B;
 }
 
-/* KPI Cards */
+/* KPI Premium Cards (Dashboard Live Performance UI/UX Pattern) */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
-.stat-card {
+.kpi-premium-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 16px 18px;
-    transition: box-shadow 0.15s;
+    border-top: 3.5px solid #EA580C;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    user-select: none;
 }
-.stat-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
 }
-.stat-top {
+.kpi-card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 14px;
 }
-.stat-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #64748B;
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    color: #64748B;
 }
-.stat-icon-wrap {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
-.icon-neutral { background: #F1F5F9; color: #475569; }
-.icon-success { background: #ECFDF5; color: #059669; }
-.icon-danger  { background: #FEF2F2; color: #DC2626; }
-.icon-purple  { background: #F5F3FF; color: #7C3AED; }
-
-.stat-value {
-    font-size: 26px;
+.card-metric-num {
+    font-size: 27px;
     font-weight: 800;
     color: #0F172A;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
 }
-.text-success { color: #059669; }
-.text-danger  { color: #DC2626; }
-.text-purple  { color: #7C3AED; }
-
-.stat-foot {
+.kpi-card-footer {
     font-size: 12px;
     color: #64748B;
-    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
 }
 
 /* Filters Card */
@@ -588,10 +640,11 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     color: #0F172A;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.15s;
 }
 .filter-search-box input:focus {
-    border-color: #2563EB;
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
 }
 .search-clear-btn {
     position: absolute;
@@ -614,8 +667,8 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     right: 32px;
     width: 12px;
     height: 12px;
-    border: 2px solid #E2E8F0;
-    border-top-color: #2563EB;
+    border: 2px solid #FFEDD5;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: spin 0.6s linear infinite;
 }
@@ -703,9 +756,9 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
     font-weight: 700;
     font-size: 13px;
     display: flex;
@@ -738,7 +791,7 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     transition: color 0.15s;
 }
 .customer-name:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .verified-icon {
     display: inline-flex;
@@ -887,25 +940,48 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     color: #64748B;
 }
 
-/* Actions */
-.btn-action-view {
+/* Actions Group (Products Page Style) */
+.actions-group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 11px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    background: #F8FAFC;
-    color: #334155;
-    border: 1px solid #E2E8F0;
-    transition: all 0.15s;
 }
-.btn-action-view:hover {
-    background: #EFF6FF;
-    color: #2563EB;
-    border-color: #BFDBFE;
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+.btn-act-view {
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+.btn-act-view:hover {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
 }
 
 /* Empty State */
@@ -1003,10 +1079,10 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     color: #0F172A;
 }
 .pg-active {
-    background: #2563EB !important;
-    border-color: #2563EB !important;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
     color: #FFFFFF !important;
-    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 1px 2px rgba(234, 88, 12, 0.25);
 }
 .pg-dots {
     color: #94A3B8;

@@ -26,8 +26,8 @@ $search = $filters['search'] ?? '';
                 <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
                     Asked Questions
                 </h1>
-                <span style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
-                    <?= number_format($total) ?> Total
+                <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                    <?= number_format($totalAll ?? $total) ?> Total
                 </span>
                 <?php if ($pendingCount > 0): ?>
                     <span style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
@@ -60,20 +60,220 @@ $search = $filters['search'] ?? '';
         </div>
     <?php endif; ?>
 
-    <!-- 2. Filter & Search Bar -->
+    <style>
+    /* Scoped Styles for Asked Questions Dashboard Live Performance Cards */
+    .kpi-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .kpi-premium-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3.5px solid #EA580C;
+        border-radius: 16px;
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        user-select: none;
+    }
+    .kpi-premium-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
+    }
+    .kpi-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+    .kpi-card-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748B;
+    }
+    .kpi-icon-bubble {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .card-metric-num {
+        font-size: 27px;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.03em;
+        margin-bottom: 6px;
+        line-height: 1.2;
+    }
+    .kpi-card-footer {
+        font-size: 12px;
+        color: #64748B;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        border-top: 1px solid #F1F5F9;
+        padding-top: 12px;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid;
+        padding: 2px 7px;
+        border-radius: 5px;
+        white-space: nowrap;
+    }
+
+    /* Actions Group (Products Page Style) */
+    .actions-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-act {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 7px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .btn-act svg {
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+    }
+    .btn-act:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .btn-act:hover svg {
+        transform: scale(1.08);
+    }
+    .btn-act-del {
+        color: #EF4444;
+        border-color: #FEE2E2;
+        background: #FEF2F2;
+    }
+    .btn-act-del:hover {
+        background: #EF4444;
+        border-color: #EF4444;
+        color: #FFFFFF;
+    }
+    </style>
+
+    <!-- 2. Top 3 KPI Cards for the 3 Status Tabs (Dashboard Live Performance UI/UX Pattern) -->
+    <div class="kpi-cards-grid">
+        
+        <!-- Card 1: All Questions (Orangish Theme) -->
+        <a href="/admin/questions?search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important; <?= empty($currentStatus) ? 'box-shadow: 0 4px 16px rgba(234, 88, 12, 0.15);' : '' ?>">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">All Questions</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            <circle cx="9" cy="10" r="1"></circle>
+                            <circle cx="12" cy="10" r="1"></circle>
+                            <circle cx="15" cy="10" r="1"></circle>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #0F172A;">
+                    <?= number_format((int) ($totalAll ?? $total)) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Inquiry catalogue:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    Total customer questions
+                </span>
+            </div>
+        </a>
+
+        <!-- Card 2: Pending Answers (Amber Theme) -->
+        <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important; <?= $currentStatus === 'pending' ? 'box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);' : '' ?>">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= $pendingCount > 0 ? '#D97706' : '#64748B' ?>;">Pending Answers</span>
+                    <div class="kpi-icon-bubble" style="background: #FFFBEB; color: #D97706; border-color: #FDE68A; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= $pendingCount > 0 ? '#D97706' : '#0F172A' ?>;">
+                    <?= number_format((int) $pendingCount) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Moderation queue:</span>
+                <span class="kpi-status-badge" style="color: #D97706; background: #FFFBEB; border-color: #FDE68A;">
+                    <?= $pendingCount > 0 ? 'Requires answer' : 'Queue clear' ?>
+                </span>
+            </div>
+        </a>
+
+        <!-- Card 3: Answered Questions (Emerald Theme) -->
+        <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important; <?= $currentStatus === 'answered' ? 'box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);' : '' ?>">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Answered Questions</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #059669;">
+                    <?= number_format((int) ($answeredCount ?? max(0, ($totalAll ?? $total) - $pendingCount))) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Storefront status:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Official answers live
+                </span>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- 3. Filter & Search Bar -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <a href="/admin/questions?search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; <?= empty($currentStatus) ? 'background: #2563EB; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' ?>">
-                All Questions
+               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= empty($currentStatus) ? 'background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
+                All Questions (<?= number_format((int) ($totalAll ?? $total)) ?>)
             </a>
             <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; <?= $currentStatus === 'pending' ? 'background: #EA580C; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' ?>">
+               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= $currentStatus === 'pending' ? 'background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
                 Pending Answers (<?= $pendingCount ?>)
             </a>
             <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" 
-               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; <?= $currentStatus === 'answered' ? 'background: #16A34A; color: #FFFFFF;' : 'background: #F1F5F9; color: #475569;' ?>">
-                Answered
+               style="padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.15s; <?= $currentStatus === 'answered' ? 'background: #10B981; color: #FFFFFF; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);' : 'background: #F1F5F9; color: #475569;' ?>">
+                Answered (<?= number_format((int) ($answeredCount ?? max(0, ($totalAll ?? $total) - $pendingCount))) ?>)
             </a>
         </div>
 
@@ -86,13 +286,15 @@ $search = $filters['search'] ?? '';
                 name="search" 
                 value="<?= View::e($search) ?>" 
                 placeholder="Search question, customer, product..." 
-                style="padding: 7px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 13px; width: 260px;"
+                style="padding: 7px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 13px; width: 260px; outline: none; transition: border-color 0.15s;"
+                onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234, 88, 12, 0.08)';"
+                onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
             >
-            <button type="submit" style="background: #0F172A; color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
+            <button type="submit" style="background: #EA580C; color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
                 Search
             </button>
             <?php if (!empty($search) || !empty($currentStatus)): ?>
-                <a href="/admin/questions" style="font-size: 12.5px; color: #64748B; text-decoration: underline; margin-left: 4px;">Clear</a>
+                <a href="/admin/questions" style="font-size: 12.5px; color: #EA580C; text-decoration: underline; margin-left: 4px;">Clear</a>
             <?php endif; ?>
         </form>
     </div>
@@ -154,10 +356,15 @@ $search = $filters['search'] ?? '';
                                 Asked <?= date('d M Y, h:i A', strtotime($q->created_at)) ?>
                             </span>
 
-                            <form method="POST" action="/admin/questions/<?= $q->id ?>/delete" onsubmit="return confirm('Delete this question permanently?');" style="margin: 0;">
+                            <form method="POST" action="/admin/questions/<?= $q->id ?>/delete" onsubmit="return confirm('Delete this question permanently?');" style="margin: 0; display: inline-block;">
                                 <?= View::csrf() ?>
-                                <button type="submit" title="Delete Question" style="background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 4px; border-radius: 6px; font-size: 14px;" onmouseover="this.style.color='#EF4444'" onmouseout="this.style.color='#94A3B8'">
-                                    🗑️
+                                <button type="submit" class="btn-act btn-act-del" title="Delete Question" data-tooltip="Delete Question" aria-label="Delete Question">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                                    </svg>
                                 </button>
                             </form>
                         </div>
@@ -165,7 +372,7 @@ $search = $filters['search'] ?? '';
 
                     <!-- Customer Info -->
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: #475569;">
-                        <span style="width: 26px; height: 26px; border-radius: 50%; background: #EFF6FF; color: #2563EB; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px;">
+                        <span style="width: 26px; height: 26px; border-radius: 50%; background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px;">
                             <?= strtoupper(substr($q->author_name, 0, 1)) ?>
                         </span>
                         <strong style="color: #1E293B;"><?= View::e($q->author_name) ?></strong>
@@ -177,7 +384,7 @@ $search = $filters['search'] ?? '';
                     <!-- Question Content -->
                     <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;">
                         <div style="display: flex; gap: 10px; align-items: flex-start;">
-                            <span style="font-weight: 800; color: #2563EB; font-size: 15px; line-height: 1.4;">Q:</span>
+                            <span style="font-weight: 800; color: #EA580C; font-size: 15px; line-height: 1.4;">Q:</span>
                             <div style="font-size: 14px; font-weight: 600; color: #0F172A; line-height: 1.5;">
                                 <?= nl2br(View::e($q->question)) ?>
                             </div>
@@ -244,7 +451,7 @@ $search = $filters['search'] ?? '';
             <div style="display: flex; justify-content: center; gap: 6px; margin-top: 36px;">
                 <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                     <a href="/admin/questions?page=<?= $p ?>&status=<?= urlencode($currentStatus) ?>&search=<?= urlencode($search) ?>" 
-                       style="padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $p === $currentPage ? '800' : '600' ?>; text-decoration: none; <?= $p === $currentPage ? 'background: #0F172A; color: #FFFFFF;' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;' ?>">
+                       style="padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $p === $currentPage ? '800' : '600' ?>; text-decoration: none; <?= $p === $currentPage ? 'background: #EA580C; color: #FFFFFF; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155;' ?>">
                         <?= $p ?>
                     </a>
                 <?php endfor; ?>

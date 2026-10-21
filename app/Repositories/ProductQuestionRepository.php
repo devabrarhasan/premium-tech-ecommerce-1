@@ -139,6 +139,20 @@ class ProductQuestionRepository extends BaseRepository
         return (int) ($stmt ? $stmt->fetchColumn() : 0);
     }
 
+    public function countAnswered(): int
+    {
+        $db = $this->getConnection();
+        $stmt = $db->query("SELECT COUNT(*) FROM `{$this->table}` WHERE `status` = 'answered'");
+        return (int) ($stmt ? $stmt->fetchColumn() : 0);
+    }
+
+    public function countTotal(): int
+    {
+        $db = $this->getConnection();
+        $stmt = $db->query("SELECT COUNT(*) FROM `{$this->table}`");
+        return (int) ($stmt ? $stmt->fetchColumn() : 0);
+    }
+
     public function findWithProduct(int $id): ?ProductQuestion
     {
         $db = $this->getConnection();
