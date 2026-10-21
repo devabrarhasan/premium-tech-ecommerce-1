@@ -277,10 +277,94 @@ $search = $filters['search'] ?? '';
         color: #EA580C;
         border-color: #FFEDD5;
     }
+
+    /* Filter Search Box (Orders Page Style) */
+    .filter-search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-width: 260px;
+    }
+    .filter-search-box .search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #94A3B8;
+        z-index: 2;
+    }
+    .filter-search-box input {
+        width: 100%;
+        padding: 8px 36px 8px 34px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #0F172A;
+        background: #FFFFFF;
+        outline: none;
+        transition: all 0.15s ease;
+    }
+    .filter-search-box input:focus {
+        border-color: #EA580C;
+        background: #FFFFFF;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+    }
+    .filter-search-box input::placeholder {
+        color: #94A3B8;
+    }
+
+    /* Search clear & live spinner */
+    .search-clear-btn {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #E2E8F0;
+        color: #475569;
+        border: none;
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        line-height: 1;
+        font-weight: 700;
+        transition: all 0.15s ease;
+        padding: 0;
+        z-index: 2;
+    }
+    .search-clear-btn:hover {
+        background: #CBD5E1;
+        color: #0F172A;
+    }
+    .search-live-indicator {
+        position: absolute;
+        right: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        border: 2px solid #FFEDD5;
+        border-top-color: #EA580C;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        pointer-events: none;
+        z-index: 2;
+    }
+    @keyframes spin {
+        to { transform: translateY(-50%) rotate(360deg); }
+    }
+    #questions-feed-container {
+        transition: opacity 0.15s ease;
+    }
     </style>
 
     <!-- 2. Top 3 KPI Cards for the 3 Status Tabs (Dashboard Live Performance UI/UX Pattern) -->
-    <div class="kpi-cards-grid">
+    <div class="kpi-cards-grid" id="questions-kpi-grid">
         
         <!-- Card 1: All Questions (Orangish Theme) -->
         <a href="/admin/questions?search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important; <?= empty($currentStatus) ? 'box-shadow: 0 4px 16px rgba(234, 88, 12, 0.15);' : '' ?>">
@@ -360,7 +444,7 @@ $search = $filters['search'] ?? '';
 
     <!-- 3. Filter & Search Bar -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div id="questions-tabs-container" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <?php $isAll = empty($currentStatus); ?>
             <a href="/admin/questions?search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isAll ? 'tab-btn-active' : '' ?>">
                 <span>All Questions</span>
@@ -380,29 +464,30 @@ $search = $filters['search'] ?? '';
             </a>
         </div>
 
-        <form method="GET" action="/admin/questions" style="display: flex; gap: 8px; align-items: center;">
-            <?php if (!empty($currentStatus)): ?>
-                <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
-            <?php endif; ?>
-            <input 
-                type="text" 
-                name="search" 
-                value="<?= View::e($search) ?>" 
-                placeholder="Search question, customer, product..." 
-                style="padding: 7px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 13px; width: 260px; outline: none; transition: border-color 0.15s;"
-                onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234, 88, 12, 0.08)';"
-                onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
-            >
-            <button type="submit" style="background: #EA580C; color: #FFFFFF; border: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
-                Search
-            </button>
-            <?php if (!empty($search) || !empty($currentStatus)): ?>
-                <a href="/admin/questions" style="font-size: 12.5px; color: #EA580C; text-decoration: underline; margin-left: 4px;">Clear</a>
-            <?php endif; ?>
+        <form id="questions-filter-form" method="GET" action="/admin/questions" data-no-auto-submit="true" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+            <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
+            <div class="filter-search-box">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                    type="text" 
+                    id="questions-search-input"
+                    name="search" 
+                    value="<?= View::e($search) ?>" 
+                    placeholder="Search question, customer, product..." 
+                    autocomplete="off"
+                    data-no-auto-submit="true"
+                >
+                <button type="button" id="search-clear-btn" class="search-clear-btn" style="<?= !empty($search) ? 'display:flex;' : 'display:none;' ?>" title="Clear search">&times;</button>
+                <span id="search-live-indicator" class="search-live-indicator" style="display:none;" title="Searching..."></span>
+            </div>
         </form>
     </div>
 
-    <!-- 3. Question Cards Feed -->
+    <!-- 3. Question Cards Feed Container -->
+    <div id="questions-feed-container">
     <?php if (empty($questions)): ?>
         <?php $hasFilterActive = (!empty($search) || !empty($currentStatus)); ?>
         <div class="empty-state-card">
@@ -581,6 +666,7 @@ $search = $filters['search'] ?? '';
             </div>
         <?php endif; ?>
     <?php endif; ?>
+    </div> <!-- /#questions-feed-container -->
 
 </div>
 
@@ -598,39 +684,218 @@ function toggleEditAnswer(qid) {
     }
 }
 
-// Handle AJAX answer submission for smooth interactive experience
-document.querySelectorAll('.ajax-answer-form').forEach(function(form) {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        var qid = this.getAttribute('data-qid');
-        var formData = new FormData(this);
-        var submitBtn = this.querySelector('button[type="submit"]');
-        var originalText = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = 'Publishing...';
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('questions-search-input');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const liveIndicator = document.getElementById('search-live-indicator');
+    const filterForm = document.getElementById('questions-filter-form');
+    const feedContainer = document.getElementById('questions-feed-container');
+    const tabsContainer = document.getElementById('questions-tabs-container');
+    const kpiGrid = document.getElementById('questions-kpi-grid');
 
-        fetch(this.action, {
-            method: 'POST',
-            body: formData,
+    let searchTimer = null;
+    let abortController = null;
+
+    function updateClearButton() {
+        if (!clearBtn || !searchInput) return;
+        clearBtn.style.display = searchInput.value.trim().length > 0 ? 'inline-flex' : 'none';
+    }
+
+    function bindFeedEvents() {
+        // Handle AJAX answer submission for smooth interactive experience
+        document.querySelectorAll('.ajax-answer-form').forEach(function(form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                var qid = this.getAttribute('data-qid');
+                var formData = new FormData(this);
+                var submitBtn = this.querySelector('button[type="submit"]');
+                var originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = 'Publishing...';
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    if (data.success) {
+                        performLiveFilter();
+                    } else {
+                        alert(data.message || 'Failed to submit answer.');
+                    }
+                })
+                .catch(function(err) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    performLiveFilter();
+                });
+            });
+        });
+    }
+
+    function performLiveFilter(overrideUrl = null) {
+        if (abortController) {
+            abortController.abort();
+        }
+        abortController = new AbortController();
+
+        let targetUrl = overrideUrl;
+        if (!targetUrl && filterForm) {
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                const str = String(value).trim();
+                if (str !== '') {
+                    params.set(key, str);
+                }
+            }
+            params.set('page', '1');
+            targetUrl = '/admin/questions?' + params.toString();
+        }
+
+        if (!targetUrl) return;
+
+        if (liveIndicator) liveIndicator.style.display = 'block';
+        if (feedContainer) feedContainer.style.opacity = '0.55';
+
+        fetch(targetUrl, {
+            signal: abortController.signal,
             headers: {
                 'X-Requested-With': 'XMLHttpRequest'
             }
         })
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-            if (data.success) {
-                window.location.reload();
-            } else {
-                alert(data.message || 'Failed to submit answer.');
+        .then(res => {
+            if (!res.ok) throw new Error('Network error ' + res.status);
+            return res.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // 1. Update Feed Container
+            const newFeed = doc.getElementById('questions-feed-container');
+            if (newFeed && feedContainer) {
+                feedContainer.innerHTML = newFeed.innerHTML;
+            }
+
+            // 2. Update Tabs Container
+            const newTabs = doc.getElementById('questions-tabs-container');
+            if (newTabs && tabsContainer) {
+                tabsContainer.innerHTML = newTabs.innerHTML;
+            }
+
+            // 3. Update KPI Grid
+            const newKpis = doc.getElementById('questions-kpi-grid');
+            if (newKpis && kpiGrid) {
+                kpiGrid.innerHTML = newKpis.innerHTML;
+            }
+
+            // 4. Update browser URL history seamlessly without reload
+            window.history.replaceState({}, '', targetUrl);
+
+            // 5. Rebind feed events
+            bindFeedEvents();
+        })
+        .catch(err => {
+            if (err.name !== 'AbortError') {
+                console.error('Questions filter error:', err);
             }
         })
-        .catch(function(err) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-            window.location.reload();
+        .finally(() => {
+            if (liveIndicator) liveIndicator.style.display = 'none';
+            if (feedContainer) feedContainer.style.opacity = '1';
         });
+    }
+
+    // Input listener: typing live filters instantly while keeping focus
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                performLiveFilter();
+            }, 250);
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchTimer) clearTimeout(searchTimer);
+                performLiveFilter();
+            }
+        });
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            updateClearButton();
+            if (searchTimer) clearTimeout(searchTimer);
+            performLiveFilter();
+        });
+    }
+
+    // Intercept tab clicks inside tabs container
+    tabsContainer?.addEventListener('click', function (e) {
+        const tabLink = e.target.closest('.status-tab-btn');
+        if (!tabLink) return;
+        const href = tabLink.getAttribute('href');
+        if (href && href.startsWith('/admin/questions')) {
+            e.preventDefault();
+            const urlObj = new URL(href, window.location.origin);
+            const newStatus = urlObj.searchParams.get('status') || '';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = newStatus;
+
+            tabsContainer.querySelectorAll('.status-tab-btn').forEach(t => t.classList.remove('tab-btn-active'));
+            tabLink.classList.add('tab-btn-active');
+
+            performLiveFilter(href);
+        }
     });
+
+    // Intercept pagination clicks or clear button clicks inside feed container
+    feedContainer?.addEventListener('click', function (e) {
+        const link = e.target.closest('a');
+        if (!link || !feedContainer.contains(link)) return;
+        const href = link.getAttribute('href');
+        if (href && href.startsWith('/admin/questions')) {
+            e.preventDefault();
+            performLiveFilter(href);
+        }
+    });
+
+    // Intercept KPI card clicks
+    kpiGrid?.addEventListener('click', function (e) {
+        const cardLink = e.target.closest('.kpi-premium-card');
+        if (!cardLink) return;
+        const href = cardLink.getAttribute('href');
+        if (href && href.startsWith('/admin/questions')) {
+            e.preventDefault();
+            const urlObj = new URL(href, window.location.origin);
+            const newStatus = urlObj.searchParams.get('status') || '';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = newStatus;
+            performLiveFilter(href);
+        }
+    });
+
+    filterForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
+    updateClearButton();
+    bindFeedEvents();
 });
 </script>
