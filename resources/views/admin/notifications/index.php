@@ -314,12 +314,45 @@ function getNotificationMeta(array $notif): array {
     color: #FFFFFF;
 }
 
-/* Active Tab pill */
+/* Navigation Tabs (Matching Orders Page Tab Design) */
+.notif-tab-pill {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    background: transparent;
+    color: #475569;
+    border: 1px solid transparent;
+}
+.notif-tab-pill:hover {
+    color: #0F172A;
+    background: #F1F5F9;
+}
 .notif-tab-pill.active {
+    background: #FFF7ED !important;
+    border-color: #FFEDD5 !important;
+    color: #EA580C !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+.notif-tab-badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    font-weight: 700;
+    background: #E2E8F0;
+    color: #475569;
+    transition: all 0.15s;
+}
+.notif-tab-pill.active .notif-tab-badge {
     background: #EA580C !important;
-    border-color: #EA580C !important;
     color: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
 }
 </style>
 
@@ -492,12 +525,9 @@ function getNotificationMeta(array $notif): array {
             <?php foreach ($tabDefinitions as $tKey => $tMeta): ?>
                 <?php $isActive = ($tab === $tKey); ?>
                 <a href="/admin/notifications?tab=<?= $tKey ?>" 
-                   class="notif-tab-pill <?= $isActive ? 'active' : '' ?>"
-                   style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#EA580C' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#EA580C' : 'transparent' ?>; <?= $isActive ? 'box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);' : '' ?>"
-                   onmouseover="if (!this.classList.contains('active')) { this.style.background='#FFF7ED'; this.style.color='#EA580C'; }"
-                   onmouseout="if (!this.classList.contains('active')) { this.style.background='transparent'; this.style.color='#475569'; }">
+                   class="notif-tab-pill <?= $isActive ? 'active' : '' ?>">
                     <span><?= View::e($tMeta['label']) ?></span>
-                    <span id="badge-tab-<?= $tKey ?>" style="font-size: 11px; padding: 1px 7px; border-radius: 9999px; font-weight: 700; background: <?= $isActive ? 'rgba(255,255,255,0.25)' : '#E2E8F0' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>;">
+                    <span id="badge-tab-<?= $tKey ?>" class="notif-tab-badge">
                         <?= (int) $tMeta['count'] ?>
                     </span>
                 </a>
