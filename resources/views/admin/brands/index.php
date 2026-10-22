@@ -165,13 +165,26 @@ $csrfToken = csrf_token();
                     <span class="list-count-badge"><?= count($brands) ?></span>
                 </div>
 
-                <!-- Search Filter Form -->
+                <!-- Search & Status Filter Form -->
                 <form action="<?= url('/admin/brands') ?>" method="GET" class="search-filter-form" id="brandsSearchForm" data-no-auto-submit="true">
                     <div class="search-input-wrap-custom">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         <input type="text" name="search" id="brandSearchInput" value="<?= View::e($filters['search'] ?? '') ?>" placeholder="Search brands..." class="filter-input-custom" autocomplete="off" data-no-auto-submit="true">
-                        <a href="<?= url('/admin/brands') ?>" id="brandSearchClear" class="clear-search-link" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">&times;</a>
+                        <button type="button" id="brandSearchClear" class="clear-search-link" title="Clear search" style="<?= !empty($filters['search']) ? 'display:flex;' : 'display:none;' ?>">&times;</button>
                     </div>
+
+                    <div class="brand-status-select-wrap">
+                        <select name="status" id="brandStatusSelect" class="filter-select-custom" data-no-auto-submit="true">
+                            <option value="">All Status</option>
+                            <option value="active" <?= ($filters['status'] ?? '') === 'active' ? 'selected' : '' ?>>Shown on Home</option>
+                            <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Catalog Only</option>
+                        </select>
+                    </div>
+
+                    <?php 
+                        $hasActiveBrandFilters = !empty($filters['search']) || !empty($filters['status']);
+                    ?>
+                    <a href="<?= url('/admin/brands') ?>" id="btn-reset-brands" class="btn-reset-custom" style="<?= $hasActiveBrandFilters ? 'display:inline-block;' : 'display:none;' ?>">Reset</a>
                 </form>
             </div>
 
@@ -779,11 +792,17 @@ $csrfToken = csrf_token();
     padding: 2px 8px;
     border-radius: 9999px;
 }
+.search-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 .search-input-wrap-custom {
     position: relative;
     display: flex;
     align-items: center;
-    width: 240px;
+    width: 230px;
 }
 .search-input-wrap-custom svg {
     position: absolute;
@@ -808,15 +827,52 @@ $csrfToken = csrf_token();
     border-color: #F97316 !important;
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
+.brand-status-select-wrap {
+    min-width: 145px;
+}
+.filter-select-custom {
+    width: 100%;
+    padding: 7.5px 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #0F172A;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.filter-select-custom:focus {
+    border-color: #F97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+.btn-reset-custom {
+    color: #64748B;
+    font-size: 13px;
+    text-decoration: none;
+    padding: 7px 10px;
+    font-weight: 500;
+    transition: color 0.15s;
+}
+.btn-reset-custom:hover {
+    color: #0F172A;
+}
 .clear-search-link {
     position: absolute;
-    right: 9px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
     color: #94A3B8;
     text-decoration: none;
     font-size: 16px;
     line-height: 1;
     z-index: 2;
     padding: 2px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 .clear-search-link:hover {
     color: #0F172A;
@@ -1317,27 +1373,38 @@ function showToast(message, type) {
     }, 3500);
 }
 
-// Live AJAX Brand Search Filter (maintains focus and cursor seamlessly)
+// Live AJAX Brand Search & Status Filter (maintains focus and cursor seamlessly without page refresh)
 (function() {
     var searchInput = document.getElementById('brandSearchInput');
     var searchForm = document.getElementById('brandsSearchForm');
+    var statusSelect = document.getElementById('brandStatusSelect');
     var clearBtn = document.getElementById('brandSearchClear');
+    var resetBtn = document.getElementById('btn-reset-brands');
     var tableWrap = document.querySelector('.table-responsive');
     var countBadge = document.querySelector('.list-count-badge');
+    var totalBadge = document.querySelector('.badge-total-count');
     var searchTimer = null;
     var abortCtrl = null;
 
-    if (!searchInput || !searchForm) return;
+    if (!searchForm) return;
 
     function updateClearBtn() {
-        if (clearBtn) {
+        if (clearBtn && searchInput) {
             clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
         }
     }
 
-    function performBrandFilter() {
-        var query = searchInput.value.trim();
-        var targetUrl = window.location.pathname + (query ? '?search=' + encodeURIComponent(query) : '');
+    function performBrandFilter(targetUrl) {
+        if (!targetUrl) {
+            var params = new URLSearchParams(new FormData(searchForm));
+            var cleanParams = new URLSearchParams();
+            for (var pair of params.entries()) {
+                if (pair[1] !== null && pair[1].trim() !== '') {
+                    cleanParams.append(pair[0], pair[1].trim());
+                }
+            }
+            targetUrl = window.location.pathname + (cleanParams.toString() ? '?' + cleanParams.toString() : '');
+        }
 
         if (abortCtrl) abortCtrl.abort();
         abortCtrl = new AbortController();
@@ -1366,6 +1433,20 @@ function showToast(message, type) {
                 countBadge.innerHTML = newCount.innerHTML;
             }
 
+            var newTotal = doc.querySelector('.badge-total-count');
+            if (newTotal && totalBadge) {
+                totalBadge.innerHTML = newTotal.innerHTML;
+            }
+
+            var hasFilters = false;
+            var fd = new FormData(searchForm);
+            for (var val of fd.values()) {
+                if (val && val.trim()) { hasFilters = true; break; }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+            }
+
             window.history.replaceState({}, '', targetUrl);
         })
         .catch(function(err) {
@@ -1376,32 +1457,71 @@ function showToast(message, type) {
         });
     }
 
-    searchInput.addEventListener('input', function() {
-        updateClearBtn();
+    // Intercept submit
+    searchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
-        searchTimer = setTimeout(performBrandFilter, 240);
+        performBrandFilter();
     });
 
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            if (searchTimer) clearTimeout(searchTimer);
-            performBrandFilter();
-        }
-    });
-
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            searchInput.value = '';
-            searchInput.focus();
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
             updateClearBtn();
+            if (searchTimer) clearTimeout(searchTimer);
+            searchTimer = setTimeout(function() {
+                performBrandFilter();
+            }, 240);
+        });
+
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (searchTimer) clearTimeout(searchTimer);
+                performBrandFilter();
+            }
+        });
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (searchTimer) clearTimeout(searchTimer);
             performBrandFilter();
         });
     }
 
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+                updateClearBtn();
+                performBrandFilter();
+            }
+        });
+    }
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            searchForm.reset();
+            if (searchInput) searchInput.value = '';
+            if (statusSelect) statusSelect.selectedIndex = 0;
+            updateClearBtn();
+            performBrandFilter(window.location.pathname);
+        });
+    }
+
     // Auto focus with cursor at end if page loaded with existing search query
-    if (searchInput.value.trim().length > 0) {
+    if (searchInput && searchInput.value.trim().length > 0) {
         var len = searchInput.value.length;
         searchInput.focus();
         searchInput.setSelectionRange(len, len);

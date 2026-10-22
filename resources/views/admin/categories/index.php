@@ -32,7 +32,7 @@
 
     <!-- Search and Filter Bar -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
-        <form method="GET" action="/admin/categories" id="categories-filter-form" data-no-auto-submit="true" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <form method="GET" action="<?= url('/admin/categories') ?>" id="categories-filter-form" data-no-auto-submit="true" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
             <div style="flex: 1; min-width: 240px; position: relative; display: flex; align-items: center;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; pointer-events: none;">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -56,7 +56,7 @@
                 <span id="category-search-spinner" class="cat-search-spinner" style="display:none;"></span>
             </div>
             <div style="width: 200px;">
-                <select name="is_featured" id="category-featured-select" style="width: 100%; padding: 8.5px 12px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; cursor: pointer;">
+                <select name="is_featured" id="category-featured-select" data-no-auto-submit="true" style="width: 100%; padding: 8.5px 12px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none; cursor: pointer;">
                     <option value="">All Categories</option>
                     <option value="1" <?= ($filters['is_featured'] ?? '') === '1' ? 'selected' : '' ?>>Added to Homepage</option>
                     <option value="0" <?= ($filters['is_featured'] ?? '') === '0' ? 'selected' : '' ?>>Not on Homepage</option>
@@ -65,7 +65,7 @@
             <?php 
                 $hasActiveCatFilters = !empty($filters['search']) || (isset($filters['is_featured']) && $filters['is_featured'] !== null && $filters['is_featured'] !== '');
             ?>
-            <a href="/admin/categories" id="btn-reset-categories" style="color: #64748B; font-size: 13px; text-decoration: none; padding: 8px 10px; font-weight: 500; <?= $hasActiveCatFilters ? '' : 'display:none;' ?>">Reset</a>
+            <a href="<?= url('/admin/categories') ?>" id="btn-reset-categories" style="color: #64748B; font-size: 13px; text-decoration: none; padding: 8px 10px; font-weight: 500; <?= $hasActiveCatFilters ? '' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 
@@ -414,6 +414,14 @@
         });
     }
 
+    // Prevent default form submit from reloading the page
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (timer) clearTimeout(timer);
+        performLiveFilter();
+    });
+
     if (input) {
         input.addEventListener('input', function() {
             updateClearBtn();
@@ -426,6 +434,7 @@
         input.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (timer) clearTimeout(timer);
                 performLiveFilter();
             }
@@ -433,13 +442,20 @@
     }
 
     if (select) {
-        select.addEventListener('change', function() {
+        select.addEventListener('change', function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (timer) clearTimeout(timer);
             performLiveFilter();
         });
     }
 
     if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (input) {
                 input.value = '';
                 input.focus();
@@ -452,6 +468,7 @@
     if (resetBtn) {
         resetBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             form.reset();
             if (input) input.value = '';
             if (select) select.selectedIndex = 0;

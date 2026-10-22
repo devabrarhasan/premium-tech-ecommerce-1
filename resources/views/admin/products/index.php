@@ -138,7 +138,7 @@ $hasActiveFilters = !empty($filters['search'])
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
 
-            <select name="category_id" class="filter-select">
+            <select name="category_id" class="filter-select" data-no-auto-submit="true">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
@@ -147,7 +147,7 @@ $hasActiveFilters = !empty($filters['search'])
                 <?php endforeach; ?>
             </select>
 
-            <select name="brand_id" class="filter-select">
+            <select name="brand_id" class="filter-select" data-no-auto-submit="true">
                 <option value="">All Brands</option>
                 <?php foreach ($brands as $brand): ?>
                     <option value="<?= $brand->id ?>" <?= ($filters['brand_id'] ?? '') == $brand->id ? 'selected' : '' ?>>
@@ -156,13 +156,13 @@ $hasActiveFilters = !empty($filters['search'])
                 <?php endforeach; ?>
             </select>
 
-            <select name="status" class="filter-select select-narrow">
+            <select name="status" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="">All Status</option>
                 <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Published</option>
                 <option value="draft" <?= ($filters['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
             </select>
 
-            <select name="stock_status" class="filter-select select-narrow">
+            <select name="stock_status" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="">All Stock</option>
                 <option value="in_stock" <?= ($filters['stock_status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
                 <option value="low_stock" <?= ($filters['stock_status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock (&le; 5)</option>
@@ -1292,6 +1292,14 @@ $hasActiveFilters = !empty($filters['search'])
         });
     }
 
+    // Prevent ANY default form submission from reloading the page
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
     // Input listener with debounce (typing never reloads the page, cursor never lost)
     if (searchInput) {
         searchInput.addEventListener('input', function() {
@@ -1299,12 +1307,13 @@ $hasActiveFilters = !empty($filters['search'])
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(function() {
                 performLiveFilter();
-            }, 280);
+            }, 260);
         });
 
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -1314,14 +1323,21 @@ $hasActiveFilters = !empty($filters['search'])
     // Dropdown filters (Category, Brand, Status, Stock)
     var selects = filterForm.querySelectorAll('select');
     selects.forEach(function(sel) {
-        sel.addEventListener('change', function() {
+        sel.addEventListener('change', function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
     });
 
     // Clear search button
     if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (searchInput) {
                 searchInput.value = '';
                 searchInput.focus();
@@ -1335,6 +1351,7 @@ $hasActiveFilters = !empty($filters['search'])
     if (resetBtn) {
         resetBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             filterForm.reset();
             if (searchInput) searchInput.value = '';
             selects.forEach(function(s) { s.selectedIndex = 0; });
@@ -1349,6 +1366,7 @@ $hasActiveFilters = !empty($filters['search'])
             var link = e.target.closest('a.pg-link, a.pg-num, a.btn-clear-filter');
             if (link && link.href) {
                 e.preventDefault();
+                e.stopPropagation();
                 performLiveFilter(link.href);
             }
         });
