@@ -169,11 +169,11 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         </div>
 
         <!-- Card 4: Published Products -->
-        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #0284C7; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(2, 132, 199, 0.12)'; this.style.borderColor='#BAE6FD'; this.style.borderTopColor='#0284C7';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#0284C7';">
+        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(234, 88, 12, 0.12)'; this.style.borderColor='#FFEDD5'; this.style.borderTopColor='#EA580C';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#EA580C';">
             <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Products</span>
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                     </div>
                 </div>
@@ -183,7 +183,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             </div>
             <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>Plan status:</span>
-                <span style="color: #1D4ED8; font-weight: 700; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 5px;"><span id="kpi-usage-percent"><?= $usagePercent ?></span>% utilized</span>
+                <span style="color: #EA580C; font-weight: 700; background: #FFF7ED; border: 1px solid #FFEDD5; padding: 2px 7px; border-radius: 5px;"><span id="kpi-usage-percent"><?= $usagePercent ?></span>% utilized</span>
             </div>
         </div>
 
