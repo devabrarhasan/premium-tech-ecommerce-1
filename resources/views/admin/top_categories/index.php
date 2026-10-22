@@ -136,7 +136,7 @@ $csrfToken = csrf_token();
                                 <div class="preview-card-desc" id="previewSub_<?= $i ?>"><?= View::e($pSub) ?></div>
                             </div>
                             <div class="preview-card-btn">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </div>
                         </div>
                         <div class="preview-card-img-wrap">
@@ -687,7 +687,15 @@ $csrfToken = csrf_token();
     position: relative;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    transition: all 0.25s ease;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+.preview-card:hover {
+    border-color: #FED7AA;
+    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.08);
+}
+.preview-card:hover .preview-card-img {
+    transform: scale(1.08);
 }
 .preview-card.is-inactive {
     opacity: 0.55;
@@ -713,8 +721,8 @@ $csrfToken = csrf_token();
     font-weight: 500;
 }
 .preview-card-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
@@ -724,13 +732,23 @@ $csrfToken = csrf_token();
     justify-content: center;
     margin-top: 12px;
     color: #EA580C;
-    transition: all 0.2s ease;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.preview-card:hover .preview-card-btn {
+.preview-card-btn svg {
+    stroke: #EA580C;
+    transition: stroke 0.25s ease, transform 0.25s ease;
+}
+.preview-card:hover .preview-card-btn,
+.preview-card-btn:hover {
     background: #EA580C;
     border-color: #EA580C;
     color: #FFFFFF;
-    transform: scale(1.08);
+    transform: scale(1.08) translateX(2px);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+}
+.preview-card:hover .preview-card-btn svg,
+.preview-card-btn:hover svg {
+    stroke: #FFFFFF !important;
 }
 .preview-card-img-wrap {
     width: 90px;
@@ -745,6 +763,7 @@ $csrfToken = csrf_token();
     max-height: 100%;
     object-fit: contain;
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.05));
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .preview-inactive-overlay {
     position: absolute;
