@@ -65,7 +65,7 @@
             <?php 
                 $hasActiveCatFilters = !empty($filters['search']) || (isset($filters['is_featured']) && $filters['is_featured'] !== null && $filters['is_featured'] !== '');
             ?>
-            <a href="<?= url('/admin/categories') ?>" id="btn-reset-categories" style="color: #64748B; font-size: 13px; text-decoration: none; padding: 8px 10px; font-weight: 500; <?= $hasActiveCatFilters ? '' : 'display:none;' ?>">Reset</a>
+            <a href="<?= url('/admin/categories') ?>" id="btn-reset-categories" class="btn-reset" style="<?= $hasActiveCatFilters ? '' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 

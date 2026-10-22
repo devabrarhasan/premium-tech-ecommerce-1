@@ -1261,15 +1261,31 @@ $tabs = [
     border-color: #94A3B8;
 }
 .btn-reset {
-    font-size: 12.5px;
-    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    padding: 6px 4px;
-    transition: color 0.15s;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
 }
 .btn-reset:hover {
-    color: #0F172A;
-    text-decoration: underline;
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
 }
 
 /* Table Container */
@@ -2439,28 +2455,57 @@ document.addEventListener('DOMContentLoaded', function () {
                 tableContainer.innerHTML = newTable.innerHTML;
             }
 
-            // 2. Update Header Total Bubble & Tab Badges
+            // 2. Update Header Total Bubble
             const newTotalBubble = doc.getElementById('header-total-bubble');
             const curTotalBubble = document.getElementById('header-total-bubble');
             if (newTotalBubble && curTotalBubble) {
                 curTotalBubble.innerHTML = newTotalBubble.innerHTML;
             }
 
-            doc.querySelectorAll('.tab-btn-badge').forEach(newBadge => {
-                const id = newBadge.id;
-                if (id) {
-                    const existingBadge = document.getElementById(id);
-                    if (existingBadge) existingBadge.textContent = newBadge.textContent;
+            // 3. Update top KPI cards
+            const newKpis = doc.querySelector('.top-cards-grid');
+            const curKpis = document.querySelector('.top-cards-grid');
+            if (newKpis && curKpis) {
+                curKpis.innerHTML = newKpis.innerHTML;
+            }
+
+            // 4. Update tab badges & active states
+            doc.querySelectorAll('.status-tab-btn').forEach(newTab => {
+                const tabKey = newTab.dataset.tab;
+                const curTab = document.querySelector(`.status-tab-btn[data-tab="${tabKey}"]`);
+                if (curTab) {
+                    if (newTab.classList.contains('tab-btn-active')) {
+                        curTab.classList.add('tab-btn-active');
+                    } else {
+                        curTab.classList.remove('tab-btn-active');
+                    }
+                    const newBadge = newTab.querySelector('.tab-btn-badge');
+                    const curBadge = curTab.querySelector('.tab-btn-badge');
+                    if (newBadge && curBadge) {
+                        curBadge.textContent = newBadge.textContent;
+                    }
                 }
             });
 
-            // 3. Update Reset Button visibility
+            // 5. Update hidden status in filterForm
+            const newStatusInput = doc.querySelector('#admin-orders-filter-form input[name="status"]');
+            const curStatusInput = filterForm.querySelector('input[name="status"]');
+            if (newStatusInput && curStatusInput) {
+                curStatusInput.value = newStatusInput.value;
+            }
+
+            // 6. Update Reset Button href and visibility
+            const newReset = doc.getElementById('btn-reset-filters');
+            const curReset = document.getElementById('btn-reset-filters');
+            if (newReset && curReset) {
+                curReset.setAttribute('href', newReset.getAttribute('href'));
+            }
             updateResetButtonVisibility();
 
-            // 4. Update browser URL history seamlessly without reload
+            // 7. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
 
-            // 5. Re-bind action handlers for newly rendered table rows
+            // 8. Re-bind action handlers for newly rendered table rows
             bindTableActions();
         })
         .catch(err => {
@@ -2473,6 +2518,42 @@ document.addEventListener('DOMContentLoaded', function () {
             if (tableContainer) tableContainer.style.opacity = '1';
         });
     }
+
+    // Status Tabs click interceptor (live AJAX tab switching without page reload)
+    document.querySelector('.nav-tabs-bar')?.addEventListener('click', function(e) {
+        const tabBtn = e.target.closest('.status-tab-btn');
+        if (!tabBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const tabKey = tabBtn.dataset.tab;
+        if (!tabKey) return;
+
+        // Update active class on tab buttons immediately
+        document.querySelectorAll('.status-tab-btn').forEach(btn => {
+            btn.classList.toggle('tab-btn-active', btn === tabBtn);
+        });
+
+        // Update hidden status field in filter form
+        const statusInput = filterForm.querySelector('input[name="status"]');
+        if (statusInput) {
+            statusInput.value = tabKey;
+        }
+
+        // Run live filter using the tab's href
+        const tabUrl = tabBtn.getAttribute('href');
+        performLiveFilter(tabUrl);
+    });
+
+    // Table pagination click interceptor (live AJAX pagination without page reload)
+    tableContainer?.addEventListener('click', function(e) {
+        const link = e.target.closest('a.pg-link, a.pg-num, .pagination a');
+        if (link && link.href) {
+            e.preventDefault();
+            e.stopPropagation();
+            performLiveFilter(link.href);
+        }
+    });
 
     // Input listener: typing live filters instantly while maintaining full focus
     if (searchInput) {

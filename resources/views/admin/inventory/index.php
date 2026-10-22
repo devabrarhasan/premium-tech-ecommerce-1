@@ -213,7 +213,7 @@ $hasActiveFilters = !empty($filters['search'])
             </div>
 
             <!-- Status Filter -->
-            <select name="status" id="inv-status-select" class="filter-select select-narrow">
+            <select name="status" id="inv-status-select" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="">All Statuses</option>
                 <option value="in_stock" <?= ($filters['status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
                 <option value="low_stock" <?= ($filters['status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock</option>
@@ -221,7 +221,7 @@ $hasActiveFilters = !empty($filters['search'])
             </select>
 
             <!-- Category Filter -->
-            <select name="category_id" id="inv-category-select" class="filter-select">
+            <select name="category_id" id="inv-category-select" class="filter-select" data-no-auto-submit="true">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
@@ -231,7 +231,7 @@ $hasActiveFilters = !empty($filters['search'])
             </select>
 
             <!-- Sort Filter -->
-            <select name="sort" id="inv-sort-select" class="filter-select select-narrow">
+            <select name="sort" id="inv-sort-select" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="priority" <?= ($filters['sort'] ?? '') === 'priority' ? 'selected' : '' ?>>Urgency (Low first)</option>
                 <option value="stock_asc" <?= ($filters['sort'] ?? '') === 'stock_asc' ? 'selected' : '' ?>>Stock: Low to High</option>
                 <option value="stock_desc" <?= ($filters['sort'] ?? '') === 'stock_desc' ? 'selected' : '' ?>>Stock: High to Low</option>
@@ -855,14 +855,31 @@ $hasActiveFilters = !empty($filters['search'])
     min-width: 120px;
 }
 .btn-reset {
-    font-size: 12.5px;
-    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    padding: 6px 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
 }
 .btn-reset:hover {
-    color: #0F172A;
-    text-decoration: underline;
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
 }
 
 /* Data Table */
@@ -1528,7 +1545,7 @@ document.addEventListener('keydown', function(e) {
     var liveIndicator = document.getElementById('search-live-indicator');
     var tableContainer = document.getElementById('inventory-table-container');
     var countPill = document.querySelector('.count-pill');
-    var statsGrid = document.querySelector('.stats-grid');
+    var statsGrid = document.querySelector('.top-cards-grid') || document.querySelector('.stats-grid');
 
     if (!form || !tableContainer) return;
 
@@ -1538,6 +1555,16 @@ document.addEventListener('keydown', function(e) {
     function updateClearButton() {
         if (!clearBtn || !input) return;
         clearBtn.style.display = input.value.trim().length > 0 ? 'flex' : 'none';
+    }
+
+    function updateResetButtonVisibility() {
+        if (!resetBtn || !form) return;
+        var hasFilters = false;
+        var formData = new FormData(form);
+        for (var val of formData.values()) {
+            if (val && val.trim()) { hasFilters = true; break; }
+        }
+        resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
     }
 
     function performLiveFilter(targetUrl) {
@@ -1585,20 +1612,13 @@ document.addEventListener('keydown', function(e) {
             }
 
             // 3. Update Stats Grid
-            var newStats = doc.querySelector('.stats-grid');
+            var newStats = doc.querySelector('.top-cards-grid') || doc.querySelector('.stats-grid');
             if (newStats && statsGrid) {
                 statsGrid.innerHTML = newStats.innerHTML;
             }
 
             // 4. Update Reset button visibility
-            var hasFilters = false;
-            var formData = new FormData(form);
-            for (var val of formData.values()) {
-                if (val && val.trim()) { hasFilters = true; break; }
-            }
-            if (resetBtn) {
-                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
-            }
+            updateResetButtonVisibility();
 
             // 5. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
@@ -1618,15 +1638,17 @@ document.addEventListener('keydown', function(e) {
     if (input) {
         input.addEventListener('input', function() {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(function() {
                 performLiveFilter();
-            }, 280);
+            }, 260);
         });
 
         input.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -1636,18 +1658,34 @@ document.addEventListener('keydown', function(e) {
     // Dropdown filters (Status, Category, Sort)
     var selects = form.querySelectorAll('select');
     selects.forEach(function(sel) {
-        sel.addEventListener('change', function() {
+        sel.addEventListener('change', function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
         });
     });
 
+    // Form submit prevention
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
     // Clear search button
     if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (input) {
                 input.value = '';
                 input.focus();
                 updateClearButton();
+                updateResetButtonVisibility();
                 performLiveFilter();
             }
         });
@@ -1657,10 +1695,12 @@ document.addEventListener('keydown', function(e) {
     if (resetBtn) {
         resetBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             form.reset();
             if (input) input.value = '';
             selects.forEach(function(s) { s.selectedIndex = 0; });
             updateClearButton();
+            updateResetButtonVisibility();
             performLiveFilter(window.location.pathname);
         });
     }
@@ -1671,11 +1711,13 @@ document.addEventListener('keydown', function(e) {
             var link = e.target.closest('a.pg-link, a.pg-num, #btn-clear-filters-empty');
             if (link) {
                 e.preventDefault();
+                e.stopPropagation();
                 if (link.id === 'btn-clear-filters-empty') {
                     form.reset();
                     if (input) input.value = '';
                     selects.forEach(function(s) { s.selectedIndex = 0; });
                     updateClearButton();
+                    updateResetButtonVisibility();
                     performLiveFilter(window.location.pathname);
                 } else if (link.href) {
                     performLiveFilter(link.href);

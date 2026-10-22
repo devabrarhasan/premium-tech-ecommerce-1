@@ -184,7 +184,7 @@ $csrfToken = csrf_token();
                     <?php 
                         $hasActiveBrandFilters = !empty($filters['search']) || !empty($filters['status']);
                     ?>
-                    <a href="<?= url('/admin/brands') ?>" id="btn-reset-brands" class="btn-reset-custom" style="<?= $hasActiveBrandFilters ? 'display:inline-block;' : 'display:none;' ?>">Reset</a>
+                    <a href="<?= url('/admin/brands') ?>" id="btn-reset-brands" class="btn-reset btn-reset-custom" style="<?= $hasActiveBrandFilters ? 'display:inline-block;' : 'display:none;' ?>">Reset</a>
                 </form>
             </div>
 
@@ -847,16 +847,32 @@ $csrfToken = csrf_token();
     border-color: #F97316;
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
 }
-.btn-reset-custom {
-    color: #64748B;
-    font-size: 13px;
-    text-decoration: none;
-    padding: 7px 10px;
-    font-weight: 500;
-    transition: color 0.15s;
-}
-.btn-reset-custom:hover {
+.btn-reset, .btn-reset-custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
     color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
+}
+.btn-reset:hover, .btn-reset-custom:hover {
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
 }
 .clear-search-link {
     position: absolute;

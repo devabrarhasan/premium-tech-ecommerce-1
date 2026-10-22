@@ -730,14 +730,31 @@ $hasActiveFilters = !empty($filters['search'])
     border-color: #94A3B8;
 }
 .btn-reset {
-    font-size: 12.5px;
-    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    padding: 6px 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
 }
 .btn-reset:hover {
-    color: #0F172A;
-    text-decoration: underline;
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
 }
 
 /* Products Table */

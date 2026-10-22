@@ -377,8 +377,33 @@ use App\Core\Session;
     border-color: #EA580C;
     box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
 }
-.btn-reset { font-size: 12.5px; color: #64748B; text-decoration: none; padding: 6px 4px; }
-.btn-reset:hover { color: #EA580C; text-decoration: underline; }
+.btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
+}
+.btn-reset:hover {
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
 
 /* Table */
 .table-card {
@@ -623,18 +648,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             // 3. Update Reset Button visibility
-            let hasFilters = false;
-            const checkData = new FormData(filterForm);
-            for (const [k, v] of checkData.entries()) {
-                const sv = String(v).trim();
-                if (sv !== '') {
-                    hasFilters = true;
-                    break;
-                }
-            }
-            if (resetBtn) {
-                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
-            }
+            updateResetButtonVisibility();
 
             // 4. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
@@ -650,10 +664,25 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function updateResetButtonVisibility() {
+        if (!resetBtn || !filterForm) return;
+        let hasFilters = false;
+        const checkData = new FormData(filterForm);
+        for (const [k, v] of checkData.entries()) {
+            const sv = String(v).trim();
+            if (sv !== '') {
+                hasFilters = true;
+                break;
+            }
+        }
+        resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+    }
+
     // Input listener: typing live filters instantly while maintaining full focus
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
                 performLiveFilter();
@@ -663,6 +692,7 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -670,12 +700,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
+        clearBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (searchInput) {
                 searchInput.value = '';
                 searchInput.focus();
             }
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
@@ -683,7 +716,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Dropdown filters -> Auto filter on option change
     filterForm?.querySelectorAll('select').forEach(sel => {
-        sel.addEventListener('change', function () {
+        sel.addEventListener('change', function (e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
         });
     });
@@ -692,10 +730,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (resetBtn) {
         resetBtn.addEventListener('click', function (e) {
             e.preventDefault();
+            e.stopPropagation();
             filterForm.reset();
             if (searchInput) searchInput.value = '';
             filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
             updateClearButton();
+            updateResetButtonVisibility();
             performLiveFilter(this.getAttribute('href') || window.location.pathname);
         });
     }
@@ -703,9 +743,22 @@ document.addEventListener('DOMContentLoaded', function () {
     // Form submit prevention (triggers live filter instead)
     filterForm?.addEventListener('submit', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
         performLiveFilter();
     });
+
+    // Intercept clicks inside table (pagination links)
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function (e) {
+            const link = e.target.closest('a.pg-link, a.pg-num, .pagination a');
+            if (link && link.href) {
+                e.preventDefault();
+                e.stopPropagation();
+                performLiveFilter(link.href);
+            }
+        });
+    }
 
     updateClearButton();
 });
