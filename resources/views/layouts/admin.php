@@ -1595,13 +1595,13 @@
                 var el = e.target;
                 if (!el) return;
                 var currentPath = (window.location.pathname || '').toLowerCase();
-                if (currentPath.indexOf('/admin/products') !== -1 || currentPath.indexOf('/admin/categories') !== -1 || currentPath.indexOf('/admin/brands') !== -1) {
+                if (currentPath.indexOf('/admin/products') !== -1 || currentPath.indexOf('/admin/categories') !== -1 || currentPath.indexOf('/admin/brands') !== -1 || currentPath.indexOf('/admin/orders') !== -1) {
                     return;
                 }
-                if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm')) return;
+                if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form')) return;
                 var form = el.form;
                 if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm') return;
+                if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form') return;
                 if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit]')) return;
                 if (el.dataset.noAutoSubmit || el.hasAttribute('data-no-auto-submit') || el.closest('[data-no-auto-submit]')) return;
 
@@ -1617,14 +1617,14 @@
                     var el = e.target;
                     if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
                     var currentPath = (window.location.pathname || '').toLowerCase();
-                    if (currentPath.indexOf('/admin/products') !== -1 || currentPath.indexOf('/admin/categories') !== -1 || currentPath.indexOf('/admin/brands') !== -1) {
+                    if (currentPath.indexOf('/admin/products') !== -1 || currentPath.indexOf('/admin/categories') !== -1 || currentPath.indexOf('/admin/brands') !== -1 || currentPath.indexOf('/admin/orders') !== -1) {
                         return;
                     }
                     if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file' || el.type === 'hidden') return;
-                    if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm')) return;
+                    if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form')) return;
                     var form = el.form;
                     if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                    if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm') return;
+                    if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form') return;
                     if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit]')) return;
                     if (el.dataset.noAutoSubmit || el.hasAttribute('data-no-auto-submit') || el.closest('[data-no-auto-submit]')) return;
 

@@ -277,11 +277,9 @@ $tabs = [
                 || !empty($filters['date_from'])
                 || !empty($filters['date_to']);
             ?>
-            <?php if ($hasFilterApplied): ?>
-                <a href="<?= url('/admin/orders') . ($currentStatus !== 'all' ? '?status=' . urlencode($currentStatus) : '') ?>" class="btn-reset">
-                    Reset
-                </a>
-            <?php endif; ?>
+            <a href="<?= url('/admin/orders') . ($currentStatus !== 'all' ? '?status=' . urlencode($currentStatus) : '') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasFilterApplied ? '' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
@@ -342,9 +340,6 @@ $tabs = [
                                     </div>
                                     <h4 class="empty-heading">No Orders in <?= ucfirst($currentStatus) ?></h4>
                                     <p class="empty-subtext">There are currently no orders registered under the selected status tab or filters.</p>
-                                    <?php if ($hasFilterApplied): ?>
-                                        <a href="<?= url('/admin/orders') . ($currentStatus !== 'all' ? '?status=' . urlencode($currentStatus) : '') ?>" class="btn-clear-table-filters">Clear Applied Filters</a>
-                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -2374,7 +2369,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const clearBtn = document.getElementById('search-clear-btn');
     const liveIndicator = document.getElementById('search-live-indicator');
     const tableContainer = document.getElementById('orders-table-container');
-    const resetBtn = document.querySelector('.btn-reset');
+    const resetBtn = document.getElementById('btn-reset-filters') || document.querySelector('.btn-reset');
 
     let searchTimer = null;
     let abortCtrl = null;
@@ -2383,6 +2378,23 @@ document.addEventListener('DOMContentLoaded', function () {
         if (clearBtn && searchInput) {
             clearBtn.style.display = searchInput.value.trim().length > 0 ? 'flex' : 'none';
         }
+    }
+
+    function updateResetButtonVisibility() {
+        const activeResetBtn = document.getElementById('btn-reset-filters') || resetBtn;
+        if (!activeResetBtn || !filterForm) return;
+
+        let hasFilters = false;
+        const checkData = new FormData(filterForm);
+        for (const [k, v] of checkData.entries()) {
+            if (k === 'status') continue;
+            const sv = String(v).trim();
+            if (sv !== '' && sv !== 'all') {
+                hasFilters = true;
+                break;
+            }
+        }
+        activeResetBtn.style.display = hasFilters ? 'inline-block' : 'none';
     }
 
     function performLiveFilter(targetUrl) {
@@ -2443,19 +2455,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             // 3. Update Reset Button visibility
-            let hasFilters = false;
-            const checkData = new FormData(filterForm);
-            for (const [k, v] of checkData.entries()) {
-                if (k === 'status') continue;
-                const sv = String(v).trim();
-                if (sv !== '' && sv !== 'all') {
-                    hasFilters = true;
-                    break;
-                }
-            }
-            if (resetBtn) {
-                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
-            }
+            updateResetButtonVisibility();
 
             // 4. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
@@ -2478,6 +2478,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
                 performLiveFilter();
@@ -2487,6 +2488,7 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -2494,12 +2496,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
+        clearBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (searchInput) {
                 searchInput.value = '';
                 searchInput.focus();
             }
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
@@ -2507,20 +2512,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Dropdown & date filters (Payment Method, Payment Status, Dates) -> Auto filter immediately
     filterForm?.querySelectorAll('select, input[type="date"]').forEach(elem => {
-        elem.addEventListener('change', function () {
+        elem.addEventListener('change', function (e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
         });
     });
 
     // Reset button click interceptor
-    if (resetBtn) {
-        resetBtn.addEventListener('click', function (e) {
+    const activeResetBtn = document.getElementById('btn-reset-filters') || resetBtn;
+    if (activeResetBtn) {
+        activeResetBtn.addEventListener('click', function (e) {
             e.preventDefault();
+            e.stopPropagation();
             filterForm.reset();
             if (searchInput) searchInput.value = '';
             filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
             filterForm.querySelectorAll('input[type="date"]').forEach(d => d.value = '');
             updateClearButton();
+            updateResetButtonVisibility();
             performLiveFilter(this.getAttribute('href') || window.location.pathname);
         });
     }
@@ -2528,6 +2541,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Form submit prevention (triggers live filter instead)
     filterForm?.addEventListener('submit', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
         performLiveFilter();
     });
