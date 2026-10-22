@@ -45,14 +45,14 @@ $heading = $isEdit
     
     <!-- Top Breadcrumb & Header -->
     <div style="margin-bottom: 24px;">
-        <a href="/admin/banners" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-weight: 600;" onmouseover="this.style.color='#2563EB';" onmouseout="this.style.color='#64748B';">
+        <a href="/admin/banners" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-weight: 600;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#64748B';">
             ← Back to Hero BG Images
         </a>
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.025em;">
                 <?= View::e($heading) ?>
             </h1>
-            <span style="background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #BFDBFE; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">
+            <span style="background: #FFF7ED; color: #EA580C; border: 1.5px solid #FFEDD5; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 9999px;">
                 Hero BG #0<?= $slideNum ?> of 3
             </span>
         </div>
@@ -62,11 +62,11 @@ $heading = $isEdit
     </div>
 
     <!-- Prominent Slot Notification Callout -->
-    <div id="slotCalloutBox" style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
+    <div id="slotCalloutBox" style="background: #FFF7ED; border: 1.5px solid #FFEDD5; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 14px;">
         <span style="font-size: 24px; line-height: 1;">🌟</span>
         <div style="flex: 1;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <strong id="calloutTitle" style="font-size: 14px; color: #1D4ED8;">
+                <strong id="calloutTitle" style="font-size: 14px; color: #EA580C;">
                     Storefront Hero Background Image (Maximum 3 Active Backgrounds)
                 </strong>
             </div>
@@ -95,9 +95,9 @@ $heading = $isEdit
             </label>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
                 <?php for ($s = 1; $s <= 3; $s++): ?>
-                    <label id="slotCard<?= $s ?>" onclick="selectSlideOrder(<?= $s ?>)" style="border: <?= $slideNum === $s ? '2px solid #2563EB' : '1px solid #E2E8F0' ?>; background: <?= $slideNum === $s ? '#EFF6FF' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
+                    <label id="slotCard<?= $s ?>" onclick="selectSlideOrder(<?= $s ?>)" style="border: <?= $slideNum === $s ? '2px solid #EA580C' : '1px solid #E2E8F0' ?>; background: <?= $slideNum === $s ? '#FFF7ED' : '#FFFFFF' ?>; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s ease;">
                         <input type="radio" name="sort_order" id="sortOrderRadio<?= $s ?>" value="<?= $s ?>" <?= $slideNum === $s ? 'checked' : '' ?> style="display: none;">
-                        <div style="font-weight: 800; font-size: 13.5px; color: #1D4ED8; margin-bottom: 2px;">
+                        <div style="font-weight: 800; font-size: 13.5px; color: #EA580C; margin-bottom: 2px;">
                             BG Image #0<?= $s ?>
                         </div>
                         <div style="font-size: 12px; font-weight: 600; color: #0F172A;">
@@ -200,7 +200,7 @@ $heading = $isEdit
                             <label for="desktop_image" style="font-size: 13px; font-weight: 700; color: #0F172A;">
                                 Desktop Hero BG Image (Full Width) <span style="color: #EF4444;">*</span>
                             </label>
-                            <span id="formDimGuide" style="font-size: 11.5px; color: #2563EB; font-weight: 600;">
+                            <span id="formDimGuide" style="font-size: 11.5px; color: #EA580C; font-weight: 600;">
                                 Recommended: 1920 × 700 px+ (Full Width Cover)
                             </span>
                         </div>
@@ -389,7 +389,7 @@ $heading = $isEdit
 
                 <!-- Card 5: Action Buttons -->
                 <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);">
-                    <button type="submit" style="width: 100%; background: #2563EB; color: #FFFFFF; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                    <button type="submit" style="width: 100%; background: #EA580C; color: #FFFFFF; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(234,88,12,0.25); transition: background 0.15s ease;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
                         <?= $isEdit ? 'Save Changes' : 'Upload Hero BG Image' ?>
                     </button>
                     <a href="/admin/banners" style="display: block; width: 100%; text-align: center; background: #F8FAFC; color: #475569; border: 1px solid #CBD5E1; padding: 10px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">
@@ -411,8 +411,8 @@ function selectSlideOrder(order) {
         if (card && radio) {
             if (idx === s) {
                 radio.checked = true;
-                card.style.border = '2px solid #2563EB';
-                card.style.background = '#EFF6FF';
+                card.style.border = '2px solid #EA580C';
+                card.style.background = '#FFF7ED';
             } else {
                 radio.checked = false;
                 card.style.border = '1px solid #E2E8F0';

@@ -48,7 +48,7 @@ $slideCount = count($heroSlides);
                     <span>Upload Hero BG Image</span>
                 </button>
             <?php else: ?>
-                <button type="button" disabled class="btn-create-banner btn-disabled" data-tooltip="Maximum 3 hero background images reached. Delete or edit an existing image to upload a new one.">
+                <button type="button" disabled class="btn-create-banner btn-disabled" data-tooltip="Maximum 3 hero background images reached. Delete or replace an existing image to upload a new one.">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>Upload Hero BG (Max 3/3 Reached)</span>
                 </button>
@@ -161,24 +161,32 @@ $slideCount = count($heroSlides);
 
                                 <!-- Actions -->
                                 <div class="slide-actions-group">
+                                    <!-- Replace / Edit Background Image -->
                                     <button type="button" 
                                             onclick='openUploadModal(1, <?= $sId ?>, <?= json_encode($slide) ?>, <?= $idx + 1 ?>)'
-                                            class="btn-slide-replace"
-                                            data-tooltip="Replace Banner Image">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                        <span>Replace</span>
+                                            class="btn-act btn-act-replace"
+                                            data-tooltip="Replace / Edit Background Image"
+                                            aria-label="Replace Image">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="17 8 12 3 7 8"/>
+                                            <line x1="12" y1="3" x2="12" y2="15"/>
+                                        </svg>
                                     </button>
 
-                                    <a href="/admin/banners/<?= $sId ?>/edit" class="btn-slide-edit" data-tooltip="Full Edit">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                                    </a>
-
-                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" onsubmit="return confirm('Are you sure you want to delete this hero banner?');" class="delete-slide-form">
+                                    <!-- Delete Background Image -->
+                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" onsubmit="return confirm('Are you sure you want to delete this hero background image?');" class="delete-slide-form">
                                         <?= csrf_field() ?>
                                         <button type="submit" 
-                                                class="btn-slide-delete"
-                                                data-tooltip="Delete Banner">
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                                class="btn-act btn-act-del"
+                                                data-tooltip="Delete Background Image"
+                                                aria-label="Delete Image">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"/>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                <line x1="10" y1="11" x2="10" y2="17"/>
+                                                <line x1="14" y1="11" x2="14" y2="17"/>
+                                            </svg>
                                         </button>
                                     </form>
                                 </div>
@@ -231,8 +239,19 @@ $slideCount = count($heroSlides);
             <?= csrf_field() ?>
             <input type="hidden" name="slot" id="uploadInputSlot" value="1">
             <input type="hidden" name="banner_id" id="uploadInputBannerId" value="0">
-            <input type="hidden" name="title" id="uploadInputTitle" value="">
             <input type="hidden" name="status" id="uploadStatus" value="active">
+
+            <!-- Title / Label Input -->
+            <div class="form-group">
+                <label for="uploadInputTitle" class="form-label text-muted-label">
+                    <span>Background Image Title / Label (Optional)</span>
+                </label>
+                <input type="text" 
+                       id="uploadInputTitle" 
+                       name="title" 
+                       placeholder="e.g. Hero Slide #1, Flagship Workstations" 
+                       class="text-input-control">
+            </div>
 
             <!-- Destination Notice Box -->
             <div id="uploadDestinationAlert" class="destination-callout">
@@ -381,9 +400,9 @@ $slideCount = count($heroSlides);
     color: #0F172A;
 }
 .btn-create-banner {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
-    border: 1px solid #1D4ED8;
+    border: 1px solid #C2410C;
     padding: 8px 16px;
     border-radius: 8px;
     font-size: 12.5px;
@@ -392,11 +411,11 @@ $slideCount = count($heroSlides);
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.25);
     transition: all 0.15s ease;
 }
 .btn-create-banner:hover:not(.btn-disabled) {
-    background: #1D4ED8;
+    background: #C2410C;
 }
 .btn-create-banner.btn-disabled {
     background: #F1F5F9;
@@ -500,7 +519,7 @@ $slideCount = count($heroSlides);
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: #2563EB;
+    color: #EA580C;
 }
 .card-header-actions {
     display: flex;
@@ -522,7 +541,7 @@ $slideCount = count($heroSlides);
     border-color: #FDE68A;
 }
 .btn-add-slide-mini {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
     border: none;
     padding: 5px 12px;
@@ -536,7 +555,7 @@ $slideCount = count($heroSlides);
     transition: background 0.15s ease;
 }
 .btn-add-slide-mini:hover {
-    background: #1D4ED8;
+    background: #C2410C;
 }
 
 /* Slides List */
@@ -658,58 +677,78 @@ $slideCount = count($heroSlides);
     gap: 5px;
 }
 .slide-destination code {
-    background: #F1F5F9;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 10.5px;
     font-family: ui-monospace, monospace;
 }
 .slide-actions-group {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
 }
-.btn-slide-replace {
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
     background: #FFFFFF;
-    color: #334155;
     border: 1px solid #E2E8F0;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.btn-slide-replace:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
-    color: #0F172A;
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+
+/* Replace Action Button (Products Page Edit Icon Style) */
+.btn-act-replace {
+    color: #EA580C;
+    border-color: #FFEDD5;
+    background: #FFF7ED;
+}
+.btn-act-replace:hover {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
+}
+.btn-act-replace:hover svg {
+    stroke: #FFFFFF;
+}
+
+/* Delete Action Button (Products Page Delete Icon Style) */
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FEE2E2;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+.btn-act-del:hover svg {
+    stroke: #FFFFFF;
 }
 .delete-slide-form {
     margin: 0;
-}
-.btn-slide-delete {
-    background: #FFFFFF;
-    color: #94A3B8;
-    border: 1px solid #E2E8F0;
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.15s ease;
-}
-.btn-slide-delete:hover {
-    color: #DC2626;
-    background: #FEF2F2;
-    border-color: #FECACA;
+    display: inline-block;
 }
 
 /* Add Slide Dropzone */
@@ -726,8 +765,8 @@ $slideCount = count($heroSlides);
     transition: all 0.15s ease;
 }
 .add-slide-dropzone:hover {
-    background: #F0F7FF;
-    border-color: #93C5FD;
+    background: #FFF7ED;
+    border-color: #FED7AA;
 }
 .dropzone-icon {
     width: 22px;
@@ -741,7 +780,7 @@ $slideCount = count($heroSlides);
     transition: all 0.15s ease;
 }
 .add-slide-dropzone:hover .dropzone-icon {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
 }
 .dropzone-text {
@@ -750,7 +789,7 @@ $slideCount = count($heroSlides);
     color: #475569;
 }
 .add-slide-dropzone:hover .dropzone-text {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 
@@ -797,9 +836,9 @@ $slideCount = count($heroSlides);
     gap: 10px;
 }
 .modal-slot-pill {
-    background: #F1F5F9;
-    color: #475569;
-    border: 1px solid #E2E8F0;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-family: ui-monospace, monospace;
     font-size: 10px;
     font-weight: 800;
@@ -853,7 +892,7 @@ $slideCount = count($heroSlides);
     gap: 10px;
 }
 .callout-icon {
-    color: #2563EB;
+    color: #EA580C;
     flex-shrink: 0;
     margin-top: 1px;
 }
@@ -922,8 +961,8 @@ $slideCount = count($heroSlides);
     transition: all 0.15s;
 }
 .text-input-control:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
 }
 .preview-box-wrapper {
     width: 100%;
@@ -976,9 +1015,9 @@ $slideCount = count($heroSlides);
     color: #0F172A;
 }
 .btn-modal-submit {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
-    border: 1px solid #1D4ED8;
+    border: 1px solid #C2410C;
     padding: 8px 18px;
     border-radius: 7px;
     font-size: 12.5px;
@@ -987,11 +1026,11 @@ $slideCount = count($heroSlides);
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.25);
     transition: all 0.15s ease;
 }
 .btn-modal-submit:hover {
-    background: #1D4ED8;
+    background: #C2410C;
 }
 </style>
 
@@ -1015,7 +1054,7 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = nul
     const badgeEl = document.getElementById('uploadModalBadge');
     badgeEl.textContent = slideNum ? `BG 0${slideNum}` : 'HERO BG';
 
-    let titleText = bId > 0 ? `Change Hero BG Image ${slideNum ? '#' + slideNum : ''}` : 'Upload Hero BG Image';
+    let titleText = bId > 0 ? `Replace / Edit Hero BG Image ${slideNum ? '#' + slideNum : ''}` : 'Upload Hero BG Image';
     document.getElementById('uploadModalTitleText').textContent = titleText;
     document.getElementById('uploadDimText').innerHTML = heroBannerConfig.specs;
 
