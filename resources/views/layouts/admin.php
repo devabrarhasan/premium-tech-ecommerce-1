@@ -1630,14 +1630,17 @@
                     currentPath.indexOf('/admin/orders') !== -1 ||
                     currentPath.indexOf('/admin/inventory') !== -1 ||
                     currentPath.indexOf('/admin/coupons') !== -1 ||
-                    currentPath.indexOf('/admin/promotions') !== -1
+                    currentPath.indexOf('/admin/promotions') !== -1 ||
+                    currentPath.indexOf('/admin/customers') !== -1 ||
+                    currentPath.indexOf('/admin/reviews') !== -1 ||
+                    currentPath.indexOf('/admin/questions') !== -1
                 ) {
                     return;
                 }
-                if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form, #inventory-filter-form, #coupons-filter-form, #promotions-filter-form')) return;
+                if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form, #inventory-filter-form, #coupons-filter-form, #promotions-filter-form, #customers-filter-form, #reviews-filter-form, #questions-filter-form')) return;
                 var form = el.form;
                 if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form' || form.id === 'inventory-filter-form' || form.id === 'coupons-filter-form' || form.id === 'promotions-filter-form') return;
+                if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form' || form.id === 'inventory-filter-form' || form.id === 'coupons-filter-form' || form.id === 'promotions-filter-form' || form.id === 'customers-filter-form' || form.id === 'reviews-filter-form' || form.id === 'questions-filter-form') return;
                 if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit]')) return;
                 if (el.dataset.noAutoSubmit || el.hasAttribute('data-no-auto-submit') || el.closest('[data-no-auto-submit]')) return;
 
@@ -1660,15 +1663,18 @@
                         currentPath.indexOf('/admin/orders') !== -1 ||
                         currentPath.indexOf('/admin/inventory') !== -1 ||
                         currentPath.indexOf('/admin/coupons') !== -1 ||
-                        currentPath.indexOf('/admin/promotions') !== -1
+                        currentPath.indexOf('/admin/promotions') !== -1 ||
+                        currentPath.indexOf('/admin/customers') !== -1 ||
+                        currentPath.indexOf('/admin/reviews') !== -1 ||
+                        currentPath.indexOf('/admin/questions') !== -1
                     ) {
                         return;
                     }
                     if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file' || el.type === 'hidden') return;
-                    if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form, #inventory-filter-form, #coupons-filter-form, #promotions-filter-form')) return;
+                    if (el.closest('.modal-backdrop-layer, .modal-dialog-box, .account-modal-overlay, .account-modal-dialog, .modal, [data-no-auto-submit], [role="dialog"], #products-filter-form, #categories-filter-form, #brandsSearchForm, #admin-orders-filter-form, #inventory-filter-form, #coupons-filter-form, #promotions-filter-form, #customers-filter-form, #reviews-filter-form, #questions-filter-form')) return;
                     var form = el.form;
                     if (!form || !form.method || form.method.toUpperCase() !== 'GET') return;
-                    if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form' || form.id === 'inventory-filter-form' || form.id === 'coupons-filter-form' || form.id === 'promotions-filter-form') return;
+                    if (form.id === 'products-filter-form' || form.id === 'categories-filter-form' || form.id === 'brandsSearchForm' || form.id === 'admin-orders-filter-form' || form.id === 'inventory-filter-form' || form.id === 'coupons-filter-form' || form.id === 'promotions-filter-form' || form.id === 'customers-filter-form' || form.id === 'reviews-filter-form' || form.id === 'questions-filter-form') return;
                     if (form.hasAttribute('data-no-auto-submit') || form.dataset.noAutoSubmit || form.closest('.modal-backdrop-layer, .modal-dialog-box, .modal, [data-no-auto-submit]')) return;
                     if (el.dataset.noAutoSubmit || el.hasAttribute('data-no-auto-submit') || el.closest('[data-no-auto-submit]')) return;
 

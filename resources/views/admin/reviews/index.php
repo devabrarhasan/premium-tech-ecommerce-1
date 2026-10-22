@@ -431,6 +431,33 @@ $currentSort = $filters['sort'] ?? 'newest';
     #reviews-table-container {
         transition: opacity 0.15s ease;
     }
+    .btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7.5px 14px;
+        background: #F1F5F9;
+        color: #0F172A;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        height: 38px;
+        box-sizing: border-box;
+    }
+    .btn-reset:hover {
+        background: #F97316;
+        border-color: #F97316;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
     </style>
 
     <!-- 2. KPI Metric Cards (Dashboard Live Performance UI/UX Pattern) -->
@@ -616,10 +643,10 @@ $currentSort = $filters['sort'] ?? 'newest';
             <!-- Filter Actions -->
             <div style="display: flex; gap: 8px; align-items: center;">
                 <?php
-                $hasFilters = (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'newest') !== 'newest');
+                $hasFilters = (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'newest') !== 'newest' || $currentStatus !== 'all');
                 ?>
-                <a href="/admin/reviews?status=<?= View::e($currentStatus) ?>" id="filter-reset-btn" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #64748B; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: <?= $hasFilters ? 'inline-flex' : 'none' ?>; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.color='#0F172A';" onmouseout="this.style.background='#FFFFFF'; this.style.color='#64748B';">
-                    <span>Reset</span>
+                <a href="/admin/reviews" id="filter-reset-btn" class="btn-reset" style="<?= $hasFilters ? 'display:inline-flex;' : 'display:none;' ?>">
+                    Reset
                 </a>
             </div>
         </form>
@@ -670,15 +697,6 @@ $currentSort = $filters['sort'] ?? 'newest';
                                             ? 'No customer reviews match your active status tab, rating selection, or search keyword.' 
                                             : 'There are currently no reviews in this queue. When customers review products, they will appear here.' ?>
                                     </div>
-                                    <?php if ($hasFilterActive): ?>
-                                        <a href="/admin/reviews?status=all" class="btn-clear-empty">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                                            </svg>
-                                            <span>Clear Active Filters</span>
-                                        </a>
-                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -1328,28 +1346,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 totalBadge.innerHTML = newBadge.innerHTML;
             }
 
-            // 4. Update Reset Button
-            const newReset = doc.getElementById('filter-reset-btn');
-            if (resetBtn) {
-                if (newReset && newReset.style.display !== 'none') {
-                    resetBtn.style.display = 'inline-flex';
-                    resetBtn.setAttribute('href', newReset.getAttribute('href') || '/admin/reviews');
-                } else {
-                    let hasFilters = false;
-                    const checkData = new FormData(filterForm);
-                    for (const [k, v] of checkData.entries()) {
-                        const sv = String(v).trim();
-                        if (k === 'search' && sv !== '') hasFilters = true;
-                        if ((k === 'rating' || k === 'sort') && sv !== '' && sv !== 'all' && sv !== 'newest') hasFilters = true;
-                    }
-                    resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
-                }
+            // 4. Update KPI cards grid
+            const newKpis = doc.querySelector('.kpi-cards-grid');
+            const currentKpis = document.querySelector('.kpi-cards-grid');
+            if (newKpis && currentKpis) {
+                currentKpis.innerHTML = newKpis.innerHTML;
             }
 
-            // 5. Update browser URL history seamlessly without reload
+            // 5. Update Reset Button
+            updateResetButtonVisibility();
+
+            // 6. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
 
-            // 6. Rebind table events
+            // 7. Rebind table events
             bindTableEvents();
         })
         .catch(err => {
@@ -1363,19 +1373,35 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function updateResetButtonVisibility() {
+        if (!resetBtn || !filterForm) return;
+        let hasFilters = false;
+        const checkData = new FormData(filterForm);
+        for (const [k, v] of checkData.entries()) {
+            const sv = String(v).trim();
+            if (k === 'search' && sv !== '') hasFilters = true;
+            if (k === 'rating' && sv !== '' && sv !== 'all') hasFilters = true;
+            if (k === 'sort' && sv !== '' && sv !== 'newest') hasFilters = true;
+            if (k === 'status' && sv !== '' && sv !== 'all') hasFilters = true;
+        }
+        resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
+    }
+
     // Input listener: typing live filters instantly while maintaining full focus
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
                 performLiveFilter();
-            }, 250);
+            }, 260);
         });
 
         searchInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -1383,12 +1409,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
+        clearBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (searchInput) {
                 searchInput.value = '';
                 searchInput.focus();
             }
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
@@ -1396,25 +1425,90 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Dropdown filters
     if (ratingSelect) {
-        ratingSelect.addEventListener('change', function () {
+        ratingSelect.addEventListener('change', function (e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
         });
     }
 
     if (sortSelect) {
-        sortSelect.addEventListener('change', function () {
+        sortSelect.addEventListener('change', function (e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
+        });
+    }
+
+    // Status tabs click interceptor (Live Tab Switching without reload)
+    tabsContainer?.addEventListener('click', function (e) {
+        const tabLink = e.target.closest('.review-tab-item');
+        if (!tabLink) return;
+        const href = tabLink.getAttribute('href');
+        if (href) {
+            e.preventDefault();
+            e.stopPropagation();
+            const urlObj = new URL(href, window.location.origin);
+            const newStatus = urlObj.searchParams.get('status') || 'all';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = newStatus;
+
+            tabsContainer.querySelectorAll('.review-tab-item').forEach(t => t.classList.remove('active'));
+            tabLink.classList.add('active');
+
+            updateResetButtonVisibility();
+            performLiveFilter(href);
+        }
+    });
+
+    // Reset button click interceptor
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (searchInput) searchInput.value = '';
+            if (ratingSelect) ratingSelect.value = 'all';
+            if (sortSelect) sortSelect.value = 'newest';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = 'all';
+            tabsContainer?.querySelectorAll('.review-tab-item').forEach(t => {
+                const href = t.getAttribute('href') || '';
+                t.classList.toggle('active', href.indexOf('status=all') !== -1 || href === '/admin/reviews');
+            });
+            updateClearButton();
+            updateResetButtonVisibility();
+            performLiveFilter('/admin/reviews?status=all');
+        });
+    }
+
+    // Table pagination click interceptor
+    if (tableContainer) {
+        tableContainer.addEventListener('click', function (e) {
+            const link = e.target.closest('a.pg-link, a.pg-num, .pagination a');
+            if (link && link.href) {
+                e.preventDefault();
+                e.stopPropagation();
+                performLiveFilter(link.href);
+            }
         });
     }
 
     // Form submit prevention (triggers live filter instead)
     filterForm?.addEventListener('submit', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
         performLiveFilter();
     });
 
     updateClearButton();
+    updateResetButtonVisibility();
     bindTableEvents();
 });
 </script>

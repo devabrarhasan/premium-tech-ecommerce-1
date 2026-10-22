@@ -196,7 +196,7 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
             </div>
 
             <!-- Status Dropdown -->
-            <select name="status" id="customer-status-select" class="filter-select select-narrow">
+            <select name="status" id="customer-status-select" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="all" <?= $currentStatus === 'all' ? 'selected' : '' ?>>All Statuses</option>
                 <option value="active" <?= $currentStatus === 'active' ? 'selected' : '' ?>>Active Customers</option>
                 <option value="inactive" <?= $currentStatus === 'inactive' ? 'selected' : '' ?>>Inactive</option>
@@ -204,7 +204,7 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
             </select>
 
             <!-- Sort Dropdown -->
-            <select name="sort" id="customer-sort-select" class="filter-select select-narrow">
+            <select name="sort" id="customer-sort-select" class="filter-select select-narrow" data-no-auto-submit="true">
                 <option value="joined_desc" <?= $currentSort === 'joined_desc' ? 'selected' : '' ?>>Newest Joined</option>
                 <option value="joined_asc" <?= $currentSort === 'joined_asc' ? 'selected' : '' ?>>Oldest Joined</option>
                 <option value="orders_desc" <?= $currentSort === 'orders_desc' ? 'selected' : '' ?>>Highest Orders</option>
@@ -242,14 +242,11 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
                                     <div class="empty-icon-wrap">
                                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="12" cy="7" r="4"></circle>
+                                             <circle cx="12" cy="7" r="4"></circle>
                                         </svg>
                                     </div>
                                     <div class="empty-title">No Customers Found</div>
                                     <div class="empty-subtitle">No registered customer accounts match your current search query or status filter.</div>
-                                    <?php if ($hasActiveFilters): ?>
-                                        <button type="button" class="btn-clear-empty" id="btn-clear-filters-empty">Clear Active Filters</button>
-                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -689,19 +686,31 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     min-width: 180px;
 }
 .btn-reset {
-    font-size: 12.5px;
-    color: #64748B;
-    text-decoration: none;
-    padding: 7px 12px;
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7.5px 14px;
     background: #F1F5F9;
-    border: 1px solid #E2E8F0;
-    font-weight: 500;
-    transition: background 0.15s;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: 36px;
+    box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #E2E8F0;
-    color: #0F172A;
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+    text-decoration: none;
 }
 
 /* Table Card */
@@ -1165,16 +1174,7 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
             }
 
             // 4. Update Reset button visibility
-            var hasFilters = false;
-            var formData = new FormData(form);
-            for (var pair of formData.entries()) {
-                if (pair[0] === 'status' && pair[1] === 'all') continue;
-                if (pair[0] === 'sort' && pair[1] === 'joined_desc') continue;
-                if (pair[1] && pair[1].trim()) { hasFilters = true; break; }
-            }
-            if (resetBtn) {
-                resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
-            }
+            updateResetButtonVisibility();
 
             // 5. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
@@ -1190,19 +1190,33 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
         });
     }
 
+    function updateResetButtonVisibility() {
+        if (!resetBtn || !form) return;
+        var hasFilters = false;
+        var formData = new FormData(form);
+        for (var pair of formData.entries()) {
+            if (pair[0] === 'status' && pair[1] === 'all') continue;
+            if (pair[0] === 'sort' && pair[1] === 'joined_desc') continue;
+            if (pair[1] && pair[1].trim()) { hasFilters = true; break; }
+        }
+        resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+    }
+
     // Input listener with debounce (typing never reloads the page, cursor never lost)
     if (input) {
         input.addEventListener('input', function() {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(function() {
                 performLiveFilter();
-            }, 280);
+            }, 260);
         });
 
         input.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -1212,17 +1226,33 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     // Dropdown filters (Status, Sort)
     var selects = form.querySelectorAll('select');
     selects.forEach(function(sel) {
-        sel.addEventListener('change', function() {
+        sel.addEventListener('change', function(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            updateResetButtonVisibility();
             performLiveFilter();
         });
     });
 
+    // Form submit prevention
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (searchTimer) clearTimeout(searchTimer);
+        performLiveFilter();
+    });
+
     if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
+        clearBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (input) {
                 input.value = '';
                 input.focus();
                 updateClearButton();
+                updateResetButtonVisibility();
                 performLiveFilter();
             }
         });
@@ -1231,29 +1261,24 @@ $hasActiveFilters = !empty($searchTerm) || $currentStatus !== 'all' || $currentS
     if (resetBtn) {
         resetBtn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             form.reset();
             if (input) input.value = '';
             selects.forEach(function(s) { s.selectedIndex = 0; });
             updateClearButton();
+            updateResetButtonVisibility();
             performLiveFilter(window.location.pathname);
         });
     }
 
-    // Intercept clicks inside table (pagination links & empty state reset button)
+    // Intercept clicks inside table (pagination links)
     if (tableContainer) {
         tableContainer.addEventListener('click', function(e) {
-            var link = e.target.closest('a.pg-link, a.pg-num, #btn-clear-filters-empty');
-            if (link) {
+            var link = e.target.closest('a.pg-link, a.pg-num, .pagination a');
+            if (link && link.href) {
                 e.preventDefault();
-                if (link.id === 'btn-clear-filters-empty') {
-                    form.reset();
-                    if (input) input.value = '';
-                    selects.forEach(function(s) { s.selectedIndex = 0; });
-                    updateClearButton();
-                    performLiveFilter(window.location.pathname);
-                } else if (link.href) {
-                    performLiveFilter(link.href);
-                }
+                e.stopPropagation();
+                performLiveFilter(link.href);
             }
         });
     }

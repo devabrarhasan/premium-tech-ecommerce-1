@@ -361,6 +361,33 @@ $search = $filters['search'] ?? '';
     #questions-feed-container {
         transition: opacity 0.15s ease;
     }
+    .btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7.5px 14px;
+        background: #F1F5F9;
+        color: #0F172A;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        height: 36px;
+        box-sizing: border-box;
+    }
+    .btn-reset:hover {
+        background: #F97316;
+        border-color: #F97316;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
     </style>
 
     <!-- 2. Top 3 KPI Cards for the 3 Status Tabs (Dashboard Live Performance UI/UX Pattern) -->
@@ -483,6 +510,10 @@ $search = $filters['search'] ?? '';
                 <button type="button" id="search-clear-btn" class="search-clear-btn" style="<?= !empty($search) ? 'display:flex;' : 'display:none;' ?>" title="Clear search">&times;</button>
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;" title="Searching..."></span>
             </div>
+            <?php $hasActiveQuestionFilters = !empty($search) || !empty($currentStatus); ?>
+            <a href="/admin/questions" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveQuestionFilters ? 'display:inline-flex;' : 'display:none;' ?>">
+                Reset
+            </a>
         </form>
     </div>
 
@@ -505,15 +536,6 @@ $search = $filters['search'] ?? '';
                         ? 'No product questions match your current status filter or search keyword.' 
                         : 'Customer product questions will appear here once submitted on product details pages.' ?>
                 </div>
-                <?php if ($hasFilterActive): ?>
-                    <a href="/admin/questions" class="btn-clear-empty">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                        <span>Clear Active Filters</span>
-                    </a>
-                <?php endif; ?>
             </div>
         </div>
     <?php else: ?>
@@ -692,6 +714,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const feedContainer = document.getElementById('questions-feed-container');
     const tabsContainer = document.getElementById('questions-tabs-container');
     const kpiGrid = document.getElementById('questions-kpi-grid');
+    const resetBtn = document.getElementById('btn-reset-filters');
 
     let searchTimer = null;
     let abortController = null;
@@ -796,10 +819,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 kpiGrid.innerHTML = newKpis.innerHTML;
             }
 
-            // 4. Update browser URL history seamlessly without reload
+            // 4. Update Reset Button Visibility
+            updateResetButtonVisibility();
+
+            // 5. Update browser URL history seamlessly without reload
             window.history.replaceState({}, '', targetUrl);
 
-            // 5. Rebind feed events
+            // 6. Rebind feed events
             bindFeedEvents();
         })
         .catch(err => {
@@ -813,19 +839,30 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function updateResetButtonVisibility() {
+        if (!resetBtn || !filterForm) return;
+        const searchVal = (searchInput ? searchInput.value : '').trim();
+        const statusInput = filterForm.querySelector('input[name="status"]');
+        const statusVal = (statusInput ? statusInput.value : '').trim();
+        const hasFilters = searchVal !== '' || (statusVal !== '' && statusVal !== 'all');
+        resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
+    }
+
     // Input listener: typing live filters instantly while keeping focus
     if (searchInput) {
         searchInput.addEventListener('input', function () {
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
                 performLiveFilter();
-            }, 250);
+            }, 260);
         });
 
         searchInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
                 performLiveFilter();
             }
@@ -833,24 +870,45 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
+        clearBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
             if (searchInput) {
                 searchInput.value = '';
                 searchInput.focus();
             }
             updateClearButton();
+            updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
     }
 
-    // Intercept tab clicks inside tabs container
+    // Reset button click interceptor
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (searchInput) searchInput.value = '';
+            const statusInput = filterForm?.querySelector('input[name="status"]');
+            if (statusInput) statusInput.value = '';
+            tabsContainer?.querySelectorAll('.status-tab-btn').forEach((t, idx) => {
+                t.classList.toggle('tab-btn-active', idx === 0);
+            });
+            updateClearButton();
+            updateResetButtonVisibility();
+            performLiveFilter('/admin/questions');
+        });
+    }
+
+    // Intercept tab clicks inside tabs container (Live Tab Switching without reload)
     tabsContainer?.addEventListener('click', function (e) {
         const tabLink = e.target.closest('.status-tab-btn');
         if (!tabLink) return;
         const href = tabLink.getAttribute('href');
         if (href && href.startsWith('/admin/questions')) {
             e.preventDefault();
+            e.stopPropagation();
             const urlObj = new URL(href, window.location.origin);
             const newStatus = urlObj.searchParams.get('status') || '';
             const statusInput = filterForm?.querySelector('input[name="status"]');
@@ -859,17 +917,19 @@ document.addEventListener('DOMContentLoaded', function () {
             tabsContainer.querySelectorAll('.status-tab-btn').forEach(t => t.classList.remove('tab-btn-active'));
             tabLink.classList.add('tab-btn-active');
 
+            updateResetButtonVisibility();
             performLiveFilter(href);
         }
     });
 
-    // Intercept pagination clicks or clear button clicks inside feed container
+    // Intercept pagination clicks or links inside feed container
     feedContainer?.addEventListener('click', function (e) {
         const link = e.target.closest('a');
         if (!link || !feedContainer.contains(link)) return;
         const href = link.getAttribute('href');
         if (href && href.startsWith('/admin/questions')) {
             e.preventDefault();
+            e.stopPropagation();
             performLiveFilter(href);
         }
     });
@@ -881,21 +941,26 @@ document.addEventListener('DOMContentLoaded', function () {
         const href = cardLink.getAttribute('href');
         if (href && href.startsWith('/admin/questions')) {
             e.preventDefault();
+            e.stopPropagation();
             const urlObj = new URL(href, window.location.origin);
             const newStatus = urlObj.searchParams.get('status') || '';
             const statusInput = filterForm?.querySelector('input[name="status"]');
             if (statusInput) statusInput.value = newStatus;
+
+            updateResetButtonVisibility();
             performLiveFilter(href);
         }
     });
 
     filterForm?.addEventListener('submit', function (e) {
         e.preventDefault();
+        e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
         performLiveFilter();
     });
 
     updateClearButton();
+    updateResetButtonVisibility();
     bindFeedEvents();
 });
 </script>
