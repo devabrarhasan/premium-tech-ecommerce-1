@@ -230,12 +230,12 @@ $heading = $isEdit
                         </div>
 
                         <!-- Desktop Preview -->
-                        <div id="deskPreviewContainer" style="width: 100%; height: 160px; border-radius: 10px; overflow: hidden; background: #0B0E14; border: 1px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div id="deskPreviewContainer" style="width: 100%; height: 160px; border-radius: 10px; overflow: hidden; background: #F8FAFC; border: 2px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
                             <img id="deskPreviewImg" 
                                  src="<?= View::e($desktopVal) ?>" 
                                  alt="Desktop Hero BG Preview" 
                                  style="width: 100%; height: 100%; object-fit: cover; <?= empty($desktopVal) ? 'display: none;' : '' ?>">
-                            <span id="deskPreviewPlaceholder" style="font-size: 12px; color: #94A3B8; <?= !empty($desktopVal) ? 'display: none;' : '' ?>">
+                            <span id="deskPreviewPlaceholder" style="font-size: 12.5px; color: #64748B; font-weight: 600; <?= !empty($desktopVal) ? 'display: none;' : '' ?>">
                                 🖥️ Desktop Hero BG Image Preview (Full Width Cover)
                             </span>
                         </div>
@@ -256,7 +256,7 @@ $heading = $isEdit
                                 id="mobile_image" 
                                 name="mobile_image" 
                                 placeholder="Enter mobile image URL or upload below..." 
-                                value="<?= View::e($mobileVal) ?>"
+                                value="<?= View::e($mobileVal) ?>" 
                                 style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none;"
                                 oninput="updateMobPreview(this.value)"
                             >
@@ -274,12 +274,12 @@ $heading = $isEdit
                         </div>
 
                         <!-- Mobile Preview -->
-                        <div id="mobPreviewContainer" style="width: 240px; height: 140px; border-radius: 8px; overflow: hidden; background: #0B0E14; border: 1px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div id="mobPreviewContainer" style="width: 240px; height: 140px; border-radius: 8px; overflow: hidden; background: #F8FAFC; border: 2px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
                             <img id="mobPreviewImg" 
                                  src="<?= View::e($mobileVal) ?>" 
                                  alt="Mobile Hero BG Preview" 
                                  style="width: 100%; height: 100%; object-fit: cover; <?= empty($mobileVal) ? 'display: none;' : '' ?>">
-                            <span id="mobPreviewPlaceholder" style="font-size: 12px; color: #94A3B8; <?= !empty($mobileVal) ? 'display: none;' : '' ?>">
+                            <span id="mobPreviewPlaceholder" style="font-size: 12px; color: #64748B; font-weight: 600; <?= !empty($mobileVal) ? 'display: none;' : '' ?>">
                                 📱 Mobile Hero BG Preview
                             </span>
                         </div>

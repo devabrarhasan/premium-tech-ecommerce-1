@@ -263,45 +263,75 @@ $slideCount = count($heroSlides);
                 </div>
             </div>
 
-            <!-- Upload File Input -->
+            <!-- Interactive Image Upload Zone & Live Preview -->
             <div class="form-group">
-                <label class="form-label">
-                    <span>Upload Full-Width Background Image</span>
-                    <span class="required-star">*</span>
-                </label>
-                <div class="file-upload-wrapper">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label class="form-label" style="margin-bottom: 0;">
+                        <span>Hero Background Artwork</span>
+                        <span class="required-star">*</span>
+                    </label>
+                    <span style="font-size: 11.5px; color: #EA580C; font-weight: 600;">
+                        1920 &times; 700 px (Cover)
+                    </span>
+                </div>
+
+                <!-- Unified Dropzone & Preview Box -->
+                <div id="heroDropzone" class="hero-upload-card" onclick="triggerHeroFileInput()">
                     <input type="file" 
                            name="desktop_image_file" 
                            id="desktopImageFileInput"
-                           accept="image/*" 
+                           accept="image/png,image/jpeg,image/webp,image/avif" 
                            onchange="handleImageSelection(this)" 
-                           class="file-input-control">
-                </div>
-                <span class="form-hint">Supports high-res PNG, JPG, or WebP artwork.</span>
-            </div>
+                           style="display: none;">
 
-            <!-- Optional Image URL Input -->
-            <div class="form-group">
-                <label for="uploadImageUrl" class="form-label text-muted-label">
-                    <span>Or Existing Image URL (Optional)</span>
-                </label>
-                <input type="text" 
-                       id="uploadImageUrl" 
-                       name="desktop_image" 
-                       placeholder="https://... or /assets/images/..." 
-                       oninput="previewUrlImage(this.value)"
-                       class="text-input-control">
-            </div>
-
-            <!-- Live Image Preview Box -->
-            <div class="form-group">
-                <label class="form-label text-muted-label">Live Preview</label>
-                <div class="preview-box-wrapper">
-                    <img id="uploadImgPreview" src="" alt="Banner Preview" class="modal-preview-img">
-                    <div id="uploadImgPlaceholder" class="preview-placeholder">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <span>No image selected yet</span>
+                    <!-- State 1: Empty Placeholder (Click to Browse or Drag & Drop) -->
+                    <div id="uploadImgPlaceholder" class="upload-empty-placeholder">
+                        <div class="upload-icon-circle">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="upload-primary-text">
+                            <span class="upload-browse-highlight">Click to browse</span> or drag & drop artwork
+                        </div>
+                        <div class="upload-sub-text">
+                            Supports high-res PNG, JPG, WEBP &bull; Max 10MB
+                        </div>
                     </div>
+
+                    <!-- State 2: Live Image Preview (Rendered when image exists) -->
+                    <div id="uploadPreviewWrapper" class="upload-live-preview-box" style="display: none;">
+                        <img id="uploadImgPreview" src="" alt="Hero Background Preview" class="upload-preview-img">
+                        <div class="preview-overlay-bar">
+                            <span class="preview-status-pill">
+                                <span class="preview-live-dot"></span>
+                                <span>Live Preview</span>
+                            </span>
+                            <button type="button" class="btn-change-image" onclick="event.stopPropagation(); triggerHeroFileInput();">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span>Change Image</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optional Image URL Accordion -->
+            <div class="form-group" style="margin-top: 10px; margin-bottom: 18px;">
+                <button type="button" id="toggleUrlBtn" class="btn-toggle-url" onclick="toggleUrlField()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>Or enter external image URL</span>
+                    <svg id="urlToggleChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="urlInputContainer" style="display: none; margin-top: 8px;">
+                    <input type="text" 
+                           id="uploadImageUrl" 
+                           name="desktop_image" 
+                           placeholder="https://... or /assets/images/..." 
+                           oninput="previewUrlImage(this.value)"
+                           class="text-input-control">
                 </div>
             </div>
 
@@ -964,31 +994,155 @@ $slideCount = count($heroSlides);
     border-color: #EA580C;
     box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
 }
-.preview-box-wrapper {
-    width: 100%;
-    height: 140px;
-    border-radius: 8px;
+
+/* Modern Unified Hero Upload Card & Live Preview */
+.hero-upload-card {
+    background: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 12px;
+    padding: 24px 18px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
     overflow: hidden;
-    background: #0B0E14;
-    border: 1px solid #E2E8F0;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 160px;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
 }
-.modal-preview-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
+.hero-upload-card:hover,
+.hero-upload-card.drag-over {
+    background: #FFF7ED;
+    border-color: #EA580C;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.1);
+    transform: translateY(-1px);
 }
-.preview-placeholder {
+.upload-empty-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    width: 100%;
+}
+.upload-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    transition: all 0.2s ease;
+}
+.hero-upload-card:hover .upload-icon-circle {
+    background: #EA580C;
+    color: #FFFFFF;
+    border-color: #EA580C;
+    transform: scale(1.06);
+}
+.upload-primary-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1E293B;
+    margin-bottom: 4px;
+}
+.upload-browse-highlight {
+    color: #EA580C;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.upload-sub-text {
     font-size: 11.5px;
     color: #64748B;
+}
+
+/* Live Preview State inside Hero Upload Card */
+.upload-live-preview-box {
+    width: 100%;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.upload-preview-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    background: #F1F5F9;
+}
+.preview-overlay-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.8) 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.preview-status-pill {
+    background: rgba(15, 23, 42, 0.75);
+    color: #FFFFFF;
+    backdrop-filter: blur(6px);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.preview-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10B981;
+    display: inline-block;
+}
+.btn-change-image {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: all 0.15s ease;
+}
+.btn-change-image:hover {
+    background: #FFF7ED;
+    color: #EA580C;
+    border-color: #FFEDD5;
+}
+
+/* External URL Toggle */
+.btn-toggle-url {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s;
+}
+.btn-toggle-url:hover {
+    color: #EA580C;
 }
 
 .modal-footer-actions {
@@ -1071,8 +1225,23 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = nul
 
     // Image URL & Preview
     const imgUrl = (data && data.desktop_image) ? data.desktop_image : '';
-    document.getElementById('uploadImageUrl').value = imgUrl;
-    previewUrlImage(imgUrl);
+    const urlInput = document.getElementById('uploadImageUrl');
+    if (urlInput) {
+        urlInput.value = imgUrl;
+    }
+
+    const urlContainer = document.getElementById('urlInputContainer');
+    const chevron = document.getElementById('urlToggleChevron');
+    if (urlContainer && chevron) {
+        urlContainer.style.display = 'none';
+        chevron.style.transform = 'rotate(0deg)';
+    }
+
+    if (imgUrl && imgUrl.trim().length > 0) {
+        previewUrlImage(imgUrl);
+    } else {
+        hideImagePreview();
+    }
 
     const overlay = document.getElementById('uploadBannerModalOverlay');
     overlay.style.display = 'flex';
@@ -1097,21 +1266,74 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-function previewUrlImage(url) {
+function triggerHeroFileInput() {
+    const fileInput = document.getElementById('desktopImageFileInput');
+    if (fileInput) {
+        fileInput.click();
+    }
+}
+
+function toggleUrlField() {
+    const container = document.getElementById('urlInputContainer');
+    const chevron = document.getElementById('urlToggleChevron');
+    if (!container) return;
+    if (container.style.display === 'none' || container.style.display === '') {
+        container.style.display = 'block';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+        const input = document.getElementById('uploadImageUrl');
+        if (input) input.focus();
+    } else {
+        container.style.display = 'none';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+}
+
+function showImagePreview(src) {
     const img = document.getElementById('uploadImgPreview');
+    const previewWrap = document.getElementById('uploadPreviewWrapper');
     const placeholder = document.getElementById('uploadImgPlaceholder');
+    const dropzone = document.getElementById('heroDropzone');
+    
+    if (img && previewWrap && placeholder) {
+        img.src = src;
+        placeholder.style.display = 'none';
+        previewWrap.style.display = 'block';
+        if (dropzone) {
+            dropzone.style.padding = '8px';
+            dropzone.style.borderStyle = 'solid';
+            dropzone.style.borderColor = '#E2E8F0';
+        }
+    }
+}
+
+function hideImagePreview() {
+    const img = document.getElementById('uploadImgPreview');
+    const previewWrap = document.getElementById('uploadPreviewWrapper');
+    const placeholder = document.getElementById('uploadImgPlaceholder');
+    const dropzone = document.getElementById('heroDropzone');
+    
+    if (img && previewWrap && placeholder) {
+        img.src = '';
+        previewWrap.style.display = 'none';
+        placeholder.style.display = 'flex';
+        if (dropzone) {
+            dropzone.style.padding = '24px 18px';
+            dropzone.style.borderStyle = 'dashed';
+            dropzone.style.borderColor = '#CBD5E1';
+        }
+    }
+}
+
+function previewUrlImage(url) {
     if (url && url.trim().length > 0) {
         let src = url.trim();
         const base = '<?= base_path_url() ?>';
         if (base && src.startsWith('/') && !src.startsWith(base) && !src.startsWith('//')) {
             src = base + src;
         }
-        img.src = src;
-        img.style.display = 'block';
-        placeholder.style.display = 'none';
+        showImagePreview(src);
     } else {
-        img.style.display = 'none';
-        placeholder.style.display = 'flex';
+        hideImagePreview();
     }
 }
 
@@ -1119,17 +1341,40 @@ function handleImageSelection(input) {
     if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = function(e) {
-            const img = document.getElementById('uploadImgPreview');
-            const placeholder = document.getElementById('uploadImgPlaceholder');
-            if (img) {
-                img.src = e.target.result;
-                img.style.display = 'block';
-            }
-            if (placeholder) {
-                placeholder.style.display = 'none';
-            }
+            showImagePreview(e.target.result);
         };
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+// Drag & drop support
+document.addEventListener('DOMContentLoaded', function() {
+    const dropzone = document.getElementById('heroDropzone');
+    if (dropzone) {
+        ['dragenter', 'dragover'].forEach(name => {
+            dropzone.addEventListener(name, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('drag-over');
+            }, false);
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            dropzone.addEventListener(name, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('drag-over');
+            }, false);
+        });
+        dropzone.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                const fileInput = document.getElementById('desktopImageFileInput');
+                if (fileInput) {
+                    fileInput.files = dt.files;
+                    handleImageSelection(fileInput);
+                }
+            }
+        }, false);
+    }
+});
 </script>
