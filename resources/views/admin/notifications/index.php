@@ -354,6 +354,83 @@ function getNotificationMeta(array $notif): array {
     background: #EA580C !important;
     color: #FFFFFF !important;
 }
+
+/* Top Right Mark All Read Button (Pure White Text & Icon) */
+.btn-mark-all-read-top {
+    background: #EA580C !important;
+    color: #FFFFFF !important;
+    border: 1px solid #EA580C !important;
+    padding: 8.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    transition: all 0.2s ease;
+}
+.btn-mark-all-read-top,
+.btn-mark-all-read-top span,
+.btn-mark-all-read-top svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+.btn-mark-all-read-top:hover {
+    background: #C2410C !important;
+    border-color: #C2410C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    transform: translateY(-1px);
+}
+.btn-mark-all-read-top:hover span,
+.btn-mark-all-read-top:hover svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+
+/* Reset-styled Button for Mark Tab Read (Matching Admin Reset Buttons) */
+.btn-tab-reset-style {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7.5px 14px;
+    background: #F1F5F9;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+.btn-tab-reset-style svg {
+    stroke: #0F172A;
+    transition: stroke 0.2s ease;
+}
+.btn-tab-reset-style span {
+    color: #0F172A;
+    transition: color 0.2s ease;
+}
+.btn-tab-reset-style:hover {
+    background: #F97316 !important;
+    border-color: #F97316 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+}
+.btn-tab-reset-style:hover svg {
+    stroke: #FFFFFF !important;
+}
+.btn-tab-reset-style:hover span {
+    color: #FFFFFF !important;
+}
 </style>
 
 <div style="max-width: 1350px; margin: 0 auto; padding-bottom: 60px;">
@@ -375,10 +452,10 @@ function getNotificationMeta(array $notif): array {
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <!-- Global Mark All Read Button (Orangish Theme) -->
-            <button type="button" id="btn-global-mark-all-read" style="background: #EA580C; color: #FFFFFF; border: 1px solid #EA580C; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Mark All Read</span>
+            <!-- Global Mark All Read Button (Orangish Theme with Pure White Text & Icon) -->
+            <button type="button" id="btn-global-mark-all-read" class="btn-mark-all-read-top">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span style="color: #FFFFFF !important;">Mark All Read</span>
             </button>
 
             <!-- Refresh Button -->
@@ -534,10 +611,10 @@ function getNotificationMeta(array $notif): array {
             <?php endforeach; ?>
         </div>
 
-        <!-- Mark This Tab Read Button -->
+        <!-- Mark This Tab Read Button (Reset Button Style) -->
         <?php if ($tab !== 'marked'): ?>
             <div style="flex-shrink: 0;">
-                <button type="button" id="btn-mark-tab-read" data-tab="<?= View::e($tab) ?>" style="background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1';">
+                <button type="button" id="btn-mark-tab-read" class="btn-tab-reset-style" data-tab="<?= View::e($tab) ?>">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>Mark Tab Read</span>
                 </button>
