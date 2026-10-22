@@ -431,6 +431,87 @@ function getNotificationMeta(array $notif): array {
 .btn-tab-reset-style:hover span {
     color: #FFFFFF !important;
 }
+
+/* Top Delete All Button (Soft Red Theme with Hover Solid Red) */
+.btn-delete-all-top {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA !important;
+    padding: 8.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.08);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.btn-delete-all-top svg {
+    stroke: #DC2626 !important;
+    transition: stroke 0.2s ease;
+}
+.btn-delete-all-top span {
+    color: #DC2626 !important;
+    transition: color 0.2s ease;
+}
+.btn-delete-all-top:hover {
+    background: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    transform: translateY(-1px);
+}
+.btn-delete-all-top:hover span,
+.btn-delete-all-top:hover svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+
+/* Delete Tab Button (Soft Red Theme matching Mark Tab Read) */
+.btn-tab-delete-style {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7.5px 14px;
+    background: #FEF2F2;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.05);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+.btn-tab-delete-style svg {
+    stroke: #DC2626;
+    transition: stroke 0.2s ease;
+}
+.btn-tab-delete-style span {
+    color: #DC2626;
+    transition: color 0.2s ease;
+}
+.btn-tab-delete-style:hover {
+    background: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+    transform: translateY(-1px);
+}
+.btn-tab-delete-style:hover svg {
+    stroke: #FFFFFF !important;
+}
+.btn-tab-delete-style:hover span {
+    color: #FFFFFF !important;
+}
 </style>
 
 <div style="max-width: 1350px; margin: 0 auto; padding-bottom: 60px;">
@@ -456,6 +537,12 @@ function getNotificationMeta(array $notif): array {
             <button type="button" id="btn-global-mark-all-read" class="btn-mark-all-read-top">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 <span style="color: #FFFFFF !important;">Mark All Read</span>
+            </button>
+
+            <!-- Global Delete All Button (Deletes all notifications across all categories/tabs) -->
+            <button type="button" id="btn-global-delete-all" class="btn-delete-all-top">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                <span>Delete All</span>
             </button>
 
             <!-- Refresh Button -->
@@ -611,15 +698,21 @@ function getNotificationMeta(array $notif): array {
             <?php endforeach; ?>
         </div>
 
-        <!-- Mark This Tab Read Button (Reset Button Style) -->
-        <?php if ($tab !== 'marked'): ?>
-            <div style="flex-shrink: 0;">
+        <!-- Action Buttons for Tab -->
+        <div style="flex-shrink: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <?php if ($tab !== 'marked'): ?>
                 <button type="button" id="btn-mark-tab-read" class="btn-tab-reset-style" data-tab="<?= View::e($tab) ?>">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>Mark Tab Read</span>
                 </button>
-            </div>
-        <?php endif; ?>
+            <?php endif; ?>
+
+            <!-- Delete All in Selected Tab Button -->
+            <button type="button" id="btn-delete-tab" class="btn-tab-delete-style" data-tab="<?= View::e($tab) ?>">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                <span>Delete Tab</span>
+            </button>
+        </div>
     </div>
 
     <!-- 4. Activity Feed & Live Alerts (Matching 1st Screenshot) -->
@@ -1038,6 +1131,101 @@ document.addEventListener('DOMContentLoaded', function () {
                 showToast('Network error.', false);
                 markTabBtn.disabled = false;
             });
+        });
+    }
+
+    // 5. Global Delete All Notifications (Across All Tabs & Categories)
+    const globalDeleteAllBtn = document.getElementById('btn-global-delete-all');
+    if (globalDeleteAllBtn) {
+        globalDeleteAllBtn.addEventListener('click', async function () {
+            if (!confirm('Are you sure you want to permanently delete ALL notifications across all tabs? This action cannot be undone.')) return;
+            globalDeleteAllBtn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
+            postData.append('tab', currentTab);
+
+            try {
+                const res = await fetch(getNotifUrl('/delete-all'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: postData.toString()
+                });
+
+                let data;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    showToast('Server returned an error (Status ' + res.status + ').', false);
+                    globalDeleteAllBtn.disabled = false;
+                    return;
+                }
+
+                if (data && data.success) {
+                    showToast('All notifications have been permanently deleted.', true);
+                    setTimeout(() => window.location.reload(), 300);
+                } else {
+                    showToast(data.message || 'Failed to delete notifications.', false);
+                    globalDeleteAllBtn.disabled = false;
+                }
+            } catch (err) {
+                console.error('Delete all error:', err);
+                showToast('Network error while deleting all notifications.', false);
+                globalDeleteAllBtn.disabled = false;
+            }
+        });
+    }
+
+    // 6. Delete Selected Tab Notifications
+    const deleteTabBtn = document.getElementById('btn-delete-tab');
+    if (deleteTabBtn) {
+        deleteTabBtn.addEventListener('click', async function () {
+            const targetTab = deleteTabBtn.dataset.tab;
+            if (!confirm('Are you sure you want to permanently delete all notifications in the "' + targetTab + '" tab?')) return;
+            deleteTabBtn.disabled = true;
+
+            const postData = new URLSearchParams();
+            postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
+            postData.append('tab', targetTab);
+
+            try {
+                const res = await fetch(getNotifUrl('/delete-tab'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: postData.toString()
+                });
+
+                let data;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    showToast('Server returned an error (Status ' + res.status + ').', false);
+                    deleteTabBtn.disabled = false;
+                    return;
+                }
+
+                if (data && data.success) {
+                    showToast('All notifications in this tab have been deleted.', true);
+                    setTimeout(() => window.location.reload(), 300);
+                } else {
+                    showToast(data.message || 'Failed to delete tab notifications.', false);
+                    deleteTabBtn.disabled = false;
+                }
+            } catch (err) {
+                console.error('Delete tab error:', err);
+                showToast('Network error while deleting tab notifications.', false);
+                deleteTabBtn.disabled = false;
+            }
         });
     }
 });

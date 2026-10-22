@@ -576,6 +576,67 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
+     * Delete all notifications permanently from the database.
+     *
+     * @return bool
+     */
+    public function deleteAllAdmin(): bool
+    {
+        $db = $this->getConnection();
+        $stmt = $db->prepare("DELETE FROM `{$this->table}`");
+        return $stmt->execute();
+    }
+
+    /**
+     * Delete all notifications belonging to a specific tab.
+     *
+     * @param string $tab
+     * @return bool
+     */
+    public function deleteTabAdmin(string $tab): bool
+    {
+        $db = $this->getConnection();
+        $where = "1=1";
+
+        switch ($tab) {
+            case 'marked':
+                $where = "is_read = 1";
+                break;
+            case 'account':
+                $where = "type IN ('account', 'customer') AND is_read = 0";
+                break;
+            case 'order':
+                $where = "type = 'order' AND is_read = 0";
+                break;
+            case 'order_status':
+                $where = "type = 'order_status' AND is_read = 0";
+                break;
+            case 'payment':
+                $where = "type = 'payment' AND is_read = 0";
+                break;
+            case 'review':
+                $where = "type = 'review' AND is_read = 0";
+                break;
+            case 'stock':
+                $where = "type = 'stock' AND is_read = 0";
+                break;
+            case 'promotions':
+                $where = "type IN ('promotions', 'promotion') AND is_read = 0";
+                break;
+            case 'question':
+                $where = "type = 'question' AND is_read = 0";
+                break;
+            case 'all':
+            default:
+                $where = "is_read = 0";
+                break;
+        }
+
+        $stmt = $db->prepare("DELETE FROM `{$this->table}` WHERE {$where}");
+        return $stmt->execute();
+    }
+
+    /**
      * Synchronize dynamic stock alerts and promotion ending alerts.
      */
     public function syncSystemAlerts(): void

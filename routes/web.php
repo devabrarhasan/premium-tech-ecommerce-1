@@ -640,6 +640,8 @@ $router->post('/admin/notifications/mark-tab-read', [AdminNotificationController
 $router->post('/admin/notifications/send', [AdminNotificationController::class, 'send'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/read', [AdminNotificationController::class, 'markAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/read', [AdminNotificationController::class, 'markAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/delete-all', [AdminNotificationController::class, 'deleteAll'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->post('/admin/notifications/delete-tab', [AdminNotificationController::class, 'deleteTab'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/{id}/delete', [AdminNotificationController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/delete', [AdminNotificationController::class, 'delete'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 

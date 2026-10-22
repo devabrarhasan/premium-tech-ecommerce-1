@@ -147,6 +147,47 @@ class AdminNotificationController extends Controller
     }
 
     /**
+     * Delete all notifications permanently across all tabs and categories.
+     */
+    public function deleteAll(Request $request): Response
+    {
+        $success = $this->notifRepo->deleteAllAdmin();
+
+        if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
+            return Response::json([
+                'success' => $success,
+                'message' => $success ? "All notifications have been deleted permanently." : "Failed to delete notifications.",
+                'stats' => $stats
+            ]);
+        }
+
+        Session::flash('success', "All notifications have been deleted permanently.");
+        return $this->redirect('/admin/notifications');
+    }
+
+    /**
+     * Delete all notifications belonging to the specified tab.
+     */
+    public function deleteTab(Request $request): Response
+    {
+        $tab = trim((string) ($request->input('tab', $request->post('tab', 'all'))));
+        $success = $this->notifRepo->deleteTabAdmin($tab);
+
+        if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
+            return Response::json([
+                'success' => $success,
+                'message' => $success ? "All notifications in this tab have been deleted." : "Failed to delete tab notifications.",
+                'stats' => $stats
+            ]);
+        }
+
+        Session::flash('success', "All notifications in '{$tab}' tab have been deleted.");
+        return $this->redirect('/admin/notifications?tab=' . urlencode($tab));
+    }
+
+    /**
      * Compose and dispatch a custom notification to a customer or broadcast to all.
      */
     public function send(Request $request): Response
