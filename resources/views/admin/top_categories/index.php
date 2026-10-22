@@ -69,7 +69,7 @@ $csrfToken = csrf_token();
     <!-- Rules & Helper Banner -->
     <div class="rules-info-banner">
         <div class="rules-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         </div>
         <div class="rules-content">
             <div class="rules-title">How Top Categories Work:</div>
@@ -88,7 +88,7 @@ $csrfToken = csrf_token();
                 </div>
                 <div class="rule-item">
                     <span class="rule-num">4</span>
-                    <span><strong>Max 4 Cards:</strong> Exactly up to 4 cards are showcased in a responsive row on the homepage.</span>
+                    <span><strong>Real-time DB Sync:</strong> Any changes made below automatically save to database and update this live preview instantly.</span>
                 </div>
             </div>
         </div>
@@ -100,11 +100,18 @@ $csrfToken = csrf_token();
             <div class="preview-title-group">
                 <div class="preview-badge">LIVE STOREFRONT PREVIEW</div>
                 <h3 class="preview-heading">Homepage Appearance</h3>
-                <p class="preview-sub">Changes made below are rendered instantly in this preview.</p>
+                <p class="preview-sub">Changes made below are synced to database and rendered instantly in this preview.</p>
             </div>
-            <span class="preview-indicator">
-                <span class="pulse-dot"></span> Real-time Sync
-            </span>
+            <div class="preview-header-right">
+                <span class="preview-indicator is-synced" id="liveSyncStatus">
+                    <span class="pulse-dot dot-synced" id="syncStatusDot"></span>
+                    <span id="syncStatusText">Synced with Database</span>
+                </span>
+                <button type="button" class="btn-preview-refresh" onclick="reloadLiveSlots()" title="Reload cards directly from Database">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
         </div>
 
         <div class="storefront-preview-canvas">
@@ -183,6 +190,10 @@ $csrfToken = csrf_token();
                         <div class="slot-badge-group">
                             <span class="slot-number-badge">Card #<?= $i ?></span>
                             <span class="slot-pos-tag">Position <?= $i ?> of 4</span>
+                            <span class="slot-sync-badge is-synced" id="slotSyncBadge_<?= $i ?>" title="Real-time database sync status">
+                                <span class="slot-sync-dot"></span>
+                                <span id="slotSyncText_<?= $i ?>"><?= $cardId ? 'Saved in DB' : 'Ready' ?></span>
+                            </span>
                         </div>
                         
                         <!-- Active Toggle -->
@@ -220,7 +231,7 @@ $csrfToken = csrf_token();
                             </div>
                             <!-- Auto URL Hint -->
                             <div class="auto-link-hint" id="autoLinkHint_<?= $i ?>">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
                                 <span>Auto-link: <code id="autoLinkSlug_<?= $i ?>"><?= !empty($selectedCatSlug) ? '/products?category=' . View::e($selectedCatSlug) : 'Select category' ?></code></span>
                             </div>
                         </div>
@@ -271,7 +282,7 @@ $csrfToken = csrf_token();
                                 Custom URL Override
                                 <span class="label-hint">Optional link override</span>
                             </label>
-                            <input type="text" name="slots[<?= $i ?>][custom_url]" class="form-input-custom" id="customUrlInput_<?= $i ?>" value="<?= View::e($cardCustomUrl) ?>" placeholder="e.g. /products?brand=apple or https://...">
+                            <input type="text" name="slots[<?= $i ?>][custom_url]" class="form-input-custom" id="customUrlInput_<?= $i ?>" value="<?= View::e($cardCustomUrl) ?>" placeholder="e.g. /products?brand=apple or https://..." oninput="onCustomUrlChanged(<?= $i ?>)">
                         </div>
 
                     </div>
@@ -362,13 +373,13 @@ $csrfToken = csrf_token();
     margin: 0;
 }
 .badge-slots-count {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     font-size: 12px;
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 9999px;
-    border: 1px solid #BFDBFE;
+    border: 1px solid #FFEDD5;
 }
 .badge-status-live {
     background: #ECFDF5;
@@ -417,15 +428,15 @@ $csrfToken = csrf_token();
     transition: all 0.2s ease;
 }
 .btn-preview-storefront:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
-    color: #0F172A;
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
 }
 .btn-save-all {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: linear-gradient(135deg, #FF6B00 0%, #FF8533 100%);
+    background: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
     border: none;
     color: #FFFFFF;
     font-size: 13.5px;
@@ -433,12 +444,12 @@ $csrfToken = csrf_token();
     padding: 9px 20px;
     border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.28);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.32);
     transition: all 0.2s ease;
 }
 .btn-save-all:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(255, 107, 0, 0.35);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.42);
 }
 
 /* Flash Messages */
@@ -465,10 +476,10 @@ $csrfToken = csrf_token();
 
 /* Rules Banner */
 .rules-info-banner {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-left: 4px solid #2563EB;
-    border-radius: 12px;
+    background: #FFFDF9;
+    border: 1px solid #FED7AA;
+    border-left: 4px solid #EA580C;
+    border-radius: 14px;
     padding: 16px 20px;
     display: flex;
     align-items: flex-start;
@@ -480,9 +491,9 @@ $csrfToken = csrf_token();
     margin-top: 2px;
 }
 .rules-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #0F172A;
+    font-size: 14px;
+    font-weight: 800;
+    color: #9A3412;
     margin-bottom: 8px;
 }
 .rules-grid {
@@ -492,42 +503,48 @@ $csrfToken = csrf_token();
 }
 .rule-item {
     font-size: 12.5px;
-    color: #475569;
+    color: #431407;
     line-height: 1.45;
     display: flex;
     align-items: flex-start;
     gap: 8px;
 }
+.rule-item a {
+    color: #EA580C;
+    font-weight: 600;
+    text-decoration: underline;
+}
 .rule-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #E0E7FF;
-    color: #3730A3;
+    background: #FFEDD5;
+    color: #C2410C;
     font-size: 11px;
     font-weight: 800;
     flex-shrink: 0;
     margin-top: 1px;
 }
 .rule-item code {
-    background: #EDF2F7;
+    background: #FFEDD5;
     padding: 1px 5px;
     border-radius: 4px;
     font-size: 11px;
-    color: #0F172A;
+    color: #9A3412;
 }
 
 /* Real-time Storefront Preview Section */
 .live-preview-section {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
+    border-top: 4px solid #EA580C;
     border-radius: 18px;
     padding: 24px 28px 28px 28px;
     margin-bottom: 32px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
 .preview-header {
     display: flex;
@@ -536,9 +553,16 @@ $csrfToken = csrf_token();
     margin-bottom: 24px;
     padding-bottom: 16px;
     border-bottom: 1px dashed #E2E8F0;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.preview-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 .preview-badge {
-    color: #FF6B00;
+    color: #EA580C;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.1em;
@@ -559,26 +583,65 @@ $csrfToken = csrf_token();
 .preview-indicator {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: #F1F5F9;
+    gap: 7px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #C2410C;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+}
+.preview-indicator.is-saving {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    color: #B45309;
+}
+.preview-indicator.is-error {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #DC2626;
+}
+.pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #EA580C;
+    box-shadow: 0 0 6px rgba(234, 88, 12, 0.6);
+}
+.pulse-dot.dot-synced {
+    background: #10B981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+.pulse-dot.dot-saving {
+    background: #F59E0B;
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+    animation: livePulse 1s infinite;
+}
+.btn-preview-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FFFFFF;
     border: 1px solid #E2E8F0;
     color: #475569;
     font-size: 12px;
     font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 9999px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
-.pulse-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #10B981;
-    animation: livePulse 2s infinite;
+.btn-preview-refresh:hover {
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
 }
 @keyframes livePulse {
-    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(234, 88, 12, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
 }
 
 .storefront-preview-canvas {
@@ -653,14 +716,21 @@ $csrfToken = csrf_token();
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 1px solid #F1F5F9;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-top: 12px;
-    color: #FF6B00;
+    color: #EA580C;
+    transition: all 0.2s ease;
+}
+.preview-card:hover .preview-card-btn {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF;
+    transform: scale(1.08);
 }
 .preview-card-img-wrap {
     width: 90px;
@@ -709,8 +779,8 @@ $csrfToken = csrf_token();
     transition: all 0.2s ease;
 }
 .slot-editor-card:hover {
-    border-color: #CBD5E1;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    border-color: #FED7AA;
+    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.07);
 }
 .slot-card-header {
     background: #F8FAFC;
@@ -726,13 +796,48 @@ $csrfToken = csrf_token();
     gap: 10px;
 }
 .slot-number-badge {
-    background: #0F172A;
-    color: #FFFFFF;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
     font-size: 12px;
     font-weight: 800;
     padding: 4px 10px;
     border-radius: 8px;
     letter-spacing: -0.01em;
+}
+.slot-sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #E2E8F0;
+    transition: all 0.2s ease;
+}
+.slot-sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.slot-sync-badge.is-synced {
+    background: #ECFDF5;
+    color: #059669;
+    border-color: #A7F3D0;
+}
+.slot-sync-badge.is-saving {
+    background: #FFFBEB;
+    color: #D97706;
+    border-color: #FDE68A;
+}
+.slot-sync-badge.is-error {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: #FECACA;
 }
 .slot-pos-tag {
     font-size: 12px;
@@ -836,8 +941,8 @@ $csrfToken = csrf_token();
 }
 .form-input-custom:focus {
     outline: none;
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
 }
 .select-wrapper {
     position: relative;
@@ -858,8 +963,8 @@ $csrfToken = csrf_token();
 }
 .form-select-custom:focus {
     outline: none;
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
 }
 .select-chevron {
     position: absolute;
@@ -874,15 +979,16 @@ $csrfToken = csrf_token();
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    color: #475569;
+    color: #9A3412;
     margin-top: 2px;
-    background: #F1F5F9;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     padding: 5px 10px;
     border-radius: 8px;
 }
 .auto-link-hint code {
-    color: #2563EB;
-    font-weight: 600;
+    color: #EA580C;
+    font-weight: 700;
 }
 
 /* Image Upload Component */
@@ -966,20 +1072,39 @@ $csrfToken = csrf_token();
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    color: #0F172A;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 7px 14px;
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-quick-save svg {
+    stroke: #EA580C;
+    transition: stroke 0.2s ease, transform 0.2s ease;
 }
 .btn-quick-save:hover {
-    background: #0F172A;
-    border-color: #0F172A;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+    transform: translateY(-1px);
+}
+.btn-quick-save:hover svg {
+    stroke: #FFFFFF;
+    transform: scale(1.05);
+}
+.btn-quick-save:active {
+    transform: translateY(0);
+}
+.btn-quick-save.is-saving {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    color: #B45309;
+    pointer-events: none;
 }
 
 /* Bottom Sticky Action Bar */
@@ -998,6 +1123,7 @@ $csrfToken = csrf_token();
     margin-top: 10px;
     flex-wrap: wrap;
     gap: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .bottom-info {
     display: flex;
@@ -1026,7 +1152,7 @@ $csrfToken = csrf_token();
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #FF6B00 0%, #FF8533 100%);
+    background: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
     border: none;
     color: #FFFFFF;
     font-size: 14px;
@@ -1034,12 +1160,16 @@ $csrfToken = csrf_token();
     padding: 10px 24px;
     border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(255, 107, 0, 0.35);
-    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .btn-save-all-large:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(255, 107, 0, 0.45);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.5);
+    background: linear-gradient(135deg, #C2410C 0%, #EA580C 100%);
+}
+.btn-save-all-large:active {
+    transform: translateY(0);
 }
 
 /* Responsive */
@@ -1252,9 +1382,17 @@ document.addEventListener('DOMContentLoaded', function () {
             formData.append('image_file_' + slot, fileInput.files[0]);
         }
 
+        var syncBadge = document.getElementById('slotSyncBadge_' + slot);
+        var syncText = document.getElementById('slotSyncText_' + slot);
+
         if (btn) {
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Saving...';
+            btn.classList.add('is-saving');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" style="width: 14px; height: 14px; border-width: 2px;"></span> <span>Saving Card...</span>';
+        }
+        if (syncBadge) {
+            syncBadge.className = 'slot-sync-badge is-saving';
+            if (syncText) syncText.textContent = 'Saving...';
         }
 
         fetch('<?= url('/admin/top-categories/save-slot') ?>', {
@@ -1269,6 +1407,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (data) {
             if (btn) {
                 btn.disabled = false;
+                btn.classList.remove('is-saving');
                 btn.innerHTML = originalBtnHtml;
             }
 
@@ -1279,15 +1418,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.image) {
                     document.getElementById('existingImage_' + slot).value = data.image;
                 }
+                if (syncBadge) {
+                    syncBadge.className = 'slot-sync-badge is-synced';
+                    if (syncText) syncText.textContent = 'Saved in DB';
+                }
                 showToast(data.message || ('Card #' + slot + ' saved!'), 'success');
             } else {
+                if (syncBadge) {
+                    syncBadge.className = 'slot-sync-badge is-error';
+                    if (syncText) syncText.textContent = 'Save Failed';
+                }
                 showToast(data.error || 'Validation error saving slot.', 'error');
             }
         })
         .catch(function (err) {
             if (btn) {
                 btn.disabled = false;
+                btn.classList.remove('is-saving');
                 btn.innerHTML = originalBtnHtml;
+            }
+            if (syncBadge) {
+                syncBadge.className = 'slot-sync-badge is-error';
+                if (syncText) syncText.textContent = 'Error';
             }
             showToast('Network error while saving card.', 'error');
         });

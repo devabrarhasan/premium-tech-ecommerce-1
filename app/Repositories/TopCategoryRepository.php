@@ -75,6 +75,26 @@ class TopCategoryRepository extends BaseRepository
     }
 
     /**
+     * Find a single top category card by its slot / sort_order.
+     */
+    public function findBySlot(int $slot): ?TopCategory
+    {
+        $db = $this->getConnection();
+        $sql = "SELECT tc.*, c.name AS category_name, c.slug AS category_slug, c.status AS category_status
+                FROM `{$this->table}` tc
+                LEFT JOIN `categories` c ON tc.category_id = c.id
+                WHERE tc.sort_order = :slot
+                ORDER BY tc.id ASC
+                LIMIT 1";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':slot' => $slot]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row ? new TopCategory($row) : null;
+    }
+
+    /**
      * Create a new top category card.
      */
     public function createCard(array $data): int

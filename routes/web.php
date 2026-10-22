@@ -619,6 +619,7 @@ $router->get('/admin/top-categories', [AdminTopCategoryController::class, 'index
 $router->post('/admin/top-categories/save', [AdminTopCategoryController::class, 'save'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/top-categories/save-slot', [AdminTopCategoryController::class, 'saveSlot'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/top-categories/toggle-status', [AdminTopCategoryController::class, 'toggleStatus'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
+$router->get('/admin/top-categories/live-slots', [AdminTopCategoryController::class, 'getLiveSlots'], [AdminAuthMiddleware::class]);
 
 // ----------------------------------------------------
 // Admin Live Store Locations Management

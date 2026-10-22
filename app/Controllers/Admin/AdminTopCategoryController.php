@@ -234,6 +234,13 @@ class AdminTopCategoryController extends Controller
             'is_active' => $isActive,
         ];
 
+        if (!$slotId) {
+            $existingSlotCard = $this->topCategoryRepo->findBySlot($slotNumber);
+            if ($existingSlotCard) {
+                $slotId = (int) $existingSlotCard->id;
+            }
+        }
+
         if ($slotId) {
             $this->topCategoryRepo->updateCard($slotId, $cardPayload);
             $newId = $slotId;
@@ -243,19 +250,24 @@ class AdminTopCategoryController extends Controller
 
         $autoUrl = url('/products?category=' . urlencode($cat->slug));
         $effectiveUrl = !empty($customUrl) ? $customUrl : $autoUrl;
+        $totalActive = $this->topCategoryRepo->countActive();
 
-        $msg = "Card #{$slotNumber} saved successfully!";
+        $msg = "Card #{$slotNumber} synced successfully!";
         if ($isAjax) {
             return $this->json([
                 'success' => true,
                 'message' => $msg,
                 'card_id' => $newId,
                 'image' => $imagePath,
+                'image_url' => asset($imagePath),
                 'title' => $title,
                 'subtitle' => $subtitle,
                 'category_name' => $cat->name,
                 'category_slug' => $cat->slug,
                 'effective_url' => $effectiveUrl,
+                'is_active' => (bool) $isActive,
+                'total_active' => $totalActive,
+                'slot_number' => $slotNumber,
             ]);
         }
 
@@ -281,11 +293,55 @@ class AdminTopCategoryController extends Controller
         $this->topCategoryRepo->toggleActive($id);
         $updated = $this->topCategoryRepo->findById($id);
         $isActive = $updated ? (bool) $updated->is_active : false;
+        $totalActive = $this->topCategoryRepo->countActive();
 
         return $this->json([
             'success' => true,
             'is_active' => $isActive,
+            'total_active' => $totalActive,
             'message' => 'Status updated to ' . ($isActive ? 'Active' : 'Inactive') . '.',
+        ]);
+    }
+
+    /**
+     * Get live state of all 4 slots from DB for real-time preview sync.
+     */
+    public function getLiveSlots(Request $request): Response
+    {
+        $cards = $this->topCategoryRepo->getAll();
+        $slots = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $found = null;
+            foreach ($cards as $c) {
+                if ((int) $c->sort_order === $i) {
+                    $found = $c;
+                    break;
+                }
+            }
+            if ($found) {
+                $slots[$i] = [
+                    'id' => (int) $found->id,
+                    'category_id' => (int) $found->category_id,
+                    'category_name' => $found->category_name,
+                    'category_slug' => $found->category_slug,
+                    'title' => $found->getEffectiveTitle(),
+                    'subtitle' => $found->subtitle,
+                    'image' => $found->image,
+                    'image_url' => !empty($found->image) ? asset($found->image) : asset('/assets/images/bestselling/cat_laptop.png'),
+                    'custom_url' => $found->custom_url,
+                    'effective_url' => $found->getEffectiveUrl(),
+                    'is_active' => $found->isActive(),
+                    'sort_order' => (int) $found->sort_order,
+                ];
+            } else {
+                $slots[$i] = null;
+            }
+        }
+
+        return $this->json([
+            'success' => true,
+            'slots' => $slots,
+            'total_active' => $this->topCategoryRepo->countActive(),
         ]);
     }
 
