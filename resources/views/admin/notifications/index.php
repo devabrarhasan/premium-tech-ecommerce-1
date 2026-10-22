@@ -459,7 +459,7 @@ function getNotificationMeta(array $notif): array {
             </button>
 
             <!-- Refresh Button -->
-            <a href="/admin/notifications?tab=<?= urlencode($tab) ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <a href="<?= url('/admin/notifications?tab=' . urlencode($tab)) ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 <span>Refresh</span>
             </a>
@@ -601,7 +601,7 @@ function getNotificationMeta(array $notif): array {
 
             <?php foreach ($tabDefinitions as $tKey => $tMeta): ?>
                 <?php $isActive = ($tab === $tKey); ?>
-                <a href="/admin/notifications?tab=<?= $tKey ?>" 
+                <a href="<?= url('/admin/notifications?tab=' . $tKey) ?>" 
                    class="notif-tab-pill <?= $isActive ? 'active' : '' ?>">
                     <span><?= View::e($tMeta['label']) ?></span>
                     <span id="badge-tab-<?= $tKey ?>" class="notif-tab-badge">
@@ -761,6 +761,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = document.getElementById('csrf-token-val')?.value || '';
     const currentTab = '<?= View::e($tab) ?>';
 
+    // Robust URL builder that preserves any subfolder paths (e.g. /premium-tech-ecommerce-1/admin/notifications)
+    function getNotifUrl(endpoint) {
+        const currentPath = window.location.pathname.replace(/\/+$/, '');
+        const marker = '/admin/notifications';
+        const idx = currentPath.indexOf(marker);
+        let base = '<?= url('/admin/notifications') ?>';
+        if (idx !== -1) {
+            base = currentPath.substring(0, idx + marker.length);
+        }
+        return base + endpoint;
+    }
+
     // Toast alert helper
     function showToast(msg, isSuccess = true) {
         const toast = document.createElement('div');
@@ -819,88 +831,134 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 1. Mark Single Notification as Read (Moves to Marked tab)
     document.querySelectorAll('.btn-action-read').forEach(btn => {
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', async function () {
             const id = btn.dataset.id;
             const row = document.getElementById('notif-row-' + id);
             btn.disabled = true;
 
             const postData = new URLSearchParams();
+            postData.append('id', id);
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/admin/notifications/' + id + '/read', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: postData.toString()
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
+            try {
+                const res = await fetch(getNotifUrl('/' + id + '/read'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: postData.toString()
+                });
+
+                let data;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    showToast('Server returned an error (Status ' + res.status + ').', false);
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (data && data.success) {
                     showToast('Notification marked as read (moved to Marked tab).', true);
                     if (row) {
                         row.style.transition = 'all 0.25s ease';
                         row.style.opacity = '0';
                         row.style.transform = 'translateX(20px)';
-                        setTimeout(() => row.remove(), 250);
+                        setTimeout(() => {
+                            row.remove();
+                            const feedCount = document.getElementById('feed-items-count');
+                            if (feedCount) {
+                                const currentCount = parseInt(feedCount.textContent, 10) || 0;
+                                feedCount.textContent = Math.max(0, currentCount - 1);
+                            }
+                            const remaining = document.querySelectorAll('.notif-feed-item');
+                            if (remaining.length === 0) {
+                                setTimeout(() => window.location.reload(), 200);
+                            }
+                        }, 250);
                     }
                     if (data.stats) updateCounts(data.stats);
                 } else {
                     showToast(data.message || 'Failed to update notification.', false);
                     btn.disabled = false;
                 }
-            })
-            .catch(err => {
+            } catch (err) {
                 console.error(err);
-                showToast('Network error.', false);
+                showToast('Network error while updating.', false);
                 btn.disabled = false;
-            });
+            }
         });
     });
 
     // 2. Delete Single Notification Permanently
     document.querySelectorAll('.btn-action-delete').forEach(btn => {
-        btn.addEventListener('click', function () {
+        btn.addEventListener('click', async function () {
             if (!confirm('Are you sure you want to permanently delete this notification?')) return;
             const id = btn.dataset.id;
             const row = document.getElementById('notif-row-' + id);
             btn.disabled = true;
 
             const postData = new URLSearchParams();
+            postData.append('id', id);
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/admin/notifications/' + id + '/delete', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: postData.toString()
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
+            try {
+                const res = await fetch(getNotifUrl('/' + id + '/delete'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: postData.toString()
+                });
+
+                let data;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    console.error('Non-JSON response from server:', res.status, res.statusText);
+                    showToast('Server returned an error (Status ' + res.status + ').', false);
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (data && data.success) {
                     showToast('Notification deleted permanently.', true);
                     if (row) {
                         row.style.transition = 'all 0.25s ease';
                         row.style.opacity = '0';
                         row.style.transform = 'translateX(-20px)';
-                        setTimeout(() => row.remove(), 250);
+                        setTimeout(() => {
+                            row.remove();
+                            // Update feed items count
+                            const feedCount = document.getElementById('feed-items-count');
+                            if (feedCount) {
+                                const currentCount = parseInt(feedCount.textContent, 10) || 0;
+                                feedCount.textContent = Math.max(0, currentCount - 1);
+                            }
+                            const remaining = document.querySelectorAll('.notif-feed-item');
+                            if (remaining.length === 0) {
+                                setTimeout(() => window.location.reload(), 200);
+                            }
+                        }, 250);
                     }
-                    setTimeout(() => window.location.reload(), 300);
+                    if (data.stats) updateCounts(data.stats);
                 } else {
-                    showToast('Failed to delete notification.', false);
+                    showToast(data.message || 'Failed to delete notification.', false);
                     btn.disabled = false;
                 }
-            })
-            .catch(err => {
-                console.error(err);
-                showToast('Network error.', false);
+            } catch (err) {
+                console.error('Delete request error:', err);
+                showToast('Network error while deleting.', false);
                 btn.disabled = false;
-            });
+            }
         });
     });
 
@@ -913,13 +971,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const postData = new URLSearchParams();
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/admin/notifications/mark-all-read', {
+            fetch(getNotifUrl('/mark-all-read'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })
@@ -951,13 +1011,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const postData = new URLSearchParams();
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', targetTab);
 
-            fetch('/admin/notifications/mark-tab-read', {
+            fetch(getNotifUrl('/mark-tab-read'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })

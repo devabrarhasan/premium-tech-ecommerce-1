@@ -518,6 +518,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = document.getElementById('csrf-token-val')?.value || '';
     const currentTab = '<?= View::e($tab) ?>';
 
+    function getCustomerNotifUrl(endpoint) {
+        const currentPath = window.location.pathname.replace(/\/+$/, '');
+        const marker = '/account/notifications';
+        const idx = currentPath.indexOf(marker);
+        let base = '<?= url('/account/notifications') ?>';
+        if (idx !== -1) {
+            base = currentPath.substring(0, idx + marker.length);
+        }
+        return base + endpoint;
+    }
+
     // Toast alert helper
     function showToast(msg, isSuccess = true) {
         const toast = document.createElement('div');
@@ -581,15 +592,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const row = document.getElementById('notif-row-' + id);
             btn.disabled = true;
 
-            const postData = new URLSearchParams();
+            postData.append('id', id);
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/account/notifications/' + id + '/read', {
+            fetch(getCustomerNotifUrl('/' + id + '/read'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })
@@ -625,15 +638,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const row = document.getElementById('notif-row-' + id);
             btn.disabled = true;
 
-            const postData = new URLSearchParams();
+            postData.append('id', id);
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/account/notifications/' + id + '/delete', {
+            fetch(getCustomerNotifUrl('/' + id + '/delete'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })
@@ -668,15 +683,16 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!confirm('Mark all notifications across all categories as read?')) return;
             globalMarkAllBtn.disabled = true;
 
-            const postData = new URLSearchParams();
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', currentTab);
 
-            fetch('/account/notifications/mark-all-read', {
+            fetch(getCustomerNotifUrl('/mark-all-read'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })
@@ -706,15 +722,16 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!confirm('Mark all notifications in the "' + targetTab + '" category as read?')) return;
             markTabBtn.disabled = true;
 
-            const postData = new URLSearchParams();
             postData.append('csrf_token', csrfToken);
+            postData.append('_csrf_token', csrfToken);
             postData.append('tab', targetTab);
 
-            fetch('/account/notifications/mark-tab-read', {
+            fetch(getCustomerNotifUrl('/mark-tab-read'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 },
                 body: postData.toString()
             })

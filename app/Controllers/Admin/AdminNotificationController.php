@@ -56,8 +56,8 @@ class AdminNotificationController extends Controller
      */
     public function markAsRead(Request $request, int|string|null $id = null): Response
     {
-        $notifId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('id', 0)));
-        $success = $this->notifRepo->markAsReadAdmin($notifId);
+        $notifId = (int) ($id !== null && $id !== '' ? $id : ($request->input('id', $request->post('id', 0))));
+        $success = $notifId > 0 ? $this->notifRepo->markAsReadAdmin($notifId) : false;
         $tab = trim((string) ($request->input('tab', $request->query('tab', 'all'))));
 
         if ($request->isAjax()) {
@@ -125,13 +125,15 @@ class AdminNotificationController extends Controller
      */
     public function delete(Request $request, int|string|null $id = null): Response
     {
-        $notifId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->input('id', 0)));
-        $success = $this->notifRepo->deleteAdmin($notifId);
+        $notifId = (int) ($id !== null && $id !== '' ? $id : ($request->input('id', $request->post('id', 0))));
+        $success = $notifId > 0 ? $this->notifRepo->deleteAdmin($notifId) : false;
 
         if ($request->isAjax()) {
+            $stats = $this->notifRepo->getStatsForAdmin();
             return Response::json([
                 'success' => $success,
-                'message' => $success ? "Notification #{$notifId} deleted." : "Failed to delete notification."
+                'message' => $success ? "Notification #{$notifId} deleted." : "Failed to delete notification.",
+                'stats' => $stats
             ]);
         }
 
