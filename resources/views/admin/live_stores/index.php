@@ -271,17 +271,22 @@ $inactiveStores = $totalStores - $activeStores;
     >
         <!-- Modal Header -->
         <div style="padding: 20px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;">
-            <div>
-                <h3 id="store-modal-title" style="margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em;">
-                    Add Store Address
-                </h3>
-                <p id="store-modal-subtitle" style="margin: 3px 0 0 0; font-size: 12.5px; color: #64748B;">
-                    Enter the offline physical store details to display on Support Center.
-                </p>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div>
+                    <h3 id="store-modal-title" style="margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em;">
+                        Add Store Address
+                    </h3>
+                    <p id="store-modal-subtitle" style="margin: 3px 0 0 0; font-size: 12.5px; color: #64748B;">
+                        Enter the offline physical store details to display on Support Center.
+                    </p>
+                </div>
+                <span id="store-modal-dirty-badge" style="display: none; align-items: center; gap: 4px; padding: 2px 8px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 9999px; font-size: 11px; font-weight: 700; color: #EA580C; letter-spacing: 0.02em;">
+                    Unsaved
+                </span>
             </div>
             <button
                 type="button"
-                onclick="closeStoreModal()"
+                onclick="requestCloseStoreModal()"
                 style="background: transparent; border: none; font-size: 20px; line-height: 1; color: #94A3B8; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: color 0.15s, background 0.15s;"
                 onmouseover="this.style.color='#EA580C'; this.style.background='#FFF7ED';"
                 onmouseout="this.style.color='#94A3B8'; this.style.background='transparent';"
@@ -371,7 +376,7 @@ $inactiveStores = $totalStores - $activeStores;
             <div style="margin-top: 24px; display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
                 <button
                     type="button"
-                    onclick="closeStoreModal()"
+                    onclick="requestCloseStoreModal()"
                     style="padding: 10px 18px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475569; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s;"
                     onmouseover="this.style.background='#F8FAFC';"
                     onmouseout="this.style.background='#FFFFFF';"
@@ -394,6 +399,79 @@ $inactiveStores = $totalStores - $activeStores;
 </div>
 
 <script>
+var initialStoreModalSnapshot = '';
+var isStoreModalSubmitting = false;
+
+function serializeStoreModalState() {
+    var form = document.getElementById('store-modal-form');
+    if (!form) return '';
+    var elements = form.querySelectorAll('input:not([type="hidden"]), textarea, select');
+    var state = [];
+    elements.forEach(function(el) {
+        if (!el.name) return;
+        state.push(el.name + '=' + (el.value || ''));
+    });
+    return state.join('&');
+}
+
+function isStoreModalDirty() {
+    if (isStoreModalSubmitting) return false;
+    var overlay = document.getElementById('store-modal-overlay');
+    if (!overlay || overlay.style.display === 'none' || overlay.style.display === '') return false;
+    var current = serializeStoreModalState();
+    return initialStoreModalSnapshot !== '' && current !== initialStoreModalSnapshot;
+}
+
+function updateStoreModalDirtyBadge() {
+    var badge = document.getElementById('store-modal-dirty-badge');
+    if (!badge) return;
+    badge.style.display = isStoreModalDirty() ? 'inline-flex' : 'none';
+}
+
+function forceCloseStoreModal() {
+    const overlay = document.getElementById('store-modal-overlay');
+    const box = document.getElementById('store-modal-box');
+    box.style.transform = 'scale(0.95)';
+    box.style.opacity = '0';
+    setTimeout(() => {
+        overlay.style.display = 'none';
+        initialStoreModalSnapshot = '';
+        updateStoreModalDirtyBadge();
+    }, 150);
+}
+
+function requestCloseStoreModal() {
+    if (!isStoreModalDirty()) {
+        forceCloseStoreModal();
+        return;
+    }
+
+    var title = 'Discard Changes?';
+    var message = 'You have unsaved changes in this store location. If you close now, your edits will be discarded. Do you want to discard changes?';
+
+    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
+        window.AdminConfirm.confirmDiscard({
+            title: title,
+            message: message,
+            confirmText: 'Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                forceCloseStoreModal();
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            forceCloseStoreModal();
+        }
+    }
+}
+
+function closeStoreModal() {
+    requestCloseStoreModal();
+}
+
 function openStoreModal(mode, data = {}) {
     const overlay = document.getElementById('store-modal-overlay');
     const box = document.getElementById('store-modal-box');
@@ -407,6 +485,8 @@ function openStoreModal(mode, data = {}) {
     const addressInput = document.getElementById('modal-store-address');
     const contactInput = document.getElementById('modal-store-contact');
     const hoursInput = document.getElementById('modal-store-hours');
+
+    isStoreModalSubmitting = false;
 
     if (mode === 'edit' && data.id) {
         title.textContent = 'Edit Store Address';
@@ -437,17 +517,11 @@ function openStoreModal(mode, data = {}) {
         box.style.transform = 'scale(1)';
         box.style.opacity = '1';
         nameInput.focus();
+        setTimeout(function() {
+            initialStoreModalSnapshot = serializeStoreModalState();
+            updateStoreModalDirtyBadge();
+        }, 50);
     });
-}
-
-function closeStoreModal() {
-    const overlay = document.getElementById('store-modal-overlay');
-    const box = document.getElementById('store-modal-box');
-    box.style.transform = 'scale(0.95)';
-    box.style.opacity = '0';
-    setTimeout(() => {
-        overlay.style.display = 'none';
-    }, 150);
 }
 
 function editStore(id) {
@@ -468,14 +542,34 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         const overlay = document.getElementById('store-modal-overlay');
         if (overlay && overlay.style.display === 'flex') {
-            closeStoreModal();
+            requestCloseStoreModal();
         }
     }
 });
 
 document.getElementById('store-modal-overlay')?.addEventListener('click', function(e) {
     if (e.target === this) {
-        closeStoreModal();
+        requestCloseStoreModal();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#store-modal-form')) {
+            updateStoreModalDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#store-modal-form')) {
+            updateStoreModalDirtyBadge();
+        }
+    });
+
+    const mForm = document.getElementById('store-modal-form');
+    if (mForm) {
+        mForm.addEventListener('submit', function() {
+            isStoreModalSubmitting = true;
+        });
     }
 });
 </script>

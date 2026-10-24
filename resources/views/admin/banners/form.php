@@ -17,7 +17,7 @@ use App\Core\Session;
 
 $isEdit = !empty($isEdit) && !empty($banner);
 $bannerId = $isEdit ? (int) $banner['id'] : 0;
-$actionUrl = $isEdit ? "/admin/banners/{$bannerId}" : "/admin/banners";
+$actionUrl = $isEdit ? url("/admin/banners/{$bannerId}") : url("/admin/banners");
 
 $titleVal = $banner['title'] ?? '';
 $subtitleVal = $banner['subtitle'] ?? '';
@@ -45,9 +45,16 @@ $heading = $isEdit
     
     <!-- Top Breadcrumb & Header -->
     <div style="margin-bottom: 24px;">
-        <a href="/admin/banners" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-weight: 600;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#64748B';">
-            ← Back to Hero BG Images
-        </a>
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <a href="<?= url('/admin/banners') ?>" id="btn-back-banners" style="color: #64748B; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#64748B';">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Back to Hero BG Images
+            </a>
+            <div id="top-dirty-status-badge" style="display: none; align-items: center; gap: 6px; padding: 4px 10px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9999px; font-size: 11.5px; font-weight: 600; color: #B45309;">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; animation: pulse 1.5s infinite;"></span>
+                <span>Unsaved Changes</span>
+            </div>
+        </div>
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.025em;">
                 <?= View::e($heading) ?>
@@ -84,7 +91,7 @@ $heading = $isEdit
     <?php endif; ?>
 
     <!-- Form Container -->
-    <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
+    <form id="banner-form" method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <input type="hidden" name="position" id="position" value="homepage_hero">
 
@@ -392,7 +399,7 @@ $heading = $isEdit
                     <button type="submit" style="width: 100%; background: #EA580C; color: #FFFFFF; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(234,88,12,0.25); transition: background 0.15s ease;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
                         <?= $isEdit ? 'Save Changes' : 'Upload Hero BG Image' ?>
                     </button>
-                    <a href="/admin/banners" style="display: block; width: 100%; text-align: center; background: #F8FAFC; color: #475569; border: 1px solid #CBD5E1; padding: 10px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">
+                    <a href="<?= url('/admin/banners') ?>" id="btn-cancel-banners" onclick="event.preventDefault(); handleBannerFormLeave('<?= url('/admin/banners') ?>');" style="display: block; width: 100%; text-align: center; background: #F8FAFC; color: #475569; border: 1px solid #CBD5E1; padding: 10px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600;">
                         Cancel
                     </a>
                 </div>
@@ -425,6 +432,7 @@ function selectSlideOrder(order) {
     if (fallbackInput) {
         fallbackInput.value = s;
     }
+    setTimeout(updateBannerDirtyBadge, 50);
 }
 
 function updateDeskPreview(url) {
@@ -466,8 +474,153 @@ function previewFormFile(input, targetImgId, placeholderId) {
             if (placeholder) {
                 placeholder.style.display = 'none';
             }
+            setTimeout(updateBannerDirtyBadge, 50);
         };
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+// -------------------------------------------------------------
+// Unsaved Changes Tracking & Leave Protection
+// -------------------------------------------------------------
+var bannersBaseUrl = '<?= url('/admin/banners') ?>';
+var initialBannerSnapshot = '';
+var isBannerFormSubmitting = false;
+
+function serializeBannerFormState() {
+    var form = document.getElementById('banner-form');
+    if (!form) return '';
+    var elements = form.querySelectorAll('input, select, textarea');
+    var state = [];
+    elements.forEach(function(el) {
+        if (!el.name) return;
+        if (el.type === 'submit' || el.type === 'button') return;
+        if (el.type === 'checkbox') {
+            state.push(el.name + '=' + (el.checked ? '1' : '0'));
+        } else if (el.type === 'radio') {
+            if (el.checked) {
+                state.push(el.name + '=' + el.value);
+            }
+        } else if (el.type === 'file') {
+            state.push(el.name + '=[files:' + (el.files ? el.files.length : 0) + ']');
+        } else {
+            state.push(el.name + '=' + (el.value || ''));
+        }
+    });
+    return state.join('&');
+}
+
+function isBannerFormDirty() {
+    if (isBannerFormSubmitting) return false;
+    var current = serializeBannerFormState();
+    return initialBannerSnapshot !== '' && current !== initialBannerSnapshot;
+}
+
+function updateBannerDirtyBadge() {
+    var badge = document.getElementById('top-dirty-status-badge');
+    if (!badge) return;
+    if (isBannerFormDirty()) {
+        badge.style.display = 'inline-flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function handleBannerFormLeave(destination) {
+    if (!isBannerFormDirty()) {
+        isBannerFormSubmitting = true;
+        window.location.href = destination;
+        return;
+    }
+
+    var title = 'Unsaved Changes';
+    var message = 'You have unsaved changes in this banner slot form. If you leave without saving, your edits will be discarded. Do you want to discard changes?';
+    var confirmBtnText = 'Discard Changes';
+    var cancelBtnText = 'Keep Editing';
+
+    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
+        window.AdminConfirm.confirmDiscard({
+            title: title,
+            message: message,
+            confirmText: confirmBtnText,
+            cancelText: cancelBtnText,
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isBannerFormSubmitting = true;
+                window.location.href = destination;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isBannerFormSubmitting = true;
+            window.location.href = destination;
+        }
+    }
+}
+window.handleBannerFormLeave = handleBannerFormLeave;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        initialBannerSnapshot = serializeBannerFormState();
+        updateBannerDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#banner-form')) {
+            updateBannerDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#banner-form')) {
+            updateBannerDirtyBadge();
+        }
+    });
+
+    var bForm = document.getElementById('banner-form');
+    if (bForm) {
+        bForm.addEventListener('submit', function() {
+            isBannerFormSubmitting = true;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (isBannerFormSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.id === 'btn-cancel-banners' || link.id === 'btn-back-banners') {
+            return;
+        }
+
+        if (isBannerFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleBannerFormLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'banner_form' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isBannerFormDirty() && !isBannerFormSubmitting) {
+                history.pushState({ page: 'banner_form' }, '', location.href);
+                handleBannerFormLeave(bannersBaseUrl);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isBannerFormDirty() && !isBannerFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+});
 </script>
+

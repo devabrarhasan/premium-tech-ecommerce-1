@@ -37,7 +37,7 @@ $slideCount = count($heroSlides);
         </div>
 
         <div class="header-actions">
-            <a href="/" target="_blank" class="btn-storefront">
+            <a href="<?= url('/') ?>" target="_blank" class="btn-storefront">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 <span>View Storefront</span>
             </a>
@@ -175,7 +175,7 @@ $slideCount = count($heroSlides);
                                     </button>
 
                                     <!-- Delete Background Image -->
-                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" data-confirm="Are you sure you want to permanently delete this hero background image? This action cannot be undone." data-confirm-title="Delete Background Image" class="delete-slide-form">
+                                    <form method="POST" action="<?= url('/admin/banners/' . $sId . '/delete') ?>" data-confirm="Are you sure you want to permanently delete this hero background image? This action cannot be undone." data-confirm-title="Delete Background Image" class="delete-slide-form">
                                         <?= csrf_field() ?>
                                         <button type="submit" 
                                                 class="btn-act btn-act-del"
@@ -222,20 +222,23 @@ $slideCount = count($heroSlides);
         
         <!-- Header -->
         <div class="modal-header">
-            <div class="modal-header-title-group">
+            <div class="modal-header-title-group" style="align-items: center; display: flex; gap: 10px;">
                 <span id="uploadModalBadge" class="modal-slot-pill">SLOT 01</span>
                 <div>
                     <h3 id="uploadModalTitleText" class="modal-title">Upload Hero BG Image</h3>
                     <p id="uploadDimText" class="modal-specs-subtitle">Recommended: 1920 &times; 700 px (Full Width Cover)</p>
                 </div>
+                <span id="uploadModalDirtyBadge" style="display: none; align-items: center; gap: 4px; padding: 2px 8px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 9999px; font-size: 11px; font-weight: 700; color: #EA580C; letter-spacing: 0.02em;">
+                    Unsaved
+                </span>
             </div>
-            <button type="button" onclick="closeUploadModal()" class="modal-close-btn" data-tooltip="Close dialog">
+            <button type="button" onclick="requestCloseUploadModal()" class="modal-close-btn" data-tooltip="Close dialog">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
 
         <!-- Form -->
-        <form method="POST" action="/admin/banners/save-slot" enctype="multipart/form-data" class="modal-form-body">
+        <form method="POST" id="uploadBannerForm" action="<?= url('/admin/banners/save-slot') ?>" enctype="multipart/form-data" class="modal-form-body">
             <?= csrf_field() ?>
             <input type="hidden" name="slot" id="uploadInputSlot" value="1">
             <input type="hidden" name="banner_id" id="uploadInputBannerId" value="0">
@@ -337,7 +340,7 @@ $slideCount = count($heroSlides);
 
             <!-- Modal Footer Actions -->
             <div class="modal-footer-actions">
-                <button type="button" onclick="closeUploadModal()" class="btn-modal-cancel">
+                <button type="button" onclick="requestCloseUploadModal()" class="btn-modal-cancel">
                     Cancel
                 </button>
                 <button type="submit" id="uploadSubmitBtn" class="btn-modal-submit">
@@ -1246,23 +1249,101 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = nul
     const overlay = document.getElementById('uploadBannerModalOverlay');
     overlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+
+    setTimeout(function() {
+        initialUploadModalSnapshot = serializeUploadModalState();
+        updateUploadModalDirtyBadge();
+    }, 60);
+}
+
+// -------------------------------------------------------------
+// Upload Modal Dirty State & Discard Confirmation
+// -------------------------------------------------------------
+var initialUploadModalSnapshot = '';
+var isUploadModalSubmitting = false;
+
+function serializeUploadModalState() {
+    var form = document.getElementById('uploadBannerForm');
+    if (!form) return '';
+    var elements = form.querySelectorAll('input:not([type="hidden"]), textarea, select');
+    var state = [];
+    elements.forEach(function(el) {
+        if (!el.name) return;
+        if (el.type === 'file') {
+            state.push(el.name + '=[files:' + (el.files ? el.files.length : 0) + ']');
+        } else {
+            state.push(el.name + '=' + (el.value || ''));
+        }
+    });
+    return state.join('&');
+}
+
+function isUploadModalDirty() {
+    if (isUploadModalSubmitting) return false;
+    var overlay = document.getElementById('uploadBannerModalOverlay');
+    if (!overlay || overlay.style.display === 'none' || overlay.style.display === '') return false;
+    var current = serializeUploadModalState();
+    return initialUploadModalSnapshot !== '' && current !== initialUploadModalSnapshot;
+}
+
+function updateUploadModalDirtyBadge() {
+    var badge = document.getElementById('uploadModalDirtyBadge');
+    if (!badge) return;
+    badge.style.display = isUploadModalDirty() ? 'inline-flex' : 'none';
+}
+
+function forceCloseUploadModal() {
+    const overlay = document.getElementById('uploadBannerModalOverlay');
+    if (overlay) overlay.style.display = 'none';
+    document.body.style.overflow = '';
+    initialUploadModalSnapshot = '';
+    updateUploadModalDirtyBadge();
+}
+
+function requestCloseUploadModal() {
+    if (!isUploadModalDirty()) {
+        forceCloseUploadModal();
+        return;
+    }
+
+    var title = 'Discard Changes?';
+    var message = 'You have unsaved changes in this banner artwork upload. If you close now, your edits will be discarded. Do you want to discard changes?';
+
+    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
+        window.AdminConfirm.confirmDiscard({
+            title: title,
+            message: message,
+            confirmText: 'Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                forceCloseUploadModal();
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            forceCloseUploadModal();
+        }
+    }
 }
 
 function closeUploadModal() {
-    const overlay = document.getElementById('uploadBannerModalOverlay');
-    overlay.style.display = 'none';
-    document.body.style.overflow = '';
+    requestCloseUploadModal();
 }
 
 document.getElementById('uploadBannerModalOverlay').addEventListener('click', function(e) {
     if (e.target === this) {
-        closeUploadModal();
+        requestCloseUploadModal();
     }
 });
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        closeUploadModal();
+        const overlay = document.getElementById('uploadBannerModalOverlay');
+        if (overlay && overlay.style.display !== 'none' && overlay.style.display !== '') {
+            requestCloseUploadModal();
+        }
     }
 });
 
@@ -1342,12 +1423,13 @@ function handleImageSelection(input) {
         const reader = new FileReader();
         reader.onload = function(e) {
             showImagePreview(e.target.result);
+            setTimeout(updateUploadModalDirtyBadge, 50);
         };
         reader.readAsDataURL(input.files[0]);
     }
 }
 
-// Drag & drop support
+// Drag & drop support and form tracking
 document.addEventListener('DOMContentLoaded', function() {
     const dropzone = document.getElementById('heroDropzone');
     if (dropzone) {
@@ -1375,6 +1457,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }, false);
+    }
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#uploadBannerForm')) {
+            updateUploadModalDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#uploadBannerForm')) {
+            updateUploadModalDirtyBadge();
+        }
+    });
+
+    const uForm = document.getElementById('uploadBannerForm');
+    if (uForm) {
+        uForm.addEventListener('submit', function() {
+            isUploadModalSubmitting = true;
+        });
     }
 });
 </script>

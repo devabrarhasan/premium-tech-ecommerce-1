@@ -33,6 +33,10 @@ $csrfToken = csrf_token();
                     <span class="live-dot"></span>
                     <span id="activeCountText"><?= (int) $totalActive ?> Active on Homepage</span>
                 </span>
+                <span id="top-dirty-status-badge" style="display: none; align-items: center; gap: 5px; padding: 3px 10px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 9999px; font-size: 12px; font-weight: 700; color: #EA580C; letter-spacing: 0.02em;">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="#EA580C"><circle cx="12" cy="12" r="10"/></svg>
+                    <span>Unsaved Changes</span>
+                </span>
             </div>
             <p class="header-subtitle">
                 Manage the high-impact "Bestselling Categories" showcase on your storefront homepage. Select categories from your existing catalog for automatic product filtering links, set custom taglines, and upload high-resolution artwork.
@@ -306,7 +310,7 @@ $csrfToken = csrf_token();
                 <span>Ready to publish changes? Click below to save all 4 homepage category slots at once.</span>
             </div>
             <div class="bottom-buttons">
-                <a href="<?= url('/admin/top-categories') ?>" class="btn-cancel">Reset</a>
+                <a href="<?= url('/admin/top-categories') ?>" class="btn-cancel" onclick="event.preventDefault(); handleTopCategoriesLeave('<?= url('/admin/top-categories') ?>');">Reset</a>
                 <button type="submit" class="btn-save-all-large">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                     <span>Save All Changes</span>
@@ -1442,6 +1446,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (syncText) syncText.textContent = 'Saved in DB';
                 }
                 showToast(data.message || ('Card #' + slot + ' saved!'), 'success');
+                setTimeout(function() {
+                    initialTopCategoriesSnapshot = serializeTopCategoriesState();
+                    updateTopCategoriesDirtyBadge();
+                }, 50);
             } else {
                 if (syncBadge) {
                     syncBadge.className = 'slot-sync-badge is-error';
@@ -1509,5 +1517,138 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 300);
         }, 3500);
     }
+
+    // -------------------------------------------------------------
+    // Unsaved Changes Tracking & Leave Protection
+    // -------------------------------------------------------------
+    var topCategoriesBaseUrl = '<?= url('/admin/top-categories') ?>';
+    var initialTopCategoriesSnapshot = '';
+    var isTopCategoriesSubmitting = false;
+
+    function serializeTopCategoriesState() {
+        var form = document.getElementById('topCategoriesBatchForm');
+        if (!form) return '';
+        var elements = form.querySelectorAll('input, select, textarea');
+        var state = [];
+        elements.forEach(function(el) {
+            if (!el.name) return;
+            if (el.type === 'submit' || el.type === 'button') return;
+            if (el.type === 'checkbox') {
+                state.push(el.name + '=' + (el.checked ? '1' : '0'));
+            } else if (el.type === 'radio') {
+                if (el.checked) state.push(el.name + '=' + el.value);
+            } else if (el.type === 'file') {
+                state.push(el.name + '=[files:' + (el.files ? el.files.length : 0) + ']');
+            } else {
+                state.push(el.name + '=' + (el.value || ''));
+            }
+        });
+        return state.join('&');
+    }
+
+    function isTopCategoriesDirty() {
+        if (isTopCategoriesSubmitting) return false;
+        var current = serializeTopCategoriesState();
+        return initialTopCategoriesSnapshot !== '' && current !== initialTopCategoriesSnapshot;
+    }
+
+    function updateTopCategoriesDirtyBadge() {
+        var badge = document.getElementById('top-dirty-status-badge');
+        if (!badge) return;
+        badge.style.display = isTopCategoriesDirty() ? 'inline-flex' : 'none';
+    }
+
+    function handleTopCategoriesLeave(destination) {
+        if (!isTopCategoriesDirty()) {
+            isTopCategoriesSubmitting = true;
+            window.location.href = destination;
+            return;
+        }
+
+        var title = 'Unsaved Changes';
+        var message = 'You have unsaved changes in your Top Categories showcase cards. If you leave or reset, your unsaved edits will be discarded. Do you want to discard changes?';
+
+        if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
+            window.AdminConfirm.confirmDiscard({
+                title: title,
+                message: message,
+                confirmText: 'Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) {
+                    isTopCategoriesSubmitting = true;
+                    window.location.href = destination;
+                }
+            });
+        } else {
+            if (confirm(message)) {
+                isTopCategoriesSubmitting = true;
+                window.location.href = destination;
+            }
+        }
+    }
+    window.handleTopCategoriesLeave = handleTopCategoriesLeave;
+
+    setTimeout(function() {
+        initialTopCategoriesSnapshot = serializeTopCategoriesState();
+        updateTopCategoriesDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#topCategoriesBatchForm')) {
+            updateTopCategoriesDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#topCategoriesBatchForm')) {
+            updateTopCategoriesDirtyBadge();
+        }
+    });
+
+    var bForm = document.getElementById('topCategoriesBatchForm');
+    if (bForm) {
+        bForm.addEventListener('submit', function() {
+            isTopCategoriesSubmitting = true;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (isTopCategoriesSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.classList.contains('btn-cancel')) {
+            return;
+        }
+
+        if (isTopCategoriesDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleTopCategoriesLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'top_categories' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isTopCategoriesDirty() && !isTopCategoriesSubmitting) {
+                history.pushState({ page: 'top_categories' }, '', location.href);
+                handleTopCategoriesLeave(topCategoriesBaseUrl);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isTopCategoriesDirty() && !isTopCategoriesSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
 });
 </script>

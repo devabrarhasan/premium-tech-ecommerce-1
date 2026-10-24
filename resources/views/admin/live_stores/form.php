@@ -28,7 +28,7 @@ $actionUrl = $isEdit ? url('/admin/live-stores/' . $store['id']) : url('/admin/l
 
     <!-- Top Navigation -->
     <div style="margin-bottom: 20px;">
-        <a href="<?= url('/admin/live-stores') ?>" style="display: inline-flex; align-items: center; gap: 6px; color: #64748B; font-size: 13px; text-decoration: none; font-weight: 500; transition: color 0.15s ease;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#64748B';">
+        <a href="<?= url('/admin/live-stores') ?>" id="btn-back-store" onclick="event.preventDefault(); handleStoreFormLeave('<?= url('/admin/live-stores') ?>');" style="display: inline-flex; align-items: center; gap: 6px; color: #64748B; font-size: 13px; text-decoration: none; font-weight: 500; transition: color 0.15s ease;" onmouseover="this.style.color='#EA580C';" onmouseout="this.style.color='#64748B';">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
             <span>Back to Live Stores</span>
         </a>
@@ -36,9 +36,15 @@ $actionUrl = $isEdit ? url('/admin/live-stores/' . $store['id']) : url('/admin/l
 
     <!-- Header -->
     <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">
-            <?= $isEdit ? 'Edit Live Store Location' : 'Add New Live Store' ?>
-        </h1>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">
+                <?= $isEdit ? 'Edit Live Store Location' : 'Add New Live Store' ?>
+            </h1>
+            <span id="top-dirty-status-badge" style="display: none; align-items: center; gap: 5px; padding: 3px 10px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 9999px; font-size: 12px; font-weight: 700; color: #EA580C; letter-spacing: 0.02em;">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="#EA580C"><circle cx="12" cy="12" r="10"/></svg>
+                <span>Unsaved Changes</span>
+            </span>
+        </div>
         <p style="font-size: 13.5px; color: #64748B; margin: 4px 0 0 0;">
             <?= $isEdit ? 'Update physical store details, address, contact hotline, or operating schedule.' : 'Register a new offline store or experience center address for customer discovery.' ?>
         </p>
@@ -53,7 +59,7 @@ $actionUrl = $isEdit ? url('/admin/live-stores/' . $store['id']) : url('/admin/l
     <?php endif; ?>
 
     <!-- Form Card -->
-    <form method="POST" action="<?= $actionUrl ?>" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
+    <form method="POST" id="liveStoreForm" action="<?= $actionUrl ?>" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
         <?= Csrf::field() ?>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
@@ -213,7 +219,7 @@ $actionUrl = $isEdit ? url('/admin/live-stores/' . $store['id']) : url('/admin/l
 
         <!-- Form Actions -->
         <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 12px; align-items: center;">
-            <a href="<?= url('/admin/live-stores') ?>" style="padding: 10px 18px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #475569; text-decoration: none; background: #FFFFFF; transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <a href="<?= url('/admin/live-stores') ?>" id="btn-cancel-store" onclick="event.preventDefault(); handleStoreFormLeave('<?= url('/admin/live-stores') ?>');" style="padding: 10px 18px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #475569; text-decoration: none; background: #FFFFFF; transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 Cancel
             </a>
             <button
@@ -229,3 +235,138 @@ $actionUrl = $isEdit ? url('/admin/live-stores/' . $store['id']) : url('/admin/l
     </form>
 
 </div>
+
+<script>
+// -------------------------------------------------------------
+// Live Store Form Dirty Tracking & Confirmation Guard
+// -------------------------------------------------------------
+var storesBaseUrl = '<?= url('/admin/live-stores') ?>';
+var initialStoreSnapshot = '';
+var isStoreFormSubmitting = false;
+
+function serializeStoreFormState() {
+    var form = document.getElementById('liveStoreForm');
+    if (!form) return '';
+    var elements = form.querySelectorAll('input, select, textarea');
+    var state = [];
+    elements.forEach(function(el) {
+        if (!el.name) return;
+        if (el.type === 'submit' || el.type === 'button') return;
+        if (el.type === 'checkbox') {
+            state.push(el.name + '=' + (el.checked ? '1' : '0'));
+        } else if (el.type === 'radio') {
+            if (el.checked) state.push(el.name + '=' + el.value);
+        } else {
+            state.push(el.name + '=' + (el.value || ''));
+        }
+    });
+    return state.join('&');
+}
+
+function isStoreFormDirty() {
+    if (isStoreFormSubmitting) return false;
+    var current = serializeStoreFormState();
+    return initialStoreSnapshot !== '' && current !== initialStoreSnapshot;
+}
+
+function updateStoreDirtyBadge() {
+    var badge = document.getElementById('top-dirty-status-badge');
+    if (!badge) return;
+    badge.style.display = isStoreFormDirty() ? 'inline-flex' : 'none';
+}
+
+function handleStoreFormLeave(destination) {
+    if (!isStoreFormDirty()) {
+        isStoreFormSubmitting = true;
+        window.location.href = destination;
+        return;
+    }
+
+    var title = 'Unsaved Changes';
+    var message = 'You have unsaved changes in this store location form. If you leave without saving, your edits will be discarded. Do you want to discard changes?';
+
+    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
+        window.AdminConfirm.confirmDiscard({
+            title: title,
+            message: message,
+            confirmText: 'Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isStoreFormSubmitting = true;
+                window.location.href = destination;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isStoreFormSubmitting = true;
+            window.location.href = destination;
+        }
+    }
+}
+window.handleStoreFormLeave = handleStoreFormLeave;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        initialStoreSnapshot = serializeStoreFormState();
+        updateStoreDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#liveStoreForm')) {
+            updateStoreDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#liveStoreForm')) {
+            updateStoreDirtyBadge();
+        }
+    });
+
+    var sForm = document.getElementById('liveStoreForm');
+    if (sForm) {
+        sForm.addEventListener('submit', function() {
+            isStoreFormSubmitting = true;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (isStoreFormSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.id === 'btn-cancel-store' || link.id === 'btn-back-store') {
+            return;
+        }
+
+        if (isStoreFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleStoreFormLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'store_form' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isStoreFormDirty() && !isStoreFormSubmitting) {
+                history.pushState({ page: 'store_form' }, '', location.href);
+                handleStoreFormLeave(storesBaseUrl);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isStoreFormDirty() && !isStoreFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+});
+</script>
