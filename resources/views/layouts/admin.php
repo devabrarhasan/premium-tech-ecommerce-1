@@ -2554,6 +2554,9 @@
                 });
             };
 
+            window.AdminConfirm.confirmDiscard = window.AdminConfirm;
+            window.AdminConfirm.confirm = window.AdminConfirm;
+
             // Global submit interception for delete / destructive forms across all admin views
             document.addEventListener('submit', function(e) {
                 var form = e.target;

@@ -449,8 +449,8 @@ function requestCloseStoreModal() {
     var title = 'Discard Changes?';
     var message = 'You have unsaved changes in this store location. If you close now, your edits will be discarded. Do you want to discard changes?';
 
-    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
-        window.AdminConfirm.confirmDiscard({
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
             title: title,
             message: message,
             confirmText: 'Discard Changes',

@@ -538,8 +538,8 @@ function handleBannerFormLeave(destination) {
     var confirmBtnText = 'Discard Changes';
     var cancelBtnText = 'Keep Editing';
 
-    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
-        window.AdminConfirm.confirmDiscard({
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
             title: title,
             message: message,
             confirmText: confirmBtnText,

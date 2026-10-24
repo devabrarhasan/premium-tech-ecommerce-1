@@ -285,8 +285,8 @@ function handleStoreFormLeave(destination) {
     var title = 'Unsaved Changes';
     var message = 'You have unsaved changes in this store location form. If you leave without saving, your edits will be discarded. Do you want to discard changes?';
 
-    if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
-        window.AdminConfirm.confirmDiscard({
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
             title: title,
             message: message,
             confirmText: 'Discard Changes',

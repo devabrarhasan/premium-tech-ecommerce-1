@@ -1568,8 +1568,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var title = 'Unsaved Changes';
         var message = 'You have unsaved changes in your Top Categories showcase cards. If you leave or reset, your unsaved edits will be discarded. Do you want to discard changes?';
 
-        if (window.AdminConfirm && typeof window.AdminConfirm.confirmDiscard === 'function') {
-            window.AdminConfirm.confirmDiscard({
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
                 title: title,
                 message: message,
                 confirmText: 'Discard Changes',
