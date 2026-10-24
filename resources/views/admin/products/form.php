@@ -678,19 +678,26 @@ if (!empty($product->specifications)) {
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';" title="Back to Products">
+            <a href="<?= url('/admin/products') ?>" class="btn-back-product" onclick="event.preventDefault(); handleProductFormLeave('<?= url('/admin/products') ?>');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';" title="Back to Products">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </a>
             <div>
-                <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 3px;"><?= $pageHeading ?></h1>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 3px;">
+                    <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0;"><?= $pageHeading ?></h1>
+                    <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <p style="font-size: 13px; color: #64748B; margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="<?= url('/admin/products') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
-                Cancel
-            </a>
-            <button type="submit" form="product-form" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px;"' : 'style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); display: inline-flex; align-items: center; gap: 8px;" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(249, 115, 22, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(249, 115, 22, 0.3)\';"' ?>>
+            <button type="button" class="btn-cancel-product" onclick="handleProductFormLeave('<?= url('/admin/products') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <span>Close</span>
+            </button>
+            <button type="submit" form="product-form" class="btn-submit-product" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px;"' : 'style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); display: inline-flex; align-items: center; gap: 8px;" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(249, 115, 22, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(249, 115, 22, 0.3)\';"' ?>>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                 <span><?= $isEdit ? 'Update Product' : 'Save & Publish' ?></span>
             </button>
@@ -1423,6 +1430,29 @@ if (!empty($product->specifications)) {
                     </div>
                 </div>
 
+            <!-- Bottom Save / Discard Action Bar -->
+            <div class="product-form-bottom-bar" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); flex-wrap: wrap; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 13.5px; color: #475569;">
+                        <?= $isEdit ? 'Editing: <strong style="color: #0F172A;">' . \App\Core\View::e($product->name) . '</strong>' : 'Creating: <strong style="color: #0F172A;">New Tech Product</strong>' ?>
+                    </span>
+                    <span id="form-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button type="button" class="btn-cancel-product" onclick="handleProductFormLeave('<?= url('/admin/products') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        <span>Close / Discard</span>
+                    </button>
+                    <button type="submit" form="product-form" class="btn-submit-product" <?= empty($categories) ? 'disabled title="Please create a category first" style="background: #94A3B8; color: #FFFFFF; border: none; padding: 9px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px;"' : 'style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; border: none; padding: 9px 24px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); display: inline-flex; align-items: center; gap: 8px;" onmouseover="this.style.transform=\'translateY(-1px)\'; this.style.boxShadow=\'0 6px 16px rgba(249, 115, 22, 0.4)\';" onmouseout="this.style.transform=\'none\'; this.style.boxShadow=\'0 4px 12px rgba(249, 115, 22, 0.3)\';"' ?>>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span><?= $isEdit ? 'Update Product' : 'Save & Publish' ?></span>
+                    </button>
+                </div>
+            </div>
+
         </div>
     </form>
 </div>
@@ -1818,6 +1848,10 @@ if (!empty($product->specifications)) {
                 btnRight.style.cursor = (i === cards.length - 1) ? 'not-allowed' : 'pointer';
             }
         });
+
+        if (typeof updateDirtyBadge === 'function') {
+            updateDirtyBadge();
+        }
     }
 
     function addExternalImageUrl() {
@@ -2264,11 +2298,13 @@ if (!empty($product->specifications)) {
                 const result = await response.json().catch(() => null);
 
                 if (response.ok && result && result.success) {
+                    isFormSubmitting = true;
                     showFormAlert('success', result.message || 'Product saved successfully! Redirecting...');
                     setTimeout(() => {
                         window.location.href = (result && result.redirect_url) ? result.redirect_url : '<?= url('/admin/products') ?>';
                     }, 700);
                 } else {
+                    isFormSubmitting = false;
                     const errorMsg = (result && result.message) ? result.message : 'An error occurred while saving the product. Please check the fields and try again.';
                     showFormAlert('error', errorMsg);
                     submitBtns.forEach(b => {
@@ -2281,6 +2317,7 @@ if (!empty($product->specifications)) {
                 if (fileInput && uploadedFilesDT) {
                     try { fileInput.files = uploadedFilesDT.files; } catch(e) {}
                 }
+                isFormSubmitting = true;
                 productForm.submit();
             }
         });
@@ -2606,6 +2643,190 @@ if (!empty($product->specifications)) {
             });
         } else {
             addSpecSection('General', []);
+        }
+
+        // Capture clean baseline snapshot after all dynamic sections load
+        setTimeout(function() {
+            captureInitialSnapshot();
+        }, 350);
+    });
+
+    // ====================================================
+    // 8. Production-Grade Unsaved Changes Protection System
+    // ====================================================
+    let isFormSubmitting = false;
+    let initialFormSnapshot = null;
+    const isEditMode = <?= $isEdit ? 'true' : 'false' ?>;
+
+    function serializeFormState() {
+        const form = document.getElementById('product-form');
+        if (!form) return '';
+
+        const parts = [];
+
+        // 1. Regular inputs, selects, textareas
+        const elements = form.querySelectorAll('input, select, textarea');
+        elements.forEach(function(el) {
+            if (!el.name || el.type === 'submit' || el.type === 'button') return;
+            if (el.name === 'csrf_token' || el.name === '_csrf_token') return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                parts.push(el.name + '=' + (el.checked ? '1' : '0'));
+            } else if (el.type === 'file') {
+                if (el.files && el.files.length > 0) {
+                    var fInfo = [];
+                    for (var i = 0; i < el.files.length; i++) {
+                        fInfo.push(el.files[i].name + ':' + el.files[i].size);
+                    }
+                    parts.push(el.name + '=' + fInfo.join(','));
+                } else {
+                    parts.push(el.name + '=0');
+                }
+            } else {
+                parts.push(el.name + '=' + encodeURIComponent(el.value || ''));
+            }
+        });
+
+        // 2. Images in gallery cards (uploaded files + existing + external)
+        const cards = document.querySelectorAll('#image-previews-grid .gallery-image-card');
+        const imgSignatures = [];
+        cards.forEach(function(c) {
+            imgSignatures.push((c.dataset.source || 'img') + ':' + (c.dataset.fileName || c.dataset.url || ''));
+        });
+        parts.push('gallery=' + imgSignatures.join('|'));
+
+        // 3. Uploaded DT file count & names
+        if (typeof uploadedFilesDT !== 'undefined' && uploadedFilesDT && uploadedFilesDT.files) {
+            var dtFiles = [];
+            for (var j = 0; j < uploadedFilesDT.files.length; j++) {
+                dtFiles.push(uploadedFilesDT.files[j].name + ':' + uploadedFilesDT.files[j].size);
+            }
+            parts.push('dt_files=' + dtFiles.join('|'));
+        }
+
+        return parts.sort().join('&');
+    }
+
+    function isFormDirty() {
+        if (isFormSubmitting) return false;
+        if (!initialFormSnapshot) return false;
+        return serializeFormState() !== initialFormSnapshot;
+    }
+
+    function updateDirtyBadge() {
+        const badge = document.getElementById('form-dirty-status-badge');
+        const topBadge = document.getElementById('top-dirty-status-badge');
+        const dirty = isFormDirty();
+        if (badge) badge.style.display = dirty ? 'inline-flex' : 'none';
+        if (topBadge) topBadge.style.display = dirty ? 'inline-flex' : 'none';
+    }
+
+    function captureInitialSnapshot() {
+        initialFormSnapshot = serializeFormState();
+        updateDirtyBadge();
+    }
+
+    // Monitor all inputs, selects, and textareas
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#product-form')) {
+            updateDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#product-form')) {
+            updateDirtyBadge();
+        }
+    });
+
+    // Observe dynamic DOM additions/removals (specs, colors, variants, images)
+    try {
+        const productFormEl = document.getElementById('product-form');
+        if (productFormEl && window.MutationObserver) {
+            const formObserver = new MutationObserver(function() {
+                updateDirtyBadge();
+            });
+            formObserver.observe(productFormEl, {
+                childList: true,
+                subtree: true
+            });
+        }
+    } catch(err) {}
+
+    // Main Leave & Discard Handler
+    window.handleProductFormLeave = function(targetUrl) {
+        if (!isFormDirty()) {
+            isFormSubmitting = true;
+            window.location.href = targetUrl || '<?= url('/admin/products') ?>';
+            return;
+        }
+
+        const title = isEditMode ? 'Unsaved Changes Detected' : 'Discard New Product?';
+        const message = isEditMode
+            ? 'You have unsaved changes to this product! If you close or leave without clicking "Update Product", all your edited data will not be saved and will be lost. (Update na kore close korle apnar edited data haray jabe).\n\nAre you sure you want to discard your changes?'
+            : 'You have entered product details! If you close or leave without clicking "Save & Publish", all entered data will not be saved and will be lost. (Save & Publish na kore close korle product data haray jabe).\n\nAre you sure you want to discard this product?';
+        const confirmBtnText = isEditMode ? 'Yes, Discard Changes' : 'Yes, Discard & Close';
+        const cancelBtnText = 'Keep Editing';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: title,
+                message: message,
+                confirmText: confirmBtnText,
+                cancelText: cancelBtnText,
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) {
+                    isFormSubmitting = true;
+                    window.location.href = targetUrl || '<?= url('/admin/products') ?>';
+                }
+            });
+        } else {
+            if (confirm(message)) {
+                isFormSubmitting = true;
+                window.location.href = targetUrl || '<?= url('/admin/products') ?>';
+            }
+        }
+    };
+
+    // Intercept clicks on links that navigate away from page
+    document.addEventListener('click', function(e) {
+        if (isFormSubmitting) return;
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        // Skip submit buttons or internal in-page anchors
+        const href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.classList.contains('btn-cancel-product') || link.classList.contains('btn-back-product')) {
+            return;
+        }
+
+        if (isFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.handleProductFormLeave(link.href);
+        }
+    }, true);
+
+    // Browser History Back/Forward Protection
+    try {
+        history.pushState({ page: 'product_form' }, '', location.href);
+        window.addEventListener('popstate', function(e) {
+            if (isFormDirty() && !isFormSubmitting) {
+                history.pushState({ page: 'product_form' }, '', location.href);
+                window.handleProductFormLeave('<?= url('/admin/products') ?>');
+            }
+        });
+    } catch(err) {}
+
+    // Browser tab close / reload protection
+    window.addEventListener('beforeunload', function(e) {
+        if (isFormDirty() && !isFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
         }
     });
 </script>
