@@ -284,8 +284,8 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
         </div>
     </div>
 
-    <!-- ── 2. 5 CORE KPI SUMMARY CARDS (MATCHING DASHBOARD LIVE PERFORMANCE CARDS DESIGN & UI) ── -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;">
+    <!-- ── 2. 4 CORE KPI SUMMARY CARDS (MATCHING DASHBOARD LIVE PERFORMANCE CARDS DESIGN & UI) ── -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
         
         <!-- Card 1: Gross Revenue -->
         <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(16, 185, 129, 0.15)'; this.style.borderColor='#A7F3D0'; this.style.borderTopColor='#10B981';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#10B981';">
@@ -358,25 +358,6 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
             <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
                 <span>Volume dispatched:</span>
                 <span style="color: #D97706; font-weight: 700; background: #FFFBEB; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 5px;"><?= number_format($totalUnitsSold) ?> items</span>
-            </div>
-        </div>
-
-        <!-- Card 5: Customers -->
-        <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #0284C7; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(2, 132, 199, 0.15)'; this.style.borderColor='#BAE6FD'; this.style.borderTopColor='#0284C7';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#0284C7';">
-            <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <span style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Customers</span>
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #F0F9FF; color: #0284C7; border: 1px solid #BAE6FD; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.12);">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                </div>
-                <div style="font-size: 27px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; margin-bottom: 6px; line-height: 1.2;">
-                    <?= number_format($totalCustomers) ?>
-                </div>
-            </div>
-            <div style="font-size: 12px; color: #64748B; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid #F1F5F9; padding-top: 12px;">
-                <span>Audience reach:</span>
-                <span style="color: #0284C7; font-weight: 700; background: #F0F9FF; border: 1px solid #BAE6FD; padding: 2px 7px; border-radius: 5px;"><?= number_format($totalCustomers) ?> buyers</span>
             </div>
         </div>
 

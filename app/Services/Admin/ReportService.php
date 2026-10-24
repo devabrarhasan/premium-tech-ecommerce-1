@@ -573,26 +573,16 @@ class ReportService
         }
 
         // 3. Top 5 Most Selling Categories Dynamically from DB (Real-time Order Items Aggregation)
+        // Dynamically aggregates real customer orders. If no orders/sales exist yet in DB, returns empty array (no fake categories).
         $catSql = "SELECT 
             c.id, 
             c.name, 
             c.slug,
             COUNT(DISTINCT p.id) as product_count,
-            CAST(
-                COALESCE(cat_sales.total_qty, 0) + 
-                CASE WHEN COALESCE(cat_sales.total_qty, 0) = 0 THEN COALESCE(SUM(p.sales_count), 0) ELSE 0 END
-                AS UNSIGNED
-            ) as total_units_sold,
-            CAST(
-                COALESCE(cat_sales.total_revenue, 0) + 
-                CASE WHEN COALESCE(cat_sales.total_revenue, 0) = 0 THEN COALESCE(SUM(p.sales_count * COALESCE(p.sale_price, p.price)), 0) ELSE 0 END
-                AS DECIMAL(12,2)
-            ) as total_revenue,
-            COALESCE(cat_sales.order_count, 0) as total_orders
-        FROM categories c
-        LEFT JOIN categories sub ON sub.parent_id = c.id
-        LEFT JOIN products p ON (p.category_id = c.id OR p.category_id = sub.id) AND p.status != 'archived'
-        LEFT JOIN (
+            CAST(cat_sales.total_qty AS UNSIGNED) as total_units_sold,
+            CAST(cat_sales.total_revenue AS DECIMAL(12,2)) as total_revenue,
+            cat_sales.order_count as total_orders
+        FROM (
             SELECT 
                 COALESCE(c_sub.parent_id, p2.category_id) as effective_cat_id,
                 SUM(oi.quantity) as total_qty,
@@ -604,10 +594,14 @@ class ReportService
             LEFT JOIN categories c_sub ON p2.category_id = c_sub.id
             WHERE o2.order_status != 'cancelled' {$orderItemDateCondition}
             GROUP BY effective_cat_id
-        ) cat_sales ON (c.id = cat_sales.effective_cat_id)
+            HAVING total_qty > 0
+        ) cat_sales
+        JOIN categories c ON c.id = cat_sales.effective_cat_id
+        LEFT JOIN categories sub ON sub.parent_id = c.id
+        LEFT JOIN products p ON (p.category_id = c.id OR p.category_id = sub.id) AND p.status != 'archived'
         WHERE c.status = 'active' OR c.status IS NULL
         GROUP BY c.id, c.name, c.slug, cat_sales.total_qty, cat_sales.total_revenue, cat_sales.order_count
-        ORDER BY total_units_sold DESC, total_revenue DESC, product_count DESC, c.name ASC
+        ORDER BY total_units_sold DESC, total_revenue DESC
         LIMIT 5";
 
         $catStmt = $db->prepare($catSql);
