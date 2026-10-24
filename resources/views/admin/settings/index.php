@@ -120,13 +120,19 @@ if (!function_exists('settingsField')) {
     <!-- Header -->
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
         <div>
-            <h1 style="font-size:22px;font-weight:700;color:var(--admin-text);letter-spacing:-0.02em;margin:0 0 4px;">System Settings</h1>
-            <p style="font-size:13px;color:var(--admin-muted);margin:0;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <h1 style="font-size:22px;font-weight:700;color:var(--admin-text);letter-spacing:-0.02em;margin:0;">System Settings</h1>
+                <span id="top-dirty-status-badge" style="display: none; align-items: center; gap: 5px; padding: 3px 10px; background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 9999px; font-size: 12px; font-weight: 700; color: #EA580C; letter-spacing: 0.02em;">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="#EA580C"><circle cx="12" cy="12" r="10"/></svg>
+                    <span>Unsaved Changes</span>
+                </span>
+            </div>
+            <p style="font-size:13px;color:var(--admin-muted);margin:4px 0 0 0;">
                 Store identity, catalog policies, payment gateways, delivery pricing, and SEO directives.
             </p>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-            <a href="/" target="_blank" rel="noopener"
+            <a href="<?= url('/') ?>" target="_blank" rel="noopener"
                style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--admin-border);border-radius:8px;font-size:13px;font-weight:600;color:var(--admin-text);text-decoration:none;background:var(--admin-surface);transition:all 0.15s ease;"
                onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FED7AA'; this.style.color='#EA580C';"
                onmouseout="this.style.background='var(--admin-surface)'; this.style.borderColor='var(--admin-border)'; this.style.color='var(--admin-text)';">
@@ -155,7 +161,7 @@ if (!function_exists('settingsField')) {
         <?php foreach ($groups as $grpKey => $grpLabel):
             $isCurrent = ($active === $grpKey);
         ?>
-            <a href="/admin/settings?tab=<?= urlencode($grpKey) ?>"
+            <a href="<?= url('/admin/settings?tab=' . urlencode($grpKey)) ?>"
                class="settings-tab-link <?= $isCurrent ? 'active' : '' ?>"
                style="<?= $isCurrent ? 'background:linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important; color:#FFFFFF !important; border:1px solid #EA580C !important;' : '' ?>">
                 <?= $groupIcons[$grpKey] ?? '⚙️' ?>
@@ -166,7 +172,7 @@ if (!function_exists('settingsField')) {
 
     <!-- Form Card -->
     <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:12px;padding:28px;">
-        <form method="POST" action="<?= url('/admin/settings') ?>" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:24px;">
+        <form method="POST" id="settingsForm" action="<?= url('/admin/settings') ?>" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:24px;">
             <?= csrf_field() ?>
             <input type="hidden" name="group" value="<?= \App\Core\View::e($active) ?>">
 
@@ -865,6 +871,10 @@ if (!function_exists('settingsField')) {
                                         }, 2500);
                                     }
                                     showSocialToast(data.message || "Updated successfully", isChecked ? "success" : "info");
+                                    if (typeof initialSettingsSnapshot !== 'undefined' && typeof serializeSettingsState === 'function') {
+                                        initialSettingsSnapshot = serializeSettingsState();
+                                        if (typeof updateSettingsDirtyBadge === 'function') updateSettingsDirtyBadge();
+                                    }
                                 } else {
                                     throw new Error((data && data.message) ? data.message : "Failed to update");
                                 }
@@ -896,5 +906,142 @@ if (!function_exists('settingsField')) {
     </div>
 
 </div>
+
+<script>
+// -------------------------------------------------------------
+// Settings Form Unsaved Changes Tracking & Leave/Tab Guard
+// -------------------------------------------------------------
+var initialSettingsSnapshot = '';
+var isSettingsFormSubmitting = false;
+
+function serializeSettingsState() {
+    var form = document.getElementById('settingsForm');
+    if (!form) return '';
+    var elements = form.querySelectorAll('input, select, textarea');
+    var state = [];
+    elements.forEach(function(el) {
+        if (!el.name) return;
+        if (el.type === 'submit' || el.type === 'button') return;
+        if (el.name === '_csrf_token') return;
+        if (el.type === 'checkbox') {
+            state.push(el.name + '=' + (el.checked ? '1' : '0'));
+        } else if (el.type === 'radio') {
+            if (el.checked) state.push(el.name + '=' + el.value);
+        } else if (el.type === 'file') {
+            state.push(el.name + '=[files:' + (el.files ? el.files.length : 0) + ']');
+        } else {
+            state.push(el.name + '=' + (el.value || ''));
+        }
+    });
+    return state.join('&');
+}
+
+function isSettingsFormDirty() {
+    if (isSettingsFormSubmitting) return false;
+    var current = serializeSettingsState();
+    return initialSettingsSnapshot !== '' && current !== initialSettingsSnapshot;
+}
+
+function updateSettingsDirtyBadge() {
+    var badge = document.getElementById('top-dirty-status-badge');
+    if (!badge) return;
+    badge.style.display = isSettingsFormDirty() ? 'inline-flex' : 'none';
+}
+
+function handleSettingsLeave(destination) {
+    if (!isSettingsFormDirty()) {
+        isSettingsFormSubmitting = true;
+        window.location.href = destination;
+        return;
+    }
+
+    var title = 'Unsaved Changes';
+    var message = 'You have unsaved changes in your system settings. If you switch tabs or leave this page without saving, your edits will be discarded. Do you want to discard changes?';
+    var confirmBtnText = 'Discard Changes';
+    var cancelBtnText = 'Keep Editing';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: confirmBtnText,
+            cancelText: cancelBtnText,
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isSettingsFormSubmitting = true;
+                window.location.href = destination;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isSettingsFormSubmitting = true;
+            window.location.href = destination;
+        }
+    }
+}
+window.handleSettingsLeave = handleSettingsLeave;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        initialSettingsSnapshot = serializeSettingsState();
+        updateSettingsDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#settingsForm')) {
+            updateSettingsDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#settingsForm')) {
+            updateSettingsDirtyBadge();
+        }
+    });
+
+    var sForm = document.getElementById('settingsForm');
+    if (sForm) {
+        sForm.addEventListener('submit', function() {
+            isSettingsFormSubmitting = true;
+        });
+    }
+
+    // Intercept clicks on tab links and any navigation links on the page
+    document.addEventListener('click', function(e) {
+        if (isSettingsFormSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+
+        if (isSettingsFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleSettingsLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'settings_form' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isSettingsFormDirty() && !isSettingsFormSubmitting) {
+                history.pushState({ page: 'settings_form' }, '', location.href);
+                handleSettingsLeave(window.location.href);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isSettingsFormDirty() && !isSettingsFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+});
+</script>
 
 
