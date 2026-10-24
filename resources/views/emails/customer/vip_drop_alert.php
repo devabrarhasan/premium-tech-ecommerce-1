@@ -5,7 +5,7 @@ $itemPrice = (float) ($price ?? ($product['price'] ?? 34999.00));
 $itemUrl = $productUrl ?? (($storeUrl ?? 'http://localhost') . '/shop');
 ?>
 <div style="margin-bottom: 20px;">
-    <span style="background: #FFF1F2; color: #BE123C; border: 1px solid #FECDD3; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
         🔥 Exclusive VIP Drop &bull; Early Access
     </span>
 </div>
@@ -20,8 +20,8 @@ $itemUrl = $productUrl ?? (($storeUrl ?? 'http://localhost') . '/shop');
 </p>
 
 <!-- Product Spotlight Card -->
-<div class="info-box" style="border-left: 4px solid #E11D48; background: #FFF1F2; border: 1px solid #FECDD3; margin-bottom: 24px;">
-    <div style="font-weight: 700; color: #9F1239; font-size: 13.5px; margin-bottom: 12px;">
+<div class="info-box" style="border-left: 4px solid #EA580C; background: #FFF7ED; border: 1px solid #FFEDD5; margin-bottom: 24px;">
+    <div style="font-weight: 700; color: #9A3412; font-size: 13.5px; margin-bottom: 12px;">
         🚀 Limited Edition Drop Particulars:
     </div>
     <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 13px;">
@@ -31,7 +31,7 @@ $itemUrl = $productUrl ?? (($storeUrl ?? 'http://localhost') . '/shop');
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">VIP Member Price:</td>
-            <td align="right" style="color: #BE123C; font-weight: 900; font-size: 16px; padding-bottom: 8px;">৳<?= number_format($itemPrice, 2) ?></td>
+            <td align="right" style="color: #EA580C; font-weight: 900; font-size: 16px; padding-bottom: 8px;">৳<?= number_format($itemPrice, 2) ?></td>
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Warranty Coverage:</td>
@@ -50,7 +50,7 @@ $itemUrl = $productUrl ?? (($storeUrl ?? 'http://localhost') . '/shop');
 
 <!-- Claim Early Access Button -->
 <div style="text-align: center; margin: 28px 0 22px 0;">
-    <a href="<?= htmlspecialchars($itemUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($itemUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Claim VIP Early Reservation &rarr;
     </a>
 </div>

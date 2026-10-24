@@ -4,7 +4,7 @@ $expirationTime = (int) ($ttlMinutes ?? 15);
 $verifyUrl = $verificationUrl ?? (($storeUrl ?? 'http://localhost') . '/account?verify=1');
 ?>
 <div style="margin-bottom: 20px;">
-    <span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
         🛡️ Account Verification Required
     </span>
 </div>
@@ -19,24 +19,24 @@ $verifyUrl = $verificationUrl ?? (($storeUrl ?? 'http://localhost') . '/account?
 </p>
 
 <!-- Clean White/Light OTP Code Box -->
-<div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 26px 20px; text-align: center; margin: 26px 0;">
-    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #64748B; font-weight: 700; margin-bottom: 12px;">
+<div style="background: #FFFBF7; border: 1px solid #FFEDD5; border-radius: 14px; padding: 26px 20px; text-align: center; margin: 26px 0;">
+    <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #9A3412; font-weight: 700; margin-bottom: 12px;">
         Official 6-Digit Verification Code
     </div>
     
-    <div style="display: inline-block; background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 12px; padding: 14px 34px; margin: 0 auto; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);">
-        <span style="font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 36px; font-weight: 900; letter-spacing: 12px; color: #0F172A; display: inline-block; padding-left: 12px;">
+    <div style="display: inline-block; background: #FFFFFF; border: 2px solid #FED7AA; border-radius: 12px; padding: 14px 34px; margin: 0 auto; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.08);">
+        <span style="font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 36px; font-weight: 900; letter-spacing: 12px; color: #EA580C; display: inline-block; padding-left: 12px;">
             <?= htmlspecialchars((string) $verificationOtp) ?>
         </span>
     </div>
 
-    <div style="margin-top: 14px; font-size: 12.5px; color: #B45309; font-weight: 700;">
+    <div style="margin-top: 14px; font-size: 12.5px; color: #C2410C; font-weight: 700;">
         ⏱️ Code strictly expires in <strong><?= $expirationTime ?> minutes</strong>
     </div>
 </div>
 
 <!-- Step Instructions -->
-<div class="info-box" style="margin-bottom: 24px; background: #F8FAFC; border: 1px solid #E2E8F0;">
+<div class="info-box" style="margin-bottom: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #EA580C;">
     <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 10px;">
         📌 How to complete your verification:
     </div>
@@ -49,7 +49,7 @@ $verifyUrl = $verificationUrl ?? (($storeUrl ?? 'http://localhost') . '/account?
 
 <!-- CTA Button -->
 <div style="text-align: center; margin: 30px 0 22px 0;">
-    <a href="<?= htmlspecialchars($verifyUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); padding: 14px 36px; font-size: 14px; letter-spacing: 0.5px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($verifyUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 36px; font-size: 14px; letter-spacing: 0.5px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Verify Account on Dashboard &rarr;
     </a>
 </div>

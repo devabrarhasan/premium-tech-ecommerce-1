@@ -18,11 +18,11 @@ $trackUrl = ($storeUrl ?? 'http://localhost') . '/account/track-order?order_numb
 </p>
 
 <!-- Order Metadata Card -->
-<div class="info-box" style="margin-bottom: 24px; background: #F8FAFC; border: 1px solid #E2E8F0;">
+<div class="info-box" style="margin-bottom: 24px; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #EA580C;">
     <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 13px;">
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Order Reference:</td>
-            <td align="right" style="color: #2563EB; font-weight: 700; font-family: monospace; font-size: 14px; padding-bottom: 8px;">#<?= htmlspecialchars($num) ?></td>
+            <td align="right" style="color: #EA580C; font-weight: 700; font-family: monospace; font-size: 14px; padding-bottom: 8px;">#<?= htmlspecialchars($num) ?></td>
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Payment Method:</td>
@@ -104,7 +104,7 @@ $trackUrl = ($storeUrl ?? 'http://localhost') . '/account/track-order?order_numb
         <?php endif; ?>
         <tr style="border-top: 2px solid #E2E8F0;">
             <td style="color: #0F172A; font-weight: 700; font-size: 15px; padding-top: 10px;">Grand Total:</td>
-            <td align="right" style="color: #2563EB; font-weight: 900; font-size: 17px; padding-top: 10px;">৳<?= number_format((float) ($order['total_amount'] ?? 0), 2) ?></td>
+            <td align="right" style="color: #EA580C; font-weight: 900; font-size: 17px; padding-top: 10px;">৳<?= number_format((float) ($order['total_amount'] ?? 0), 2) ?></td>
         </tr>
     </table>
 </div>
@@ -125,7 +125,7 @@ $trackUrl = ($storeUrl ?? 'http://localhost') . '/account/track-order?order_numb
 
 <!-- Dashboard Live Tracking Link Button -->
 <div style="text-align: center; margin: 30px 0 20px 0;">
-    <a href="<?= htmlspecialchars($trackUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($trackUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Track Live Delivery on Dashboard &rarr;
     </a>
 </div>

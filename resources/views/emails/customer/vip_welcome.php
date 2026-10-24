@@ -3,7 +3,7 @@ $vipName = $name ?? 'Valued VIP Member';
 $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 ?>
 <div style="margin-bottom: 20px;">
-    <span style="background: #FDF4FF; color: #A21CAF; border: 1px solid #F0ABFC; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
         💎 VIP Lounge Membership Confirmed
     </span>
 </div>
@@ -18,8 +18,8 @@ $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 </p>
 
 <!-- VIP Exclusive Privileges Box -->
-<div class="info-box" style="border-left: 4px solid #C026D3; background: #FDF4FF; border: 1px solid #F0ABFC; margin-bottom: 24px;">
-    <div style="font-weight: 700; color: #86198F; font-size: 13.5px; margin-bottom: 10px;">
+<div class="info-box" style="border-left: 4px solid #EA580C; background: #FFF7ED; border: 1px solid #FFEDD5; margin-bottom: 24px;">
+    <div style="font-weight: 700; color: #9A3412; font-size: 13.5px; margin-bottom: 10px;">
         💎 Your Exclusive VIP Privileges:
     </div>
     <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 13px; color: #475569; line-height: 1.7;">
@@ -44,7 +44,7 @@ $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 
 <!-- VIP Catalog CTA -->
 <div style="text-align: center; margin: 28px 0 22px 0;">
-    <a href="<?= htmlspecialchars($catalogUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #C026D3 0%, #A21CAF 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($catalogUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Access VIP Member Catalog &rarr;
     </a>
 </div>

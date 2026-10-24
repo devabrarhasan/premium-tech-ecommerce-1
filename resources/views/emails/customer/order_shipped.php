@@ -16,7 +16,7 @@ $trackingCode = !empty($trackingNumber) ? $trackingNumber : 'STEADFAST-BD-' . st
 
 <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.65;">
     Dear <strong style="color: #0F172A;"><?= htmlspecialchars($order['customer_name'] ?? 'Customer') ?></strong>,<br>
-    Your order <strong style="color: #2563EB;">#<?= htmlspecialchars($num) ?></strong> has been handed over to our official courier logistics partner and is now out for delivery.
+    Your order <strong style="color: #EA580C;">#<?= htmlspecialchars($num) ?></strong> has been handed over to our official courier logistics partner and is now out for delivery.
 </p>
 
 <!-- Courier Logistics Card -->
@@ -31,7 +31,7 @@ $trackingCode = !empty($trackingNumber) ? $trackingNumber : 'STEADFAST-BD-' . st
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Consignment / Tracking Code:</td>
-            <td align="right" style="color: #2563EB; font-family: monospace; font-weight: 800; font-size: 14px; padding-bottom: 8px;"><?= htmlspecialchars($trackingCode) ?></td>
+            <td align="right" style="color: #EA580C; font-family: monospace; font-weight: 800; font-size: 14px; padding-bottom: 8px;"><?= htmlspecialchars($trackingCode) ?></td>
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Delivery Destination:</td>
@@ -52,7 +52,7 @@ $trackingCode = !empty($trackingNumber) ? $trackingNumber : 'STEADFAST-BD-' . st
 
 <!-- Dashboard Live Tracking Link Button -->
 <div style="text-align: center; margin: 30px 0 20px 0;">
-    <a href="<?= htmlspecialchars($trackUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($trackUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Track Live Delivery on Dashboard &rarr;
     </a>
 </div>

@@ -15,7 +15,7 @@ $receiptUrl = ($storeUrl ?? 'http://localhost') . '/account/orders/' . urlencode
 
 <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.65;">
     Dear <strong style="color: #0F172A;"><?= htmlspecialchars($order['customer_name'] ?? 'Valued Customer') ?></strong>,<br>
-    Our courier partner has confirmed the successful delivery handover of Order <strong style="color: #2563EB;">#<?= htmlspecialchars($num) ?></strong>.
+    Our courier partner has confirmed the successful delivery handover of Order <strong style="color: #EA580C;">#<?= htmlspecialchars($num) ?></strong>.
 </p>
 
 <!-- 30-Day Warranty Protection Box -->
@@ -30,18 +30,18 @@ $receiptUrl = ($storeUrl ?? 'http://localhost') . '/account/orders/' . urlencode
 
 <!-- Primary Action: View Delivery Receipt on Dashboard -->
 <div style="text-align: center; margin: 30px 0 16px 0;">
-    <a href="<?= htmlspecialchars($receiptUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($receiptUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);">
         View Delivery Receipt on Dashboard &rarr;
     </a>
 </div>
 
 <p style="text-align: center; margin: 12px 0 24px 0; font-size: 13px;">
-    <a href="<?= htmlspecialchars($trackUrl) ?>" style="color: #2563EB; font-weight: 600; text-decoration: underline;">
+    <a href="<?= htmlspecialchars($trackUrl) ?>" style="color: #EA580C; font-weight: 600; text-decoration: underline;">
         View Final Order Tracking Timeline &amp; Handover Notes
     </a>
 </p>
 
 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
     💬 Encountered an unboxing issue or need technical driver setup? Contact our concierge team anytime at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>

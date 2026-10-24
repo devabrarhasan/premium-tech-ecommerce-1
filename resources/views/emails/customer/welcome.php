@@ -1,5 +1,5 @@
 <div style="margin-bottom: 20px;">
-    <span style="background: #FDF2F8; color: #DB2777; border: 1px solid #FCE7F3; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
         ✨ Official Member Welcome
     </span>
 </div>
@@ -13,7 +13,7 @@
 </p>
 
 <!-- Exclusive Member Advantages -->
-<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #DB2777; background: #F8FAFC; border: 1px solid #E2E8F0;">
+<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #EA580C; background: #F8FAFC; border: 1px solid #E2E8F0;">
     <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 12px;">
         🌟 Your Official Member Advantages:
     </div>
@@ -42,12 +42,12 @@
 </p>
 
 <div style="text-align: center; margin: 30px 0 24px 0;">
-    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/shop" class="btn-primary" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); padding: 14px 34px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/shop" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 34px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Explore Flagship Hardware &rarr;
     </a>
 </div>
 
 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
     💬 <strong>Hardware Consultation:</strong> Need assistance picking the right components? Reply directly to this email or contact our Dhaka engineering concierge desk at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>

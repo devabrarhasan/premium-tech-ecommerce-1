@@ -17,11 +17,11 @@ $resolutionNote = !empty($resolution) ? $resolution : 'Official 30-Day Hardware 
 
 <p style="margin: 0 0 18px 0; color: #334155; font-size: 14px; line-height: 1.65;">
     Hello <strong style="color: #0F172A;"><?= htmlspecialchars($customerName) ?></strong>,<br>
-    Our technical inspection team has reviewed and updated your return claim for Order <strong style="color: #2563EB;">#<?= htmlspecialchars($num) ?></strong>.
+    Our technical inspection team has reviewed and updated your return claim for Order <strong style="color: #EA580C;">#<?= htmlspecialchars($num) ?></strong>.
 </p>
 
 <!-- Return Claim Assessment Card -->
-<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #9333EA; background: #F8FAFC; border: 1px solid #E2E8F0;">
+<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #EA580C; background: #F8FAFC; border: 1px solid #E2E8F0;">
     <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 12px;">
         📋 Claim Assessment &amp; Inspection Particulars:
     </div>
@@ -32,7 +32,7 @@ $resolutionNote = !empty($resolution) ? $resolution : 'Official 30-Day Hardware 
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Return Claim Status:</td>
-            <td align="right" style="color: #7E22CE; font-weight: 800; text-transform: uppercase; padding-bottom: 8px;"><?= htmlspecialchars($currentStatus) ?></td>
+            <td align="right" style="color: #EA580C; font-weight: 800; text-transform: uppercase; padding-bottom: 8px;"><?= htmlspecialchars($currentStatus) ?></td>
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Claim Resolution:</td>
@@ -51,12 +51,12 @@ $resolutionNote = !empty($resolution) ? $resolution : 'Official 30-Day Hardware 
 
 <!-- Direct Link to Customer Returns Portal -->
 <div style="text-align: center; margin: 28px 0 22px 0;">
-    <a href="<?= htmlspecialchars($returnsUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #9333EA 0%, #7E22CE 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($returnsUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         View Returns &amp; Refunds Portal &rarr;
     </a>
 </div>
 
 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
     💬 Have questions regarding this return claim? Contact our technical inspection desk at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>

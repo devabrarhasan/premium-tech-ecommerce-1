@@ -31,12 +31,12 @@
 
 <!-- Register CTA -->
 <div style="text-align: center; margin: 28px 0 24px 0;">
-    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/register" class="btn-primary" style="background: linear-gradient(135deg, #334155 0%, #0F172A 100%); padding: 14px 34px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($storeUrl ?? 'http://localhost') ?>/register" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 34px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Create Fresh Member Account &rarr;
     </a>
 </div>
 
 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
     💬 Need assistance or feel this purge was an error? Contact our engineering desk at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>

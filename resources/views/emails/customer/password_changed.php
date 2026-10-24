@@ -1,31 +1,37 @@
-<h1 style="font-size: 20px; font-weight: 700; color: #FFFFFF; margin: 0 0 16px 0;">
+<div style="margin-bottom: 20px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+        🔐 Security Notification &bull; Credential Update
+    </span>
+</div>
+
+<h1 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 12px 0; letter-spacing: -0.02em;">
     Security Alert: Password Changed
 </h1>
 
-<p style="margin: 0 0 16px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    Hello <?= htmlspecialchars($name ?? 'Customer') ?>,
+<p style="margin: 0 0 16px 0; color: #334155; font-size: 14px; line-height: 1.65;">
+    Hello <strong style="color: #0F172A;"><?= htmlspecialchars($name ?? 'Customer') ?></strong>,<br>
+    The password for your official <?= htmlspecialchars($storeName ?? 'ubuyee') ?> member account was successfully updated on <strong><?= htmlspecialchars($changedAt ?? date('d M Y, h:i A')) ?></strong>.
 </p>
 
-<p style="margin: 0 0 20px 0; color: #CBD5E1; font-size: 14px; line-height: 1.6;">
-    The password for your <?= htmlspecialchars($storeName ?? 'ubuyee') ?> account was successfully updated on <strong><?= htmlspecialchars($changedAt ?? date('Y-m-d H:i:s')) ?></strong>.
-</p>
-
-<div class="info-box" style="margin: 20px 0; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 16px;">
-    <div style="font-size: 13px; color: #E2E8F0; margin-bottom: 6px;">
-        <strong>Activity Details:</strong>
+<!-- Activity Details Card -->
+<div class="info-box" style="margin: 22px 0; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #EA580C; border-radius: 8px; padding: 18px 20px;">
+    <div style="font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
+        🛡️ Activity Particulars:
     </div>
-    <div style="font-size: 12px; color: #94A3B8; line-height: 1.6;">
-        &bull; <strong>Time:</strong> <?= htmlspecialchars($changedAt ?? date('Y-m-d H:i:s T')) ?><br>
-        &bull; <strong>IP Address:</strong> <?= htmlspecialchars($ipAddress ?? 'Hidden') ?><br>
-        &bull; <strong>Device / Browser:</strong> <?= htmlspecialchars($userAgent ?? 'Web Browser') ?>
+    <div style="font-size: 13px; color: #475569; line-height: 1.7;">
+        &bull; <strong>Timestamp:</strong> <?= htmlspecialchars($changedAt ?? date('d M Y, h:i:s A T')) ?><br>
+        &bull; <strong>IP Address:</strong> <?= htmlspecialchars($ipAddress ?? 'Protected') ?><br>
+        &bull; <strong>Client Environment:</strong> <?= htmlspecialchars($userAgent ?? 'Web Browser') ?>
     </div>
 </div>
 
-<div class="warning-box" style="margin: 24px 0; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 14px; font-size: 13px; color: #FCA5A5;">
+<!-- Security Alert Box -->
+<div style="margin: 24px 0; background: #FEF2F2; border: 1px solid #FECACA; border-left: 4px solid #DC2626; border-radius: 8px; padding: 16px 18px; font-size: 13px; color: #991B1B; line-height: 1.65;">
     ⚠️ <strong>Didn't make this change?</strong><br>
-    If you did not reset your password, your account may be compromised. Please contact our security desk immediately at <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'support@techstore.com') ?>" style="color: #F87171; text-decoration: underline;"><?= htmlspecialchars($supportEmail ?? 'support@techstore.com') ?></a>.
+    If you did not authorize this password reset, your credentials may be at risk. Contact our security response desk immediately at 
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 700; text-decoration: underline;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>
 
-<p style="margin: 20px 0 0 0; font-size: 12px; color: #64748B;">
-    If you did make this change, no further action is required and you can safely ignore this message.
+<p style="margin: 20px 0 0 0; font-size: 12px; color: #64748B; line-height: 1.5;">
+    If you initiated this change, no further action is required and you may safely disregard this notification.
 </p>

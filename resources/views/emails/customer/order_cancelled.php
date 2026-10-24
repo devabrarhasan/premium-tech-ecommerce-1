@@ -15,11 +15,11 @@ $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 
 <p style="margin: 0 0 20px 0; color: #334155; font-size: 14px; line-height: 1.65;">
     Dear <strong style="color: #0F172A;"><?= htmlspecialchars($order['customer_name'] ?? 'Valued Customer') ?></strong>,<br>
-    We are writing to confirm that your order <strong style="color: #2563EB;">#<?= htmlspecialchars($num) ?></strong> has been cancelled.
+    We are writing to confirm that your order <strong style="color: #EA580C;">#<?= htmlspecialchars($num) ?></strong> has been cancelled.
 </p>
 
 <!-- Cancellation Detail Card -->
-<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #E11D48; background: #F8FAFC; border: 1px solid #E2E8F0;">
+<div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #EA580C; background: #F8FAFC; border: 1px solid #E2E8F0;">
     <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 12px;">
         📋 Cancellation Particulars:
     </div>
@@ -48,8 +48,8 @@ $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 </div>
 
 <!-- Refund Policy & Escrow Settlement Info -->
-<div class="info-box" style="background: #EFF6FF; border: 1px solid #DBEAFE; border-left: 4px solid #2563EB; margin-bottom: 24px; font-size: 13px; color: #1E40AF; line-height: 1.65;">
-    <strong style="color: #1E3A8A; display: block; margin-bottom: 6px; font-size: 13.5px;">🛡️ Official Refund &amp; Settlement Policy:</strong>
+<div class="info-box" style="background: #FFF7ED; border: 1px solid #FFEDD5; border-left: 4px solid #EA580C; margin-bottom: 24px; font-size: 13px; color: #9A3412; line-height: 1.65;">
+    <strong style="color: #9A3412; display: block; margin-bottom: 6px; font-size: 13.5px;">🛡️ Official Refund &amp; Settlement Policy:</strong>
     <?php if (strtolower((string) ($order['payment_method'] ?? '')) === 'cod'): ?>
         Since your order was scheduled as <strong>Cash on Delivery (COD)</strong>, no payment was deducted and no financial balance is pending.
     <?php else: ?>
@@ -63,7 +63,7 @@ $catalogUrl = ($storeUrl ?? 'http://localhost') . '/shop';
 
 <!-- Action Button -->
 <div style="text-align: center; margin: 28px 0 20px 0;">
-    <a href="<?= htmlspecialchars($catalogUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($catalogUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Explore Flagship Store Catalog &rarr;
     </a>
 </div>

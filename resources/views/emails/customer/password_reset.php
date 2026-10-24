@@ -1,5 +1,5 @@
 <div style="margin-bottom: 20px;">
-    <span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
         🔐 Security Access Recovery
     </span>
 </div>
@@ -21,7 +21,7 @@
 </div>
 
 <div style="text-align: center; margin: 30px 0 24px 0;">
-    <a href="<?= htmlspecialchars($resetUrl ?? '#') ?>" class="btn-primary" style="background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($resetUrl ?? '#') ?>" class="btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);">
         Reset Account Password Now &rarr;
     </a>
 </div>
@@ -32,5 +32,5 @@
 
 <p style="margin: 22px 0 0 0; font-size: 11.5px; color: #64748B; word-break: break-all; line-height: 1.5;">
     If the button above does not open directly, copy and paste this link into your secure browser:<br>
-    <a href="<?= htmlspecialchars($resetUrl ?? '#') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($resetUrl ?? '#') ?></a>
+    <a href="<?= htmlspecialchars($resetUrl ?? '#') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($resetUrl ?? '#') ?></a>
 </p>

@@ -37,7 +37,8 @@
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid #E2E8F0;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            border-top: 4px solid #EA580C;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
         }
         .header {
             background-color: #FFFFFF;
@@ -52,18 +53,18 @@
             text-decoration: none;
         }
         .logo-mark {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
             display: inline-block;
             vertical-align: middle;
             text-align: center;
-            line-height: 36px;
+            line-height: 38px;
             color: #FFFFFF;
             font-weight: 800;
             font-size: 18px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
         }
         .brand-logo-text {
             font-size: 24px;
@@ -75,7 +76,7 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
         .brand-logo-text span {
-            color: #E11D48;
+            color: #EA580C;
         }
         .tagline {
             font-size: 10px;
@@ -93,20 +94,21 @@
             background-color: #FFFFFF;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
             color: #FFFFFF !important;
             padding: 13px 32px;
             border-radius: 8px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 14px;
             text-decoration: none;
             display: inline-block;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
             letter-spacing: 0.3px;
         }
         .info-box {
             background: #F8FAFC;
             border: 1px solid #E2E8F0;
+            border-left: 3px solid #EA580C;
             border-radius: 10px;
             padding: 20px 22px;
             margin: 22px 0;
@@ -128,7 +130,7 @@
             border-top: 1px solid #E2E8F0;
         }
         .footer a {
-            color: #0F172A;
+            color: #EA580C;
             font-weight: 600;
             text-decoration: none;
         }
@@ -171,7 +173,7 @@
                                         <table cellpadding="0" cellspacing="0" style="display: inline-table; vertical-align: middle;">
                                             <tr>
                                                 <td style="padding-right: 10px; vertical-align: middle;">
-                                                    <table cellpadding="0" cellspacing="0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border-radius: 10px; box-shadow: 0 3px 10px rgba(15,23,42,0.15);">
+                                                    <table cellpadding="0" cellspacing="0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border-radius: 10px; box-shadow: 0 4px 12px rgba(234,88,12,0.25);">
                                                         <tr>
                                                             <td align="center" valign="middle" style="color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1;">
                                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto;">
@@ -185,7 +187,7 @@
                                                 </td>
                                                 <td style="vertical-align: middle; text-align: left;">
                                                     <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                                                        <?= htmlspecialchars($currentStoreName) ?><span style="color: #E11D48;">.</span>
+                                                        <?= htmlspecialchars($currentStoreName) ?><span style="color: #EA580C;">.</span>
                                                     </span>
                                                 </td>
                                             </tr>

@@ -17,7 +17,7 @@ $portalUrl = ($storeUrl ?? 'http://localhost') . '/account/returns?tab=refunded'
 
 <p style="margin: 0 0 18px 0; color: #334155; font-size: 14px; line-height: 1.65;">
     Dear <strong style="color: #0F172A;"><?= htmlspecialchars($customerName) ?></strong>,<br>
-    Our accounts department has processed and released the refund for your order <strong style="color: #2563EB;">#<?= htmlspecialchars($num) ?></strong>.
+    Our accounts department has processed and released the refund for your order <strong style="color: #EA580C;">#<?= htmlspecialchars($num) ?></strong>.
 </p>
 
 <!-- Refund Particulars Card -->
@@ -40,7 +40,7 @@ $portalUrl = ($storeUrl ?? 'http://localhost') . '/account/returns?tab=refunded'
         </tr>
         <tr>
             <td style="color: #64748B; padding-bottom: 8px;">Transaction / Gateway ID:</td>
-            <td align="right" style="color: #2563EB; font-family: monospace; font-weight: 800; font-size: 13px; padding-bottom: 8px;"><?= htmlspecialchars($txnId) ?></td>
+            <td align="right" style="color: #EA580C; font-family: monospace; font-weight: 800; font-size: 13px; padding-bottom: 8px;"><?= htmlspecialchars($txnId) ?></td>
         </tr>
         <?php if (!empty($proofNote)): ?>
         <tr>
@@ -56,18 +56,18 @@ $portalUrl = ($storeUrl ?? 'http://localhost') . '/account/returns?tab=refunded'
 </div>
 
 <!-- Banking Timeline Box -->
-<div class="info-box" style="background: #EFF6FF; border: 1px solid #DBEAFE; font-size: 12.5px; color: #1E40AF; line-height: 1.65; margin-bottom: 24px;">
+<div class="info-box" style="background: #FFF7ED; border: 1px solid #FFEDD5; border-left: 3px solid #EA580C; font-size: 12.5px; color: #9A3412; line-height: 1.65; margin-bottom: 24px;">
     ℹ️ <strong>Banking &amp; MFS Clearance Timeline:</strong> Depending on your financial institution or mobile wallet provider (bKash, Nagad, Visa, Mastercard, AMEX), funds typically reflect in your account within <strong>1 to 5 business days</strong>.
 </div>
 
 <!-- Direct Link to /account/returns?tab=refunded -->
 <div style="text-align: center; margin: 28px 0 22px 0;">
-    <a href="<?= htmlspecialchars($portalUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important;">
+    <a href="<?= htmlspecialchars($portalUrl) ?>" class="btn-primary" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 14px 38px; font-size: 14px; letter-spacing: 0.3px; color: #FFFFFF !important; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);">
         View in Returns &amp; Refunds Portal &rarr;
     </a>
 </div>
 
 <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 14px 18px; border-radius: 8px; font-size: 12px; color: #64748B; line-height: 1.6;">
     💬 If this transaction is not reflected in your originating payment method within 5 working days, please reach out to our concierge at 
-    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #2563EB; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
+    <a href="mailto:<?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?>" style="color: #EA580C; font-weight: 600; text-decoration: none;"><?= htmlspecialchars($supportEmail ?? 'contact@abrarhasan.dev') ?></a>.
 </div>
