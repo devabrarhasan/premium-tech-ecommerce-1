@@ -752,7 +752,13 @@ $tabs = [
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 </div>
                 <div>
-                    <h3 class="modal-title">Courier Tracking Information</h3>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 class="modal-title">Courier Tracking Information</h3>
+                        <span id="tracking-dirty-badge" style="display: none; padding: 2px 8px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 4px;">
+                            <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #F59E0B;"></span>
+                            Unsaved Changes
+                        </span>
+                    </div>
                     <p class="modal-subtitle" id="tracking-modal-order-tag">Update tracking for Order</p>
                 </div>
             </div>
@@ -815,7 +821,13 @@ $tabs = [
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
                 </div>
                 <div>
-                    <h3 class="modal-title" id="rf-modal-title">Refund Proof Record</h3>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h3 class="modal-title" id="rf-modal-title">Refund Proof Record</h3>
+                        <span id="rf-dirty-badge" style="display: none; padding: 2px 8px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 4px;">
+                            <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #F59E0B;"></span>
+                            Unsaved Changes
+                        </span>
+                    </div>
                     <p class="modal-subtitle" id="rf-modal-order-tag">Order #000000</p>
                 </div>
             </div>
@@ -1982,18 +1994,295 @@ document.addEventListener('DOMContentLoaded', function () {
         if (m) m.style.display = 'none';
     }
 
-    // Close on backdrop click
+    // --- Unsaved Changes Dirty State Tracking for Orders Modals ---
+    let isTrackingFormSubmitting = false;
+    let initialTrackingSnapshot = null;
+    let isRefundFormSubmitting = false;
+    let initialRefundSnapshot = null;
+
+    function serializeTrackingState() {
+        return JSON.stringify({
+            courier: (document.getElementById('track-courier-input')?.value || '').trim(),
+            tracking: (document.getElementById('track-code-input')?.value || '').trim()
+        });
+    }
+
+    function isTrackingDirty() {
+        const modal = document.getElementById('tracking-modal-overlay');
+        if (!modal || modal.style.display === 'none' || modal.style.display === '') return false;
+        if (isTrackingFormSubmitting) return false;
+        if (initialTrackingSnapshot === null) return false;
+        return serializeTrackingState() !== initialTrackingSnapshot;
+    }
+
+    function updateTrackingDirtyBadge() {
+        const badge = document.getElementById('tracking-dirty-badge');
+        if (!badge) return;
+        badge.style.display = isTrackingDirty() ? 'inline-flex' : 'none';
+    }
+
+    function forceCloseTrackingModal() {
+        closeModal('tracking-modal-overlay');
+        initialTrackingSnapshot = null;
+        isTrackingFormSubmitting = false;
+        updateTrackingDirtyBadge();
+    }
+
+    function requestCloseTrackingModal() {
+        const modal = document.getElementById('tracking-modal-overlay');
+        if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+        if (!isTrackingDirty()) {
+            forceCloseTrackingModal();
+            return;
+        }
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Tracking Changes?',
+                message: 'You have entered courier tracking information that has not been saved. If you close now, your edits will be discarded.',
+                confirmText: 'Yes, Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) forceCloseTrackingModal();
+            });
+        } else {
+            if (confirm('Discard tracking changes?')) forceCloseTrackingModal();
+        }
+    }
+
+    function serializeRefundState() {
+        const fileInput = document.getElementById('rf-proof-image-input');
+        return JSON.stringify({
+            txnId: (document.getElementById('rf-transaction-id-input')?.value || '').trim(),
+            amount: (document.getElementById('rf-amount-input')?.value || '').trim(),
+            date: (document.getElementById('rf-date-input')?.value || '').trim(),
+            hasFile: fileInput && fileInput.files && fileInput.files.length > 0 ? fileInput.files[0].name : ''
+        });
+    }
+
+    function isRefundDirty() {
+        const modal = document.getElementById('refund-proof-modal-overlay');
+        if (!modal || modal.style.display === 'none' || modal.style.display === '') return false;
+        if (isRefundFormSubmitting) return false;
+        if (initialRefundSnapshot === null) return false;
+        return serializeRefundState() !== initialRefundSnapshot;
+    }
+
+    function updateRefundDirtyBadge() {
+        const badge = document.getElementById('rf-dirty-badge');
+        if (!badge) return;
+        badge.style.display = isRefundDirty() ? 'inline-flex' : 'none';
+    }
+
+    function forceCloseRefundModal() {
+        closeModal('refund-proof-modal-overlay');
+        initialRefundSnapshot = null;
+        isRefundFormSubmitting = false;
+        updateRefundDirtyBadge();
+    }
+
+    function requestCloseRefundModal() {
+        const modal = document.getElementById('refund-proof-modal-overlay');
+        if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+        if (!isRefundDirty()) {
+            forceCloseRefundModal();
+            return;
+        }
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Refund Proof Changes?',
+                message: 'You have entered refund proof details that have not been saved. If you close now, your edits will be lost.',
+                confirmText: 'Yes, Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) forceCloseRefundModal();
+            });
+        } else {
+            if (confirm('Discard refund proof changes?')) forceCloseRefundModal();
+        }
+    }
+
+    // Close on backdrop click with dirty protection
     document.querySelectorAll('.modal-backdrop-layer').forEach(layer => {
         layer.addEventListener('click', function (e) {
-            if (e.target === layer) layer.style.display = 'none';
+            if (e.target === layer) {
+                if (layer.id === 'tracking-modal-overlay') {
+                    requestCloseTrackingModal();
+                } else if (layer.id === 'refund-proof-modal-overlay') {
+                    requestCloseRefundModal();
+                } else {
+                    layer.style.display = 'none';
+                }
+            }
         });
     });
 
-    // Close buttons
+    // Close buttons wired to confirmation
     document.getElementById('btn-close-inv-modal')?.addEventListener('click', () => closeModal('invoice-modal-overlay'));
     document.getElementById('btn-dismiss-inv-modal')?.addEventListener('click', () => closeModal('invoice-modal-overlay'));
-    document.getElementById('btn-close-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
-    document.getElementById('btn-dismiss-tracking-modal')?.addEventListener('click', () => closeModal('tracking-modal-overlay'));
+    document.getElementById('btn-close-tracking-modal')?.addEventListener('click', requestCloseTrackingModal);
+    document.getElementById('btn-dismiss-tracking-modal')?.addEventListener('click', requestCloseTrackingModal);
+    document.getElementById('btn-close-rf-modal')?.addEventListener('click', requestCloseRefundModal);
+    document.getElementById('btn-dismiss-rf-modal')?.addEventListener('click', requestCloseRefundModal);
+
+    // Monitor input changes
+    const trackFormEl = document.getElementById('tracking-form-element');
+    if (trackFormEl) {
+        trackFormEl.addEventListener('input', updateTrackingDirtyBadge);
+        trackFormEl.addEventListener('change', updateTrackingDirtyBadge);
+    }
+    const rfFormEl = document.getElementById('refund-proof-form-element');
+    if (rfFormEl) {
+        rfFormEl.addEventListener('input', updateRefundDirtyBadge);
+        rfFormEl.addEventListener('change', updateRefundDirtyBadge);
+    }
+
+    // Quick courier chip presets
+    document.querySelectorAll('.quick-courier-chips .chip-preset').forEach(chip => {
+        chip.addEventListener('click', function() {
+            const preset = this.dataset.preset;
+            const input = document.getElementById('track-courier-input');
+            if (input && preset) {
+                input.value = preset;
+                updateTrackingDirtyBadge();
+            }
+        });
+    });
+
+    // Tracking Form Submit
+    trackFormEl?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const saveBtn = document.getElementById('btn-save-tracking');
+        const orderId = document.getElementById('track-order-id-input')?.value;
+        const courier = (document.getElementById('track-courier-input')?.value || '').trim();
+        const tracking = (document.getElementById('track-code-input')?.value || '').trim();
+        if (!orderId) return;
+
+        try {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+            const response = await fetch(`${baseUrl}/admin/orders/${orderId}/tracking`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: new URLSearchParams({
+                    '_csrf_token': csrfToken,
+                    'order_id': orderId,
+                    'courier_name': courier,
+                    'tracking_code': tracking
+                })
+            });
+            const data = await response.json();
+            if (data.success) {
+                showToast(data.message || 'Tracking updated successfully!', 'success');
+                isTrackingFormSubmitting = true;
+                forceCloseTrackingModal();
+                // Update tracking info in row
+                const trackingCell = document.querySelector(`#order-row-${orderId} .col-tracking`) || document.querySelector(`#order-row-${orderId} [data-col="tracking"]`);
+                if (trackingCell) {
+                    trackingCell.textContent = data.display_tracking || '-';
+                }
+                const editBtn = document.querySelector(`.btn-edit-tracking[data-order-id="${orderId}"]`);
+                if (editBtn) {
+                    editBtn.dataset.courier = courier;
+                    editBtn.dataset.tracking = tracking;
+                }
+            } else {
+                showToast(data.message || 'Failed to update tracking.', 'error');
+            }
+        } catch(err) {
+            console.error(err);
+            showToast('Network error while saving tracking.', 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Tracking Details';
+        }
+    });
+
+    // Keydown escape key handler
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const trModal = document.getElementById('tracking-modal-overlay');
+            if (trModal && trModal.style.display !== 'none' && trModal.style.display !== '') {
+                requestCloseTrackingModal();
+            }
+            const rfModal = document.getElementById('refund-proof-modal-overlay');
+            if (rfModal && rfModal.style.display !== 'none' && rfModal.style.display !== '') {
+                requestCloseRefundModal();
+            }
+            const invModal = document.getElementById('invoice-modal-overlay');
+            if (invModal && invModal.style.display !== 'none' && invModal.style.display !== '') {
+                closeModal('invoice-modal-overlay');
+            }
+            const retModal = document.getElementById('return-reason-modal-overlay');
+            if (retModal && retModal.style.display !== 'none' && retModal.style.display !== '') {
+                closeModal('return-reason-modal-overlay');
+            }
+        }
+    });
+
+    // Tab close / reload protection
+    window.addEventListener('beforeunload', function(e) {
+        if ((isTrackingDirty() || isRefundDirty()) && !isTrackingFormSubmitting && !isRefundFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+
+    // Link click interceptor
+    document.addEventListener('click', function(e) {
+        if ((!isTrackingDirty() && !isRefundDirty()) || isTrackingFormSubmitting || isRefundFormSubmitting) return;
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        if (link.getAttribute('target') === '_blank') return;
+
+        const targetUrl = link.href;
+        if (!targetUrl || targetUrl === window.location.href) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const title = isTrackingDirty() ? 'Discard Tracking Changes?' : 'Discard Refund Proof Changes?';
+        const message = isTrackingDirty()
+            ? 'You have unsaved tracking information. If you leave this page, your edits will be discarded.'
+            : 'You have entered refund proof details without saving. If you leave now, your changes will be lost.';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: title,
+                message: message,
+                confirmText: 'Leave Page',
+                cancelText: 'Stay Here',
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) {
+                    isTrackingFormSubmitting = true;
+                    isRefundFormSubmitting = true;
+                    window.location.href = targetUrl;
+                }
+            });
+        } else {
+            if (confirm(message)) {
+                isTrackingFormSubmitting = true;
+                isRefundFormSubmitting = true;
+                window.location.href = targetUrl;
+            }
+        }
+    }, true);
 
     // ==============================================
     // TABLE ACTIONS BINDER (Called on load & post-AJAX)
@@ -2227,7 +2516,12 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('track-code-input').value = tracking;
             document.getElementById('tracking-modal-order-tag').textContent = `Order #${orderNum}`;
 
+            isTrackingFormSubmitting = false;
             openModal('tracking-modal-overlay');
+            setTimeout(function() {
+                initialTrackingSnapshot = serializeTrackingState();
+                updateTrackingDirtyBadge();
+            }, 60);
         });
     });
 
@@ -2252,7 +2546,10 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('rf-modal-title').textContent = hasProof ? 'Edit Refund Proof Record' : 'Refund Proof Record';
             document.getElementById('btn-save-rf-proof').querySelector('span').textContent = hasProof ? 'Update Refund Proof' : 'Save Refund Proof';
 
+            isRefundFormSubmitting = false;
             openModal('refund-proof-modal-overlay');
+            initialRefundSnapshot = serializeRefundState();
+            updateRefundDirtyBadge();
 
             try {
                 const res = await fetch(`${baseUrl}/admin/orders/${orderId}/refund-proof`, {
@@ -2289,6 +2586,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (e) {
                 console.error('Failed to load existing refund proof:', e);
+            } finally {
+                initialRefundSnapshot = serializeRefundState();
+                updateRefundDirtyBadge();
             }
         });
     });
@@ -2364,7 +2664,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await response.json();
             if (data.success) {
                 showToast(data.message || 'Refund proof saved successfully!', 'success');
-                closeModal('refund-proof-modal-overlay');
+                isRefundFormSubmitting = true;
+                forceCloseRefundModal();
 
                 // Update button on row: change icon to edit document and hover text to Edit Proof
                 if (orderId) {

@@ -37,15 +37,28 @@ $selectedSet = array_flip($selectedProductIds ?? []);
 
     <!-- Top Navigation Header -->
     <div class="form-header">
-        <a href="<?= url('/admin/promotions') ?>" class="btn-back" data-tooltip="Back to Promotions Overview">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            <span>Back to Promotions</span>
-        </a>
-        <h1 class="page-title"><?= View::e($heading) ?></h1>
-        <p class="page-subtitle"><?= View::e($subheading) ?></p>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <a href="<?= url('/admin/promotions') ?>" class="btn-back btn-back-promo" onclick="event.preventDefault(); handlePromoFormLeave('<?= url('/admin/promotions') ?>');" data-tooltip="Back to Promotions Overview">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back to Promotions</span>
+                </a>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h1 class="page-title"><?= View::e($heading) ?></h1>
+                    <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
+                <p class="page-subtitle"><?= View::e($subheading) ?></p>
+            </div>
+            <button type="button" class="btn-cancel btn-cancel-promo" onclick="handlePromoFormLeave('<?= url('/admin/promotions') ?>')" style="padding: 8px 18px; width: auto; height: 38px; cursor: pointer;">
+                Cancel
+            </button>
+        </div>
     </div>
 
     <!-- Flash Alerts -->
@@ -61,7 +74,7 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     <?php endif; ?>
 
     <!-- Form Container -->
-    <form method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data" class="promo-form-grid">
+    <form id="promo-form" method="POST" action="<?= $actionUrl ?>" enctype="multipart/form-data" class="promo-form-grid">
         <?= csrf_field() ?>
 
         <!-- Left Column: Core Settings -->
@@ -349,9 +362,9 @@ $selectedSet = array_flip($selectedProductIds ?? []);
                 <button type="submit" class="btn-submit">
                     <?= $isEdit ? 'Update Promotion' : 'Publish Promotion' ?>
                 </button>
-                <a href="<?= url('/admin/promotions') ?>" class="btn-cancel">
+                <button type="button" class="btn-cancel btn-cancel-promo" onclick="handlePromoFormLeave('<?= url('/admin/promotions') ?>')" style="cursor: pointer;">
                     Cancel
-                </a>
+                </button>
             </div>
 
         </div>
@@ -801,7 +814,7 @@ function filterProductCards(query) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    var promoForm = document.querySelector('form.promo-form') || document.querySelector('form');
+    var promoForm = document.getElementById('promo-form') || document.querySelector('form');
     if (promoForm) {
         promoForm.addEventListener('submit', function(e) {
             var endInput = document.getElementById('end_date');
@@ -818,5 +831,152 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+});
+
+// ----------------------------------------------------
+// Unsaved Changes Tracking & Confirmation Modal Protection
+// ----------------------------------------------------
+var isPromoFormSubmitting = false;
+var initialPromoSnapshot = null;
+var isPromoEditMode = <?= $isEdit ? 'true' : 'false' ?>;
+var promoBaseUrl = '<?= url('/admin/promotions') ?>';
+
+function serializePromoFormState() {
+    var form = document.getElementById('promo-form');
+    if (!form) return '';
+
+    var parts = [];
+    var elements = form.querySelectorAll('input, select, textarea');
+    elements.forEach(function(el) {
+        if (!el.name || el.type === 'submit' || el.type === 'button') return;
+        if (el.name === 'csrf_token' || el.name === '_csrf_token') return;
+
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            if (el.checked) {
+                parts.push(el.name + '=' + (el.value || '1'));
+            } else {
+                parts.push(el.name + '=0');
+            }
+        } else if (el.type === 'file') {
+            parts.push(el.name + '=' + (el.files && el.files.length > 0 ? el.files[0].name : ''));
+        } else {
+            parts.push(el.name + '=' + encodeURIComponent(el.value || ''));
+        }
+    });
+
+    return parts.sort().join('&');
+}
+
+function isPromoFormDirty() {
+    if (typeof isPromoFormSubmitting !== 'undefined' && isPromoFormSubmitting) return false;
+    if (!initialPromoSnapshot) return false;
+    return serializePromoFormState() !== initialPromoSnapshot;
+}
+
+function updatePromoDirtyBadge() {
+    if (!initialPromoSnapshot) return;
+    var topBadge = document.getElementById('top-dirty-status-badge');
+    var dirty = isPromoFormDirty();
+    if (topBadge) topBadge.style.display = dirty ? 'inline-flex' : 'none';
+}
+
+function handlePromoFormLeave(targetUrl) {
+    var destination = targetUrl || promoBaseUrl;
+    if (!isPromoFormDirty()) {
+        isPromoFormSubmitting = true;
+        window.location.href = destination;
+        return;
+    }
+
+    var title = isPromoEditMode ? 'Unsaved Campaign Changes' : 'Discard New Campaign?';
+    var message = isPromoEditMode
+        ? 'You have unsaved modifications to this promotional campaign! If you close or leave without saving, your edited changes will be lost permanently.\n\nAre you sure you want to discard your changes?'
+        : 'You have entered campaign settings! If you close or leave without publishing, all entered details will be lost.\n\nAre you sure you want to discard this campaign?';
+    var confirmBtnText = isPromoEditMode ? 'Yes, Discard Changes' : 'Yes, Discard Campaign';
+    var cancelBtnText = 'Keep Editing';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: confirmBtnText,
+            cancelText: cancelBtnText,
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isPromoFormSubmitting = true;
+                window.location.href = destination;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isPromoFormSubmitting = true;
+            window.location.href = destination;
+        }
+    }
+}
+window.handlePromoFormLeave = handlePromoFormLeave;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        initialPromoSnapshot = serializePromoFormState();
+        updatePromoDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#promo-form')) {
+            updatePromoDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#promo-form')) {
+            updatePromoDirtyBadge();
+        }
+    });
+
+    var pForm = document.getElementById('promo-form');
+    if (pForm) {
+        pForm.addEventListener('submit', function() {
+            isPromoFormSubmitting = true;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (isPromoFormSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.classList.contains('btn-cancel-promo') || link.classList.contains('btn-back-promo')) {
+            return;
+        }
+
+        if (isPromoFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handlePromoFormLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'promo_form' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isPromoFormDirty() && !isPromoFormSubmitting) {
+                history.pushState({ page: 'promo_form' }, '', location.href);
+                handlePromoFormLeave(promoBaseUrl);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isPromoFormDirty() && !isPromoFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
 });
 </script>

@@ -442,10 +442,16 @@ $hasActiveFilters = !empty($filters['search'])
         <!-- Header -->
         <div class="modal-header">
             <div>
-                <h3 class="modal-title">Adjust Warehouse Stock</h3>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h3 class="modal-title">Adjust Warehouse Stock</h3>
+                    <span id="adjust-modal-dirty-badge" style="display: none; padding: 2px 8px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 4px;">
+                        <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <div id="modal-sku" class="modal-sku-tag"></div>
             </div>
-            <button type="button" class="btn-modal-close" onclick="closeAdjustModal()" aria-label="Close modal">&times;</button>
+            <button type="button" class="btn-modal-close" onclick="requestCloseAdjustModal()" aria-label="Close modal">&times;</button>
         </div>
 
         <!-- Form -->
@@ -547,7 +553,7 @@ $hasActiveFilters = !empty($filters['search'])
 
             <!-- Footer Actions -->
             <div class="modal-footer">
-                <button type="button" class="btn-modal-cancel" onclick="closeAdjustModal()">Cancel</button>
+                <button type="button" class="btn-modal-cancel" onclick="requestCloseAdjustModal()">Cancel</button>
                 <button type="submit" class="btn-modal-submit">Confirm &amp; Log Adjustment</button>
             </div>
         </form>
@@ -559,10 +565,16 @@ $hasActiveFilters = !empty($filters['search'])
     <div class="modal-dialog modal-dialog-sm">
         <div class="modal-header">
             <div>
-                <h3 class="modal-title">Low Stock Threshold</h3>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h3 class="modal-title">Low Stock Threshold</h3>
+                    <span id="thresh-modal-dirty-badge" style="display: none; padding: 2px 8px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 4px;">
+                        <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <div id="thresh-prod-name" class="modal-sku-tag"></div>
             </div>
-            <button type="button" class="btn-modal-close" onclick="closeThresholdModal()" aria-label="Close modal">&times;</button>
+            <button type="button" class="btn-modal-close" onclick="requestCloseThresholdModal()" aria-label="Close modal">&times;</button>
         </div>
 
         <form id="threshold-form" method="POST" action="">
@@ -587,7 +599,7 @@ $hasActiveFilters = !empty($filters['search'])
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-modal-cancel" onclick="closeThresholdModal()">Cancel</button>
+                <button type="button" class="btn-modal-cancel" onclick="requestCloseThresholdModal()">Cancel</button>
                 <button type="submit" class="btn-modal-submit">Save Threshold</button>
             </div>
         </form>
@@ -1460,6 +1472,56 @@ $hasActiveFilters = !empty($filters['search'])
 <script>
 let currentStockForModal = 0;
 
+// --- Unsaved Changes Dirty State Tracking for Inventory Modals ---
+var isAdjustFormSubmitting = false;
+var initialAdjustSnapshot = null;
+var isThresholdFormSubmitting = false;
+var initialThresholdSnapshot = null;
+
+function serializeAdjustState() {
+    var op = document.querySelector('input[name="adjustment_type"]:checked');
+    var amt = document.getElementById('modal-amount');
+    var reason = document.getElementById('modal-reason');
+    return JSON.stringify({
+        type: op ? op.value : 'add',
+        amount: amt ? amt.value.trim() : '',
+        reason: reason ? reason.value.trim() : ''
+    });
+}
+
+function isAdjustDirty() {
+    var modal = document.getElementById('adjust-modal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return false;
+    if (isAdjustFormSubmitting) return false;
+    if (!initialAdjustSnapshot) return false;
+    return serializeAdjustState() !== initialAdjustSnapshot;
+}
+
+function updateAdjustDirtyBadge() {
+    var badge = document.getElementById('adjust-modal-dirty-badge');
+    if (!badge) return;
+    badge.style.display = isAdjustDirty() ? 'inline-flex' : 'none';
+}
+
+function serializeThresholdState() {
+    var input = document.getElementById('thresh-input');
+    return input ? input.value.trim() : '';
+}
+
+function isThresholdDirty() {
+    var modal = document.getElementById('threshold-modal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return false;
+    if (isThresholdFormSubmitting) return false;
+    if (initialThresholdSnapshot === null) return false;
+    return serializeThresholdState() !== initialThresholdSnapshot;
+}
+
+function updateThresholdDirtyBadge() {
+    var badge = document.getElementById('thresh-modal-dirty-badge');
+    if (!badge) return;
+    badge.style.display = isThresholdDirty() ? 'inline-flex' : 'none';
+}
+
 function openAdjustModal(productId, prodName, sku, currentStock, variantId) {
     currentStockForModal = currentStock;
     document.getElementById('modal-prod-name').innerText = prodName;
@@ -1467,19 +1529,61 @@ function openAdjustModal(productId, prodName, sku, currentStock, variantId) {
     document.getElementById('modal-curr-stock').innerText = currentStock;
     document.getElementById('modal-variant-id').value = variantId || '';
     document.getElementById('modal-amount').value = 10;
-    document.getElementById('adjust-form').action = '/admin/inventory/' + productId + '/adjust';
+    document.getElementById('modal-reason').value = 'Supplier Shipment / Restock';
+    var presets = document.getElementById('reason-presets');
+    if (presets) presets.value = 'Supplier Shipment / Restock';
+    document.getElementById('adjust-form').action = '<?= url('/admin/inventory') ?>/' + productId + '/adjust';
     
     // Default radio back to 'add'
     const addRadio = document.querySelector('input[name="adjustment_type"][value="add"]');
     if (addRadio) addRadio.checked = true;
 
     updatePreview();
+    isAdjustFormSubmitting = false;
     const modal = document.getElementById('adjust-modal');
     modal.style.display = 'flex';
+
+    setTimeout(function() {
+        initialAdjustSnapshot = serializeAdjustState();
+        updateAdjustDirtyBadge();
+    }, 60);
+}
+
+function forceCloseAdjustModal() {
+    document.getElementById('adjust-modal').style.display = 'none';
+    initialAdjustSnapshot = null;
+    isAdjustFormSubmitting = false;
+    updateAdjustDirtyBadge();
+}
+
+function requestCloseAdjustModal() {
+    var modal = document.getElementById('adjust-modal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+    if (!isAdjustDirty()) {
+        forceCloseAdjustModal();
+        return;
+    }
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: 'Discard Stock Adjustment?',
+            message: 'You have entered stock adjustment values that have not been logged. If you close now, your changes will be discarded.',
+            confirmText: 'Yes, Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) forceCloseAdjustModal();
+        });
+    } else {
+        if (confirm('Discard stock adjustment changes?')) {
+            forceCloseAdjustModal();
+        }
+    }
 }
 
 function closeAdjustModal() {
-    document.getElementById('adjust-modal').style.display = 'none';
+    requestCloseAdjustModal();
 }
 
 function updatePreview() {
@@ -1503,38 +1607,165 @@ function updatePreview() {
 
     projEl.style.color = color;
     projEl.innerText = currentStockForModal + ' → ' + newStock + ' units';
+    updateAdjustDirtyBadge();
 }
 
 function openThresholdModal(productId, prodName, threshold, variantId) {
     document.getElementById('thresh-prod-name').innerText = prodName;
     document.getElementById('thresh-input').value = threshold;
     document.getElementById('thresh-variant-id').value = variantId || '';
-    document.getElementById('threshold-form').action = '/admin/inventory/' + productId + '/threshold';
-    document.getElementById('threshold-modal').style.display = 'flex';
+    document.getElementById('threshold-form').action = '<?= url('/admin/inventory') ?>/' + productId + '/threshold';
+    isThresholdFormSubmitting = false;
+    const modal = document.getElementById('threshold-modal');
+    modal.style.display = 'flex';
+
+    setTimeout(function() {
+        initialThresholdSnapshot = serializeThresholdState();
+        updateThresholdDirtyBadge();
+    }, 60);
+}
+
+function forceCloseThresholdModal() {
+    document.getElementById('threshold-modal').style.display = 'none';
+    initialThresholdSnapshot = null;
+    isThresholdFormSubmitting = false;
+    updateThresholdDirtyBadge();
+}
+
+function requestCloseThresholdModal() {
+    var modal = document.getElementById('threshold-modal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+    if (!isThresholdDirty()) {
+        forceCloseThresholdModal();
+        return;
+    }
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: 'Discard Threshold Changes?',
+            message: 'You have entered a new threshold value without saving. If you close now, your changes will be discarded.',
+            confirmText: 'Yes, Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) forceCloseThresholdModal();
+        });
+    } else {
+        if (confirm('Discard threshold changes?')) {
+            forceCloseThresholdModal();
+        }
+    }
 }
 
 function closeThresholdModal() {
-    document.getElementById('threshold-modal').style.display = 'none';
+    requestCloseThresholdModal();
 }
 
-// Close modals on escape key or backdrop click
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeAdjustModal();
-        closeThresholdModal();
+// Modal event listeners and dirty monitoring
+document.addEventListener('DOMContentLoaded', function() {
+    var adjForm = document.getElementById('adjust-form');
+    if (adjForm) {
+        adjForm.addEventListener('input', updateAdjustDirtyBadge);
+        adjForm.addEventListener('change', updateAdjustDirtyBadge);
+        adjForm.addEventListener('submit', function() {
+            isAdjustFormSubmitting = true;
+            updateAdjustDirtyBadge();
+        });
     }
-});
 
-['adjust-modal', 'threshold-modal'].forEach(function(modalId) {
-    const el = document.getElementById(modalId);
-    if (el) {
-        el.addEventListener('click', function(e) {
-            if (e.target === el) {
-                el.style.display = 'none';
-            }
+    var thrForm = document.getElementById('threshold-form');
+    if (thrForm) {
+        thrForm.addEventListener('input', updateThresholdDirtyBadge);
+        thrForm.addEventListener('change', updateThresholdDirtyBadge);
+        thrForm.addEventListener('submit', function() {
+            isThresholdFormSubmitting = true;
+            updateThresholdDirtyBadge();
+        });
+    }
+
+    var adjModal = document.getElementById('adjust-modal');
+    if (adjModal) {
+        adjModal.addEventListener('click', function(e) {
+            if (e.target === adjModal) requestCloseAdjustModal();
+        });
+    }
+
+    var thrModal = document.getElementById('threshold-modal');
+    if (thrModal) {
+        thrModal.addEventListener('click', function(e) {
+            if (e.target === thrModal) requestCloseThresholdModal();
         });
     }
 });
+
+// Close modals on escape key with confirmation if dirty
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        var adj = document.getElementById('adjust-modal');
+        if (adj && adj.style.display !== 'none' && adj.style.display !== '') {
+            requestCloseAdjustModal();
+        }
+        var thr = document.getElementById('threshold-modal');
+        if (thr && thr.style.display !== 'none' && thr.style.display !== '') {
+            requestCloseThresholdModal();
+        }
+    }
+});
+
+// Tab close / reload protection
+window.addEventListener('beforeunload', function(e) {
+    if ((isAdjustDirty() || isThresholdDirty()) && !isAdjustFormSubmitting && !isThresholdFormSubmitting) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+    }
+});
+
+// Page link click protection
+document.addEventListener('click', function(e) {
+    if ((!isAdjustDirty() && !isThresholdDirty()) || isAdjustFormSubmitting || isThresholdFormSubmitting) return;
+
+    var link = e.target.closest('a');
+    if (!link) return;
+
+    var href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (link.getAttribute('target') === '_blank') return;
+
+    var targetUrl = link.href;
+    if (!targetUrl || targetUrl === window.location.href) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var title = isAdjustDirty() ? 'Discard Stock Adjustment?' : 'Discard Threshold Changes?';
+    var message = isAdjustDirty()
+        ? 'You have unsaved stock adjustment data. If you leave this page, your adjustment will not be applied.'
+        : 'You have modified the alert threshold without saving. If you leave now, your changes will be lost.';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: 'Leave Page',
+            cancelText: 'Stay Here',
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isAdjustFormSubmitting = true;
+                isThresholdFormSubmitting = true;
+                window.location.href = targetUrl;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isAdjustFormSubmitting = true;
+            isThresholdFormSubmitting = true;
+            window.location.href = targetUrl;
+        }
+    }
+}, true);
 
 // Live AJAX Filtering and Search (Matching Products Catalog Engine)
 (function() {

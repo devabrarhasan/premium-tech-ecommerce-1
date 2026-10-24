@@ -33,18 +33,24 @@ $statusVal        = $coupon ? $coupon->status : 'active';
     <!-- Header -->
     <div class="cf-header">
         <div class="cf-header-left">
-            <a href="<?= url('/admin/coupons') ?>" class="btn-back-square" title="Back to Coupons">
+            <a href="<?= url('/admin/coupons') ?>" class="btn-back-square btn-back-coupon" onclick="event.preventDefault(); handleCouponFormLeave('<?= url('/admin/coupons') ?>');" title="Back to Coupons">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </a>
             <div>
-                <h1 class="cf-title"><?= View::e($heading) ?></h1>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h1 class="cf-title"><?= View::e($heading) ?></h1>
+                    <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <p class="cf-subtitle"><?= View::e($subheading) ?></p>
             </div>
         </div>
         <div class="cf-header-right">
-            <a href="<?= url('/admin/coupons') ?>" class="btn-cancel">
+            <button type="button" class="btn-cancel btn-cancel-coupon" onclick="handleCouponFormLeave('<?= url('/admin/coupons') ?>')">
                 Cancel
-            </a>
+            </button>
             <button type="submit" form="coupon-form" class="btn-submit">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                 <span><?= $isEdit ? 'Update Coupon' : 'Save & Publish' ?></span>
@@ -204,7 +210,7 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 
             <!-- Form Actions -->
             <div class="cf-form-actions">
-                <a href="<?= url('/admin/coupons') ?>" class="btn-cancel">Cancel</a>
+                <button type="button" class="btn-cancel btn-cancel-coupon" onclick="handleCouponFormLeave('<?= url('/admin/coupons') ?>')">Cancel</button>
                 <button type="submit" form="coupon-form" class="btn-submit">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                     <span><?= $isEdit ? 'Update Coupon' : 'Save & Publish' ?></span>
@@ -451,5 +457,146 @@ function handleTypeChange(val) {
 document.addEventListener('DOMContentLoaded', function() {
     var sel = document.getElementById('discount_type');
     if (sel) handleTypeChange(sel.value);
+});
+
+// ----------------------------------------------------
+// Unsaved Changes Tracking & Confirmation Modal Protection
+// ----------------------------------------------------
+var isCouponFormSubmitting = false;
+var initialCouponSnapshot = null;
+var isCouponEditMode = <?= $isEdit ? 'true' : 'false' ?>;
+var couponsBaseUrl = '<?= url('/admin/coupons') ?>';
+
+function serializeCouponFormState() {
+    var form = document.getElementById('coupon-form');
+    if (!form) return '';
+
+    var parts = [];
+    var elements = form.querySelectorAll('input, select, textarea');
+    elements.forEach(function(el) {
+        if (!el.name || el.type === 'submit' || el.type === 'button') return;
+        if (el.name === 'csrf_token' || el.name === '_csrf_token') return;
+
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            parts.push(el.name + '=' + (el.checked ? '1' : '0'));
+        } else {
+            parts.push(el.name + '=' + encodeURIComponent(el.value || ''));
+        }
+    });
+
+    return parts.sort().join('&');
+}
+
+function isCouponFormDirty() {
+    if (typeof isCouponFormSubmitting !== 'undefined' && isCouponFormSubmitting) return false;
+    if (!initialCouponSnapshot) return false;
+    return serializeCouponFormState() !== initialCouponSnapshot;
+}
+
+function updateCouponDirtyBadge() {
+    if (!initialCouponSnapshot) return;
+    var topBadge = document.getElementById('top-dirty-status-badge');
+    var dirty = isCouponFormDirty();
+    if (topBadge) topBadge.style.display = dirty ? 'inline-flex' : 'none';
+}
+
+function handleCouponFormLeave(targetUrl) {
+    var destination = targetUrl || couponsBaseUrl;
+    if (!isCouponFormDirty()) {
+        isCouponFormSubmitting = true;
+        window.location.href = destination;
+        return;
+    }
+
+    var title = isCouponEditMode ? 'Unsaved Changes Detected' : 'Discard New Coupon?';
+    var message = isCouponEditMode
+        ? 'You have unsaved changes to this coupon! If you close or leave without clicking "Update Coupon", all your edited data will not be saved and will be lost. (Update na kore close korle apnar edited data haray jabe).\n\nAre you sure you want to discard your changes?'
+        : 'You have entered coupon details! If you close or leave without clicking "Save & Publish", all entered data will not be saved and will be lost. (Save & Publish na kore close korle data haray jabe).\n\nAre you sure you want to discard this coupon?';
+    var confirmBtnText = isCouponEditMode ? 'Yes, Discard Changes' : 'Yes, Discard & Close';
+    var cancelBtnText = 'Keep Editing';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: confirmBtnText,
+            cancelText: cancelBtnText,
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                isCouponFormSubmitting = true;
+                window.location.href = destination;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isCouponFormSubmitting = true;
+            window.location.href = destination;
+        }
+    }
+}
+window.handleCouponFormLeave = handleCouponFormLeave;
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        initialCouponSnapshot = serializeCouponFormState();
+        updateCouponDirtyBadge();
+    }, 100);
+
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#coupon-form')) {
+            updateCouponDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#coupon-form')) {
+            updateCouponDirtyBadge();
+        }
+    });
+
+    var cForm = document.getElementById('coupon-form');
+    if (cForm) {
+        cForm.addEventListener('submit', function() {
+            isCouponFormSubmitting = true;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (isCouponFormSubmitting) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+        if (link.classList.contains('btn-cancel-coupon') || link.classList.contains('btn-back-coupon')) {
+            return;
+        }
+
+        if (isCouponFormDirty()) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleCouponFormLeave(link.href);
+        }
+    }, true);
+
+    try {
+        history.pushState({ page: 'coupon_form' }, '', location.href);
+        window.addEventListener('popstate', function() {
+            if (isCouponFormDirty() && !isCouponFormSubmitting) {
+                history.pushState({ page: 'coupon_form' }, '', location.href);
+                handleCouponFormLeave(couponsBaseUrl);
+            }
+        });
+    } catch(err) {}
+
+    window.addEventListener('beforeunload', function(e) {
+        if (isCouponFormDirty() && !isCouponFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
 });
 </script>

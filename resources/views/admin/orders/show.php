@@ -86,8 +86,12 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
             <span class="bc-sep">/</span>
             <span class="bc-current">#<?= View::e($orderNumber) ?></span>
         </div>
-        <div class="topbar-actions">
-            <a href="<?= url('/admin/orders') ?>" class="btn-back-orders">
+        <div class="topbar-actions" style="display: flex; align-items: center; gap: 10px;">
+            <div id="top-dirty-status-badge" style="display: none; align-items: center; gap: 6px; padding: 4px 10px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9999px; font-size: 11.5px; font-weight: 600; color: #B45309;">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; animation: pulse 1.5s infinite;"></span>
+                <span>Unsaved Changes</span>
+            </div>
+            <a href="<?= url('/admin/orders') ?>" class="btn-back-orders" id="btn-back-orders-nav">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 Back to Orders
             </a>
@@ -275,10 +279,16 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
             <!-- 3. Internal Notes -->
             <div class="od-card">
                 <div class="od-card-header">
-                    <div class="od-card-title-row">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        <h2 class="od-card-title">Internal Staff Notes</h2>
-                        <span class="confidential-tag">Confidential</span>
+                    <div class="od-card-title-row" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            <h2 class="od-card-title">Internal Staff Notes</h2>
+                            <span class="confidential-tag">Confidential</span>
+                        </div>
+                        <div id="notes-dirty-status-badge" style="display: none; align-items: center; gap: 5px; padding: 2px 8px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9999px; font-size: 11px; font-weight: 600; color: #B45309;">
+                            <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                            <span>Unsaved Notes</span>
+                        </div>
                     </div>
                 </div>
                 <div class="od-card-body">
@@ -286,9 +296,10 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                         <span>Internal notes are never visible to the customer. Admin-only.</span>
                     </div>
-                    <form action="<?= url('/admin/orders/' . $oid . '/notes') ?>" method="POST">
+                    <form id="order-notes-form" action="<?= url('/admin/orders/' . $oid . '/notes') ?>" method="POST">
                         <?= csrf_field() ?>
                         <textarea
+                            id="order_internal_notes"
                             name="internal_notes"
                             rows="4"
                             class="od-textarea"
@@ -1021,3 +1032,197 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
     .od-card { box-shadow: none; border: 1px solid #ccc; }
 }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let initialOrderSnapshot = '';
+    let isOrderShowSubmitting = false;
+
+    const notesTextarea = document.getElementById('order_internal_notes');
+    const statusSelect = document.getElementById('statusSelect');
+    const paymentStatusSelect = document.getElementById('paymentStatusSelect');
+    const cancelReasonInput = document.querySelector('input[name="cancel_reason"]');
+    const topDirtyBadge = document.getElementById('top-dirty-status-badge');
+    const notesDirtyBadge = document.getElementById('notes-dirty-status-badge');
+    const backBtn = document.getElementById('btn-back-orders-nav');
+
+    function serializeOrderState() {
+        return JSON.stringify({
+            notes: (notesTextarea ? notesTextarea.value : '').trim(),
+            status: statusSelect ? statusSelect.value : '',
+            paymentStatus: paymentStatusSelect ? paymentStatusSelect.value : '',
+            cancelReason: (cancelReasonInput ? cancelReasonInput.value : '').trim()
+        });
+    }
+
+    function isOrderDirty() {
+        if (!initialOrderSnapshot) return false;
+        return serializeOrderState() !== initialOrderSnapshot;
+    }
+
+    function isNotesDirty() {
+        if (!initialOrderSnapshot) return false;
+        try {
+            const initial = JSON.parse(initialOrderSnapshot);
+            const currentNotes = (notesTextarea ? notesTextarea.value : '').trim();
+            return currentNotes !== (initial.notes || '');
+        } catch(e) {
+            return false;
+        }
+    }
+
+    function updateOrderDirtyBadge() {
+        const dirty = isOrderDirty();
+        if (topDirtyBadge) {
+            topDirtyBadge.style.display = dirty ? 'inline-flex' : 'none';
+        }
+        if (notesDirtyBadge) {
+            notesDirtyBadge.style.display = isNotesDirty() ? 'inline-flex' : 'none';
+        }
+    }
+
+    // Take initial snapshot
+    initialOrderSnapshot = serializeOrderState();
+    updateOrderDirtyBadge();
+
+    // Event listeners for inputs
+    if (notesTextarea) {
+        notesTextarea.addEventListener('input', updateOrderDirtyBadge);
+        notesTextarea.addEventListener('change', updateOrderDirtyBadge);
+    }
+    if (statusSelect) {
+        statusSelect.addEventListener('change', updateOrderDirtyBadge);
+    }
+    if (paymentStatusSelect) {
+        paymentStatusSelect.addEventListener('change', updateOrderDirtyBadge);
+    }
+    if (cancelReasonInput) {
+        cancelReasonInput.addEventListener('input', updateOrderDirtyBadge);
+        cancelReasonInput.addEventListener('change', updateOrderDirtyBadge);
+    }
+
+    // Form submissions bypass dirty check
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function () {
+            isOrderShowSubmitting = true;
+        });
+    });
+
+    // Unified leave handler
+    function handleOrderShowLeave(targetUrl) {
+        if (!isOrderDirty() || isOrderShowSubmitting) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        const msg = isNotesDirty()
+            ? 'You have typed internal notes without saving. If you leave now, your notes will be lost.'
+            : 'You have modified order status/payment details without saving. If you leave now, your changes will be discarded.';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Unsaved Changes?',
+                message: msg,
+                confirmText: 'Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function (confirmed) {
+                if (confirmed) {
+                    isOrderShowSubmitting = true;
+                    window.location.href = targetUrl;
+                }
+            });
+        } else {
+            if (confirm(msg)) {
+                isOrderShowSubmitting = true;
+                window.location.href = targetUrl;
+            }
+        }
+    }
+
+    // Back to orders button
+    if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleOrderShowLeave(this.getAttribute('href') || '<?= url('/admin/orders') ?>');
+        });
+    }
+
+    // Breadcrumb links
+    document.querySelectorAll('.details-topbar .bc-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+            if (isOrderDirty() && !isOrderShowSubmitting) {
+                e.preventDefault();
+                e.stopPropagation();
+                handleOrderShowLeave(this.getAttribute('href'));
+            }
+        });
+    });
+
+    // Intercept general departing links
+    document.addEventListener('click', function (e) {
+        if (!isOrderDirty() || isOrderShowSubmitting) return;
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        if (link.getAttribute('target') === '_blank') return;
+
+        const targetUrl = link.href;
+        if (!targetUrl || targetUrl === window.location.href) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        handleOrderShowLeave(targetUrl);
+    }, true);
+
+    // Browser tab close / reload protection
+    window.addEventListener('beforeunload', function (e) {
+        if (isOrderDirty() && !isOrderShowSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+
+    // History popstate guard
+    try {
+        window.history.pushState({ page: 'admin_order_show' }, '', window.location.href);
+    } catch (e) {}
+
+    window.addEventListener('popstate', function () {
+        if (isOrderDirty() && !isOrderShowSubmitting) {
+            try {
+                window.history.pushState({ page: 'admin_order_show' }, '', window.location.href);
+            } catch (e) {}
+
+            const msg = isNotesDirty()
+                ? 'You have typed internal notes without saving. If you leave now, your notes will be lost.'
+                : 'You have modified order status/payment details without saving. If you leave now, your changes will be discarded.';
+
+            if (window.AdminConfirm) {
+                window.AdminConfirm({
+                    title: 'Discard Unsaved Changes?',
+                    message: msg,
+                    confirmText: 'Discard Changes',
+                    cancelText: 'Keep Editing',
+                    type: 'warning'
+                }).then(function (confirmed) {
+                    if (confirmed) {
+                        isOrderShowSubmitting = true;
+                        window.history.back();
+                    }
+                });
+            } else {
+                if (confirm(msg)) {
+                    isOrderShowSubmitting = true;
+                    window.history.back();
+                }
+            }
+        }
+    });
+});
+</script>
