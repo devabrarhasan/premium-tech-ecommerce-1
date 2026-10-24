@@ -832,10 +832,10 @@ function getNotificationMeta(array $notif): array {
                 </span>
                 <div style="display: flex; gap: 8px;">
                     <?php if ($currentPage > 1): ?>
-                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage - 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Previous</a>
+                        <a href="<?= url('/admin/notifications?tab=' . urlencode($tab) . '&page=' . ($currentPage - 1)) ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Previous</a>
                     <?php endif; ?>
                     <?php if ($currentPage < $totalPages): ?>
-                        <a href="/admin/notifications?tab=<?= urlencode($tab) ?>&page=<?= $currentPage + 1 ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Next</a>
+                        <a href="<?= url('/admin/notifications?tab=' . urlencode($tab) . '&page=' . ($currentPage + 1)) ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Next</a>
                     <?php endif; ?>
                 </div>
             </div>

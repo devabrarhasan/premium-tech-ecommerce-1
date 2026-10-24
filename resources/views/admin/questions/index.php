@@ -394,7 +394,7 @@ $search = $filters['search'] ?? '';
     <div class="kpi-cards-grid" id="questions-kpi-grid">
         
         <!-- Card 1: All Questions (Orangish Theme) -->
-        <a href="/admin/questions?search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important; <?= empty($currentStatus) ? 'box-shadow: 0 4px 16px rgba(234, 88, 12, 0.15);' : '' ?>">
+        <a href="<?= url('/admin/questions?search=' . urlencode($search)) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #EA580C !important; border-top-color: #EA580C !important; <?= empty($currentStatus) ? 'box-shadow: 0 4px 16px rgba(234, 88, 12, 0.15);' : '' ?>">
             <div>
                 <div class="kpi-card-header">
                     <span class="kpi-card-label">All Questions</span>
@@ -420,7 +420,7 @@ $search = $filters['search'] ?? '';
         </a>
 
         <!-- Card 2: Pending Answers (Amber Theme) -->
-        <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important; <?= $currentStatus === 'pending' ? 'box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);' : '' ?>">
+        <a href="<?= url('/admin/questions?status=pending&search=' . urlencode($search)) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #F59E0B !important; border-top-color: #F59E0B !important; <?= $currentStatus === 'pending' ? 'box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);' : '' ?>">
             <div>
                 <div class="kpi-card-header">
                     <span class="kpi-card-label" style="color: <?= $pendingCount > 0 ? '#D97706' : '#64748B' ?>;">Pending Answers</span>
@@ -444,7 +444,7 @@ $search = $filters['search'] ?? '';
         </a>
 
         <!-- Card 3: Answered Questions (Emerald Theme) -->
-        <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important; <?= $currentStatus === 'answered' ? 'box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);' : '' ?>">
+        <a href="<?= url('/admin/questions?status=answered&search=' . urlencode($search)) ?>" class="kpi-premium-card" style="text-decoration: none; border-top: 3.5px solid #10B981 !important; border-top-color: #10B981 !important; <?= $currentStatus === 'answered' ? 'box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);' : '' ?>">
             <div>
                 <div class="kpi-card-header">
                     <span class="kpi-card-label">Answered Questions</span>
@@ -473,25 +473,25 @@ $search = $filters['search'] ?? '';
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div id="questions-tabs-container" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <?php $isAll = empty($currentStatus); ?>
-            <a href="/admin/questions?search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isAll ? 'tab-btn-active' : '' ?>">
+            <a href="<?= url('/admin/questions?search=' . urlencode($search)) ?>" class="status-tab-btn <?= $isAll ? 'tab-btn-active' : '' ?>">
                 <span>All Questions</span>
                 <span class="tab-btn-badge"><?= number_format((int) ($totalAll ?? $total)) ?></span>
             </a>
 
             <?php $isPending = ($currentStatus === 'pending'); ?>
-            <a href="/admin/questions?status=pending&search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isPending ? 'tab-btn-active' : '' ?>">
+            <a href="<?= url('/admin/questions?status=pending&search=' . urlencode($search)) ?>" class="status-tab-btn <?= $isPending ? 'tab-btn-active' : '' ?>">
                 <span>Pending Answers</span>
                 <span class="tab-btn-badge"><?= (int) $pendingCount ?></span>
             </a>
 
             <?php $isAnswered = ($currentStatus === 'answered'); ?>
-            <a href="/admin/questions?status=answered&search=<?= urlencode($search) ?>" class="status-tab-btn <?= $isAnswered ? 'tab-btn-active' : '' ?>">
+            <a href="<?= url('/admin/questions?status=answered&search=' . urlencode($search)) ?>" class="status-tab-btn <?= $isAnswered ? 'tab-btn-active' : '' ?>">
                 <span>Answered</span>
                 <span class="tab-btn-badge"><?= number_format((int) ($answeredCount ?? max(0, ($totalAll ?? $total) - $pendingCount))) ?></span>
             </a>
         </div>
 
-        <form id="questions-filter-form" method="GET" action="/admin/questions" data-no-auto-submit="true" style="display: flex; gap: 8px; align-items: center; margin: 0;">
+        <form id="questions-filter-form" method="GET" action="<?= url('/admin/questions') ?>" data-no-auto-submit="true" style="display: flex; gap: 8px; align-items: center; margin: 0;">
             <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
             <div class="filter-search-box">
                 <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -511,7 +511,7 @@ $search = $filters['search'] ?? '';
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;" title="Searching..."></span>
             </div>
             <?php $hasActiveQuestionFilters = !empty($search) || !empty($currentStatus); ?>
-            <a href="/admin/questions" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveQuestionFilters ? 'display:inline-flex;' : 'display:none;' ?>">
+            <a href="<?= url('/admin/questions') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveQuestionFilters ? 'display:inline-flex;' : 'display:none;' ?>">
                 Reset
             </a>
         </form>
@@ -586,7 +586,7 @@ $search = $filters['search'] ?? '';
                                 Asked <?= date('d M Y, h:i A', strtotime($q->created_at)) ?>
                             </span>
 
-                            <form method="POST" action="/admin/questions/<?= $q->id ?>/delete" data-confirm="Are you sure you want to permanently delete this customer question? This action cannot be undone." data-confirm-title="Delete Question" style="margin: 0; display: inline-block;">
+                            <form method="POST" action="<?= url('/admin/questions/' . $q->id . '/delete') ?>" data-confirm="Are you sure you want to permanently delete this customer question? This action cannot be undone." data-confirm-title="Delete Question" style="margin: 0; display: inline-block;">
                                 <?= View::csrf() ?>
                                 <button type="submit" class="btn-act btn-act-del" title="Delete Question" data-tooltip="Delete Question" aria-label="Delete Question">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -643,15 +643,23 @@ $search = $filters['search'] ?? '';
 
                     <!-- Answer Form -->
                     <div id="q-answer-form-wrap-<?= $q->id ?>" style="<?= $isAnswered ? 'display: none;' : 'display: block;' ?> margin-top: 10px;">
-                        <form method="POST" action="/admin/questions/<?= $q->id ?>/answer" class="ajax-answer-form" data-qid="<?= $q->id ?>">
+                        <form method="POST" action="<?= url('/admin/questions/' . $q->id . '/answer') ?>" class="ajax-answer-form" data-qid="<?= $q->id ?>">
                             <?= View::csrf() ?>
-                            <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">
-                                <?= $isAnswered ? 'Edit Store Answer:' : 'Answer the question:' ?>
-                            </label>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                <label style="display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 0;">
+                                    <?= $isAnswered ? 'Edit Store Answer:' : 'Answer the question:' ?>
+                                </label>
+                                <div id="q-dirty-badge-<?= $q->id ?>" style="display: none; align-items: center; gap: 5px; padding: 2px 8px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9999px; font-size: 11px; font-weight: 600; color: #B45309;">
+                                    <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                                    <span>Unsaved Answer</span>
+                                </div>
+                            </div>
                             <textarea 
+                                id="q-textarea-<?= $q->id ?>"
                                 name="answer" 
                                 rows="3" 
                                 required 
+                                data-original-val="<?= View::e($q->answer ?? '') ?>"
                                 placeholder="Type the official answer for this product inquiry..." 
                                 style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 13.5px; font-family: inherit; line-height: 1.5; outline: none; transition: border-color 0.2s;"
                                 onfocus="this.style.borderColor='#EA580C';"
@@ -660,7 +668,7 @@ $search = $filters['search'] ?? '';
 
                             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                                 <?php if ($isAnswered): ?>
-                                    <button type="button" onclick="toggleEditAnswer(<?= $q->id ?>)" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #475569; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                                    <button type="button" onclick="cancelEditAnswer(<?= $q->id ?>)" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #475569; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
                                         Cancel
                                     </button>
                                 <?php endif; ?>
@@ -693,6 +701,31 @@ $search = $filters['search'] ?? '';
 </div>
 
 <script>
+function isQuestionDirty(qid) {
+    var ta = document.getElementById('q-textarea-' + qid);
+    if (!ta) return false;
+    var current = (ta.value || '').trim();
+    var original = (ta.dataset.originalVal || '').trim();
+    return current !== original;
+}
+
+function updateQuestionDirtyBadge(qid) {
+    var badge = document.getElementById('q-dirty-badge-' + qid);
+    if (badge) {
+        badge.style.display = isQuestionDirty(qid) ? 'inline-flex' : 'none';
+    }
+}
+
+function isAnyQuestionDirty() {
+    var dirty = false;
+    document.querySelectorAll('.ajax-answer-form textarea[name="answer"]').forEach(function(ta) {
+        var current = (ta.value || '').trim();
+        var original = (ta.dataset.originalVal || '').trim();
+        if (current !== original) dirty = true;
+    });
+    return dirty;
+}
+
 function toggleEditAnswer(qid) {
     var display = document.getElementById('q-answer-display-' + qid);
     var formWrap = document.getElementById('q-answer-form-wrap-' + qid);
@@ -700,9 +733,41 @@ function toggleEditAnswer(qid) {
     if (formWrap.style.display === 'none' || formWrap.style.display === '') {
         formWrap.style.display = 'block';
         if (display) display.style.display = 'none';
+        var ta = document.getElementById('q-textarea-' + qid);
+        if (ta) ta.focus();
     } else {
         formWrap.style.display = 'none';
         if (display) display.style.display = 'block';
+    }
+}
+
+function cancelEditAnswer(qid) {
+    if (isQuestionDirty(qid)) {
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Answer Edits?',
+                message: 'You have entered answer text without publishing. Are you sure you want to discard your changes?',
+                confirmText: 'Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function (confirmed) {
+                if (confirmed) {
+                    var ta = document.getElementById('q-textarea-' + qid);
+                    if (ta) ta.value = ta.dataset.originalVal || '';
+                    updateQuestionDirtyBadge(qid);
+                    toggleEditAnswer(qid);
+                }
+            });
+        } else {
+            if (confirm('You have entered answer text without publishing. Discard changes?')) {
+                var ta = document.getElementById('q-textarea-' + qid);
+                if (ta) ta.value = ta.dataset.originalVal || '';
+                updateQuestionDirtyBadge(qid);
+                toggleEditAnswer(qid);
+            }
+        }
+    } else {
+        toggleEditAnswer(qid);
     }
 }
 
@@ -725,11 +790,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function bindFeedEvents() {
+        // Monitor textarea inputs for dirty badge updates
+        document.querySelectorAll('.ajax-answer-form').forEach(function(form) {
+            var qid = form.getAttribute('data-qid');
+            var ta = form.querySelector('textarea[name="answer"]');
+            if (ta && qid) {
+                ta.addEventListener('input', function() { updateQuestionDirtyBadge(qid); });
+                ta.addEventListener('change', function() { updateQuestionDirtyBadge(qid); });
+            }
+        });
+
         // Handle AJAX answer submission for smooth interactive experience
         document.querySelectorAll('.ajax-answer-form').forEach(function(form) {
             form.addEventListener('submit', function(e) {
                 e.preventDefault();
                 var qid = this.getAttribute('data-qid');
+                var ta = this.querySelector('textarea[name="answer"]');
                 var formData = new FormData(this);
                 var submitBtn = this.querySelector('button[type="submit"]');
                 var originalText = submitBtn.innerHTML;
@@ -748,6 +824,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalText;
                     if (data.success) {
+                        if (ta) ta.dataset.originalVal = ta.value;
+                        updateQuestionDirtyBadge(qid);
                         performLiveFilter();
                     } else {
                         alert(data.message || 'Failed to submit answer.');
@@ -779,7 +857,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
             params.set('page', '1');
-            targetUrl = '/admin/questions?' + params.toString();
+            targetUrl = '<?= url('/admin/questions') ?>?' + params.toString();
         }
 
         if (!targetUrl) return;
@@ -848,6 +926,39 @@ document.addEventListener('DOMContentLoaded', function () {
         resetBtn.style.display = hasFilters ? 'inline-flex' : 'none';
     }
 
+    function confirmIfDirtyAndRun(callback) {
+        if (!isAnyQuestionDirty()) {
+            callback();
+            return;
+        }
+
+        const msg = 'You have entered answer text without publishing. If you leave now, your edits will be discarded.';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Unsaved Answer?',
+                message: msg,
+                confirmText: 'Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function (confirmed) {
+                if (confirmed) {
+                    document.querySelectorAll('.ajax-answer-form textarea[name="answer"]').forEach(function(ta) {
+                        ta.value = ta.dataset.originalVal || '';
+                    });
+                    callback();
+                }
+            });
+        } else {
+            if (confirm(msg)) {
+                document.querySelectorAll('.ajax-answer-form textarea[name="answer"]').forEach(function(ta) {
+                    ta.value = ta.dataset.originalVal || '';
+                });
+                callback();
+            }
+        }
+    }
+
     // Input listener: typing live filters instantly while keeping focus
     if (searchInput) {
         searchInput.addEventListener('input', function () {
@@ -855,7 +966,7 @@ document.addEventListener('DOMContentLoaded', function () {
             updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
             searchTimer = setTimeout(() => {
-                performLiveFilter();
+                confirmIfDirtyAndRun(() => performLiveFilter());
             }, 260);
         });
 
@@ -864,7 +975,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 e.stopPropagation();
                 if (searchTimer) clearTimeout(searchTimer);
-                performLiveFilter();
+                confirmIfDirtyAndRun(() => performLiveFilter());
             }
         });
     }
@@ -880,7 +991,7 @@ document.addEventListener('DOMContentLoaded', function () {
             updateClearButton();
             updateResetButtonVisibility();
             if (searchTimer) clearTimeout(searchTimer);
-            performLiveFilter();
+            confirmIfDirtyAndRun(() => performLiveFilter());
         });
     }
 
@@ -889,15 +1000,17 @@ document.addEventListener('DOMContentLoaded', function () {
         resetBtn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (searchInput) searchInput.value = '';
-            const statusInput = filterForm?.querySelector('input[name="status"]');
-            if (statusInput) statusInput.value = '';
-            tabsContainer?.querySelectorAll('.status-tab-btn').forEach((t, idx) => {
-                t.classList.toggle('tab-btn-active', idx === 0);
+            confirmIfDirtyAndRun(function() {
+                if (searchInput) searchInput.value = '';
+                const statusInput = filterForm?.querySelector('input[name="status"]');
+                if (statusInput) statusInput.value = '';
+                tabsContainer?.querySelectorAll('.status-tab-btn').forEach((t, idx) => {
+                    t.classList.toggle('tab-btn-active', idx === 0);
+                });
+                updateClearButton();
+                updateResetButtonVisibility();
+                performLiveFilter('<?= url('/admin/questions') ?>');
             });
-            updateClearButton();
-            updateResetButtonVisibility();
-            performLiveFilter('/admin/questions');
         });
     }
 
@@ -906,19 +1019,21 @@ document.addEventListener('DOMContentLoaded', function () {
         const tabLink = e.target.closest('.status-tab-btn');
         if (!tabLink) return;
         const href = tabLink.getAttribute('href');
-        if (href && href.startsWith('/admin/questions')) {
+        if (href && (href.startsWith('/admin/questions') || href.includes('/admin/questions'))) {
             e.preventDefault();
             e.stopPropagation();
-            const urlObj = new URL(href, window.location.origin);
-            const newStatus = urlObj.searchParams.get('status') || '';
-            const statusInput = filterForm?.querySelector('input[name="status"]');
-            if (statusInput) statusInput.value = newStatus;
+            confirmIfDirtyAndRun(function() {
+                const urlObj = new URL(href, window.location.origin);
+                const newStatus = urlObj.searchParams.get('status') || '';
+                const statusInput = filterForm?.querySelector('input[name="status"]');
+                if (statusInput) statusInput.value = newStatus;
 
-            tabsContainer.querySelectorAll('.status-tab-btn').forEach(t => t.classList.remove('tab-btn-active'));
-            tabLink.classList.add('tab-btn-active');
+                tabsContainer.querySelectorAll('.status-tab-btn').forEach(t => t.classList.remove('tab-btn-active'));
+                tabLink.classList.add('tab-btn-active');
 
-            updateResetButtonVisibility();
-            performLiveFilter(href);
+                updateResetButtonVisibility();
+                performLiveFilter(href);
+            });
         }
     });
 
@@ -927,10 +1042,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const link = e.target.closest('a');
         if (!link || !feedContainer.contains(link)) return;
         const href = link.getAttribute('href');
-        if (href && href.startsWith('/admin/questions')) {
+        if (href && (href.startsWith('/admin/questions') || href.includes('/admin/questions'))) {
             e.preventDefault();
             e.stopPropagation();
-            performLiveFilter(href);
+            confirmIfDirtyAndRun(function() {
+                performLiveFilter(href);
+            });
         }
     });
 
@@ -939,16 +1056,48 @@ document.addEventListener('DOMContentLoaded', function () {
         const cardLink = e.target.closest('.kpi-premium-card');
         if (!cardLink) return;
         const href = cardLink.getAttribute('href');
-        if (href && href.startsWith('/admin/questions')) {
+        if (href && (href.startsWith('/admin/questions') || href.includes('/admin/questions'))) {
             e.preventDefault();
             e.stopPropagation();
-            const urlObj = new URL(href, window.location.origin);
-            const newStatus = urlObj.searchParams.get('status') || '';
-            const statusInput = filterForm?.querySelector('input[name="status"]');
-            if (statusInput) statusInput.value = newStatus;
+            confirmIfDirtyAndRun(function() {
+                const urlObj = new URL(href, window.location.origin);
+                const newStatus = urlObj.searchParams.get('status') || '';
+                const statusInput = filterForm?.querySelector('input[name="status"]');
+                if (statusInput) statusInput.value = newStatus;
 
-            updateResetButtonVisibility();
-            performLiveFilter(href);
+                updateResetButtonVisibility();
+                performLiveFilter(href);
+            });
+        }
+    });
+
+    // General link clicks departing page
+    document.addEventListener('click', function (e) {
+        if (!isAnyQuestionDirty()) return;
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        if (link.getAttribute('target') === '_blank') return;
+
+        const targetUrl = link.href;
+        if (!targetUrl || targetUrl === window.location.href) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        confirmIfDirtyAndRun(function () {
+            window.location.href = targetUrl;
+        });
+    }, true);
+
+    // Browser tab close protection
+    window.addEventListener('beforeunload', function (e) {
+        if (isAnyQuestionDirty()) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
         }
     });
 
@@ -956,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         e.stopPropagation();
         if (searchTimer) clearTimeout(searchTimer);
-        performLiveFilter();
+        confirmIfDirtyAndRun(() => performLiveFilter());
     });
 
     updateClearButton();

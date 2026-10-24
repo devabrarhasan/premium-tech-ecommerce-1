@@ -41,7 +41,7 @@ $currentSort = $filters['sort'] ?? 'newest';
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/reviews" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <a href="<?= url('/admin/reviews') ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 <span>Refresh</span>
             </a>
@@ -566,7 +566,7 @@ $currentSort = $filters['sort'] ?? 'newest';
         unset($baseParams['status']);
         $makeTabUrl = function(string $status) use ($baseParams) {
             $p = array_merge($baseParams, ['status' => $status, 'page' => 1]);
-            return '/admin/reviews?' . http_build_query($p);
+            return url('/admin/reviews') . '?' . http_build_query($p);
         };
         ?>
         <a href="<?= $makeTabUrl('all') ?>" class="review-tab-item <?= $currentStatus === 'all' ? 'active' : '' ?>">
@@ -585,7 +585,7 @@ $currentSort = $filters['sort'] ?? 'newest';
 
     <!-- 4. Smart Search & Filter Toolbar -->
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px 22px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
-        <form id="reviews-filter-form" data-no-auto-submit="true" method="GET" action="/admin/reviews" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;">
+        <form id="reviews-filter-form" data-no-auto-submit="true" method="GET" action="<?= url('/admin/reviews') ?>" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;">
             <input type="hidden" name="status" value="<?= View::e($currentStatus) ?>">
 
             <!-- Search Field (Orders Page Style with Search Icon & Auto-Searching) -->
@@ -645,7 +645,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                 <?php
                 $hasFilters = (!empty($filters['search']) || ($filters['rating'] ?? 'all') !== 'all' || ($filters['sort'] ?? 'newest') !== 'newest' || $currentStatus !== 'all');
                 ?>
-                <a href="/admin/reviews" id="filter-reset-btn" class="btn-reset" style="<?= $hasFilters ? 'display:inline-flex;' : 'display:none;' ?>">
+                <a href="<?= url('/admin/reviews') ?>" id="filter-reset-btn" class="btn-reset" style="<?= $hasFilters ? 'display:inline-flex;' : 'display:none;' ?>">
                     Reset
                 </a>
             </div>
@@ -880,7 +880,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                     if ($currentPage > 1):
                         $queryParams['page'] = $currentPage - 1;
                     ?>
-                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
+                        <a href="<?= url('/admin/reviews') ?>?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
                             ‹ Previous
                         </a>
                     <?php endif; ?>
@@ -890,7 +890,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                             $queryParams['page'] = $p;
                             $isActive = ($p === $currentPage);
                     ?>
-                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; <?= $isActive ? 'background: #EA580C; border: 1px solid #EA580C; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 4px rgba(234,88,12,0.25);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-weight: 600;' ?> text-decoration: none; font-size: 12.5px;">
+                        <a href="<?= url('/admin/reviews') ?>?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; <?= $isActive ? 'background: #EA580C; border: 1px solid #EA580C; color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 4px rgba(234,88,12,0.25);' : 'background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; font-weight: 600;' ?> text-decoration: none; font-size: 12.5px;">
                             <?= $p ?>
                         </a>
                     <?php elseif ($p === 2 || $p === $totalPages - 1): ?>
@@ -900,7 +900,7 @@ $currentSort = $filters['sort'] ?? 'newest';
                     <?php if ($currentPage < $totalPages): 
                         $queryParams['page'] = $currentPage + 1;
                     ?>
-                        <a href="/admin/reviews?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
+                        <a href="<?= url('/admin/reviews') ?>?<?= http_build_query($queryParams) ?>" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; text-decoration: none; font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
                             Next ›
                         </a>
                     <?php endif; ?>
@@ -1168,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 postData.append('status', newStatus);
                 postData.append('csrf_token', csrfToken);
 
-                fetch('/admin/reviews/' + reviewId + '/status', {
+                fetch('<?= url('/admin/reviews') ?>/' + reviewId + '/status', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
@@ -1484,7 +1484,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             updateClearButton();
             updateResetButtonVisibility();
-            performLiveFilter('/admin/reviews?status=all');
+            performLiveFilter('<?= url('/admin/reviews?status=all') ?>');
         });
     }
 

@@ -131,10 +131,15 @@ $initials = $initials ?: 'U';
 
 <div class="admin-customer-details">
     <!-- Back Navigation -->
-    <div class="back-link-bar">
-        <a href="/admin/customers" class="back-link">
-            ← Back to Customers List
+    <div class="back-link-bar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+        <a href="<?= url('/admin/customers') ?>" class="back-link" id="btn-back-customers">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Back to Customers List
         </a>
+        <div id="top-dirty-status-badge" style="display: none; align-items: center; gap: 6px; padding: 4px 10px; background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 9999px; font-size: 11.5px; font-weight: 600; color: #B45309;">
+            <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; animation: pulse 1.5s infinite;"></span>
+            <span>Unsaved Status Change</span>
+        </div>
     </div>
 
     <!-- Flash Messages -->
@@ -177,10 +182,10 @@ $initials = $initials ?: 'U';
 
         <!-- Quick Status Changer Form -->
         <div class="hero-actions-right">
-            <form method="POST" action="/admin/customers/<?= (int) $customer['id'] ?>/status" class="status-change-form">
+            <form id="hero-status-form" method="POST" action="<?= url('/admin/customers/' . (int) $customer['id'] . '/status') ?>" class="status-change-form">
                 <input type="hidden" name="csrf_token" value="<?= View::e(Csrf::token()) ?>">
                 <label for="statusChanger" style="font-size: 11px; font-weight: 600; color: var(--admin-muted); text-transform: uppercase;">Status:</label>
-                <select id="statusChanger" name="status" onchange="this.form.submit()">
+                <select id="statusChanger" name="status">
                     <option value="active" <?= $customer['status'] === 'active' ? 'selected' : '' ?>>Active</option>
                     <option value="inactive" <?= $customer['status'] === 'inactive' ? 'selected' : '' ?>>Inactive</option>
                     <option value="banned" <?= $customer['status'] === 'banned' ? 'selected' : '' ?>>Banned / Suspended</option>
@@ -307,9 +312,9 @@ $initials = $initials ?: 'U';
                     Setting status to <strong>Banned</strong> or <strong>Inactive</strong> immediately prevents the customer from logging into the storefront, accessing cart sessions, or completing purchases.
                 </p>
 
-                <form method="POST" action="/admin/customers/<?= (int) $customer['id'] ?>/status" style="display: flex; gap: 12px; align-items: center; max-width: 400px;">
+                <form id="tab-status-form" method="POST" action="<?= url('/admin/customers/' . (int) $customer['id'] . '/status') ?>" style="display: flex; gap: 12px; align-items: center; max-width: 400px;">
                     <input type="hidden" name="csrf_token" value="<?= View::e(Csrf::token()) ?>">
-                    <select name="status" style="padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; flex: 1;">
+                    <select id="tabStatusSelect" name="status" style="padding: 8px 12px; background: #0E1117; border: 1px solid var(--admin-border); border-radius: 6px; color: #FFF; font-size: 13px; flex: 1;">
                         <option value="active" <?= $customer['status'] === 'active' ? 'selected' : '' ?>>Active (Full Access)</option>
                         <option value="inactive" <?= $customer['status'] === 'inactive' ? 'selected' : '' ?>>Inactive (Blocked)</option>
                         <option value="banned" <?= $customer['status'] === 'banned' ? 'selected' : '' ?>>Banned / Suspended (Blocked)</option>
@@ -608,3 +613,155 @@ $initials = $initials ?: 'U';
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let initialHeroStatus = '';
+    let initialTabStatus = '';
+    let isCustomerSubmitting = false;
+
+    const heroStatusSelect = document.getElementById('statusChanger');
+    const tabStatusSelect = document.getElementById('tabStatusSelect');
+    const dirtyBadge = document.getElementById('top-dirty-status-badge');
+    const backBtn = document.getElementById('btn-back-customers');
+
+    if (heroStatusSelect) initialHeroStatus = heroStatusSelect.value;
+    if (tabStatusSelect) initialTabStatus = tabStatusSelect.value;
+
+    function isCustomerDirty() {
+        if (heroStatusSelect && heroStatusSelect.value !== initialHeroStatus) return true;
+        if (tabStatusSelect && tabStatusSelect.value !== initialTabStatus) return true;
+        return false;
+    }
+
+    function updateCustomerDirtyBadge() {
+        const dirty = isCustomerDirty();
+        if (dirtyBadge) {
+            dirtyBadge.style.display = dirty ? 'inline-flex' : 'none';
+        }
+    }
+
+    // Monitor changes
+    if (heroStatusSelect) {
+        heroStatusSelect.addEventListener('change', function () {
+            if (tabStatusSelect) tabStatusSelect.value = this.value;
+            updateCustomerDirtyBadge();
+        });
+    }
+    if (tabStatusSelect) {
+        tabStatusSelect.addEventListener('change', function () {
+            if (heroStatusSelect) heroStatusSelect.value = this.value;
+            updateCustomerDirtyBadge();
+        });
+    }
+
+    // Form submit handlers
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function () {
+            isCustomerSubmitting = true;
+        });
+    });
+
+    // Leave handler
+    function handleCustomerShowLeave(targetUrl) {
+        if (!isCustomerDirty() || isCustomerSubmitting) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        const msg = 'You have modified customer account status without saving. If you leave now, your change will be discarded.';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: 'Discard Unsaved Changes?',
+                message: msg,
+                confirmText: 'Discard Changes',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function (confirmed) {
+                if (confirmed) {
+                    isCustomerSubmitting = true;
+                    window.location.href = targetUrl;
+                }
+            });
+        } else {
+            if (confirm(msg)) {
+                isCustomerSubmitting = true;
+                window.location.href = targetUrl;
+            }
+        }
+    }
+
+    // Back to customers button
+    if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleCustomerShowLeave(this.getAttribute('href') || '<?= url('/admin/customers') ?>');
+        });
+    }
+
+    // Tab items and general links
+    document.addEventListener('click', function (e) {
+        if (!isCustomerDirty() || isCustomerSubmitting) return;
+
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        if (link.getAttribute('target') === '_blank') return;
+
+        const targetUrl = link.href;
+        if (!targetUrl || targetUrl === window.location.href) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        handleCustomerShowLeave(targetUrl);
+    }, true);
+
+    // Browser tab close protection
+    window.addEventListener('beforeunload', function (e) {
+        if (isCustomerDirty() && !isCustomerSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+
+    // Popstate protection
+    try {
+        window.history.pushState({ page: 'admin_customer_show' }, '', window.location.href);
+    } catch (e) {}
+
+    window.addEventListener('popstate', function () {
+        if (isCustomerDirty() && !isCustomerSubmitting) {
+            try {
+                window.history.pushState({ page: 'admin_customer_show' }, '', window.location.href);
+            } catch (e) {}
+
+            const msg = 'You have modified customer account status without saving. If you leave now, your change will be discarded.';
+
+            if (window.AdminConfirm) {
+                window.AdminConfirm({
+                    title: 'Discard Unsaved Changes?',
+                    message: msg,
+                    confirmText: 'Discard Changes',
+                    cancelText: 'Keep Editing',
+                    type: 'warning'
+                }).then(function (confirmed) {
+                    if (confirmed) {
+                        isCustomerSubmitting = true;
+                        window.history.back();
+                    }
+                });
+            } else {
+                if (confirm(msg)) {
+                    isCustomerSubmitting = true;
+                    window.history.back();
+                }
+            }
+        }
+    });
+});
+</script>
