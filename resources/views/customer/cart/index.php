@@ -1365,27 +1365,233 @@
 @media (max-width: 992px) {
     .cart-layout-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
     }
 
     .cart-summary-card {
         position: static !important;
-        margin-top: 16px;
+        margin-top: 8px;
     }
 }
 
 @media (max-width: 768px) {
+    .cart-page-container {
+        padding: 20px 0 60px;
+    }
+
     .cart-header-row {
         flex-direction: column;
         align-items: stretch;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+    }
+
+    .cart-page-title {
+        font-size: 24px !important;
     }
 
     .cart-shopping-assurance {
         grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 16px;
     }
 
-    .cart-th-price,
+    /* Transform Table into Responsive Cards */
+    .cart-items-wrapper {
+        border-radius: 12px !important;
+    }
+
+    .cart-table,
+    .cart-table-head,
+    .cart-table-body {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .cart-table-head {
+        display: none !important;
+    }
+
+    .cart-item-row {
+        display: grid !important;
+        grid-template-columns: 1fr auto !important;
+        grid-template-areas: 
+            "product product"
+            "price price"
+            "qty subtotal" !important;
+        gap: 12px 16px !important;
+        padding: 16px !important;
+        position: relative !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        box-sizing: border-box !important;
+    }
+
+    .cart-item-row:last-child {
+        border-bottom: none !important;
+    }
+
+    .cart-td-product,
+    .cart-td-price,
+    .cart-td-qty,
+    .cart-td-subtotal,
+    .cart-td-action {
+        display: block !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    .cart-td-product {
+        grid-area: product !important;
+        padding-right: 40px !important;
+    }
+
+    .cart-product-cell {
+        gap: 12px !important;
+        align-items: flex-start !important;
+    }
+
+    .cart-thumb-wrap {
+        width: 68px !important;
+        height: 68px !important;
+        border-radius: 10px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .cart-item-title {
+        font-size: 14px !important;
+        line-height: 1.35 !important;
+    }
+
     .cart-td-price {
-        display: none;
+        grid-area: price !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .cart-price-wrap {
+        flex-direction: row !important;
+        align-items: baseline !important;
+        gap: 8px !important;
+    }
+
+    .cart-effective-price {
+        font-size: 15px !important;
+    }
+
+    .cart-td-qty {
+        grid-area: qty !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-top: 6px !important;
+    }
+
+    .cart-qty-stepper {
+        height: 36px !important;
+    }
+
+    .qty-btn {
+        width: 32px !important;
+        height: 36px !important;
+        font-size: 15px !important;
+    }
+
+    .qty-input {
+        width: 44px !important;
+        height: 36px !important;
+        font-size: 14px !important;
+    }
+
+    .cart-td-subtotal {
+        grid-area: subtotal !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        padding-top: 6px !important;
+    }
+
+    .cart-line-total {
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        color: #EA580C !important;
+    }
+
+    .cart-td-action {
+        position: absolute !important;
+        top: 14px !important;
+        right: 14px !important;
+        z-index: 2 !important;
+    }
+
+    .cart-item-remove-btn {
+        width: 32px !important;
+        height: 32px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #F8FAFC !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 8px !important;
+        color: #94A3B8 !important;
+    }
+
+    .cart-summary-card {
+        padding: 20px 16px !important;
+        border-radius: 12px !important;
+    }
+
+    .summary-card-title {
+        font-size: 18px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .summary-total-val {
+        font-size: 22px !important;
+    }
+
+    .btn-proceed-checkout {
+        height: 48px !important;
+        font-size: 15px !important;
+    }
+
+    .cart-empty-state {
+        padding: 48px 16px !important;
+        border-radius: 12px !important;
+    }
+
+    .cart-empty-title {
+        font-size: 20px !important;
+    }
+
+    .cart-empty-subtitle {
+        font-size: 13.5px !important;
+        margin-bottom: 20px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cart-thumb-wrap {
+        width: 58px !important;
+        height: 58px !important;
+    }
+
+    .cart-item-title {
+        font-size: 13.5px !important;
+    }
+
+    .coupon-input-form {
+        flex-direction: row;
+        gap: 6px;
+    }
+
+    .coupon-text-input {
+        font-size: 12px !important;
+        padding: 0 8px !important;
+    }
+
+    .btn-apply-coupon {
+        padding: 0 12px !important;
+        font-size: 11.5px !important;
     }
 }
 </style>
