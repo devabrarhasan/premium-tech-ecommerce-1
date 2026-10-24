@@ -3997,6 +3997,20 @@ function navigateFeaturedSlide(direction) {
                 padding: 44px 0 !important;
             }
         }
+        .show-mobile-brands {
+            display: none !important;
+        }
+        .hide-mobile-brands {
+            display: flex !important;
+        }
+        @media (max-width: 768px) {
+            .show-mobile-brands {
+                display: block !important;
+            }
+            .hide-mobile-brands {
+                display: none !important;
+            }
+        }
         </style>
 
         <div class="brands-showcase-container">
@@ -4006,18 +4020,34 @@ function navigateFeaturedSlide(direction) {
                     return !empty($b->logo);
                 }));
                 $brandTotal = count($activeBrandList);
-                $isBrandMarqueeActive = ($brandTotal > 8);
+                $isDesktopMarquee = ($brandTotal > 8);
+                $isMobileMarquee = ($brandTotal > 5);
+                $marqueeBrands = ($brandTotal > 0) ? array_merge($activeBrandList, $activeBrandList) : [];
             ?>
 
             <?php if ($brandTotal > 0): ?>
-                <?php if ($isBrandMarqueeActive): ?>
-                    <!-- Continuous Moving Marquee Animation (Triggered when brands with logos > 8) -->
+                <?php if ($isDesktopMarquee): ?>
+                    <!-- Continuous Moving Marquee Animation (Triggered when brands > 8 on all devices) -->
                     <div class="brands-marquee-wrap">
                         <div class="brands-marquee-track">
-                            <?php 
-                                // Duplicate array once for seamless infinite loop
-                                $marqueeBrands = array_merge($activeBrandList, $activeBrandList);
-                            ?>
+                            <?php foreach ($marqueeBrands as $b): ?>
+                                <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                    <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php elseif ($isMobileMarquee): ?>
+                    <!-- Hybrid: Static on Desktop (> 768px), Continuous Moving Marquee on Mobile (<= 768px when > 5 brands) -->
+                    <div class="brands-static-grid hide-mobile-brands">
+                        <?php foreach ($activeBrandList as $b): ?>
+                            <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
+                                <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="brands-marquee-wrap show-mobile-brands">
+                        <div class="brands-marquee-track">
                             <?php foreach ($marqueeBrands as $b): ?>
                                 <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
                                     <img src="<?= htmlspecialchars(asset($b->logo)) ?>" alt="<?= htmlspecialchars($b->name) ?>" class="brand-showcase-img" loading="lazy">
@@ -4026,7 +4056,7 @@ function navigateFeaturedSlide(direction) {
                         </div>
                     </div>
                 <?php else: ?>
-                    <!-- Static Centered Row (When brands with logos <= 8, non-clickable display only) -->
+                    <!-- Static Centered Row (When brands <= 5, static on all devices) -->
                     <div class="brands-static-grid">
                         <?php foreach ($activeBrandList as $b): ?>
                             <div class="brand-showcase-item" title="<?= htmlspecialchars($b->name) ?>">
