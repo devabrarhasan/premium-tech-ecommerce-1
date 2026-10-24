@@ -305,8 +305,13 @@ $csrfToken = csrf_token();
 <div class="modal-backdrop-custom" id="editBrandModal" style="display: none;">
     <div class="modal-card-custom">
         <div class="modal-head-custom">
-            <h3 class="modal-title-custom">Edit Brand</h3>
-            <button type="button" class="btn-modal-close" onclick="closeEditModal()">&times;</button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h3 class="modal-title-custom">Edit Brand</h3>
+                <span id="edit-brand-dirty-badge" style="display: none; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #D97706; background: #FFFBEB; border: 1px solid #FDE68A; padding: 3px 10px; border-radius: 9999px; letter-spacing: 0.02em;">
+                    <span style="width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; display: inline-block;"></span> Unsaved Changes
+                </span>
+            </div>
+            <button type="button" class="btn-modal-close" onclick="requestCloseEditBrandModal()">&times;</button>
         </div>
 
         <form id="editBrandForm" method="POST" enctype="multipart/form-data" class="brand-form">
@@ -373,7 +378,7 @@ $csrfToken = csrf_token();
             </div>
 
             <div class="modal-foot-custom">
-                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn-cancel" onclick="requestCloseEditBrandModal()">Cancel</button>
                 <button type="submit" class="btn-save-all">Save Changes</button>
             </div>
         </form>
@@ -1286,6 +1291,54 @@ function toggleBrandStatus(brandId, checkbox) {
     });
 }
 
+// --- Unsaved Changes Dirty State Tracking & Protection System ---
+var isEditBrandFormSubmitting = false;
+var initialEditBrandSnapshot = null;
+var isCreateBrandSubmitting = false;
+
+function serializeEditBrandState() {
+    var form = document.getElementById('editBrandForm');
+    if (!form) return '';
+    var data = {
+        name: (document.getElementById('editBrandName') ? document.getElementById('editBrandName').value : '').trim(),
+        logo_url: (document.getElementById('editBrandLogoUrl') ? document.getElementById('editBrandLogoUrl').value : '').trim(),
+        status: (document.getElementById('editBrandStatus') && document.getElementById('editBrandStatus').checked) ? 'active' : 'inactive',
+        hasFile: (document.getElementById('editBrandLogoInput') && document.getElementById('editBrandLogoInput').files && document.getElementById('editBrandLogoInput').files.length > 0) ? '1' : '0'
+    };
+    return JSON.stringify(data);
+}
+
+function isEditBrandDirty() {
+    var modal = document.getElementById('editBrandModal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return false;
+    if (isEditBrandFormSubmitting) return false;
+    if (!initialEditBrandSnapshot) return false;
+    return serializeEditBrandState() !== initialEditBrandSnapshot;
+}
+
+function updateEditBrandDirtyBadge() {
+    var badge = document.getElementById('edit-brand-dirty-badge');
+    if (!badge) return;
+    if (isEditBrandDirty()) {
+        badge.style.display = 'inline-flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function isCreateBrandDirty() {
+    if (isCreateBrandSubmitting) return false;
+    var nameInput = document.getElementById('newBrandName');
+    var fileInput = document.getElementById('newBrandLogoInput');
+    var urlInput = document.getElementById('newBrandLogoUrl');
+
+    var hasName = nameInput && nameInput.value.trim().length > 0;
+    var hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+    var hasUrl = urlInput && urlInput.value.trim().length > 0;
+
+    return Boolean(hasName || hasFile || hasUrl);
+}
+
 // Open Edit Modal
 function openEditModal(brand) {
     var modal = document.getElementById('editBrandModal');
@@ -1329,18 +1382,154 @@ function openEditModal(brand) {
         if (nameEl) nameEl.textContent = 'No logo uploaded yet';
     }
 
+    isEditBrandFormSubmitting = false;
     modal.style.display = 'flex';
+
+    setTimeout(function () {
+        initialEditBrandSnapshot = serializeEditBrandState();
+        updateEditBrandDirtyBadge();
+    }, 60);
+}
+
+function forceCloseEditBrandModal() {
+    var modal = document.getElementById('editBrandModal');
+    if (modal) modal.style.display = 'none';
+    initialEditBrandSnapshot = null;
+    isEditBrandFormSubmitting = false;
+    updateEditBrandDirtyBadge();
+}
+
+function requestCloseEditBrandModal() {
+    var modal = document.getElementById('editBrandModal');
+    if (!modal || modal.style.display === 'none' || modal.style.display === '') return;
+
+    if (!isEditBrandDirty()) {
+        forceCloseEditBrandModal();
+        return;
+    }
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: 'Discard Unsaved Brand Changes?',
+            message: 'You have made modifications to this brand that have not been saved. If you close now, your edits will be lost permanently.',
+            confirmText: 'Yes, Discard Changes',
+            cancelText: 'Keep Editing',
+            type: 'warning'
+        }).then(function (confirmed) {
+            if (confirmed) {
+                forceCloseEditBrandModal();
+            }
+        });
+    } else {
+        if (confirm('You have unsaved changes to this brand. Discard them?')) {
+            forceCloseEditBrandModal();
+        }
+    }
 }
 
 function closeEditModal() {
-    var modal = document.getElementById('editBrandModal');
-    if (modal) modal.style.display = 'none';
+    requestCloseEditBrandModal();
 }
 
-// Close modal on escape
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeEditModal();
+// Attach event listeners for Brand Forms & Modals
+document.addEventListener('DOMContentLoaded', function () {
+    var editModal = document.getElementById('editBrandModal');
+    var editForm = document.getElementById('editBrandForm');
+    var createForm = document.getElementById('createBrandForm');
+
+    // Backdrop click outside modal
+    if (editModal) {
+        editModal.addEventListener('click', function (e) {
+            if (e.target === editModal) {
+                requestCloseEditBrandModal();
+            }
+        });
+    }
+
+    // Edit form change listeners
+    if (editForm) {
+        editForm.addEventListener('input', updateEditBrandDirtyBadge);
+        editForm.addEventListener('change', updateEditBrandDirtyBadge);
+        editForm.addEventListener('submit', function () {
+            isEditBrandFormSubmitting = true;
+            updateEditBrandDirtyBadge();
+        });
+    }
+
+    // Create form submit listener
+    if (createForm) {
+        createForm.addEventListener('submit', function () {
+            isCreateBrandSubmitting = true;
+        });
+    }
 });
+
+// Close modal on escape with confirmation if dirty
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        var modal = document.getElementById('editBrandModal');
+        if (modal && modal.style.display !== 'none' && modal.style.display !== '') {
+            requestCloseEditBrandModal();
+        }
+    }
+});
+
+// Browser tab close / reload protection
+window.addEventListener('beforeunload', function (e) {
+    if ((isEditBrandDirty() || isCreateBrandDirty()) && !isEditBrandFormSubmitting && !isCreateBrandSubmitting) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+    }
+});
+
+// Intercept link clicks if either edit modal or create brand form has unsaved edits
+document.addEventListener('click', function (e) {
+    if ((!isEditBrandDirty() && !isCreateBrandDirty()) || isEditBrandFormSubmitting || isCreateBrandSubmitting) {
+        return;
+    }
+
+    var link = e.target.closest('a');
+    if (!link) return;
+
+    var href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (link.getAttribute('target') === '_blank') return;
+
+    var targetUrl = link.href;
+    if (!targetUrl || targetUrl === window.location.href) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var isModalActive = isEditBrandDirty();
+    var title = isModalActive ? 'Discard Unsaved Brand Changes?' : 'Leave Without Saving Brand?';
+    var message = isModalActive
+        ? 'You have unsaved changes in the Edit Brand modal. If you leave this page, your modifications will be lost.'
+        : 'You have entered information in the Create Brand form. If you leave now, your input will not be saved.';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: 'Leave Page',
+            cancelText: 'Stay Here',
+            type: 'warning'
+        }).then(function (confirmed) {
+            if (confirmed) {
+                isEditBrandFormSubmitting = true;
+                isCreateBrandSubmitting = true;
+                window.location.href = targetUrl;
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            isEditBrandFormSubmitting = true;
+            isCreateBrandSubmitting = true;
+            window.location.href = targetUrl;
+        }
+    }
+}, true);
 
 // Toast Utility
 function showToast(message, type) {

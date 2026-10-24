@@ -2,20 +2,26 @@
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <a href="/admin/categories" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('/admin/categories');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';" title="Back to Categories">
                 &larr;
             </a>
             <div>
-                <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin-bottom: 3px;">
-                    <?= $mode === 'create' ? 'Add New Category' : 'Edit Category: ' . \App\Core\View::e($category->name) ?>
-                </h1>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 3px;">
+                    <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0;">
+                        <?= $mode === 'create' ? 'Add New Category' : 'Edit Category: ' . \App\Core\View::e($category->name) ?>
+                    </h1>
+                    <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <p style="font-size: 13px; color: #64748B; margin: 0;">Configure category name, online icon, and homepage featured status</p>
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; font-weight: 600; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
-                Cancel
-            </a>
+            <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('/admin/categories')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                Close / Cancel
+            </button>
             <button type="submit" form="category-form" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                 <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
             </button>
@@ -117,9 +123,9 @@
 
             <!-- Bottom Action Buttons -->
             <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #F1F5F9; padding-top: 20px;">
-                <a href="/admin/categories" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('/admin/categories')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                     Cancel
-                </a>
+                </button>
                 <button type="submit" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                     <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
                 </button>
@@ -200,4 +206,149 @@
             updateIconPreview();
         }
     }
+
+    // ----------------------------------------------------
+    // Unsaved Changes Tracking & Confirmation Modal Protection
+    // ----------------------------------------------------
+    var isCategoryFormSubmitting = false;
+    var initialCategorySnapshot = null;
+    var isCategoryEditMode = <?= $mode === 'edit' ? 'true' : 'false' ?>;
+
+    function serializeCategoryFormState() {
+        var form = document.getElementById('category-form');
+        if (!form) return '';
+
+        var parts = [];
+        var elements = form.querySelectorAll('input, select, textarea');
+        elements.forEach(function(el) {
+            if (!el.name || el.type === 'submit' || el.type === 'button') return;
+            if (el.name === 'csrf_token' || el.name === '_csrf_token') return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                parts.push(el.name + '=' + (el.checked ? '1' : '0'));
+            } else {
+                parts.push(el.name + '=' + encodeURIComponent(el.value || ''));
+            }
+        });
+
+        return parts.sort().join('&');
+    }
+
+    function isCategoryFormDirty() {
+        if (typeof isCategoryFormSubmitting !== 'undefined' && isCategoryFormSubmitting) return false;
+        if (!initialCategorySnapshot) return false;
+        return serializeCategoryFormState() !== initialCategorySnapshot;
+    }
+
+    function updateCategoryDirtyBadge() {
+        if (!initialCategorySnapshot) return;
+        var topBadge = document.getElementById('top-dirty-status-badge');
+        var dirty = isCategoryFormDirty();
+        if (topBadge) topBadge.style.display = dirty ? 'inline-flex' : 'none';
+    }
+
+    function handleCategoryFormLeave(targetUrl) {
+        if (!isCategoryFormDirty()) {
+            isCategoryFormSubmitting = true;
+            window.location.href = targetUrl || '/admin/categories';
+            return;
+        }
+
+        var title = isCategoryEditMode ? 'Unsaved Changes Detected' : 'Discard New Category?';
+        var message = isCategoryEditMode
+            ? 'You have unsaved changes to this category! If you close or leave without clicking "Update Category", all your edited data will not be saved and will be lost. (Update na kore close korle apnar edited data haray jabe).\n\nAre you sure you want to discard your changes?'
+            : 'You have entered category details! If you close or leave without clicking "Save Category", all entered data will not be saved and will be lost. (Save Category na kore close korle data haray jabe).\n\nAre you sure you want to discard this category?';
+        var confirmBtnText = isCategoryEditMode ? 'Yes, Discard Changes' : 'Yes, Discard & Close';
+        var cancelBtnText = 'Keep Editing';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: title,
+                message: message,
+                confirmText: confirmBtnText,
+                cancelText: cancelBtnText,
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) {
+                    isCategoryFormSubmitting = true;
+                    window.location.href = targetUrl || '/admin/categories';
+                }
+            });
+        } else {
+            if (confirm(message)) {
+                isCategoryFormSubmitting = true;
+                window.location.href = targetUrl || '/admin/categories';
+            }
+        }
+    }
+    window.handleCategoryFormLeave = handleCategoryFormLeave;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial snapshot
+        setTimeout(function() {
+            initialCategorySnapshot = serializeCategoryFormState();
+            updateCategoryDirtyBadge();
+        }, 100);
+
+        // Monitor inputs
+        document.addEventListener('input', function(e) {
+            if (e.target && e.target.closest('#category-form')) {
+                updateCategoryDirtyBadge();
+            }
+        });
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.closest('#category-form')) {
+                updateCategoryDirtyBadge();
+            }
+        });
+
+        // Form submit
+        var catForm = document.getElementById('category-form');
+        if (catForm) {
+            catForm.addEventListener('submit', function() {
+                isCategoryFormSubmitting = true;
+            });
+        }
+
+        // Intercept navigation links
+        document.addEventListener('click', function(e) {
+            if (isCategoryFormSubmitting) return;
+
+            var link = e.target.closest('a');
+            if (!link) return;
+
+            var href = link.getAttribute('href');
+            if (!href || href === '#' || href.startsWith('javascript:')) return;
+            if (link.target === '_blank') return;
+            if (link.classList.contains('btn-cancel-category') || link.classList.contains('btn-back-category')) {
+                return;
+            }
+
+            if (isCategoryFormDirty()) {
+                e.preventDefault();
+                e.stopPropagation();
+                handleCategoryFormLeave(link.href);
+            }
+        }, true);
+
+        // Browser history protection
+        try {
+            history.pushState({ page: 'category_form' }, '', location.href);
+            window.addEventListener('popstate', function() {
+                if (isCategoryFormDirty() && !isCategoryFormSubmitting) {
+                    history.pushState({ page: 'category_form' }, '', location.href);
+                    handleCategoryFormLeave('/admin/categories');
+                }
+            });
+        } catch(err) {}
+
+        // Tab close / reload
+        window.addEventListener('beforeunload', function(e) {
+            if (isCategoryFormDirty() && !isCategoryFormSubmitting) {
+                e.preventDefault();
+                e.returnValue = '';
+                return '';
+            }
+        });
+    });
 </script>
