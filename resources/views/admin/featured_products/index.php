@@ -243,10 +243,16 @@
     <div class="modal-dialog-featured">
         <div class="modal-header">
             <div>
-                <h3 class="modal-title" id="modalProductTitle">Edit 3 Key Features</h3>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
+                    <h3 class="modal-title" id="modalProductTitle">Edit 3 Key Features</h3>
+                    <span id="feature-modal-dirty-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                        Unsaved Changes
+                    </span>
+                </div>
                 <p class="modal-subtitle">Customize the 3 showcase highlight cards and promotional tagline for this featured product.</p>
             </div>
-            <button type="button" class="modal-close-btn" onclick="closeFeatureModal()" aria-label="Close modal">
+            <button type="button" class="modal-close-btn" onclick="requestCloseFeatureModal()" aria-label="Close modal">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>
@@ -427,7 +433,7 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeFeatureModal()">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="requestCloseFeatureModal()">Cancel</button>
                 <button type="submit" class="btn btn-primary" id="saveFeaturesBtn">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     <span>Save Feature Highlights</span>
@@ -1565,6 +1571,101 @@
 </style>
 
 <script>
+// ----------------------------------------------------
+// Featured Modal Dirty Tracking & Protection System
+// ----------------------------------------------------
+var isFeatureFormSubmitting = false;
+var initialFeatureModalSnapshot = null;
+
+function serializeFeatureModalState() {
+    var form = document.getElementById('featureHighlightsForm');
+    if (!form) return '';
+
+    var parts = [];
+    var elements = form.querySelectorAll('input, select, textarea');
+    elements.forEach(function(el) {
+        if (!el.name || el.type === 'submit' || el.type === 'button') return;
+        if (el.name === 'csrf_token' || el.name === '_csrf_token') return;
+
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            parts.push(el.name + '=' + (el.checked ? '1' : '0'));
+        } else if (el.type === 'file') {
+            if (el.files && el.files.length > 0) {
+                var fInfo = [];
+                for (var i = 0; i < el.files.length; i++) {
+                    fInfo.push(el.files[i].name + ':' + el.files[i].size);
+                }
+                parts.push(el.name + '=' + fInfo.join(','));
+            } else {
+                parts.push(el.name + '=0');
+            }
+        } else {
+            parts.push(el.name + '=' + encodeURIComponent(el.value || ''));
+        }
+    });
+
+    return parts.sort().join('&');
+}
+
+function isFeatureModalDirty() {
+    if (typeof isFeatureFormSubmitting !== 'undefined' && isFeatureFormSubmitting) return false;
+    var modal = document.getElementById('featureModalBackdrop');
+    if (!modal || modal.style.display === 'none') return false;
+    if (!initialFeatureModalSnapshot) return false;
+    return serializeFeatureModalState() !== initialFeatureModalSnapshot;
+}
+
+function updateFeatureModalDirtyBadge() {
+    var badge = document.getElementById('feature-modal-dirty-badge');
+    if (!badge) return;
+    var dirty = isFeatureModalDirty();
+    badge.style.display = dirty ? 'inline-flex' : 'none';
+}
+
+function forceCloseFeatureModal() {
+    var modal = document.getElementById('featureModalBackdrop');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    initialFeatureModalSnapshot = null;
+    updateFeatureModalDirtyBadge();
+}
+
+function requestCloseFeatureModal() {
+    if (!isFeatureModalDirty()) {
+        forceCloseFeatureModal();
+        return;
+    }
+
+    var title = 'Unsaved Feature Changes?';
+    var message = 'You have unsaved changes to this product\'s feature highlights! If you close without clicking "Save Feature Highlights", all your edited data will not be saved and will be lost. (Save na kore close korle apnar edited feature highlights data haray jabe).\n\nAre you sure you want to discard your changes?';
+    var confirmText = 'Yes, Discard Changes';
+    var cancelText = 'Keep Editing';
+
+    if (window.AdminConfirm) {
+        window.AdminConfirm({
+            title: title,
+            message: message,
+            confirmText: confirmText,
+            cancelText: cancelText,
+            type: 'warning'
+        }).then(function(confirmed) {
+            if (confirmed) {
+                forceCloseFeatureModal();
+            }
+        });
+    } else {
+        if (confirm(message)) {
+            forceCloseFeatureModal();
+        }
+    }
+}
+
+function closeFeatureModal() {
+    requestCloseFeatureModal();
+}
+
 /**
  * Open the feature modal and populate product data.
  */
@@ -1664,14 +1765,12 @@ function openFeatureModal(data) {
 
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
-}
 
-function closeFeatureModal() {
-    var modal = document.getElementById('featureModalBackdrop');
-    if (modal) {
-        modal.style.display = 'none';
-        document.body.style.overflow = '';
-    }
+    // Capture clean baseline snapshot after all inputs have been populated
+    setTimeout(function() {
+        initialFeatureModalSnapshot = serializeFeatureModalState();
+        updateFeatureModalDirtyBadge();
+    }, 60);
 }
 
 /**
@@ -1813,13 +1912,13 @@ function restoreInitialIcon(idx) {
     }
 }
 
-// Close modal when clicking backdrop
+// Modal Event Listeners & Dirty Protection
 document.addEventListener('DOMContentLoaded', function() {
     var backdrop = document.getElementById('featureModalBackdrop');
     if (backdrop) {
         backdrop.addEventListener('click', function(e) {
             if (e.target === backdrop) {
-                closeFeatureModal();
+                requestCloseFeatureModal();
             }
         });
     }
@@ -1827,7 +1926,79 @@ document.addEventListener('DOMContentLoaded', function() {
     // Escape key closes modal
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            closeFeatureModal();
+            var modal = document.getElementById('featureModalBackdrop');
+            if (modal && modal.style.display !== 'none') {
+                e.preventDefault();
+                requestCloseFeatureModal();
+            }
+        }
+    });
+
+    // Monitor input & change on feature form
+    document.addEventListener('input', function(e) {
+        if (e.target && e.target.closest('#featureHighlightsForm')) {
+            updateFeatureModalDirtyBadge();
+        }
+    });
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.closest('#featureHighlightsForm')) {
+            updateFeatureModalDirtyBadge();
+        }
+    });
+
+    // Mark form as submitting on save
+    var featureForm = document.getElementById('featureHighlightsForm');
+    if (featureForm) {
+        featureForm.addEventListener('submit', function() {
+            isFeatureFormSubmitting = true;
+        });
+    }
+
+    // Intercept clicks on navigation links if modal is dirty
+    document.addEventListener('click', function(e) {
+        if (isFeatureFormSubmitting) return;
+        if (!isFeatureModalDirty()) return;
+
+        var link = e.target.closest('a');
+        if (!link) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href === '#' || href.startsWith('javascript:')) return;
+        if (link.target === '_blank') return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var title = 'Unsaved Feature Changes?';
+        var message = 'You have unsaved changes to this product\'s feature highlights! If you leave without clicking "Save Feature Highlights", all your edited data will not be saved and will be lost. (Save na kore onno page a gele apnar edited feature highlights data haray jabe).\n\nAre you sure you want to discard your changes and leave?';
+
+        if (window.AdminConfirm) {
+            window.AdminConfirm({
+                title: title,
+                message: message,
+                confirmText: 'Yes, Discard & Leave',
+                cancelText: 'Keep Editing',
+                type: 'warning'
+            }).then(function(confirmed) {
+                if (confirmed) {
+                    isFeatureFormSubmitting = true;
+                    window.location.href = link.href;
+                }
+            });
+        } else {
+            if (confirm(message)) {
+                isFeatureFormSubmitting = true;
+                window.location.href = link.href;
+            }
+        }
+    }, true);
+
+    // Browser tab close / reload protection
+    window.addEventListener('beforeunload', function(e) {
+        if (isFeatureModalDirty() && !isFeatureFormSubmitting) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
         }
     });
 });
