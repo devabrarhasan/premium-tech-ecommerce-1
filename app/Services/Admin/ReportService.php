@@ -572,36 +572,41 @@ class ReportService
             }
         }
 
-        // 3. Top 5 Most Selling Categories Dynamically from DB
+        // 3. Top 5 Most Selling Categories Dynamically from DB (Real-time Order Items Aggregation)
         $catSql = "SELECT 
             c.id, 
             c.name, 
             c.slug,
             COUNT(DISTINCT p.id) as product_count,
             CAST(
-                COALESCE(SUM(oi_summary.total_qty), 0) + COALESCE(SUM(p.sales_count), 0) 
+                COALESCE(cat_sales.total_qty, 0) + 
+                CASE WHEN COALESCE(cat_sales.total_qty, 0) = 0 THEN COALESCE(SUM(p.sales_count), 0) ELSE 0 END
                 AS UNSIGNED
             ) as total_units_sold,
             CAST(
-                COALESCE(SUM(oi_summary.total_revenue), 0) + COALESCE(SUM(p.sales_count * COALESCE(p.sale_price, p.price)), 0)
+                COALESCE(cat_sales.total_revenue, 0) + 
+                CASE WHEN COALESCE(cat_sales.total_revenue, 0) = 0 THEN COALESCE(SUM(p.sales_count * COALESCE(p.sale_price, p.price)), 0) ELSE 0 END
                 AS DECIMAL(12,2)
             ) as total_revenue,
-            COALESCE(SUM(oi_summary.order_count), 0) as total_orders
+            COALESCE(cat_sales.order_count, 0) as total_orders
         FROM categories c
-        LEFT JOIN products p ON c.id = p.category_id AND p.status != 'archived'
+        LEFT JOIN categories sub ON sub.parent_id = c.id
+        LEFT JOIN products p ON (p.category_id = c.id OR p.category_id = sub.id) AND p.status != 'archived'
         LEFT JOIN (
             SELECT 
-                oi.product_id,
+                COALESCE(c_sub.parent_id, p2.category_id) as effective_cat_id,
                 SUM(oi.quantity) as total_qty,
                 SUM(oi.subtotal) as total_revenue,
                 COUNT(DISTINCT oi.order_id) as order_count
             FROM order_items oi
             JOIN orders o2 ON oi.order_id = o2.id
+            JOIN products p2 ON oi.product_id = p2.id
+            LEFT JOIN categories c_sub ON p2.category_id = c_sub.id
             WHERE o2.order_status != 'cancelled' {$orderItemDateCondition}
-            GROUP BY oi.product_id
-        ) oi_summary ON p.id = oi_summary.product_id
+            GROUP BY effective_cat_id
+        ) cat_sales ON (c.id = cat_sales.effective_cat_id)
         WHERE c.status = 'active' OR c.status IS NULL
-        GROUP BY c.id, c.name, c.slug
+        GROUP BY c.id, c.name, c.slug, cat_sales.total_qty, cat_sales.total_revenue, cat_sales.order_count
         ORDER BY total_units_sold DESC, total_revenue DESC, product_count DESC, c.name ASC
         LIMIT 5";
 
