@@ -85,16 +85,33 @@ class NotificationRepository extends BaseRepository
         $this->ensureTableExists();
         $this->syncSystemAlerts();
         $db = $this->getConnection();
+
+        // Query active notifications matching "all" tab of /admin/notifications
         $stmt = $db->prepare("
             SELECT n.*, u.name AS user_name, u.email AS user_email
             FROM `{$this->table}` n
             LEFT JOIN `users` u ON n.user_id = u.id
+            WHERE n.is_read = 0
             ORDER BY n.id DESC
             LIMIT :limit
         ");
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Fallback to latest notifications overall if none are unread
+        if (empty($rows)) {
+            $stmtFallback = $db->prepare("
+                SELECT n.*, u.name AS user_name, u.email AS user_email
+                FROM `{$this->table}` n
+                LEFT JOIN `users` u ON n.user_id = u.id
+                ORDER BY n.id DESC
+                LIMIT :limit
+            ");
+            $stmtFallback->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmtFallback->execute();
+            $rows = $stmtFallback->fetchAll(PDO::FETCH_ASSOC);
+        }
 
         foreach ($rows as &$r) {
             $r['time_ago'] = self::formatTimeAgo($r['created_at'] ?? null);

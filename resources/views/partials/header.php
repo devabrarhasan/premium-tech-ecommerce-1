@@ -57,11 +57,8 @@
         $parts = explode(' ', trim($customerName ?? 'Customer'));
         $customerFirstName = $parts[0] ?? $customerName;
     } else {
-        try {
-            $notifRepo = new \App\Repositories\NotificationRepository();
-            $headerRecentNotifs = $notifRepo->getRecentForUser(null, 3);
-            $headerUnreadNotifs = count(array_filter($headerRecentNotifs, fn($n) => empty($n['is_read'])));
-        } catch (\Throwable $e) {}
+        $headerRecentNotifs = [];
+        $headerUnreadNotifs = 0;
     }
     $customerInitials = strtoupper(mb_substr(trim($customerName ?? 'Customer'), 0, 2) ?: 'C');
 
@@ -367,61 +364,6 @@
                         <circle cx="12" cy="7" r="4"/>
                     </svg>
                 </a>
-
-                <!-- Notification Bell Popover for Guest -->
-                <div class="header-dropdown-wrap" id="header-notif-wrap" style="position: relative;">
-                    <button type="button" class="ubuyee-action-btn" id="header-notif-btn" onclick="TechHeaderDropdown.toggle('header-notif-dropdown')" aria-label="Notifications" title="Notifications">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                        </svg>
-                        <span class="header-notif-badge" style="display: <?= !empty($headerRecentNotifs) ? 'inline-flex' : 'none' ?>;"><?= count($headerRecentNotifs) ?></span>
-                    </button>
-
-                    <!-- Notification Popover -->
-                    <div class="header-dropdown-popover notif-popover" id="header-notif-dropdown" style="display: none;">
-                        <div class="dropdown-popover-header">
-                            <span class="popover-title">Notifications</span>
-                            <a href="<?= url('/account/notifications') ?>" class="notif-all-btn">
-                                <span>All</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
-                        </div>
-                        <div class="notif-popover-body">
-                            <?php if (!empty($headerRecentNotifs)): ?>
-                                <?php foreach ($headerRecentNotifs as $notif): 
-                                    $nTitle = (string) ($notif['title'] ?? 'Notification');
-                                    $nMsg = (string) ($notif['message'] ?? '');
-                                    $nLink = !empty($notif['link']) ? $notif['link'] : '/account/notifications';
-                                    $nType = strtolower((string) ($notif['type'] ?? 'system'));
-                                    $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
-                                    $iconSvg = match($nType) {
-                                        'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
-                                        'payment' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
-                                        'stock' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-                                        'review' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-                                        default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-                                    };
-                                ?>
-                                    <a href="<?= url($nLink) ?>" class="notif-item">
-                                        <div class="notif-item-icon">
-                                            <?= $iconSvg ?>
-                                        </div>
-                                        <div class="notif-item-content">
-                                            <div class="notif-item-title"><?= \App\Core\View::e($nTitle) ?></div>
-                                            <?php if ($nMsg): ?>
-                                                <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><?= \App\Core\View::e($nMsg) ?></div>
-                                            <?php endif; ?>
-                                            <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
-                                        </div>
-                                    </a>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <div class="notif-popover-empty">You're all caught up!</div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
             <?php endif; ?>
 
             <!-- 2. Wishlist Heart Icon -->

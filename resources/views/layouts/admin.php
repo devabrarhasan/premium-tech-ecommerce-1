@@ -535,6 +535,25 @@
             color: #FFFFFF !important;
             border-color: #EA580C;
         }
+        .admin-notif-close-btn {
+            background: transparent;
+            border: 1px solid #E2E8F0;
+            color: #64748B;
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.15s ease;
+        }
+        .admin-notif-close-btn:hover {
+            background: #FEE2E2;
+            border-color: #FCA5A5;
+            color: #EF4444;
+        }
         .admin-notif-list {
             max-height: 340px;
             overflow-y: auto;
@@ -1375,10 +1394,18 @@
                     <div id="admin-notif-dropdown" class="admin-notif-dropdown" style="display: none;">
                         <div class="admin-notif-head">
                             <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Notifications</span>
-                            <a href="<?= url('/admin/notifications') ?>" class="admin-notif-all-btn">
-                                <span>All</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <a href="<?= url('/admin/notifications') ?>" class="admin-notif-all-btn" title="View All Notifications">
+                                    <span>All</span>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                                </a>
+                                <button type="button" class="admin-notif-close-btn" onclick="AdminNotifications.close()" aria-label="Close notifications" title="Close">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
 
                         <div id="admin-notif-list" class="admin-notif-list">
