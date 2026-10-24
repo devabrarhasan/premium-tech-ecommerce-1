@@ -361,27 +361,25 @@ $hasActiveFilters = !empty($filters['search'])
                                             </svg>
                                         </a>
 
-                                        <!-- Delete / Archive -->
-                                        <?php if ($prod->status !== 'archived'): ?>
-                                            <form 
-                                                action="<?= url('/admin/products/' . $prod->id . '/delete') ?>" 
-                                                method="POST" 
-                                                style="margin: 0; display: inline-block;"
-                                                data-confirm="Archive '<?= View::e(addslashes($prod->name)) ?>'? This frees 1 slot in your 50 active capacity while preserving order history."
-                                                data-confirm-title="Archive Product"
-                                                data-confirm-btn="Yes, Archive"
-                                            >
-                                                <?= csrf_field() ?>
-                                                <button type="submit" class="btn-act btn-act-del" data-tooltip="Archive Product" aria-label="Archive Product">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                                                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                        <?php endif; ?>
+                                        <!-- Delete Product -->
+                                        <form 
+                                            action="<?= url('/admin/products/' . $prod->id . '/delete') ?>" 
+                                            method="POST" 
+                                            style="margin: 0; display: inline-block;"
+                                            data-confirm="Are you sure you want to permanently delete '<?= View::e(addslashes($prod->name)) ?>'? This product will be completely removed from the entire website, store catalog, and database. This action cannot be undone."
+                                            data-confirm-title="Delete Product"
+                                            data-confirm-btn="Yes, Delete"
+                                        >
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Product" aria-label="Delete Product">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

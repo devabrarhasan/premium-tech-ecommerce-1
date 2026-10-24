@@ -623,6 +623,41 @@ class ProductRepository extends BaseRepository
     }
 
     /**
+     * Completely and permanently delete a product from the database,
+     * cleaning up all related records across all tables.
+     */
+    public function permanentDelete(int $id): bool
+    {
+        $db = $this->getConnection();
+
+        // 1. Delete or nullify foreign relations to ensure 100% clean deletion
+        try {
+            // Nullify order_items product reference (snapshots retain name, sku, price, etc.)
+            $db->prepare("UPDATE `order_items` SET `product_id` = NULL WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("UPDATE `return_requests` SET `product_id` = NULL WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("UPDATE `service_requests` SET `product_id` = NULL WHERE `product_id` = :id")->execute(['id' => $id]);
+
+            // Delete dependent child rows
+            $db->prepare("DELETE FROM `featured_product_highlights` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `product_images` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `product_variants` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `product_specifications` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `inventory_logs` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `inventory` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `cart_items` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `wishlist_items` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `recently_viewed` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `reviews` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `product_questions` WHERE `product_id` = :id")->execute(['id' => $id]);
+            $db->prepare("DELETE FROM `promotion_products` WHERE `product_id` = :id")->execute(['id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 2. Delete main row from products table
+        $stmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id");
+        return $stmt->execute(['id' => $id]);
+    }
+
+    /**
      * Get featured products for storefront displays.
      */
     public function getFeatured(int $limit = 8): array

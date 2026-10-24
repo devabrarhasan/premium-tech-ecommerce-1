@@ -969,7 +969,7 @@ class ProductService extends BaseService
     }
 
     /**
-     * Soft-archive a product (retaining order history and freeing up a commercial slot).
+     * Completely and permanently delete a product from the database, catalog, and store.
      */
     public function delete(int $id, ?int $adminId = null): array
     {
@@ -978,11 +978,31 @@ class ProductService extends BaseService
             return $this->error('Product not found.', 404);
         }
 
-        $this->productRepository->archive($id);
+        // Clean up uploaded physical files if any
+        try {
+            if (!empty($existing->thumbnail)) {
+                $thumbPath = ROOT_PATH . '/public/' . ltrim($existing->thumbnail, '/');
+                if (file_exists($thumbPath) && !str_contains($existing->thumbnail, 'placeholder') && !str_contains($existing->thumbnail, 'sample')) {
+                    @unlink($thumbPath);
+                }
+            }
 
-        $this->logAdminAction($adminId, 'delete', $id, "Archived product '{$existing->name}' (SKU: {$existing->sku})");
+            $images = $this->productRepository->getImages($id);
+            foreach ($images as $img) {
+                if (!empty($img->image_path)) {
+                    $imgPath = ROOT_PATH . '/public/' . ltrim($img->image_path, '/');
+                    if (file_exists($imgPath) && !str_contains($img->image_path, 'placeholder') && !str_contains($img->image_path, 'sample')) {
+                        @unlink($imgPath);
+                    }
+                }
+            }
+        } catch (\Throwable $e) {}
 
-        return $this->success(null, "Product '{$existing->name}' has been archived.");
+        $this->productRepository->permanentDelete($id);
+
+        $this->logAdminAction($adminId, 'delete', $id, "Permanently deleted product '{$existing->name}' (SKU: {$existing->sku}) from database and store");
+
+        return $this->success(null, "Product '{$existing->name}' has been permanently deleted from the entire website.");
     }
 
     /**

@@ -2578,6 +2578,8 @@
                             title = 'Cancel Order';
                         } else if (action.includes('featured') || action.includes('unfeature')) {
                             title = 'Remove Featured Product';
+                        } else if (action.includes('/products/')) {
+                            title = 'Delete Product';
                         } else {
                             title = 'Confirm Deletion';
                         }
