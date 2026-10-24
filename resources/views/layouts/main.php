@@ -72,9 +72,6 @@
     <!-- Global Storefront Footer -->
     <?php require ROOT_PATH . '/resources/views/partials/footer.php'; ?>
 
-    <!-- Mobile Bottom Navigation Bar (PRD Section 23) -->
-    <?php require ROOT_PATH . '/resources/views/partials/mobile_bottom_nav.php'; ?>
-
     <!-- Global Toast Container -->
     <div id="toast-container"></div>
 
@@ -186,16 +183,16 @@
         }
         @media (max-width: 768px) {
             .floating-whatsapp-wrap {
-                bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 14px);
-                right: 16px;
+                bottom: 22px;
+                right: 20px;
             }
             .whatsapp-icon-circle {
-                width: 46px;
-                height: 46px;
+                width: 48px;
+                height: 48px;
             }
             .whatsapp-pulse-ring {
-                width: 46px;
-                height: 46px;
+                width: 48px;
+                height: 48px;
             }
         }
         </style>
