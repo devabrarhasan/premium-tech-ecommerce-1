@@ -501,6 +501,21 @@
     @media (max-width: 768px) {
         .hide-mobile { display: none !important; }
         .show-mobile { display: inline-flex !important; }
+        .ubuyee-header-container {
+            height: 62px;
+            gap: 12px;
+        }
+        .ubuyee-header-logo-img {
+            height: 38px;
+            max-height: 40px;
+        }
+        .ubuyee-right-action-group {
+            gap: 8px;
+        }
+        .ubuyee-action-btn {
+            width: 36px;
+            height: 36px;
+        }
     }
 
     /* Ubuyee Custom Header Styles */

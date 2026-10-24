@@ -184,10 +184,10 @@
             70% { transform: scale(1.4); opacity: 0; }
             100% { transform: scale(1.4); opacity: 0; }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             .floating-whatsapp-wrap {
-                bottom: 20px;
-                right: 20px;
+                bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 14px);
+                right: 16px;
             }
             .whatsapp-icon-circle {
                 width: 46px;
