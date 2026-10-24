@@ -159,7 +159,7 @@
                                         
                                         <!-- Address -->
                                         <div style="display: flex; align-items: flex-start; gap: 10px;">
-                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                                                     <circle cx="12" cy="10" r="3"/>
@@ -179,7 +179,7 @@
                                             </div>
                                             <div style="font-size: 13.5px; color: #334155; font-weight: 500;">
                                                 <?php if (!empty($sContact)): ?>
-                                                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #2563EB; text-decoration: none;">
+                                                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #EA580C; text-decoration: none; font-weight: 600;">
                                                         <?= View::e($sContact) ?>
                                                     </a>
                                                 <?php else: ?>

@@ -15,6 +15,41 @@ $activeStores = count(array_filter($stores, fn($s) => ($s['status'] ?? 'active')
 $inactiveStores = $totalStores - $activeStores;
 ?>
 
+<style>
+.live-stores-page input:focus,
+.live-stores-page textarea:focus,
+.live-stores-page select:focus,
+#store-modal-box input:focus,
+#store-modal-box textarea:focus,
+#store-modal-box select:focus {
+    border-color: #EA580C !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important;
+    outline: none !important;
+}
+
+/* Ensure action button text & svg icons stay white */
+#btn-add-more-addresses,
+#btn-add-more-addresses *,
+#btn-center-add-store,
+#btn-center-add-store *,
+#modal-submit-btn,
+#modal-submit-btn *,
+.btn-orange-primary,
+.btn-orange-primary * {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+
+/* Ensure empty state store icon is vibrant orange and not turned white */
+.store-empty-icon,
+.store-empty-icon *,
+.store-empty-icon svg,
+.store-empty-icon svg * {
+    color: #EA580C !important;
+    stroke: #EA580C !important;
+}
+</style>
+
 <div class="live-stores-page" style="max-width: 1280px; margin: 0 auto; padding-bottom: 40px;">
 
     <!-- Top Header -->
@@ -23,7 +58,7 @@ $inactiveStores = $totalStores - $activeStores;
             <div style="display: flex; align-items: center; gap: 10px;">
                 <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">Live Store Locations</h1>
                 <?php if ($totalStores > 0): ?>
-                    <span id="stores-count-badge" style="font-size: 12px; font-weight: 700; background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; padding: 3px 10px; border-radius: 999px;">
+                    <span id="stores-count-badge" style="font-size: 12px; font-weight: 700; background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; padding: 3px 10px; border-radius: 999px;">
                         <?= $totalStores ?> <?= $totalStores === 1 ? 'Store' : 'Stores' ?>
                     </span>
                 <?php endif; ?>
@@ -39,14 +74,16 @@ $inactiveStores = $totalStores - $activeStores;
                 type="button"
                 id="btn-add-more-addresses"
                 onclick="openStoreModal('create')"
-                class="btn-primary"
-                style="display: inline-flex; align-items: center; gap: 8px; background: #2563EB; color: #FFFFFF; font-weight: 600; font-size: 13.5px; padding: 10px 20px; border-radius: 9px; border: none; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.15s ease;"
+                class="btn-primary btn-orange-primary"
+                style="display: inline-flex; align-items: center; gap: 8px; background: #EA580C; color: #FFFFFF !important; font-weight: 600; font-size: 13.5px; padding: 10px 20px; border-radius: 9px; border: none; cursor: pointer; box-shadow: 0 2px 8px rgba(234,88,12,0.28); transition: all 0.15s ease;"
+                onmouseover="this.style.background='#C2410C'; this.style.boxShadow='0 4px 12px rgba(234,88,12,0.35)';"
+                onmouseout="this.style.background='#EA580C'; this.style.boxShadow='0 2px 8px rgba(234,88,12,0.28)';"
             >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #FFFFFF !important; stroke: #FFFFFF !important;">
                     <line x1="12" y1="5" x2="12" y2="19"/>
                     <line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                <span>Add More Addresses</span>
+                <span style="color: #FFFFFF !important;">Add More Addresses</span>
             </button>
         <?php endif; ?>
     </div>
@@ -70,10 +107,10 @@ $inactiveStores = $totalStores - $activeStores;
         <!-- Center Button & Empty State when NO stores exist -->
         <div style="min-height: 440px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 16px; padding: 48px 24px; text-align: center; margin-top: 10px;">
             <div style="max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
-                <div style="width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); color: #2563EB; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(37,99,235,0.12);">
-                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                        <polyline points="9 22 9 12 15 12 15 22"/>
+                <div class="store-empty-icon" style="width: 72px; height: 72px; border-radius: 20px; background: #FFF7ED; color: #EA580C !important; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(234,88,12,0.15); border: 1px solid #FFEDD5;">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="color: #EA580C !important; stroke: #EA580C !important;">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" style="stroke: #EA580C !important;"/>
+                        <polyline points="9 22 9 12 15 12 15 22" style="stroke: #EA580C !important;"/>
                     </svg>
                 </div>
                 <h2 style="font-size: 20px; font-weight: 800; color: #0F172A; margin: 0 0 8px;">No Store Addresses Added Yet</h2>
@@ -85,15 +122,16 @@ $inactiveStores = $totalStores - $activeStores;
                     type="button"
                     id="btn-center-add-store"
                     onclick="openStoreModal('create')"
-                    style="display: inline-flex; align-items: center; gap: 10px; background: #2563EB; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 13px 28px; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.3); transition: transform 0.15s ease, background 0.15s ease;"
-                    onmouseover="this.style.background='#1D4ED8'; this.style.transform='translateY(-1px)';"
-                    onmouseout="this.style.background='#2563EB'; this.style.transform='none';"
+                    class="btn-orange-primary"
+                    style="display: inline-flex; align-items: center; gap: 10px; background: #EA580C; color: #FFFFFF !important; font-weight: 700; font-size: 15px; padding: 13px 28px; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(234,88,12,0.35); transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;"
+                    onmouseover="this.style.background='#C2410C'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 18px rgba(234,88,12,0.4)';"
+                    onmouseout="this.style.background='#EA580C'; this.style.transform='none'; this.style.boxShadow='0 4px 14px rgba(234,88,12,0.35)';"
                 >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #FFFFFF !important; stroke: #FFFFFF !important;">
                         <line x1="12" y1="5" x2="12" y2="19"/>
                         <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
-                    <span>Add Store Addresses</span>
+                    <span style="color: #FFFFFF !important;">Add Store Addresses</span>
                 </button>
             </div>
         </div>
@@ -138,7 +176,7 @@ $inactiveStores = $totalStores - $activeStores;
                             
                             <!-- Address -->
                             <div style="display: flex; align-items: flex-start; gap: 10px;">
-                                <div style="width: 28px; height: 28px; border-radius: 6px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
+                                <div style="width: 28px; height: 28px; border-radius: 6px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                                         <circle cx="12" cy="10" r="3"/>
@@ -158,8 +196,8 @@ $inactiveStores = $totalStores - $activeStores;
                                 </div>
                                 <div style="font-size: 13.5px; color: #334155; font-weight: 500;">
                                     <?php if (!empty($sContact)): ?>
-                                        <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #2563EB; text-decoration: none;">
-                                            <?= View::e($sContact) ?>
+                                        <a href="tel:<?= preg_replace('/[^0-9+]/', '', $sContact) ?>" style="color: #EA580C; text-decoration: none; font-weight: 600;">
+                                             <?= View::e($sContact) ?>
                                         </a>
                                     <?php else: ?>
                                         <span style="color: #94A3B8; font-style: italic;">No contact phone provided</span>
@@ -192,9 +230,9 @@ $inactiveStores = $totalStores - $activeStores;
                         <button
                             type="button"
                             onclick="editStore(<?= $sId ?>)"
-                            style="display: inline-flex; align-items: center; gap: 6px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #2563EB; cursor: pointer; transition: all 0.15s ease;"
-                            onmouseover="this.style.background='#EFF6FF'; this.style.borderColor='#93C5FD';"
-                            onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1';"
+                            style="display: inline-flex; align-items: center; gap: 6px; background: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #EA580C; cursor: pointer; transition: all 0.2s ease;"
+                            onmouseover="this.style.background='#EA580C'; this.style.borderColor='#EA580C'; this.style.color='#FFFFFF';"
+                            onmouseout="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';"
                         >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                             <span>Edit</span>
@@ -245,7 +283,7 @@ $inactiveStores = $totalStores - $activeStores;
                 type="button"
                 onclick="closeStoreModal()"
                 style="background: transparent; border: none; font-size: 20px; line-height: 1; color: #94A3B8; cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: color 0.15s, background 0.15s;"
-                onmouseover="this.style.color='#0F172A'; this.style.background='#E2E8F0';"
+                onmouseover="this.style.color='#EA580C'; this.style.background='#FFF7ED';"
                 onmouseout="this.style.color='#94A3B8'; this.style.background='transparent';"
             >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -271,7 +309,7 @@ $inactiveStores = $totalStores - $activeStores;
                         required
                         placeholder="e.g. Banani Experience Center"
                         style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
-                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.15)';"
                         onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                     >
                 </div>
@@ -288,7 +326,7 @@ $inactiveStores = $totalStores - $activeStores;
                         rows="3"
                         placeholder="e.g. House 42, Road 11, Block D, Banani, Dhaka-1213"
                         style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; font-family: inherit; line-height: 1.5; outline: none; resize: vertical; transition: border-color 0.15s, box-shadow 0.15s;"
-                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.15)';"
                         onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                     ></textarea>
                 </div>
@@ -305,7 +343,7 @@ $inactiveStores = $totalStores - $activeStores;
                         required
                         placeholder="e.g. +880 1711-223344"
                         style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
-                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.15)';"
                         onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                     >
                 </div>
@@ -322,7 +360,7 @@ $inactiveStores = $totalStores - $activeStores;
                         required
                         placeholder="e.g. 10:00 AM – 8:30 PM (Open 7 Days)"
                         style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; outline: none; transition: border-color 0.15s, box-shadow 0.15s;"
-                        onfocus="this.style.borderColor='#2563EB'; this.style.boxShadow='0 0 0 3px rgba(37,99,235,0.15)';"
+                        onfocus="this.style.borderColor='#EA580C'; this.style.boxShadow='0 0 0 3px rgba(234,88,12,0.15)';"
                         onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
                     >
                 </div>
@@ -343,11 +381,12 @@ $inactiveStores = $totalStores - $activeStores;
                 <button
                     type="submit"
                     id="modal-submit-btn"
-                    style="padding: 10px 22px; background: #2563EB; color: #FFFFFF; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.3); transition: background 0.15s ease;"
-                    onmouseover="this.style.background='#1D4ED8';"
-                    onmouseout="this.style.background='#2563EB';"
+                    class="btn-orange-primary"
+                    style="padding: 10px 22px; background: #EA580C; color: #FFFFFF !important; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(234,88,12,0.28); transition: all 0.15s ease;"
+                    onmouseover="this.style.background='#C2410C'; this.style.boxShadow='0 4px 12px rgba(234,88,12,0.35)';"
+                    onmouseout="this.style.background='#EA580C'; this.style.boxShadow='0 2px 8px rgba(234,88,12,0.28)';"
                 >
-                    Save Store Address
+                    <span style="color: #FFFFFF !important;">Save Store Address</span>
                 </button>
             </div>
         </form>
@@ -372,7 +411,7 @@ function openStoreModal(mode, data = {}) {
     if (mode === 'edit' && data.id) {
         title.textContent = 'Edit Store Address';
         subtitle.textContent = 'Update information for this offline store.';
-        submitBtn.textContent = 'Update Store Address';
+        submitBtn.innerHTML = '<span style="color: #FFFFFF !important;">Update Store Address</span>';
         form.action = '<?= url('/admin/live-stores/') ?>/' + data.id;
 
         idInput.value = data.id;
@@ -383,7 +422,7 @@ function openStoreModal(mode, data = {}) {
     } else {
         title.textContent = 'Add Store Address';
         subtitle.textContent = 'Enter the offline physical store details to display on Support Center.';
-        submitBtn.textContent = 'Save Store Address';
+        submitBtn.innerHTML = '<span style="color: #FFFFFF !important;">Save Store Address</span>';
         form.action = '<?= url('/admin/live-stores') ?>';
 
         idInput.value = '';
