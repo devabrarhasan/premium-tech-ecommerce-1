@@ -726,6 +726,10 @@ CREATE TABLE `notifications` (
 
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
+INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `link`, `is_read`, `read_at`, `created_at`) VALUES
+(539, NULL, 'order', 'Live Store Orders Active', 'Order fulfillment system and courier dispatch pipelines are active.', '/admin/orders', 0, NULL, '2026-10-24 14:51:59'),
+(540, NULL, 'payment', 'ZiniPay Gateway Operational', 'Automated instant payment reconciliation and IPN webhooks verified.', '/admin/settings?tab=payment', 0, NULL, '2026-10-24 14:58:59'),
+(541, NULL, 'system', 'Nexora Flagship Engine Ready', 'Storefront catalog, dynamic analytics, and notifications center are online.', '/admin/notifications', 0, NULL, '2026-10-24 15:06:59');
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
 

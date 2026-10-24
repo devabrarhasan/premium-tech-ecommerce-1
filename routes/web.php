@@ -335,6 +335,7 @@ $router->post('/account/reviews/{id}/delete', [AccountController::class, 'delete
 ]);
 
 // Customer Notifications (PRD Section 73 - Step 31)
+$router->get('/account/notifications/recent', [AccountController::class, 'recentNotifications']);
 $router->get('/account/notifications', [AccountController::class, 'notifications'], [
     AuthMiddleware::class,
 ]);
@@ -635,6 +636,7 @@ $router->post('/admin/live-stores/{id}/toggle-status', [AdminLiveStoreController
 // ----------------------------------------------------
 // Admin Notifications Management (Dedicated Center)
 // ----------------------------------------------------
+$router->get('/admin/notifications/recent', [AdminNotificationController::class, 'recent'], [AdminAuthMiddleware::class]);
 $router->get('/admin/notifications', [AdminNotificationController::class, 'index'], [AdminAuthMiddleware::class]);
 $router->post('/admin/notifications/mark-all-read', [AdminNotificationController::class, 'markAllAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);
 $router->post('/admin/notifications/mark-tab-read', [AdminNotificationController::class, 'markTabAsRead'], [AdminAuthMiddleware::class, CsrfMiddleware::class]);

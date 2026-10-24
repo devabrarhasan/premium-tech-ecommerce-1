@@ -8,6 +8,14 @@
     <?php
         $adminFavicon = function_exists('setting') ? setting('site_favicon') : null;
         $favVer = time();
+
+        $adminNotifRepo = new \App\Repositories\NotificationRepository();
+        $adminRecentNotifs = [];
+        $adminUnreadNotifs = 0;
+        try {
+            $adminRecentNotifs = $adminNotifRepo->getRecentForAdmin(3);
+            $adminUnreadNotifs = $adminNotifRepo->getUnreadCountAdmin();
+        } catch (\Throwable $e) {}
     ?>
     <link rel="icon" type="image/png" sizes="64x64" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= \App\Core\View::e(!empty($adminFavicon) ? asset($adminFavicon) : asset('favicon.ico')) ?>?v=<?= $favVer ?>">
@@ -436,6 +444,228 @@
             background: #FFF7ED;
             color: #EA580C;
             border-color: #FFEDD5;
+        }
+
+        /* Admin Topbar Notifications Dropdown */
+        .admin-notif-wrap {
+            position: relative;
+        }
+        .admin-notif-btn {
+            position: relative;
+            background: #FFFFFF;
+            border: 1px solid var(--admin-border);
+            color: #334155;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            padding: 0;
+        }
+        .admin-notif-btn:hover {
+            background: #FFF7ED;
+            color: #EA580C;
+            border-color: #FED7AA;
+        }
+        .admin-notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+            color: #FFFFFF !important;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);
+        }
+        .admin-notif-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 360px;
+            max-width: 92vw;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+            z-index: 10000;
+            display: none;
+            overflow: hidden;
+            animation: notifFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes notifFadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .admin-notif-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #F8FAFC;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .admin-notif-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: #EA580C;
+            background: #FFF7ED;
+            border: 1px solid #FFEDD5;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        .admin-notif-action-link {
+            font-size: 12px;
+            font-weight: 600;
+            color: #EA580C;
+            text-decoration: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.15s ease;
+        }
+        .admin-notif-action-link:hover {
+            color: #C2410C;
+            text-decoration: underline;
+        }
+        .admin-notif-list {
+            max-height: 340px;
+            overflow-y: auto;
+        }
+        .admin-notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #F1F5F9;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            background: #FFFFFF;
+            transition: background 0.15s ease;
+        }
+        .admin-notif-item:hover {
+            background: #F8FAFC;
+        }
+        .admin-notif-item.unread {
+            background: #FFFBF7;
+        }
+        .admin-notif-item.unread:hover {
+            background: #FFF7ED;
+        }
+        .admin-notif-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            background: #FFF7ED;
+            border: 1px solid #FFEDD5;
+            color: #EA580C;
+        }
+        .admin-notif-icon-box.type-order {
+            background: #EFF6FF;
+            border-color: #DBEAFE;
+            color: #2563EB;
+        }
+        .admin-notif-icon-box.type-payment {
+            background: #ECFDF5;
+            border-color: #D1FAE5;
+            color: #059669;
+        }
+        .admin-notif-icon-box.type-stock {
+            background: #FEF2F2;
+            border-color: #FEE2E2;
+            color: #DC2626;
+        }
+        .admin-notif-icon-box.type-review {
+            background: #FAF5FF;
+            border-color: #F3E8FF;
+            color: #7C3AED;
+        }
+        .admin-notif-item-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .admin-notif-item-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 3px;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .admin-notif-item-msg {
+            font-size: 11.5px;
+            color: #64748B;
+            margin-bottom: 4px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .admin-notif-item-time {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #94A3B8;
+        }
+        .admin-notif-unread-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #EA580C;
+            flex-shrink: 0;
+            margin-top: 5px;
+            box-shadow: 0 0 6px rgba(234, 88, 12, 0.6);
+        }
+        .admin-notif-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: #94A3B8;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-notif-footer {
+            padding: 10px 16px;
+            background: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+            text-align: center;
+        }
+        .admin-notif-view-all {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #EA580C;
+            text-decoration: none;
+            transition: gap 0.15s ease;
+        }
+        .admin-notif-view-all:hover {
+            color: #C2410C;
+            gap: 8px;
         }
         /* Universal Admin Filter Reset Button Design */
         .btn-reset, .btn-reset-custom {
@@ -1134,10 +1364,81 @@
                     <span>Storefront</span>
                 </a>
 
-                <a href="<?= url('/admin/notifications') ?>" class="topbar-notif-btn" title="Notifications">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    <span class="topbar-notif-badge"></span>
-                </a>
+                <!-- Notification Bell Dropdown -->
+                <div class="admin-notif-wrap" id="admin-notif-wrap">
+                    <button type="button" class="admin-notif-btn" id="admin-notif-btn" aria-label="Notifications" title="Notifications" onclick="AdminNotifications.toggle()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span id="admin-notif-badge" class="admin-notif-badge" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-flex' : 'none' ?>;">
+                            <?= $adminUnreadNotifs > 9 ? '9+' : $adminUnreadNotifs ?>
+                        </span>
+                    </button>
+
+                    <!-- Dropdown Popover -->
+                    <div id="admin-notif-dropdown" class="admin-notif-dropdown" style="display: none;">
+                        <div class="admin-notif-head">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Notifications</span>
+                                <span id="admin-notif-count-pill" class="admin-notif-pill" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-block' : 'none' ?>;">
+                                    <?= $adminUnreadNotifs ?> unread
+                                </span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <button type="button" class="admin-notif-action-link" id="admin-notif-mark-all" onclick="AdminNotifications.markAllRead(event)" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-block' : 'none' ?>;">Mark all read</button>
+                                <a href="<?= url('/admin/notifications') ?>" class="admin-notif-action-link">All</a>
+                            </div>
+                        </div>
+
+                        <div id="admin-notif-list" class="admin-notif-list">
+                            <?php if (!empty($adminRecentNotifs)): ?>
+                                <?php foreach ($adminRecentNotifs as $n): 
+                                    $nId = (int) ($n['id'] ?? 0);
+                                    $nTitle = (string) ($n['title'] ?? 'Notification');
+                                    $nMsg = (string) ($n['message'] ?? '');
+                                    $nLink = !empty($n['link']) ? $n['link'] : '/admin/notifications';
+                                    $nType = strtolower((string) ($n['type'] ?? 'system'));
+                                    $nRead = !empty($n['is_read']);
+                                    $nTime = !empty($n['time_ago']) ? $n['time_ago'] : (!empty($n['created_at']) ? date('d M, h:i A', strtotime($n['created_at'])) : 'Just now');
+                                    $svgIcon = match($nType) {
+                                        'order' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+                                        'payment' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+                                        'stock' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                                        'review' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                                        default => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+                                    };
+                                ?>
+                                    <a href="<?= url($nLink) ?>" class="admin-notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="AdminNotifications.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
+                                        <div class="admin-notif-icon-box type-<?= htmlspecialchars($nType) ?>">
+                                            <?= $svgIcon ?>
+                                        </div>
+                                        <div class="admin-notif-item-body">
+                                            <div class="admin-notif-item-title"><?= htmlspecialchars($nTitle) ?></div>
+                                            <div class="admin-notif-item-msg"><?= htmlspecialchars($nMsg) ?></div>
+                                            <div class="admin-notif-item-time"><?= htmlspecialchars($nTime) ?></div>
+                                        </div>
+                                        <?php if (!$nRead): ?>
+                                            <span class="admin-notif-unread-dot"></span>
+                                        <?php endif; ?>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="admin-notif-empty">
+                                    <span style="font-size:24px;">🔔</span>
+                                    <span>No notifications yet</span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="admin-notif-footer">
+                            <a href="<?= url('/admin/notifications') ?>" class="admin-notif-view-all">
+                                <span>View All Notifications</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="topbar-user-badge">
                     <div class="topbar-user-avatar">
@@ -1779,6 +2080,177 @@
 
                 window.addEventListener('scroll', hideTip, { passive: true });
             })();
+
+            /* Admin Dynamic Header Notifications Controller */
+            window.AdminNotifications = {
+                toggle: function() {
+                    var dd = document.getElementById('admin-notif-dropdown');
+                    if (!dd) return;
+                    var isOpen = dd.style.display === 'block';
+                    dd.style.display = isOpen ? 'none' : 'block';
+                    if (!isOpen) {
+                        this.fetchRecent();
+                    }
+                },
+                close: function() {
+                    var dd = document.getElementById('admin-notif-dropdown');
+                    if (dd) dd.style.display = 'none';
+                },
+                fetchRecent: function() {
+                    var self = this;
+                    fetch('/admin/notifications/recent?limit=3', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(function(res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(function(data) {
+                        if (data && data.success) {
+                            self.render(data.notifications || [], parseInt(data.unread_count || 0, 10));
+                        }
+                    })
+                    .catch(function(err) {
+                        console.warn('[AdminNotifications] fetch failed:', err);
+                    });
+                },
+                markAllRead: function(e) {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+                    var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+                    var formData = new FormData();
+                    if (csrf) formData.append('_csrf_token', csrf);
+
+                    fetch('/admin/notifications/mark-all-read', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(function() {
+                        var badge = document.getElementById('admin-notif-badge');
+                        if (badge) badge.style.display = 'none';
+                        var pill = document.getElementById('admin-notif-count-pill');
+                        if (pill) pill.style.display = 'none';
+                        var btnMarkAll = document.getElementById('admin-notif-mark-all');
+                        if (btnMarkAll) btnMarkAll.style.display = 'none';
+                        document.querySelectorAll('.admin-notif-item.unread').forEach(function(el) {
+                            el.classList.remove('unread');
+                        });
+                        document.querySelectorAll('.admin-notif-unread-dot').forEach(function(el) {
+                            el.remove();
+                        });
+                    })
+                    .catch(function(err) {
+                        console.warn('[AdminNotifications] markAllRead error:', err);
+                    });
+                },
+                itemClicked: function(e, id, link) {
+                    var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+                    var formData = new FormData();
+                    if (csrf) formData.append('_csrf_token', csrf);
+                    if (id) formData.append('id', id);
+                    fetch('/admin/notifications/' + id + '/read', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    }).catch(function() {});
+                },
+                getIconSvg: function(type) {
+                    type = (type || 'system').toLowerCase();
+                    switch (type) {
+                        case 'order':
+                            return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+                        case 'payment':
+                            return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+                        case 'stock':
+                            return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+                        case 'review':
+                            return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+                        default:
+                            return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+                    }
+                },
+                render: function(items, unreadCount) {
+                    var badge = document.getElementById('admin-notif-badge');
+                    if (badge) {
+                        if (unreadCount > 0) {
+                            badge.style.display = 'inline-flex';
+                            badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+                    var pill = document.getElementById('admin-notif-count-pill');
+                    if (pill) {
+                        if (unreadCount > 0) {
+                            pill.style.display = 'inline-block';
+                            pill.textContent = unreadCount + ' unread';
+                        } else {
+                            pill.style.display = 'none';
+                        }
+                    }
+                    var btnMarkAll = document.getElementById('admin-notif-mark-all');
+                    if (btnMarkAll) {
+                        btnMarkAll.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+                    }
+
+                    var list = document.getElementById('admin-notif-list');
+                    if (!list) return;
+
+                    if (!items || items.length === 0) {
+                        list.innerHTML = '<div class="admin-notif-empty"><span style="font-size:24px;">🔔</span><span>No notifications yet</span></div>';
+                        return;
+                    }
+
+                    var self = this;
+                    var html = '';
+                    items.slice(0, 3).forEach(function(n) {
+                        var isUnread = !n.is_read;
+                        var type = (n.type || 'system').toLowerCase();
+                        var timeAgo = n.time_ago || 'Just now';
+                        var link = n.link || '/admin/notifications';
+                        var title = n.title || 'Notification';
+                        var msg = n.message || '';
+                        var icon = self.getIconSvg(type);
+
+                        html += '<a href="' + link + '" class="admin-notif-item ' + (isUnread ? 'unread' : '') + '" onclick="AdminNotifications.itemClicked(event, ' + n.id + ', \'' + link + '\')">';
+                        html += '  <div class="admin-notif-icon-box type-' + type + '">' + icon + '</div>';
+                        html += '  <div class="admin-notif-item-body">';
+                        html += '    <div class="admin-notif-item-title">' + self.escapeHtml(title) + '</div>';
+                        html += '    <div class="admin-notif-item-msg">' + self.escapeHtml(msg) + '</div>';
+                        html += '    <div class="admin-notif-item-time">' + self.escapeHtml(timeAgo) + '</div>';
+                        html += '  </div>';
+                        if (isUnread) {
+                            html += '  <span class="admin-notif-unread-dot"></span>';
+                        }
+                        html += '</a>';
+                    });
+
+                    list.innerHTML = html;
+                },
+                escapeHtml: function(str) {
+                    var div = document.createElement('div');
+                    div.textContent = str;
+                    return div.innerHTML;
+                }
+            };
+
+            // Close on outside click
+            document.addEventListener('click', function(e) {
+                var wrap = document.getElementById('admin-notif-wrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    window.AdminNotifications.close();
+                }
+            });
+
+            // Close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    window.AdminNotifications.close();
+                }
+            });
         })();
     </script>
 </body>

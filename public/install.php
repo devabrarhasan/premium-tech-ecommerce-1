@@ -329,6 +329,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && in_array
             $brandCount   = (int) $pdo->query("SELECT COUNT(*) FROM `brands`")->fetchColumn();
             $catCount     = (int) $pdo->query("SELECT COUNT(*) FROM `categories`")->fetchColumn();
             $settingCount = (int) $pdo->query("SELECT COUNT(*) FROM `settings`")->fetchColumn();
+
+            // Ensure notifications table and seed records exist
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `notifications` (
+                `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+                `user_id` int(10) unsigned DEFAULT NULL,
+                `type` varchar(50) NOT NULL DEFAULT 'system',
+                `title` varchar(150) NOT NULL,
+                `message` text NOT NULL,
+                `link` varchar(255) DEFAULT NULL,
+                `is_read` tinyint(1) NOT NULL DEFAULT 0,
+                `read_at` timestamp NULL DEFAULT NULL,
+                `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (`id`),
+                KEY `idx_notifications_user_read` (`user_id`,`is_read`),
+                KEY `idx_notifications_type` (`type`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+
+            $notifCount = (int) $pdo->query("SELECT COUNT(*) FROM `notifications`")->fetchColumn();
+            if ($notifCount === 0) {
+                $pdo->exec("INSERT INTO `notifications` (`user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES
+                    (NULL, 'order', 'Live Store Orders Active', 'Order fulfillment system and courier dispatch pipelines are active.', '/admin/orders', 0, NOW()),
+                    (NULL, 'payment', 'ZiniPay Gateway Operational', 'Automated instant payment reconciliation and IPN webhooks verified.', '/admin/settings?tab=payment', 0, NOW()),
+                    (NULL, 'system', 'Nexora Flagship Engine Ready', 'Storefront catalog, dynamic analytics, and notifications center are online.', '/admin/notifications', 0, NOW())");
+            }
         } catch (Throwable $countEx) {
             // Non-critical if specific table query is skipped
         }

@@ -216,4 +216,20 @@ class AdminNotificationController extends Controller
         Session::flash('success', "Successfully dispatched {$dispatched} notification(s).");
         return $this->redirect('/admin/notifications');
     }
+
+    /**
+     * Fetch recent notifications dynamically for admin header dropdown (last 3).
+     */
+    public function recent(Request $request): Response
+    {
+        $limit = max(1, min(10, (int) $request->query('limit', 3)));
+        $notifications = $this->notifRepo->getRecentForAdmin($limit);
+        $unreadCount = $this->notifRepo->getUnreadCountAdmin();
+
+        return $this->json([
+            'success' => true,
+            'unread_count' => $unreadCount,
+            'notifications' => $notifications,
+        ]);
+    }
 }

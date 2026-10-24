@@ -39,7 +39,7 @@
             }
             $notifRepo = new \App\Repositories\NotificationRepository();
             $headerUnreadNotifs = $notifRepo->getUnreadCount((int) $customerId);
-            $headerRecentNotifs = $notifRepo->getByUserId((int) $customerId, 5);
+            $headerRecentNotifs = $notifRepo->getRecentForUser((int) $customerId, 3);
         } catch (\Throwable $e) {}
 
         // Dynamic time of day greeting
@@ -56,6 +56,12 @@
 
         $parts = explode(' ', trim($customerName ?? 'Customer'));
         $customerFirstName = $parts[0] ?? $customerName;
+    } else {
+        try {
+            $notifRepo = new \App\Repositories\NotificationRepository();
+            $headerRecentNotifs = $notifRepo->getRecentForUser(null, 3);
+            $headerUnreadNotifs = count(array_filter($headerRecentNotifs, fn($n) => empty($n['is_read'])));
+        } catch (\Throwable $e) {}
     }
     $customerInitials = strtoupper(mb_substr(trim($customerName ?? 'Customer'), 0, 2) ?: 'C');
 
@@ -324,15 +330,36 @@
                         </div>
                         <div class="notif-popover-body">
                             <?php if (!empty($headerRecentNotifs)): ?>
-                                <?php foreach ($headerRecentNotifs as $notif): ?>
-                                    <a href="<?= url($notif['link'] ?? '/account/notifications') ?>" class="notif-item <?= empty($notif['is_read']) ? 'unread' : '' ?>">
+                                <?php foreach ($headerRecentNotifs as $notif): 
+                                    $nId = (int) ($notif['id'] ?? 0);
+                                    $nTitle = (string) ($notif['title'] ?? 'Notification');
+                                    $nMsg = (string) ($notif['message'] ?? '');
+                                    $nLink = !empty($notif['link']) ? $notif['link'] : '/account/notifications';
+                                    $nType = strtolower((string) ($notif['type'] ?? 'system'));
+                                    $nRead = !empty($notif['is_read']);
+                                    $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
+                                    $iconSvg = match($nType) {
+                                        'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+                                        'payment' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+                                        'stock' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                                        'review' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                                        default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+                                    };
+                                ?>
+                                    <a href="<?= url($nLink) ?>" class="notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="TechHeaderDropdown.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
                                         <div class="notif-item-icon">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                            <?= $iconSvg ?>
                                         </div>
                                         <div class="notif-item-content">
-                                            <div class="notif-item-title"><?= \App\Core\View::e($notif['title']) ?></div>
-                                            <div class="notif-item-time"><?= date('d M, h:i A', strtotime($notif['created_at'])) ?></div>
+                                            <div class="notif-item-title"><?= \App\Core\View::e($nTitle) ?></div>
+                                            <?php if ($nMsg): ?>
+                                                <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><?= \App\Core\View::e($nMsg) ?></div>
+                                            <?php endif; ?>
+                                            <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
                                         </div>
+                                        <?php if (!$nRead): ?>
+                                            <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>
+                                        <?php endif; ?>
                                     </a>
                                 <?php endforeach; ?>
                             <?php else: ?>
@@ -352,6 +379,74 @@
                         <circle cx="12" cy="7" r="4"/>
                     </svg>
                 </a>
+
+                <!-- Notification Bell Popover for Guest -->
+                <div class="header-dropdown-wrap" id="header-notif-wrap" style="position: relative;">
+                    <button type="button" class="ubuyee-action-btn" id="header-notif-btn" onclick="TechHeaderDropdown.toggle('header-notif-dropdown')" aria-label="Notifications" title="Notifications">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <?php if ($headerUnreadNotifs > 0): ?>
+                            <span class="header-notif-badge"><?= $headerUnreadNotifs > 9 ? '9+' : $headerUnreadNotifs ?></span>
+                        <?php endif; ?>
+                    </button>
+
+                    <!-- Notification Popover -->
+                    <div class="header-dropdown-popover notif-popover" id="header-notif-dropdown" style="display: none;">
+                        <div class="dropdown-popover-header">
+                            <div>
+                                <span class="popover-title">Notifications</span>
+                                <?php if ($headerUnreadNotifs > 0): ?>
+                                    <span class="notif-count-pill"><?= $headerUnreadNotifs ?> unread</span>
+                                <?php endif; ?>
+                            </div>
+                            <a href="<?= url('/account/notifications') ?>" class="popover-link-action">All</a>
+                        </div>
+                        <div class="notif-popover-body">
+                            <?php if (!empty($headerRecentNotifs)): ?>
+                                <?php foreach ($headerRecentNotifs as $notif): 
+                                    $nId = (int) ($notif['id'] ?? 0);
+                                    $nTitle = (string) ($notif['title'] ?? 'Notification');
+                                    $nMsg = (string) ($notif['message'] ?? '');
+                                    $nLink = !empty($notif['link']) ? $notif['link'] : '/account/notifications';
+                                    $nType = strtolower((string) ($notif['type'] ?? 'system'));
+                                    $nRead = !empty($notif['is_read']);
+                                    $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
+                                    $iconSvg = match($nType) {
+                                        'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+                                        'payment' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+                                        'stock' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                                        'review' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                                        default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+                                    };
+                                ?>
+                                    <a href="<?= url($nLink) ?>" class="notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="TechHeaderDropdown.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
+                                        <div class="notif-item-icon">
+                                            <?= $iconSvg ?>
+                                        </div>
+                                        <div class="notif-item-content">
+                                            <div class="notif-item-title"><?= \App\Core\View::e($nTitle) ?></div>
+                                            <?php if ($nMsg): ?>
+                                                <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><?= \App\Core\View::e($nMsg) ?></div>
+                                            <?php endif; ?>
+                                            <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
+                                        </div>
+                                        <?php if (!$nRead): ?>
+                                            <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>
+                                        <?php endif; ?>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="notif-popover-empty">You're all caught up!</div>
+                            <?php endif; ?>
+                        </div>
+                        <div style="padding:10px 14px;background:#FFF7ED;border-top:1px solid #FFEDD5;font-size:11.5px;color:#EA580C;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <span>Sign in to track orders</span>
+                            <a href="<?= url('/login') ?>" style="background:#EA580C;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:11px;">Sign In</a>
+                        </div>
+                    </div>
+                </div>
             <?php endif; ?>
 
             <!-- 2. Wishlist Heart Icon -->
@@ -872,6 +967,155 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             window.UbuyeeCategories.close();
+            if (window.TechHeaderDropdown) window.TechHeaderDropdown.closeAll();
+        }
+    });
+
+    // Customer Header Dropdowns System & Dynamic Notifications
+    window.TechHeaderDropdown = {
+        toggle: function(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+
+            var isShown = el.style.display === 'block';
+
+            // Close all dropdowns first
+            document.querySelectorAll('.header-dropdown-popover').forEach(function(pop) {
+                pop.style.display = 'none';
+            });
+
+            if (!isShown) {
+                el.style.display = 'block';
+                if (id === 'header-notif-dropdown') {
+                    this.fetchRecent();
+                }
+            }
+        },
+
+        closeAll: function() {
+            document.querySelectorAll('.header-dropdown-popover').forEach(function(pop) {
+                pop.style.display = 'none';
+            });
+        },
+
+        fetchRecent: function() {
+            var self = this;
+            fetch('/account/notifications/recent?limit=3', {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(function(data) {
+                if (data && data.success) {
+                    self.render(data.notifications || [], parseInt(data.unread_count || 0, 10));
+                }
+            })
+            .catch(function(err) {});
+        },
+
+        itemClicked: function(e, id, link) {
+            var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+            var formData = new FormData();
+            if (csrf) formData.append('_csrf_token', csrf);
+            if (id) formData.append('notification_id', id);
+            fetch('/account/notifications/' + id + '/read', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(function() {});
+        },
+
+        getIconSvg: function(type) {
+            type = (type || 'system').toLowerCase();
+            switch (type) {
+                case 'order':
+                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+                case 'payment':
+                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+                case 'stock':
+                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+                case 'review':
+                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+                default:
+                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            }
+        },
+
+        render: function(items, unreadCount) {
+            var notifBtn = document.getElementById('header-notif-btn');
+            var badge = notifBtn ? notifBtn.querySelector('.header-notif-badge') : null;
+            if (unreadCount > 0) {
+                if (!badge && notifBtn) {
+                    badge = document.createElement('span');
+                    badge.className = 'header-notif-badge';
+                    notifBtn.appendChild(badge);
+                }
+                if (badge) {
+                    badge.style.display = 'inline-flex';
+                    badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+                }
+            } else if (badge) {
+                badge.style.display = 'none';
+            }
+
+            var pill = document.querySelector('.notif-count-pill');
+            if (pill) {
+                if (unreadCount > 0) {
+                    pill.style.display = 'inline-block';
+                    pill.textContent = unreadCount + ' unread';
+                } else {
+                    pill.style.display = 'none';
+                }
+            }
+
+            var body = document.querySelector('.notif-popover-body');
+            if (!body) return;
+
+            if (!items || items.length === 0) {
+                body.innerHTML = '<div class="notif-popover-empty">You\'re all caught up!</div>';
+                return;
+            }
+
+            var self = this;
+            var html = '';
+            items.slice(0, 3).forEach(function(n) {
+                var isUnread = !n.is_read;
+                var timeAgo = n.time_ago || 'Just now';
+                var link = n.link || '/account/notifications';
+                var title = n.title || 'Notification';
+                var msg = n.message || '';
+                var icon = self.getIconSvg(n.type);
+
+                html += '<a href="' + link + '" class="notif-item ' + (isUnread ? 'unread' : '') + '" onclick="TechHeaderDropdown.itemClicked(event, ' + n.id + ', \'' + link + '\')">';
+                html += '  <div class="notif-item-icon">' + icon + '</div>';
+                html += '  <div class="notif-item-content">';
+                html += '    <div class="notif-item-title">' + self.escapeHtml(title) + '</div>';
+                if (msg) {
+                    html += '    <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + self.escapeHtml(msg) + '</div>';
+                }
+                html += '    <div class="notif-item-time">' + self.escapeHtml(timeAgo) + '</div>';
+                html += '  </div>';
+                if (isUnread) {
+                    html += '  <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>';
+                }
+                html += '</a>';
+            });
+            body.innerHTML = html;
+        },
+
+        escapeHtml: function(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    };
+
+    // Close header dropdowns on outside click
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.header-dropdown-wrap')) {
+            window.TechHeaderDropdown.closeAll();
         }
     });
 </script>

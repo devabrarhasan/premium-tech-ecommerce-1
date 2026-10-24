@@ -19,6 +19,150 @@ class NotificationRepository extends BaseRepository
     }
 
     /**
+     * Ensure notifications table and schema exist in the database.
+     */
+    public function ensureTableExists(): void
+    {
+        try {
+            $db = $this->getConnection();
+            $db->exec("
+                CREATE TABLE IF NOT EXISTS `{$this->table}` (
+                    `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+                    `user_id` int(10) unsigned DEFAULT NULL,
+                    `type` varchar(50) NOT NULL DEFAULT 'system',
+                    `title` varchar(150) NOT NULL,
+                    `message` text NOT NULL,
+                    `link` varchar(255) DEFAULT NULL,
+                    `is_read` tinyint(1) NOT NULL DEFAULT 0,
+                    `read_at` timestamp NULL DEFAULT NULL,
+                    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+                    PRIMARY KEY (`id`),
+                    KEY `idx_notif_user_id` (`user_id`),
+                    KEY `idx_notif_type` (`type`),
+                    KEY `idx_notif_is_read` (`is_read`),
+                    KEY `idx_notif_created_at` (`created_at`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+            ");
+        } catch (\Throwable $e) {}
+    }
+
+    /**
+     * Format a MySQL timestamp into a friendly human-readable elapsed time string.
+     */
+    public static function formatTimeAgo(?string $datetime): string
+    {
+        if (empty($datetime)) {
+            return 'Just now';
+        }
+        $timestamp = strtotime($datetime);
+        if (!$timestamp) {
+            return 'Just now';
+        }
+        $diff = time() - $timestamp;
+        if ($diff < 45) {
+            return 'Just now';
+        } elseif ($diff < 3600) {
+            $mins = max(1, (int) floor($diff / 60));
+            return $mins . ' min' . ($mins > 1 ? 's' : '') . ' ago';
+        } elseif ($diff < 86400) {
+            $hours = (int) floor($diff / 3600);
+            return $hours . ' hour' . ($hours > 1 ? 's' : '') . ' ago';
+        } elseif ($diff < 604800) {
+            $days = (int) floor($diff / 86400);
+            return $days . ' day' . ($days > 1 ? 's' : '') . ' ago';
+        }
+        return date('d M, h:i A', $timestamp);
+    }
+
+    /**
+     * Get recent notifications for Admin topbar dropdown (default 3).
+     *
+     * @param int $limit
+     * @return array
+     */
+    public function getRecentForAdmin(int $limit = 3): array
+    {
+        $this->ensureTableExists();
+        $this->syncSystemAlerts();
+        $db = $this->getConnection();
+        $stmt = $db->prepare("
+            SELECT n.*, u.name AS user_name, u.email AS user_email
+            FROM `{$this->table}` n
+            LEFT JOIN `users` u ON n.user_id = u.id
+            ORDER BY n.id DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($rows as &$r) {
+            $r['time_ago'] = self::formatTimeAgo($r['created_at'] ?? null);
+            $r['is_read'] = (int) ($r['is_read'] ?? 0);
+            $r['link'] = !empty($r['link']) ? $r['link'] : '/admin/notifications';
+        }
+        unset($r);
+
+        return $rows;
+    }
+
+    /**
+     * Get recent notifications for Customer / User topbar dropdown (default 3).
+     *
+     * @param int|null $userId
+     * @param int $limit
+     * @return array
+     */
+    public function getRecentForUser(?int $userId, int $limit = 3): array
+    {
+        $this->ensureTableExists();
+        $db = $this->getConnection();
+
+        if ($userId && $userId > 0) {
+            $stmt = $db->prepare("
+                SELECT * FROM `{$this->table}`
+                WHERE `user_id` = :uid OR `user_id` IS NULL
+                ORDER BY `id` DESC
+                LIMIT :limit
+            ");
+            $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
+        } else {
+            $stmt = $db->prepare("
+                SELECT * FROM `{$this->table}`
+                WHERE `user_id` IS NULL
+                ORDER BY `id` DESC
+                LIMIT :limit
+            ");
+        }
+
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($rows as &$r) {
+            $r['time_ago'] = self::formatTimeAgo($r['created_at'] ?? null);
+            $r['is_read'] = (int) ($r['is_read'] ?? 0);
+            $r['link'] = !empty($r['link']) ? $r['link'] : '/account/notifications';
+        }
+        unset($r);
+
+        return $rows;
+    }
+
+    /**
+     * Get unread count for Admin topbar badge.
+     *
+     * @return int
+     */
+    public function getUnreadCountAdmin(): int
+    {
+        $this->ensureTableExists();
+        $db = $this->getConnection();
+        $stmt = $db->query("SELECT COUNT(*) FROM `{$this->table}` WHERE `is_read` = 0");
+        return (int) ($stmt ? $stmt->fetchColumn() : 0);
+    }
+
+    /**
      * Get customer notifications, ordered newest first, with optional type filter.
      *
      * @param int $userId

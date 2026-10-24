@@ -985,6 +985,25 @@ class AccountController extends Controller
     }
 
     /**
+     * Fetch recent notifications dynamically for customer header dropdown (last 3).
+     */
+    public function recentNotifications(Request $request): Response
+    {
+        $user = $this->resolveAuthenticatedUser();
+        $userId = $user ? (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0)) : null;
+
+        $limit = max(1, min(10, (int) $request->query('limit', 3)));
+        $notifications = $this->notificationRepo->getRecentForUser($userId, $limit);
+        $unreadCount = $userId ? $this->notificationRepo->getUnreadCount($userId) : count(array_filter($notifications, fn($n) => empty($n['is_read'])));
+
+        return $this->json([
+            'success' => true,
+            'unread_count' => $unreadCount,
+            'notifications' => $notifications,
+        ]);
+    }
+
+    /**
      * Mark a single notification as read.
      */
     public function markNotificationRead(Request $request, int|string|null $id = null): Response
