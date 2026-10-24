@@ -1,7 +1,8 @@
 <?php
 /**
- * Admin Analytics Overview View — ubuyee Light Theme
- * Matches Reference Mockups: 4 Metric Cards + Hot Pink Bar & Blue Line Trend Chart + Payment & Delivery Breakdowns + Top 5 Categories Leaderboard
+ * Admin Analytics Overview View — Orangish Brand Theme
+ * Modernized with Brand Orange (#EA580C, #F97316), Deep Slate Contrast (#0F172A),
+ * Enhanced Metric Cards, Dual-axis Trend Chart, and Interactive Telemetry.
  */
 use App\Core\View;
 
@@ -49,46 +50,199 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
 <!-- Load Chart.js for Interactive Visualizations -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<div style="max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:24px;">
+<style>
+    /* Scoped Orangish Theme & UX Polish for Admin Analytics */
+    .analytics-container {
+        max-width: 1440px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    .telemetry-beacon {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #EA580C;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+        animation: telemetryPulse 2s infinite ease-in-out;
+    }
+    @keyframes telemetryPulse {
+        0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22); }
+        50% { opacity: 0.65; transform: scale(1.15); box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.12); }
+    }
+    .btn-orange-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+        color: #FFFFFF !important;
+        border: none;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    .btn-orange-primary:hover {
+        background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.38);
+        transform: translateY(-1px);
+    }
+    .btn-outline-neutral {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+    .btn-outline-neutral:hover {
+        border-color: #FED7AA;
+        background: #FFF7ED;
+        color: #EA580C;
+    }
+    .period-pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+    .period-pill.active {
+        background: #EA580C;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3);
+        border: 1px solid #EA580C;
+        font-weight: 700;
+    }
+    .period-pill:not(.active) {
+        background: #FFFFFF;
+        color: #64748B;
+        border: 1px solid #E2E8F0;
+    }
+    .period-pill:not(.active):hover {
+        background: #FFF7ED;
+        color: #EA580C;
+        border-color: #FED7AA;
+    }
+    .stat-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 22px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+        border-color: #FED7AA;
+    }
+    .custom-date-box {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        padding: 5px 10px;
+        border-radius: 8px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .custom-date-box:focus-within {
+        border-color: #EA580C;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+    }
+    .custom-date-box input[type="date"] {
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0F172A;
+        outline: none;
+        cursor: pointer;
+    }
+    .leaderboard-row {
+        border-bottom: 1px solid #E2E8F0;
+        transition: background-color 0.15s ease;
+    }
+    .leaderboard-row:hover {
+        background-color: #FFFBF7 !important;
+    }
+    .cat-table-link {
+        color: #0F172A;
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+    .cat-table-link:hover {
+        color: #EA580C;
+    }
+    @media (max-width: 900px) {
+        .middle-breakdown-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<div class="analytics-container">
 
     <!-- ── 1. HEADER & CONTROLS ── -->
-    <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 3px rgba(15,23,42,0.03);">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
             <div>
-                <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2);color:#2563EB;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.04em;">
-                    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#2563EB;"></span>
+                <!-- Orangish Live Telemetry Badge -->
+                <div style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:9999px;background:#FFF7ED;border:1px solid #FFEDD5;color:#EA580C;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.04em;">
+                    <span class="telemetry-beacon"></span>
                     Live Production Telemetry
                 </div>
-                <h1 style="font-size:24px;font-weight:800;color:var(--admin-text);letter-spacing:-0.02em;margin:0 0 6px;">
+                <h1 style="font-size:24px;font-weight:800;color:#0F172A;letter-spacing:-0.02em;margin:0 0 6px;">
                     Store Analytics &amp; Insights
                 </h1>
-                <p style="font-size:13px;color:var(--admin-muted);margin:0;">
+                <p style="font-size:13px;color:#64748B;margin:0;">
                     Holistic performance intelligence, transaction distributions, and category revenue drivers.
                 </p>
             </div>
             
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                <a href="/admin/dashboard"
-                   style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--admin-border);border-radius:8px;font-size:13px;font-weight:600;color:var(--admin-text);text-decoration:none;background:var(--admin-bg);">
+                <a href="/admin/dashboard" class="btn-outline-neutral">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     Dashboard
                 </a>
-                <a href="/admin/reports/export?type=revenue"
-                   style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--admin-accent);color:#fff;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(37,99,235,0.25);">
+                <a href="/admin/reports/export?type=revenue" class="btn-orange-primary">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Export Revenue CSV
                 </a>
-                <button type="button" onclick="window.location.reload()" title="Refresh telemetry"
-                        style="background:var(--admin-bg);border:1px solid var(--admin-border);padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--admin-muted);display:inline-flex;align-items:center;gap:4px;">
+                <button type="button" onclick="window.location.reload()" title="Refresh telemetry" class="btn-outline-neutral" style="padding:8px 12px;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 </button>
             </div>
         </div>
 
         <!-- Time Range Filter Toolbar -->
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px dashed var(--admin-border);padding-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px dashed #E2E8F0;padding-top:16px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-size:12px;font-weight:700;color:var(--admin-muted);text-transform:uppercase;letter-spacing:0.04em;margin-right:4px;">Timeframe:</span>
+                <span style="font-size:12px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-right:4px;">Timeframe:</span>
                 <?php
                 $periods = [
                     'all' => 'All Time',
@@ -102,8 +256,7 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                 foreach ($periods as $pKey => $pLabel):
                     $isActive = ($activePeriod === $pKey);
                 ?>
-                    <a href="/admin/analytics?period=<?= $pKey ?>"
-                       style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;transition:all 0.15s;<?= $isActive ? 'background:var(--admin-accent);color:#fff;' : 'background:var(--admin-bg);color:var(--admin-muted);border:1px solid var(--admin-border);' ?>">
+                    <a href="/admin/analytics?period=<?= $pKey ?>" class="period-pill <?= $isActive ? 'active' : '' ?>">
                         <?= $pLabel ?>
                     </a>
                 <?php endforeach; ?>
@@ -112,117 +265,116 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
             <!-- Custom Date Range Form -->
             <form action="/admin/analytics" method="GET" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <input type="hidden" name="period" value="custom">
-                <div style="display:flex;align-items:center;gap:6px;background:var(--admin-bg);border:1px solid var(--admin-border);padding:4px 8px;border-radius:8px;">
-                    <span style="font-size:11px;color:var(--admin-muted);font-weight:600;">FROM</span>
-                    <input type="date" name="start_date" value="<?= htmlspecialchars($filterStartDate) ?>"
-                           style="border:none;background:transparent;font-size:12px;color:var(--admin-text);outline:none;">
-                    <span style="font-size:11px;color:var(--admin-muted);font-weight:600;">TO</span>
-                    <input type="date" name="end_date" value="<?= htmlspecialchars($filterEndDate) ?>"
-                           style="border:none;background:transparent;font-size:12px;color:var(--admin-text);outline:none;">
+                <div class="custom-date-box">
+                    <span style="font-size:11px;color:#EA580C;font-weight:700;">FROM</span>
+                    <input type="date" name="start_date" value="<?= htmlspecialchars($filterStartDate) ?>">
+                    <span style="font-size:11px;color:#EA580C;font-weight:700;">TO</span>
+                    <input type="date" name="end_date" value="<?= htmlspecialchars($filterEndDate) ?>">
                 </div>
-                <button type="submit"
-                        style="padding:6px 14px;background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:8px;font-size:12px;font-weight:700;color:var(--admin-text);cursor:pointer;">
+                <button type="submit" class="btn-orange-primary" style="padding:7px 16px;font-size:12px;border-radius:8px;">
                     Filter
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- ── 2. HIGH-IMPACT KPI METRICS (EXACTLY 4 CARDS AS IN SCREENSHOT) ── -->
+    <!-- ── 2. HIGH-IMPACT KPI METRICS (4 CARDS — REFINED ORANGISH THEME) ── -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
 
         <!-- 1. TOTAL NET REVENUE -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="stat-card">
             <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">Total Net Revenue</span>
-                    <div style="width:36px;height:36px;border-radius:10px;background:#D1FAE5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;">৳</div>
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">Total Net Revenue</span>
+                    <div style="width:38px;height:38px;border-radius:10px;background:#D1FAE5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 1px 3px rgba(16,185,129,0.15);">৳</div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
+                <div style="font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
                     ৳<?= number_format($totalRevenue, 2) ?>
                 </div>
-                <div style="font-size:12px;color:#64748b;font-weight:500;">Across non-cancelled transactions</div>
+                <div style="font-size:12px;color:#64748B;font-weight:500;">Across non-cancelled transactions</div>
             </div>
             <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:#10B981;"></div>
         </div>
 
-        <!-- 2. TOTAL ORDERS -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <!-- 2. TOTAL ORDERS (UPGRADED TO ORANGE BRAND THEME) -->
+        <div class="stat-card">
             <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">Total Orders</span>
-                    <div style="width:36px;height:36px;border-radius:10px;background:#DBEAFE;color:#2563EB;display:flex;align-items:center;justify-content:center;">
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">Total Orders</span>
+                    <div style="width:38px;height:38px;border-radius:10px;background:#FFF7ED;color:#EA580C;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(234,88,12,0.15);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                     </div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
+                <div style="font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
                     <?= number_format($totalOrders) ?>
                 </div>
-                <div style="font-size:12px;color:#64748b;font-weight:500;">Valid customer orders placed</div>
+                <div style="font-size:12px;color:#64748B;font-weight:500;">Valid customer orders placed</div>
             </div>
-            <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:#3B82F6;"></div>
+            <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg, #F97316, #EA580C);"></div>
         </div>
 
         <!-- 3. AVG. ORDER VALUE (AOV) -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="stat-card">
             <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">Avg. Order Value (AOV)</span>
-                    <div style="width:36px;height:36px;border-radius:10px;background:#EDE9FE;color:#7C3AED;display:flex;align-items:center;justify-content:center;">
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">Avg. Order Value (AOV)</span>
+                    <div style="width:38px;height:38px;border-radius:10px;background:#EDE9FE;color:#7C3AED;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(124,58,237,0.15);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                     </div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
+                <div style="font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
                     ৳<?= number_format($avgOrderValue, 2) ?>
                 </div>
-                <div style="font-size:12px;color:#64748b;font-weight:500;">Revenue generated per order</div>
+                <div style="font-size:12px;color:#64748B;font-weight:500;">Revenue generated per order</div>
             </div>
             <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:#8B5CF6;"></div>
         </div>
 
         <!-- 4. UNITS DISPATCHED -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="stat-card">
             <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;">Units Dispatched</span>
-                    <div style="width:36px;height:36px;border-radius:10px;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;">
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">Units Dispatched</span>
+                    <div style="width:38px;height:38px;border-radius:10px;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(217,119,6,0.15);">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     </div>
                 </div>
-                <div style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
-                    <?= number_format($totalUnitsSold) ?> <span style="font-size:16px;color:#64748b;font-weight:600;">pcs</span>
+                <div style="font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-0.03em;margin-bottom:6px;line-height:1.2;">
+                    <?= number_format($totalUnitsSold) ?> <span style="font-size:16px;color:#64748B;font-weight:600;">pcs</span>
                 </div>
-                <div style="font-size:12px;color:#64748b;font-weight:500;">Total hardware volume sold</div>
+                <div style="font-size:12px;color:#64748B;font-weight:500;">Total hardware volume sold</div>
             </div>
             <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:#F59E0B;"></div>
         </div>
 
     </div>
 
-    <!-- ── 3. REVENUE & ORDERS TREND (STANDALONE FULL-WIDTH CARD AS IN SCREENSHOT 2) ── -->
-    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px 24px;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
+    <!-- ── 3. REVENUE & ORDERS TREND (ORANGE BAR & DEEP SLATE CONTRAST LINE) ── -->
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:22px 24px;box-shadow:0 1px 3px rgba(15,23,42,0.03);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
             <div style="display:flex;align-items:center;gap:8px;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d91b72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 20V10M12 20V4M6 20v-6"/>
-                </svg>
-                <h2 style="font-size:16px;font-weight:800;color:#0f172a;margin:0;letter-spacing:-0.01em;">
+                <div style="width:32px;height:32px;border-radius:8px;background:#FFF7ED;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10M12 20V4M6 20v-6"/>
+                    </svg>
+                </div>
+                <h2 style="font-size:16px;font-weight:800;color:#0F172A;margin:0;letter-spacing:-0.01em;">
                     Revenue &amp; Orders Trend
                 </h2>
             </div>
-            <div style="font-size:12px;font-weight:600;color:#64748b;">
+            <div style="font-size:12px;font-weight:600;color:#64748B;background:#F8FAFC;border:1px solid #E2E8F0;padding:4px 10px;border-radius:6px;">
                 <?= htmlspecialchars($dateRangeDisplay) ?>
             </div>
         </div>
 
-        <!-- Chart Legend (Matches Screenshot 2 Exactly) -->
+        <!-- Chart Legend with Brand Orange & Deep Slate -->
         <div style="display:flex;justify-content:center;align-items:center;gap:24px;margin-bottom:16px;">
             <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#334155;">
-                <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#d91b72;"></span>
+                <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg, #F97316 0%, #EA580C 100%);box-shadow:0 1px 3px rgba(234,88,12,0.3);"></span>
                 Revenue (৳)
             </div>
             <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#334155;">
-                <span style="display:inline-block;width:12px;height:12px;border:2.5px solid #0284c7;border-radius:2px;background:#ffffff;"></span>
+                <span style="display:inline-block;width:12px;height:12px;border:2.5px solid #0F172A;border-radius:3px;background:#FFFFFF;"></span>
                 Orders Count
             </div>
         </div>
@@ -234,69 +386,73 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
     </div>
 
     <!-- ── 4. MIDDLE BREAKDOWN: PAYMENT METHODS & DELIVERY ZONES ── -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="middle-breakdown-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
 
         <!-- Left: Revenue by Payment Method -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,0.03);display:flex;flex-direction:column;justify-content:space-between;">
             <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d91b72" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                    <h3 style="font-size:15px;font-weight:800;color:#0f172a;margin:0;">Revenue by Payment Method</h3>
+                    <div style="width:30px;height:30px;border-radius:8px;background:#FFF7ED;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    </div>
+                    <h3 style="font-size:15px;font-weight:800;color:#0F172A;margin:0;">Revenue by Payment Method</h3>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:18px;">
                     <!-- Cash on Delivery (COD) -->
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px;">
-                            <span style="color:#0f172a;">Cash on delivery (COD) <span style="font-weight:500;color:#64748b;">(<?= number_format($codData['count']) ?> orders)</span></span>
-                            <span style="color:#0f172a;">৳<?= number_format($codData['amount'], 2) ?> <span style="color:#64748b;font-weight:600;">(<?= $codData['percentage'] ?>%)</span></span>
+                            <span style="color:#0F172A;">Cash on delivery (COD) <span style="font-weight:500;color:#64748B;">(<?= number_format($codData['count']) ?> orders)</span></span>
+                            <span style="color:#0F172A;">৳<?= number_format($codData['amount'], 2) ?> <span style="color:#EA580C;font-weight:700;">(<?= $codData['percentage'] ?>%)</span></span>
                         </div>
-                        <div style="height:8px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
-                            <div style="height:100%;width:<?= $codData['percentage'] ?>%;background:#d91b72;border-radius:9999px;transition:width 0.4s;"></div>
+                        <div style="height:8px;background:#F1F5F9;border-radius:9999px;overflow:hidden;">
+                            <div style="height:100%;width:<?= $codData['percentage'] ?>%;background:linear-gradient(90deg, #FB923C, #EA580C);border-radius:9999px;transition:width 0.4s;"></div>
                         </div>
                     </div>
 
                     <!-- Online Payment (ZiniPay / bKash) -->
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px;">
-                            <span style="color:#0f172a;">ONLINE (ZiniPay / bKash) <span style="font-weight:500;color:#64748b;">(<?= number_format($zinipayData['count']) ?> orders)</span></span>
-                            <span style="color:#0f172a;">৳<?= number_format($zinipayData['amount'], 2) ?> <span style="color:#64748b;font-weight:600;">(<?= $zinipayData['percentage'] ?>%)</span></span>
+                            <span style="color:#0F172A;">ONLINE (ZiniPay / bKash) <span style="font-weight:500;color:#64748B;">(<?= number_format($zinipayData['count']) ?> orders)</span></span>
+                            <span style="color:#0F172A;">৳<?= number_format($zinipayData['amount'], 2) ?> <span style="color:#7C3AED;font-weight:700;">(<?= $zinipayData['percentage'] ?>%)</span></span>
                         </div>
-                        <div style="height:8px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
-                            <div style="height:100%;width:<?= $zinipayData['percentage'] ?>%;background:#8b5cf6;border-radius:9999px;transition:width 0.4s;"></div>
+                        <div style="height:8px;background:#F1F5F9;border-radius:9999px;overflow:hidden;">
+                            <div style="height:100%;width:<?= $zinipayData['percentage'] ?>%;background:linear-gradient(90deg, #A855F7, #7C3AED);border-radius:9999px;transition:width 0.4s;"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div style="margin-top:20px;padding-top:14px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;font-size:12px;color:#64748b;">
-                <span>Total Payment Inflow: <strong>৳<?= number_format($totalRevenue, 2) ?></strong></span>
-                <span>Active Channels: <strong>2 Gateways</strong></span>
+            <div style="margin-top:20px;padding-top:14px;border-top:1px dashed #E2E8F0;display:flex;justify-content:space-between;font-size:12px;color:#64748B;">
+                <span>Total Payment Inflow: <strong style="color:#0F172A;">৳<?= number_format($totalRevenue, 2) ?></strong></span>
+                <span>Active Channels: <strong style="color:#EA580C;">2 Gateways</strong></span>
             </div>
         </div>
 
         <!-- Right: Orders by Delivery Zone -->
-        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,0.03);display:flex;flex-direction:column;justify-content:space-between;">
             <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <h3 style="font-size:15px;font-weight:800;color:#0f172a;margin:0;">Orders by Delivery Zone</h3>
+                    <div style="width:30px;height:30px;border-radius:8px;background:#FFF7ED;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
+                    <h3 style="font-size:15px;font-weight:800;color:#0F172A;margin:0;">Orders by Delivery Zone</h3>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:18px;">
                     <?php if (empty($deliveryZones)): ?>
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px;">
-                                <span style="color:#0f172a;">Inside Dhaka Metro <span style="font-weight:500;color:#64748b;">(<?= $totalOrders ?> orders)</span></span>
-                                <span style="color:#0f172a;">৳<?= number_format($totalRevenue, 2) ?> <span style="color:#64748b;font-weight:600;">(100%)</span></span>
+                                <span style="color:#0F172A;">Inside Dhaka Metro <span style="font-weight:500;color:#64748B;">(<?= $totalOrders ?> orders)</span></span>
+                                <span style="color:#0F172A;">৳<?= number_format($totalRevenue, 2) ?> <span style="color:#EA580C;font-weight:700;">(100%)</span></span>
                             </div>
-                            <div style="height:8px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
-                                <div style="height:100%;width:100%;background:#0284c7;border-radius:9999px;"></div>
+                            <div style="height:8px;background:#F1F5F9;border-radius:9999px;overflow:hidden;">
+                                <div style="height:100%;width:100%;background:linear-gradient(90deg, #FB923C, #EA580C);border-radius:9999px;"></div>
                             </div>
                         </div>
                     <?php else: ?>
                         <?php
-                        $zoneColors = ['#0284c7', '#3b82f6', '#0ea5e9', '#6366f1'];
+                        $zoneColors = ['#EA580C', '#F97316', '#FB923C', '#F59E0B', '#10B981', '#8B5CF6'];
                         $zIdx = 0;
                         foreach ($deliveryZones as $zone):
                             $zColor = $zoneColors[$zIdx % count($zoneColors)];
@@ -304,10 +460,10 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                         ?>
                             <div>
                                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:6px;">
-                                    <span style="color:#0f172a;"><?= View::e($zone['zone_name']) ?> <span style="font-weight:500;color:#64748b;">(<?= number_format($zone['order_count']) ?> orders)</span></span>
-                                    <span style="color:#0f172a;">৳<?= number_format($zone['total_revenue'], 2) ?> <span style="color:#64748b;font-weight:600;">(<?= $zone['percentage'] ?>%)</span></span>
+                                    <span style="color:#0F172A;"><?= View::e($zone['zone_name']) ?> <span style="font-weight:500;color:#64748B;">(<?= number_format($zone['order_count']) ?> orders)</span></span>
+                                    <span style="color:#0F172A;">৳<?= number_format($zone['total_revenue'], 2) ?> <span style="color:#EA580C;font-weight:700;">(<?= $zone['percentage'] ?>%)</span></span>
                                 </div>
-                                <div style="height:8px;background:#f1f5f9;border-radius:9999px;overflow:hidden;">
+                                <div style="height:8px;background:#F1F5F9;border-radius:9999px;overflow:hidden;">
                                     <div style="height:100%;width:<?= $zone['percentage'] ?>%;background:<?= $zColor ?>;border-radius:9999px;transition:width 0.4s;"></div>
                                 </div>
                             </div>
@@ -316,53 +472,52 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                 </div>
             </div>
 
-            <div style="margin-top:20px;padding-top:14px;border-top:1px dashed #e2e8f0;display:flex;justify-content:space-between;font-size:12px;color:#64748b;">
-                <span>Delivery Coverage: <strong>All Bangladesh Districts</strong></span>
-                <span>Fulfilled Orders: <strong><?= number_format($totalOrders) ?></strong></span>
+            <div style="margin-top:20px;padding-top:14px;border-top:1px dashed #E2E8F0;display:flex;justify-content:space-between;font-size:12px;color:#64748B;">
+                <span>Delivery Coverage: <strong style="color:#0F172A;">All Bangladesh Districts</strong></span>
+                <span>Fulfilled Orders: <strong style="color:#EA580C;"><?= number_format($totalOrders) ?></strong></span>
             </div>
         </div>
 
     </div>
 
     <!-- ── 5. TOP PERFORMER CATEGORY (TOP 5 MOST SELLING CATEGORIES FROM DB) ── -->
-    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-        <div style="padding:20px 24px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.03);">
+        <div style="padding:20px 24px;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;background:#FEF3C7;color:#D97706;font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:6px;">
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;background:#FFF7ED;border:1px solid #FFEDD5;color:#EA580C;font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:6px;">
                     <span>🏆</span> Top 5 Most Selling Categories
                 </div>
-                <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 2px;">
+                <h2 style="font-size:18px;font-weight:800;color:#0F172A;margin:0 0 2px;">
                     Top Performer Category Leaderboard
                 </h2>
-                <p style="font-size:12px;color:#64748b;margin:0;">
+                <p style="font-size:12px;color:#64748B;margin:0;">
                     Ranked dynamically by total units sold and gross revenue from database records.
                 </p>
             </div>
-            <a href="/admin/categories"
-               style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;font-weight:700;color:#0f172a;text-decoration:none;background:#f8fafc;">
+            <a href="/admin/categories" class="btn-outline-neutral" style="font-size:12px;font-weight:700;">
                 Manage Categories &rarr;
             </a>
         </div>
 
         <?php if (empty($topCategories)): ?>
-            <div style="text-align:center;padding:56px 20px;color:#64748b;">
+            <div style="text-align:center;padding:56px 20px;color:#64748B;">
                 <div style="font-size:36px;margin-bottom:10px;opacity:0.5;">📂</div>
-                <div style="font-weight:700;font-size:16px;color:#0f172a;margin-bottom:4px;">No Category Sales Recorded</div>
+                <div style="font-weight:700;font-size:16px;color:#0F172A;margin-bottom:4px;">No Category Sales Recorded</div>
                 <p style="font-size:13px;margin:0;">Top selling categories will automatically update as customer orders are fulfilled.</p>
             </div>
         <?php else: ?>
             <div style="overflow-x:auto;">
                 <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
-                    <thead style="background:#f8fafc;">
+                    <thead style="background:#F8FAFC;">
                         <tr>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;width:70px;">Rank</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Category Name</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Catalog Hardware</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Units Sold</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Total Revenue</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Orders</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;width:160px;">Revenue Share</th>
-                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;">Performance Tier</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;width:70px;">Rank</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Category Name</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Catalog Hardware</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Units Sold</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Total Revenue</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Orders</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;width:160px;">Revenue Share</th>
+                            <th style="padding:12px 18px;font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #E2E8F0;">Performance Tier</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -379,27 +534,27 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                             $catUnits   = (int)   ($cat['total_units_sold'] ?? 0);
                             $catOrders  = (int)   ($cat['total_orders'] ?? 0);
                             $share = $totalRevenue > 0 ? round(($catRevenue / $totalRevenue) * 100, 1) : 0;
-                            $badge = $rankBadges[$rank] ?? ['bg' => '#f1f5f9', 'color' => '#64748b', 'label' => '#' . $rank];
+                            $badge = $rankBadges[$rank] ?? ['bg' => '#F1F5F9', 'color' => '#64748B', 'label' => '#' . $rank];
                         ?>
-                            <tr style="border-bottom:1px solid #e2e8f0;transition:background 0.1s;" onmouseover="this.style.background='rgba(37,99,235,0.02)'" onmouseout="this.style.background='transparent'">
+                            <tr class="leaderboard-row">
                                 <td style="padding:16px 18px;">
                                     <span style="display:inline-block;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;background:<?= $badge['bg'] ?>;color:<?= $badge['color'] ?>;">
                                         <?= $badge['label'] ?>
                                     </span>
                                 </td>
                                 <td style="padding:16px 18px;">
-                                    <div style="font-weight:800;color:#0f172a;font-size:14px;">
-                                        <a href="/admin/products?category_id=<?= (int)$cat['id'] ?>" style="color:inherit;text-decoration:none;" onmouseover="this.style.color='#2563eb'" onmouseout="this.style.color='#0f172a'">
+                                    <div style="font-weight:800;color:#0F172A;font-size:14px;">
+                                        <a href="/admin/products?category_id=<?= (int)$cat['id'] ?>" class="cat-table-link">
                                             <?= View::e($cat['name']) ?>
                                         </a>
                                     </div>
-                                    <div style="font-size:11px;color:#64748b;">Slug: <?= View::e($cat['slug'] ?? 'cat-' . $cat['id']) ?></div>
+                                    <div style="font-size:11px;color:#64748B;">Slug: <?= View::e($cat['slug'] ?? 'cat-' . $cat['id']) ?></div>
                                 </td>
-                                <td style="padding:16px 18px;color:#64748b;font-weight:600;">
+                                <td style="padding:16px 18px;color:#64748B;font-weight:600;">
                                     <?= (int) ($cat['product_count'] ?? 0) ?> active items
                                 </td>
                                 <td style="padding:16px 18px;">
-                                    <span style="font-weight:800;color:#2563EB;font-size:14px;">
+                                    <span style="font-weight:800;color:#EA580C;font-size:14px;">
                                         <?= number_format($catUnits) ?> pcs
                                     </span>
                                 </td>
@@ -408,15 +563,15 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                                         ৳<?= number_format($catRevenue, 2) ?>
                                     </span>
                                 </td>
-                                <td style="padding:16px 18px;color:#0f172a;font-weight:600;">
+                                <td style="padding:16px 18px;color:#0F172A;font-weight:600;">
                                     <?= number_format($catOrders) ?>
                                 </td>
                                 <td style="padding:16px 18px;">
                                     <div style="display:flex;align-items:center;gap:8px;">
-                                        <div style="flex:1;height:7px;background:#f1f5f9;border-radius:9999px;overflow:hidden;border:1px solid #e2e8f0;">
-                                            <div style="width:<?= min(100, $share) ?>%;height:100%;background:linear-gradient(90deg, #2563EB, #10B981);border-radius:9999px;"></div>
+                                        <div style="flex:1;height:7px;background:#F1F5F9;border-radius:9999px;overflow:hidden;border:1px solid #E2E8F0;">
+                                            <div style="width:<?= min(100, $share) ?>%;height:100%;background:linear-gradient(90deg, #EA580C, #10B981);border-radius:9999px;"></div>
                                         </div>
-                                        <span style="font-size:12px;font-weight:700;color:#0f172a;min-width:38px;"><?= $share ?>%</span>
+                                        <span style="font-size:12px;font-weight:700;color:#0F172A;min-width:38px;"><?= $share ?>%</span>
                                     </div>
                                 </td>
                                 <td style="padding:16px 18px;">
@@ -425,11 +580,11 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                                             👑 Market Leader
                                         </span>
                                     <?php elseif ($catUnits > 0): ?>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;background:#EFF6FF;color:#1D4ED8;">
+                                        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;background:#FFF7ED;color:#EA580C;border:1px solid #FFEDD5;">
                                             🔥 High Demand
                                         </span>
                                     <?php else: ?>
-                                        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:600;background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;">
+                                        <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:600;background:#F8FAFC;color:#64748B;border:1px solid #E2E8F0;">
                                             📦 Ready for Stock
                                         </span>
                                     <?php endif; ?>
@@ -444,7 +599,7 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
 
 </div>
 
-<!-- ── 6. CHART.JS CLIENT INITIALIZATION (MATCHES SCREENSHOT 2 EXACTLY) ── -->
+<!-- ── 6. CHART.JS CLIENT INITIALIZATION (BRAND ORANGE & DEEP SLATE CONTRAST) ── -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const trendCtx = document.getElementById('revenueTrendCanvas');
@@ -497,7 +652,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     type: 'bar',
                     label: 'Revenue (৳)',
                     data: revenues,
-                    backgroundColor: '#d91b72',
+                    backgroundColor: '#EA580C',
+                    hoverBackgroundColor: '#C2410C',
                     borderRadius: 6,
                     barPercentage: 0.45,
                     categoryPercentage: 0.7,
@@ -508,13 +664,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     type: 'line',
                     label: 'Orders Count',
                     data: orders,
-                    borderColor: '#0284c7',
-                    backgroundColor: '#0284c7',
+                    borderColor: '#0F172A',
+                    backgroundColor: '#0F172A',
                     borderWidth: 2.5,
-                    tension: 0.4,
+                    tension: 0.35,
                     fill: false,
-                    pointBackgroundColor: '#0284c7',
-                    pointBorderColor: '#ffffff',
+                    pointBackgroundColor: '#0F172A',
+                    pointBorderColor: '#FFFFFF',
                     pointBorderWidth: 2,
                     pointRadius: 5.5,
                     pointHoverRadius: 7.5,
@@ -534,8 +690,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: {
                     grid: { display: false },
                     ticks: {
-                        font: { size: 11, weight: '500' },
-                        color: '#64748b'
+                        font: { size: 11, weight: '600' },
+                        color: '#64748B'
                     }
                 },
                 y: {
@@ -548,7 +704,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     },
                     ticks: {
                         font: { size: 11 },
-                        color: '#64748b',
+                        color: '#64748B',
                         callback: function(val) {
                             return '৳' + val.toLocaleString();
                         }
@@ -556,8 +712,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     title: {
                         display: true,
                         text: 'Revenue (৳)',
-                        color: '#64748b',
-                        font: { size: 11, weight: '600' }
+                        color: '#EA580C',
+                        font: { size: 11, weight: '700' }
                     }
                 },
                 y1: {
@@ -567,26 +723,28 @@ document.addEventListener('DOMContentLoaded', function () {
                     grid: { drawOnChartArea: false },
                     ticks: {
                         font: { size: 11 },
-                        color: '#64748b',
+                        color: '#64748B',
                         stepSize: 1,
                         precision: 0
                     },
                     title: {
                         display: true,
                         text: 'Orders',
-                        color: '#64748b',
-                        font: { size: 11, weight: '600' }
+                        color: '#0F172A',
+                        font: { size: 11, weight: '700' }
                     }
                 }
             },
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: '#0f172a',
+                    backgroundColor: '#0F172A',
                     titleFont: { size: 12, weight: 'bold' },
                     bodyFont: { size: 12 },
                     padding: 12,
                     cornerRadius: 8,
+                    borderColor: 'rgba(234, 88, 12, 0.3)',
+                    borderWidth: 1,
                     callbacks: {
                         label: function(context) {
                             if (context.dataset.label === 'Revenue (৳)') {
@@ -601,3 +759,4 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
