@@ -458,13 +458,171 @@ $storeName = config('app.name', 'ubuyee');
     text-decoration: underline;
 }
 
-@media (max-width: 640px) {
-    .privacy-card-section {
-        padding: 24px 20px;
-        border-radius: 14px;
+@media (max-width: 900px) {
+    .privacy-hero-section {
+        padding: 44px 0 32px;
     }
+
+    .privacy-layout-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 16px;
+    }
+
+    .privacy-sidebar-sticky {
+        position: sticky;
+        top: 72px;
+        z-index: 15;
+        background: #FFFFFF;
+        padding: 6px 0;
+        margin-bottom: 6px;
+    }
+
+    .privacy-nav-card {
+        padding: 8px 12px;
+        border-radius: 12px;
+        border-color: #E2E8F0;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .privacy-nav-header {
+        display: none;
+    }
+
+    .privacy-nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 2px 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .privacy-nav-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .privacy-nav-link {
+        white-space: nowrap;
+        flex-shrink: 0;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        padding: 6px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .privacy-nav-link .nav-num {
+        width: auto;
+        font-size: 11px;
+    }
+
+    .privacy-sidebar-action-card {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .privacy-page-wrapper {
+        padding-bottom: 60px;
+    }
+
+    .privacy-hero-title {
+        font-size: clamp(24px, 6vw, 32px);
+    }
+
+    .privacy-hero-subtitle {
+        font-size: 13.5px;
+        margin-bottom: 16px;
+    }
+
+    .privacy-hero-meta-row {
+        gap: 8px;
+        padding: 6px 12px;
+        font-size: 11.5px;
+        border-radius: 12px;
+    }
+
+    .privacy-meta-sep {
+        display: none;
+    }
+
+    .privacy-card-section {
+        padding: 20px 16px;
+        border-radius: 14px;
+        scroll-margin-top: 130px;
+    }
+
+    .privacy-section-header {
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .privacy-section-num {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
     .privacy-card-section h2 {
-        font-size: 17px;
+        font-size: 16px;
+    }
+
+    .privacy-card-section p {
+        font-size: 13.5px;
+        line-height: 1.65;
+    }
+
+    .privacy-card-section ul li {
+        font-size: 13px;
+        gap: 8px;
+    }
+
+    .privacy-highlight-callout {
+        padding: 12px 14px;
+        gap: 10px;
+        margin: 12px 0;
+    }
+
+    .privacy-highlight-callout p {
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .privacy-hero-section {
+        padding: 36px 0 24px;
+    }
+
+    .privacy-badge-pill {
+        font-size: 10px;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+    }
+
+    .privacy-trust-strip {
+        padding: 20px 0 8px;
+    }
+
+    .privacy-trust-card {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .privacy-trust-icon-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .privacy-trust-card-content h4 {
+        font-size: 13px;
+    }
+
+    .privacy-trust-card-content p {
+        font-size: 11.5px;
     }
 }
 

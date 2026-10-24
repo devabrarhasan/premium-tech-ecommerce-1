@@ -458,13 +458,171 @@ $storeName = config('app.name', 'ubuyee');
     text-decoration: underline;
 }
 
-@media (max-width: 640px) {
-    .terms-card-section {
-        padding: 24px 20px;
-        border-radius: 14px;
+@media (max-width: 900px) {
+    .terms-hero-section {
+        padding: 44px 0 32px;
     }
+
+    .terms-layout-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 16px;
+    }
+
+    .terms-sidebar-sticky {
+        position: sticky;
+        top: 72px;
+        z-index: 15;
+        background: #FFFFFF;
+        padding: 6px 0;
+        margin-bottom: 6px;
+    }
+
+    .terms-nav-card {
+        padding: 8px 12px;
+        border-radius: 12px;
+        border-color: #E2E8F0;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .terms-nav-header {
+        display: none;
+    }
+
+    .terms-nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding: 2px 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .terms-nav-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .terms-nav-link {
+        white-space: nowrap;
+        flex-shrink: 0;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        padding: 6px 12px;
+        border-radius: 9999px;
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .terms-nav-link .nav-num {
+        width: auto;
+        font-size: 11px;
+    }
+
+    .terms-sidebar-action-card {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .terms-page-wrapper {
+        padding-bottom: 60px;
+    }
+
+    .terms-hero-title {
+        font-size: clamp(24px, 6vw, 32px);
+    }
+
+    .terms-hero-subtitle {
+        font-size: 13.5px;
+        margin-bottom: 16px;
+    }
+
+    .terms-hero-meta-row {
+        gap: 8px;
+        padding: 6px 12px;
+        font-size: 11.5px;
+        border-radius: 12px;
+    }
+
+    .terms-meta-sep {
+        display: none;
+    }
+
+    .terms-card-section {
+        padding: 20px 16px;
+        border-radius: 14px;
+        scroll-margin-top: 130px;
+    }
+
+    .terms-section-header {
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .terms-section-num {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
     .terms-card-section h2 {
-        font-size: 17px;
+        font-size: 16px;
+    }
+
+    .terms-card-section p {
+        font-size: 13.5px;
+        line-height: 1.65;
+    }
+
+    .terms-card-section ul li {
+        font-size: 13px;
+        gap: 8px;
+    }
+
+    .terms-highlight-callout {
+        padding: 12px 14px;
+        gap: 10px;
+        margin: 12px 0;
+    }
+
+    .terms-highlight-callout p {
+        font-size: 12.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .terms-hero-section {
+        padding: 36px 0 24px;
+    }
+
+    .legal-badge-pill {
+        font-size: 10px;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+    }
+
+    .terms-trust-strip {
+        padding: 20px 0 8px;
+    }
+
+    .terms-trust-card {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .terms-trust-icon-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .terms-trust-card-content h4 {
+        font-size: 13px;
+    }
+
+    .terms-trust-card-content p {
+        font-size: 11.5px;
     }
 }
 

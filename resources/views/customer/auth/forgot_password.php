@@ -798,17 +798,132 @@ $hasSuccessState = !empty($successMsg) || !empty($forgotEmail);
     border-radius: 6px;
 }
 
+@media (max-width: 640px) {
+    .auth-page-wrapper {
+        padding: 30px 16px;
+        min-height: calc(100vh - 100px);
+    }
+}
+
 @media (max-width: 480px) {
+    .auth-page-wrapper {
+        padding: 20px 12px;
+    }
+
     .auth-card {
-        padding: 30px 22px;
-        border-radius: 20px;
+        padding: 28px 18px;
+        border-radius: 18px;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
+
+    .auth-card-accent-bar {
+        left: 20px;
+        right: 20px;
+    }
+
+    .auth-header {
+        margin-bottom: 20px;
+    }
+
+    .auth-brand-row {
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .auth-brand-logo-img {
+        height: 32px;
+        max-height: 34px;
+    }
+
+    .auth-brand-name {
+        font-size: 17px;
+    }
+
+    .auth-status-chip {
+        font-size: 9.5px;
+        padding: 4px 8px;
+        letter-spacing: 0.03em;
+    }
+
     .auth-title {
-        font-size: 22px;
+        font-size: 21px;
+        margin-bottom: 6px;
     }
+
+    .auth-subtitle {
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+
+    .auth-input {
+        height: 46px;
+        font-size: 15px;
+        padding: 10px 14px 10px 38px;
+    }
+
+    .auth-input-icon {
+        left: 12px;
+    }
+
+    .btn-auth-primary {
+        height: 48px;
+        font-size: 14.5px;
+    }
+
+    .auth-sent-card {
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+
+    .auth-sent-steps {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .auth-step-item {
+        font-size: 12px;
+    }
+
+    .auth-resend-box {
+        font-size: 11.5px;
+    }
+
+    .auth-footer-prompt {
+        font-size: 12.5px;
+        margin-top: 18px;
+        padding-top: 14px;
+    }
+
+    .auth-trust-strip {
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        font-size: 10px;
+        margin-top: 16px;
+    }
+
     .auth-skeleton-overlay {
-        padding: 30px 22px;
-        border-radius: 20px;
+        padding: 28px 18px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 360px) {
+    .auth-card {
+        padding: 22px 14px;
+        border-radius: 16px;
+    }
+
+    .auth-card-accent-bar {
+        left: 14px;
+        right: 14px;
+    }
+
+    .auth-title {
+        font-size: 19px;
+    }
+
+    .auth-status-chip {
+        display: none;
     }
 }
 </style>
