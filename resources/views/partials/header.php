@@ -312,31 +312,25 @@
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                         </svg>
-                        <?php if ($headerUnreadNotifs > 0): ?>
-                            <span class="header-notif-badge"><?= $headerUnreadNotifs > 9 ? '9+' : $headerUnreadNotifs ?></span>
-                        <?php endif; ?>
+                        <span class="header-notif-badge" style="display: <?= !empty($headerRecentNotifs) ? 'inline-flex' : 'none' ?>;"><?= count($headerRecentNotifs) ?></span>
                     </button>
 
                     <!-- Notification Popover -->
                     <div class="header-dropdown-popover notif-popover" id="header-notif-dropdown" style="display: none;">
                         <div class="dropdown-popover-header">
-                            <div>
-                                <span class="popover-title">Notifications</span>
-                                <?php if ($headerUnreadNotifs > 0): ?>
-                                    <span class="notif-count-pill"><?= $headerUnreadNotifs ?> unread</span>
-                                <?php endif; ?>
-                            </div>
-                            <a href="<?= url('/account/notifications') ?>" class="popover-link-action">All</a>
+                            <span class="popover-title">Notifications</span>
+                            <a href="<?= url('/account/notifications') ?>" class="notif-all-btn">
+                                <span>All</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
                         </div>
                         <div class="notif-popover-body">
                             <?php if (!empty($headerRecentNotifs)): ?>
                                 <?php foreach ($headerRecentNotifs as $notif): 
-                                    $nId = (int) ($notif['id'] ?? 0);
                                     $nTitle = (string) ($notif['title'] ?? 'Notification');
                                     $nMsg = (string) ($notif['message'] ?? '');
                                     $nLink = !empty($notif['link']) ? $notif['link'] : '/account/notifications';
                                     $nType = strtolower((string) ($notif['type'] ?? 'system'));
-                                    $nRead = !empty($notif['is_read']);
                                     $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
                                     $iconSvg = match($nType) {
                                         'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -346,7 +340,7 @@
                                         default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
                                     };
                                 ?>
-                                    <a href="<?= url($nLink) ?>" class="notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="TechHeaderDropdown.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
+                                    <a href="<?= url($nLink) ?>" class="notif-item">
                                         <div class="notif-item-icon">
                                             <?= $iconSvg ?>
                                         </div>
@@ -357,17 +351,11 @@
                                             <?php endif; ?>
                                             <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
                                         </div>
-                                        <?php if (!$nRead): ?>
-                                            <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>
-                                        <?php endif; ?>
                                     </a>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <div class="notif-popover-empty">You're all caught up!</div>
                             <?php endif; ?>
-                        </div>
-                        <div class="dropdown-popover-footer">
-                            <a href="<?= url('/account/notifications') ?>" class="btn-popover-footer">View All Notifications →</a>
                         </div>
                     </div>
                 </div>
@@ -387,31 +375,25 @@
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                         </svg>
-                        <?php if ($headerUnreadNotifs > 0): ?>
-                            <span class="header-notif-badge"><?= $headerUnreadNotifs > 9 ? '9+' : $headerUnreadNotifs ?></span>
-                        <?php endif; ?>
+                        <span class="header-notif-badge" style="display: <?= !empty($headerRecentNotifs) ? 'inline-flex' : 'none' ?>;"><?= count($headerRecentNotifs) ?></span>
                     </button>
 
                     <!-- Notification Popover -->
                     <div class="header-dropdown-popover notif-popover" id="header-notif-dropdown" style="display: none;">
                         <div class="dropdown-popover-header">
-                            <div>
-                                <span class="popover-title">Notifications</span>
-                                <?php if ($headerUnreadNotifs > 0): ?>
-                                    <span class="notif-count-pill"><?= $headerUnreadNotifs ?> unread</span>
-                                <?php endif; ?>
-                            </div>
-                            <a href="<?= url('/account/notifications') ?>" class="popover-link-action">All</a>
+                            <span class="popover-title">Notifications</span>
+                            <a href="<?= url('/account/notifications') ?>" class="notif-all-btn">
+                                <span>All</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
                         </div>
                         <div class="notif-popover-body">
                             <?php if (!empty($headerRecentNotifs)): ?>
                                 <?php foreach ($headerRecentNotifs as $notif): 
-                                    $nId = (int) ($notif['id'] ?? 0);
                                     $nTitle = (string) ($notif['title'] ?? 'Notification');
                                     $nMsg = (string) ($notif['message'] ?? '');
                                     $nLink = !empty($notif['link']) ? $notif['link'] : '/account/notifications';
                                     $nType = strtolower((string) ($notif['type'] ?? 'system'));
-                                    $nRead = !empty($notif['is_read']);
                                     $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
                                     $iconSvg = match($nType) {
                                         'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -421,7 +403,7 @@
                                         default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
                                     };
                                 ?>
-                                    <a href="<?= url($nLink) ?>" class="notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="TechHeaderDropdown.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
+                                    <a href="<?= url($nLink) ?>" class="notif-item">
                                         <div class="notif-item-icon">
                                             <?= $iconSvg ?>
                                         </div>
@@ -432,18 +414,11 @@
                                             <?php endif; ?>
                                             <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
                                         </div>
-                                        <?php if (!$nRead): ?>
-                                            <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>
-                                        <?php endif; ?>
                                     </a>
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <div class="notif-popover-empty">You're all caught up!</div>
                             <?php endif; ?>
-                        </div>
-                        <div style="padding:10px 14px;background:#FFF7ED;border-top:1px solid #FFEDD5;font-size:11.5px;color:#EA580C;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            <span>Sign in to track orders</span>
-                            <a href="<?= url('/login') ?>" style="background:#EA580C;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:11px;">Sign In</a>
                         </div>
                     </div>
                 </div>
@@ -911,6 +886,25 @@
         background: #10B981;
         border: 2px solid #FFFFFF;
     }
+    .notif-all-btn {
+        font-size: 12px;
+        font-weight: 700;
+        color: #EA580C;
+        background: #FFF7ED;
+        border: 1px solid #FFEDD5;
+        padding: 3.5px 10px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.15s ease;
+    }
+    .notif-all-btn:hover {
+        background: #EA580C;
+        color: #FFFFFF !important;
+        border-color: #EA580C;
+    }
 </style>
 
 <script>
@@ -973,31 +967,62 @@
 
     // Customer Header Dropdowns System & Dynamic Notifications
     window.TechHeaderDropdown = {
+        latestId: <?= !empty($headerRecentNotifs) ? (int)$headerRecentNotifs[0]['id'] : 0 ?>,
+        isOpen: false,
+        init: function() {
+            var notifBtn = document.getElementById('header-notif-btn');
+            var badge = notifBtn ? notifBtn.querySelector('.header-notif-badge') : null;
+            var seenId = parseInt(localStorage.getItem('user_notif_seen_id') || '0', 10);
+            if (badge && this.latestId > 0 && this.latestId <= seenId) {
+                badge.style.display = 'none';
+            }
+        },
         toggle: function(id) {
             var el = document.getElementById(id);
             if (!el) return;
-
             var isShown = el.style.display === 'block';
 
-            // Close all dropdowns first
-            document.querySelectorAll('.header-dropdown-popover').forEach(function(pop) {
-                pop.style.display = 'none';
-            });
-
-            if (!isShown) {
+            if (isShown) {
+                this.close(id);
+            } else {
+                this.open(id);
+            }
+        },
+        open: function(id) {
+            this.closeAll();
+            var el = document.getElementById(id);
+            if (el) {
                 el.style.display = 'block';
                 if (id === 'header-notif-dropdown') {
+                    this.isOpen = true;
                     this.fetchRecent();
                 }
             }
         },
-
+        close: function(id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+            if (id === 'header-notif-dropdown') {
+                this.isOpen = false;
+                // dropdown close korar sathe sathe notification count oi icon theke shore jabe
+                var notifBtn = document.getElementById('header-notif-btn');
+                var badge = notifBtn ? notifBtn.querySelector('.header-notif-badge') : null;
+                if (badge) {
+                    badge.style.display = 'none';
+                }
+                if (this.latestId > 0) {
+                    localStorage.setItem('user_notif_seen_id', this.latestId);
+                }
+            }
+        },
         closeAll: function() {
+            var self = this;
             document.querySelectorAll('.header-dropdown-popover').forEach(function(pop) {
-                pop.style.display = 'none';
+                if (pop.style.display === 'block') {
+                    self.close(pop.id);
+                }
             });
         },
-
         fetchRecent: function() {
             var self = this;
             fetch('/account/notifications/recent?limit=3', {
@@ -1009,24 +1034,19 @@
             })
             .then(function(data) {
                 if (data && data.success) {
-                    self.render(data.notifications || [], parseInt(data.unread_count || 0, 10));
+                    var list = data.notifications || [];
+                    if (list.length > 0) {
+                        var maxId = 0;
+                        list.forEach(function(item) {
+                            if (item.id && item.id > maxId) maxId = item.id;
+                        });
+                        self.latestId = maxId;
+                    }
+                    self.render(list);
                 }
             })
             .catch(function(err) {});
         },
-
-        itemClicked: function(e, id, link) {
-            var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-            var formData = new FormData();
-            if (csrf) formData.append('_csrf_token', csrf);
-            if (id) formData.append('notification_id', id);
-            fetch('/account/notifications/' + id + '/read', {
-                method: 'POST',
-                body: formData,
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            }).catch(function() {});
-        },
-
         getIconSvg: function(type) {
             type = (type || 'system').toLowerCase();
             switch (type) {
@@ -1042,34 +1062,7 @@
                     return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
             }
         },
-
-        render: function(items, unreadCount) {
-            var notifBtn = document.getElementById('header-notif-btn');
-            var badge = notifBtn ? notifBtn.querySelector('.header-notif-badge') : null;
-            if (unreadCount > 0) {
-                if (!badge && notifBtn) {
-                    badge = document.createElement('span');
-                    badge.className = 'header-notif-badge';
-                    notifBtn.appendChild(badge);
-                }
-                if (badge) {
-                    badge.style.display = 'inline-flex';
-                    badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-                }
-            } else if (badge) {
-                badge.style.display = 'none';
-            }
-
-            var pill = document.querySelector('.notif-count-pill');
-            if (pill) {
-                if (unreadCount > 0) {
-                    pill.style.display = 'inline-block';
-                    pill.textContent = unreadCount + ' unread';
-                } else {
-                    pill.style.display = 'none';
-                }
-            }
-
+        render: function(items) {
             var body = document.querySelector('.notif-popover-body');
             if (!body) return;
 
@@ -1081,14 +1074,13 @@
             var self = this;
             var html = '';
             items.slice(0, 3).forEach(function(n) {
-                var isUnread = !n.is_read;
                 var timeAgo = n.time_ago || 'Just now';
                 var link = n.link || '/account/notifications';
                 var title = n.title || 'Notification';
                 var msg = n.message || '';
                 var icon = self.getIconSvg(n.type);
 
-                html += '<a href="' + link + '" class="notif-item ' + (isUnread ? 'unread' : '') + '" onclick="TechHeaderDropdown.itemClicked(event, ' + n.id + ', \'' + link + '\')">';
+                html += '<a href="' + link + '" class="notif-item">';
                 html += '  <div class="notif-item-icon">' + icon + '</div>';
                 html += '  <div class="notif-item-content">';
                 html += '    <div class="notif-item-title">' + self.escapeHtml(title) + '</div>';
@@ -1097,20 +1089,18 @@
                 }
                 html += '    <div class="notif-item-time">' + self.escapeHtml(timeAgo) + '</div>';
                 html += '  </div>';
-                if (isUnread) {
-                    html += '  <span style="width:7px;height:7px;border-radius:50%;background:#EA580C;margin-left:auto;margin-top:4px;flex-shrink:0;"></span>';
-                }
                 html += '</a>';
             });
             body.innerHTML = html;
         },
-
         escapeHtml: function(str) {
             var div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
         }
     };
+
+    TechHeaderDropdown.init();
 
     // Close header dropdowns on outside click
     document.addEventListener('click', function(e) {

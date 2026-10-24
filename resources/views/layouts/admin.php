@@ -516,29 +516,24 @@
             background: #F8FAFC;
             border-bottom: 1px solid #E2E8F0;
         }
-        .admin-notif-pill {
-            font-size: 11px;
+        .admin-notif-all-btn {
+            font-size: 12px;
             font-weight: 700;
             color: #EA580C;
             background: #FFF7ED;
             border: 1px solid #FFEDD5;
-            padding: 2px 8px;
-            border-radius: 12px;
-        }
-        .admin-notif-action-link {
-            font-size: 12px;
-            font-weight: 600;
-            color: #EA580C;
+            padding: 3.5px 10px;
+            border-radius: 6px;
             text-decoration: none;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 0;
-            transition: color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
         }
-        .admin-notif-action-link:hover {
-            color: #C2410C;
-            text-decoration: underline;
+        .admin-notif-all-btn:hover {
+            background: #EA580C;
+            color: #FFFFFF !important;
+            border-color: #EA580C;
         }
         .admin-notif-list {
             max-height: 340px;
@@ -1371,35 +1366,28 @@
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                         </svg>
-                        <span id="admin-notif-badge" class="admin-notif-badge" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-flex' : 'none' ?>;">
-                            <?= $adminUnreadNotifs > 9 ? '9+' : $adminUnreadNotifs ?>
+                        <span id="admin-notif-badge" class="admin-notif-badge" style="display: <?= !empty($adminRecentNotifs) ? 'inline-flex' : 'none' ?>;">
+                            <?= count($adminRecentNotifs) ?>
                         </span>
                     </button>
 
                     <!-- Dropdown Popover -->
                     <div id="admin-notif-dropdown" class="admin-notif-dropdown" style="display: none;">
                         <div class="admin-notif-head">
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Notifications</span>
-                                <span id="admin-notif-count-pill" class="admin-notif-pill" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-block' : 'none' ?>;">
-                                    <?= $adminUnreadNotifs ?> unread
-                                </span>
-                            </div>
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <button type="button" class="admin-notif-action-link" id="admin-notif-mark-all" onclick="AdminNotifications.markAllRead(event)" style="display: <?= $adminUnreadNotifs > 0 ? 'inline-block' : 'none' ?>;">Mark all read</button>
-                                <a href="<?= url('/admin/notifications') ?>" class="admin-notif-action-link">All</a>
-                            </div>
+                            <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Notifications</span>
+                            <a href="<?= url('/admin/notifications') ?>" class="admin-notif-all-btn">
+                                <span>All</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                            </a>
                         </div>
 
                         <div id="admin-notif-list" class="admin-notif-list">
                             <?php if (!empty($adminRecentNotifs)): ?>
                                 <?php foreach ($adminRecentNotifs as $n): 
-                                    $nId = (int) ($n['id'] ?? 0);
                                     $nTitle = (string) ($n['title'] ?? 'Notification');
                                     $nMsg = (string) ($n['message'] ?? '');
                                     $nLink = !empty($n['link']) ? $n['link'] : '/admin/notifications';
                                     $nType = strtolower((string) ($n['type'] ?? 'system'));
-                                    $nRead = !empty($n['is_read']);
                                     $nTime = !empty($n['time_ago']) ? $n['time_ago'] : (!empty($n['created_at']) ? date('d M, h:i A', strtotime($n['created_at'])) : 'Just now');
                                     $svgIcon = match($nType) {
                                         'order' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -1409,18 +1397,17 @@
                                         default => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
                                     };
                                 ?>
-                                    <a href="<?= url($nLink) ?>" class="admin-notif-item <?= !$nRead ? 'unread' : '' ?>" onclick="AdminNotifications.itemClicked(event, <?= $nId ?>, '<?= url($nLink) ?>')">
+                                    <a href="<?= url($nLink) ?>" class="admin-notif-item">
                                         <div class="admin-notif-icon-box type-<?= htmlspecialchars($nType) ?>">
                                             <?= $svgIcon ?>
                                         </div>
                                         <div class="admin-notif-item-body">
                                             <div class="admin-notif-item-title"><?= htmlspecialchars($nTitle) ?></div>
-                                            <div class="admin-notif-item-msg"><?= htmlspecialchars($nMsg) ?></div>
+                                            <?php if ($nMsg): ?>
+                                                <div class="admin-notif-item-msg"><?= htmlspecialchars($nMsg) ?></div>
+                                            <?php endif; ?>
                                             <div class="admin-notif-item-time"><?= htmlspecialchars($nTime) ?></div>
                                         </div>
-                                        <?php if (!$nRead): ?>
-                                            <span class="admin-notif-unread-dot"></span>
-                                        <?php endif; ?>
                                     </a>
                                 <?php endforeach; ?>
                             <?php else: ?>
@@ -1429,13 +1416,6 @@
                                     <span>No notifications yet</span>
                                 </div>
                             <?php endif; ?>
-                        </div>
-
-                        <div class="admin-notif-footer">
-                            <a href="<?= url('/admin/notifications') ?>" class="admin-notif-view-all">
-                                <span>View All Notifications</span>
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
                         </div>
                     </div>
                 </div>
@@ -2083,18 +2063,44 @@
 
             /* Admin Dynamic Header Notifications Controller */
             window.AdminNotifications = {
+                latestId: <?= !empty($adminRecentNotifs) ? (int)$adminRecentNotifs[0]['id'] : 0 ?>,
+                isOpen: false,
+                init: function() {
+                    var badge = document.getElementById('admin-notif-badge');
+                    var seenId = parseInt(localStorage.getItem('admin_notif_seen_id') || '0', 10);
+                    if (badge && this.latestId > 0 && this.latestId <= seenId) {
+                        badge.style.display = 'none';
+                    }
+                },
                 toggle: function() {
                     var dd = document.getElementById('admin-notif-dropdown');
                     if (!dd) return;
-                    var isOpen = dd.style.display === 'block';
-                    dd.style.display = isOpen ? 'none' : 'block';
-                    if (!isOpen) {
-                        this.fetchRecent();
+                    if (this.isOpen) {
+                        this.close();
+                    } else {
+                        this.open();
                     }
+                },
+                open: function() {
+                    var dd = document.getElementById('admin-notif-dropdown');
+                    if (!dd) return;
+                    dd.style.display = 'block';
+                    this.isOpen = true;
+                    this.fetchRecent();
                 },
                 close: function() {
                     var dd = document.getElementById('admin-notif-dropdown');
                     if (dd) dd.style.display = 'none';
+                    this.isOpen = false;
+
+                    // dropdown close korar sathe sathe notification count oi icon theke shore jabe
+                    var badge = document.getElementById('admin-notif-badge');
+                    if (badge) {
+                        badge.style.display = 'none';
+                    }
+                    if (this.latestId > 0) {
+                        localStorage.setItem('admin_notif_seen_id', this.latestId);
+                    }
                 },
                 fetchRecent: function() {
                     var self = this;
@@ -2107,55 +2113,18 @@
                     })
                     .then(function(data) {
                         if (data && data.success) {
-                            self.render(data.notifications || [], parseInt(data.unread_count || 0, 10));
+                            var list = data.notifications || [];
+                            if (list.length > 0) {
+                                var maxId = 0;
+                                list.forEach(function(item) {
+                                    if (item.id && item.id > maxId) maxId = item.id;
+                                });
+                                self.latestId = maxId;
+                            }
+                            self.render(list);
                         }
                     })
-                    .catch(function(err) {
-                        console.warn('[AdminNotifications] fetch failed:', err);
-                    });
-                },
-                markAllRead: function(e) {
-                    if (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                    var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-                    var formData = new FormData();
-                    if (csrf) formData.append('_csrf_token', csrf);
-
-                    fetch('/admin/notifications/mark-all-read', {
-                        method: 'POST',
-                        body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                    })
-                    .then(function() {
-                        var badge = document.getElementById('admin-notif-badge');
-                        if (badge) badge.style.display = 'none';
-                        var pill = document.getElementById('admin-notif-count-pill');
-                        if (pill) pill.style.display = 'none';
-                        var btnMarkAll = document.getElementById('admin-notif-mark-all');
-                        if (btnMarkAll) btnMarkAll.style.display = 'none';
-                        document.querySelectorAll('.admin-notif-item.unread').forEach(function(el) {
-                            el.classList.remove('unread');
-                        });
-                        document.querySelectorAll('.admin-notif-unread-dot').forEach(function(el) {
-                            el.remove();
-                        });
-                    })
-                    .catch(function(err) {
-                        console.warn('[AdminNotifications] markAllRead error:', err);
-                    });
-                },
-                itemClicked: function(e, id, link) {
-                    var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
-                    var formData = new FormData();
-                    if (csrf) formData.append('_csrf_token', csrf);
-                    if (id) formData.append('id', id);
-                    fetch('/admin/notifications/' + id + '/read', {
-                        method: 'POST',
-                        body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                    }).catch(function() {});
+                    .catch(function(err) {});
                 },
                 getIconSvg: function(type) {
                     type = (type || 'system').toLowerCase();
@@ -2172,30 +2141,7 @@
                             return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
                     }
                 },
-                render: function(items, unreadCount) {
-                    var badge = document.getElementById('admin-notif-badge');
-                    if (badge) {
-                        if (unreadCount > 0) {
-                            badge.style.display = 'inline-flex';
-                            badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-                        } else {
-                            badge.style.display = 'none';
-                        }
-                    }
-                    var pill = document.getElementById('admin-notif-count-pill');
-                    if (pill) {
-                        if (unreadCount > 0) {
-                            pill.style.display = 'inline-block';
-                            pill.textContent = unreadCount + ' unread';
-                        } else {
-                            pill.style.display = 'none';
-                        }
-                    }
-                    var btnMarkAll = document.getElementById('admin-notif-mark-all');
-                    if (btnMarkAll) {
-                        btnMarkAll.style.display = unreadCount > 0 ? 'inline-block' : 'none';
-                    }
-
+                render: function(items) {
                     var list = document.getElementById('admin-notif-list');
                     if (!list) return;
 
@@ -2207,7 +2153,6 @@
                     var self = this;
                     var html = '';
                     items.slice(0, 3).forEach(function(n) {
-                        var isUnread = !n.is_read;
                         var type = (n.type || 'system').toLowerCase();
                         var timeAgo = n.time_ago || 'Just now';
                         var link = n.link || '/admin/notifications';
@@ -2215,16 +2160,15 @@
                         var msg = n.message || '';
                         var icon = self.getIconSvg(type);
 
-                        html += '<a href="' + link + '" class="admin-notif-item ' + (isUnread ? 'unread' : '') + '" onclick="AdminNotifications.itemClicked(event, ' + n.id + ', \'' + link + '\')">';
+                        html += '<a href="' + link + '" class="admin-notif-item">';
                         html += '  <div class="admin-notif-icon-box type-' + type + '">' + icon + '</div>';
                         html += '  <div class="admin-notif-item-body">';
                         html += '    <div class="admin-notif-item-title">' + self.escapeHtml(title) + '</div>';
-                        html += '    <div class="admin-notif-item-msg">' + self.escapeHtml(msg) + '</div>';
+                        if (msg) {
+                            html += '    <div class="admin-notif-item-msg">' + self.escapeHtml(msg) + '</div>';
+                        }
                         html += '    <div class="admin-notif-item-time">' + self.escapeHtml(timeAgo) + '</div>';
                         html += '  </div>';
-                        if (isUnread) {
-                            html += '  <span class="admin-notif-unread-dot"></span>';
-                        }
                         html += '</a>';
                     });
 
@@ -2236,6 +2180,8 @@
                     return div.innerHTML;
                 }
             };
+
+            AdminNotifications.init();
 
             // Close on outside click
             document.addEventListener('click', function(e) {
