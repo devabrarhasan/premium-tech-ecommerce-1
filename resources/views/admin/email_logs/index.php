@@ -100,12 +100,16 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                 <!-- Enable SMTP Delivery Toggle -->
                 <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
                     <div>
-                        <div style="font-size:13px;font-weight:700;color:#0F172A;">Enable SMTP Delivery</div>
+                        <div style="font-size:13px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:7px;">
+                            <span>Enable SMTP Delivery</span>
+                            <span class="status-tag tag-green">✔ Locked</span>
+                        </div>
                         <div style="font-size:12px;color:#64748B;">Emails dispatch directly via authenticated socket handshake.</div>
                     </div>
-                    <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:pointer;">
-                        <input type="checkbox" name="smtp_delivery_enabled" value="1" <?= $deliveryOn ? 'checked' : '' ?> style="opacity:0;width:0;height:0;">
-                        <span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:<?= $deliveryOn ? '#EA580C' : '#CBD5E1' ?>;transition:.2s;border-radius:24px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1);"></span>
+                    <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:not-allowed;" title="Delivery setting locked in read-only mode">
+                        <input type="hidden" name="smtp_delivery_enabled" value="<?= $deliveryOn ? '1' : '0' ?>">
+                        <input type="checkbox" disabled <?= $deliveryOn ? 'checked' : '' ?> style="opacity:0;width:0;height:0;">
+                        <span style="position:absolute;top:0;left:0;right:0;bottom:0;background-color:<?= $deliveryOn ? '#EA580C' : '#CBD5E1' ?>;transition:.2s;border-radius:24px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1);opacity:0.85;"></span>
                         <span style="position:absolute;content:'';height:18px;width:18px;left:<?= $deliveryOn ? '21px' : '3px' ?>;bottom:3px;background-color:white;transition:.2s;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>
                     </label>
                 </div>
@@ -116,18 +120,18 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                     <div style="display:flex;flex-direction:column;gap:5px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <label style="font-size:12px;font-weight:700;color:#334155;">SMTP Host</label>
-                            <span class="status-tag tag-green">✔ Resolved</span>
+                            <span class="status-tag tag-green">✔ Locked</span>
                         </div>
-                        <input type="text" name="smtp_host" value="<?= \App\Core\View::e($hostValue) ?>" required class="engine-input">
+                        <input type="text" name="smtp_host" value="<?= \App\Core\View::e($hostValue) ?>" readonly class="engine-input">
                     </div>
 
                     <!-- Port -->
                     <div style="display:flex;flex-direction:column;gap:5px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <label style="font-size:12px;font-weight:700;color:#334155;">Port</label>
-                            <span class="status-tag tag-green">✔ Resolved</span>
+                            <span class="status-tag tag-green">✔ Locked</span>
                         </div>
-                        <input type="text" name="smtp_port" value="<?= \App\Core\View::e($portValue) ?>" required class="engine-input">
+                        <input type="text" name="smtp_port" value="<?= \App\Core\View::e($portValue) ?>" readonly class="engine-input">
                     </div>
                 </div>
 
@@ -137,7 +141,8 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                         <label style="font-size:12px;font-weight:700;color:#334155;">Encryption Protocol</label>
                         <span class="status-tag tag-green">✔ Locked</span>
                     </div>
-                    <select name="smtp_encryption" class="engine-input" style="height:40px;">
+                    <input type="hidden" name="smtp_encryption" value="<?= \App\Core\View::e($encValue) ?>">
+                    <select disabled class="engine-input" style="height:40px;">
                         <option value="tls"  <?= $encValue === 'tls'  ? 'selected' : '' ?>>TLS (Port 587 — STARTTLS Secure Handshake)</option>
                         <option value="ssl"  <?= $encValue === 'ssl'  ? 'selected' : '' ?>>SSL (Port 465 — Direct Secure Socket)</option>
                         <option value="none" <?= $encValue === 'none' ? 'selected' : '' ?>>None (Plaintext Port 25 / 2525)</option>
@@ -151,16 +156,16 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                             <label style="font-size:12px;font-weight:700;color:#334155;">SMTP Username</label>
                             <span class="status-tag tag-green">✔ Locked</span>
                         </div>
-                        <input type="text" name="smtp_username" value="<?= \App\Core\View::e($userValue) ?>" required class="engine-input">
+                        <input type="text" name="smtp_username" value="<?= \App\Core\View::e($userValue) ?>" readonly class="engine-input">
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:5px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;">
                             <label style="font-size:12px;font-weight:700;color:#334155;">SMTP Password</label>
-                            <span class="status-tag tag-green">✔ Masked</span>
+                            <span class="status-tag tag-green">✔ Locked</span>
                         </div>
                         <div style="position:relative;">
-                            <input type="password" id="smtp_pass_field" name="smtp_password" value="<?= \App\Core\View::e($passValue) ?>" required class="engine-input" style="padding-right:34px;">
+                            <input type="password" id="smtp_pass_field" name="smtp_password" value="<?= \App\Core\View::e($passValue) ?>" readonly class="engine-input" style="padding-right:34px;">
                             <button type="button" onclick="const f=document.getElementById('smtp_pass_field'); f.type = f.type==='password'?'text':'password';"
                                     style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;padding:2px;" title="Toggle Password">
                                 👁️
@@ -176,7 +181,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                             <label style="font-size:12px;font-weight:700;color:#334155;">From Sender Email</label>
                             <span class="status-tag tag-green">✔ Locked</span>
                         </div>
-                        <input type="email" name="email_sender_address" value="<?= \App\Core\View::e($senderEmail) ?>" required class="engine-input">
+                        <input type="email" name="email_sender_address" value="<?= \App\Core\View::e($senderEmail) ?>" readonly class="engine-input">
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:5px;">
@@ -184,25 +189,23 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                             <label style="font-size:12px;font-weight:700;color:#334155;">From Sender Name</label>
                             <span class="status-tag tag-green">✔ Locked</span>
                         </div>
-                        <input type="text" name="email_sender_name" value="<?= \App\Core\View::e($senderName) ?>" required class="engine-input">
+                        <input type="text" name="email_sender_name" value="<?= \App\Core\View::e($senderName) ?>" readonly class="engine-input">
                     </div>
                 </div>
 
                 <!-- Security Note -->
                 <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#C2410C;background:#FFF7ED;padding:10px 14px;border-radius:8px;border:1px solid #FFEDD5;">
                     <span style="font-size:14px;">🔒</span>
-                    <span>Sensitive mailer credentials are encrypted and locked for production security.</span>
+                    <span>All SMTP server credentials are locked in read-only mode for production security.</span>
                 </div>
 
                 <!-- Save Active State Button -->
                 <div>
-                    <button type="submit"
-                            class="btn-orange-primary"
-                            style="background:linear-gradient(135deg, #F97316 0%, #EA580C 100%);color:#FFFFFF !important;border:none;padding:11px 24px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(234,88,12,0.28);transition:all 0.15s ease;"
-                            onmouseover="this.style.background='#C2410C'; this.style.boxShadow='0 5px 14px rgba(234,88,12,0.38)';"
-                            onmouseout="this.style.background='linear-gradient(135deg, #F97316 0%, #EA580C 100%)'; this.style.boxShadow='0 3px 10px rgba(234,88,12,0.28)';">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                        <span style="color:#FFFFFF !important;">Save Active Settings</span>
+                    <button type="button"
+                            disabled
+                            style="background:#F1F5F9;color:#94A3B8 !important;border:1px solid #CBD5E1;padding:11px 22px;border-radius:9px;font-size:13px;font-weight:700;cursor:not-allowed;display:inline-flex;align-items:center;gap:8px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span>Credentials Locked (Read-Only)</span>
                     </button>
                 </div>
             </form>
@@ -593,6 +596,20 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     background: #FFFFFF;
     border-color: #EA580C !important;
     box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important;
+}
+.engine-input[readonly],
+.engine-input:disabled {
+    background: #F1F5F9 !important;
+    border-color: #E2E8F0 !important;
+    color: #475569 !important;
+    cursor: not-allowed !important;
+    user-select: text;
+}
+.engine-input[readonly]:focus,
+.engine-input:disabled:focus {
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
 }
 
 .status-tag {
