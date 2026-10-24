@@ -239,7 +239,7 @@ $inactiveStores = $totalStores - $activeStores;
                         </button>
 
                         <!-- Delete Form: Permanently deletes from DB -->
-                        <form method="POST" action="<?= url('/admin/live-stores/' . $sId . '/delete') ?>" onsubmit="return confirm('Are you sure you want to permanently delete this store address from the database?');" style="display: inline; margin: 0;">
+                        <form method="POST" action="<?= url('/admin/live-stores/' . $sId . '/delete') ?>" data-confirm="Are you sure you want to permanently delete this store address from the database? This action cannot be undone." data-confirm-title="Delete Store Location" style="display: inline; margin: 0;">
                             <?= Csrf::field() ?>
                             <button
                                 type="submit"

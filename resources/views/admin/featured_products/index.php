@@ -216,7 +216,7 @@
                                 <span>Edit Features</span>
                             </button>
 
-                            <form action="<?= url('/admin/featured-products/' . $item['id'] . '/toggle') ?>" method="POST" onsubmit="return confirm('Remove \'<?= addslashes($item['name']) ?>\' from featured products?');" style="margin: 0; padding: 0; width: 100%; display: block;">
+                            <form action="<?= url('/admin/featured-products/' . $item['id'] . '/toggle') ?>" method="POST" data-confirm="Remove '<?= addslashes($item['name']) ?>' from featured showcase products?" data-confirm-title="Remove Featured Product" data-confirm-btn="Yes, Remove" style="margin: 0; padding: 0; width: 100%; display: block;">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="btn btn-danger-soft">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>

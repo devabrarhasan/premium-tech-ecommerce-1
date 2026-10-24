@@ -843,7 +843,8 @@ $currentSort = $filters['sort'] ?? 'newest';
 
                                         <!-- Delete Icon: Products Page Style -->
                                         <form method="POST" action="<?= url('/admin/reviews/' . (int) $r['id'] . '/delete') ?>" style="margin: 0; display: inline-block;"
-                                              onsubmit="return confirm('Permanently delete review #<?= (int) $r['id'] ?> from <?= View::e(addslashes($reviewerName)) ?>? This cannot be undone.');">
+                                              data-confirm="Permanently delete review #<?= (int) $r['id'] ?> from <?= View::e(addslashes($reviewerName)) ?>? This action cannot be undone."
+                                              data-confirm-title="Delete Review">
                                             <?= csrf_field() ?>
                                             <button type="submit" 
                                                     class="btn-act btn-act-del" 

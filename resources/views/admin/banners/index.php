@@ -175,7 +175,7 @@ $slideCount = count($heroSlides);
                                     </button>
 
                                     <!-- Delete Background Image -->
-                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" onsubmit="return confirm('Are you sure you want to delete this hero background image?');" class="delete-slide-form">
+                                    <form method="POST" action="/admin/banners/<?= $sId ?>/delete" data-confirm="Are you sure you want to permanently delete this hero background image? This action cannot be undone." data-confirm-title="Delete Background Image" class="delete-slide-form">
                                         <?= csrf_field() ?>
                                         <button type="submit" 
                                                 class="btn-act btn-act-del"

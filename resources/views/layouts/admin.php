@@ -1208,6 +1208,163 @@
             visibility: visible;
             transform: translateY(0);
         }
+
+        /* =========================================================
+           Admin Global Premium Confirmation Modal
+           ========================================================= */
+        .admin-confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .admin-confirm-backdrop.is-active {
+            opacity: 1;
+        }
+        .admin-confirm-card {
+            position: relative;
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 20px;
+            border: 1px solid #F1F5F9;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.05);
+            padding: 30px 26px 24px;
+            text-align: center;
+            transform: scale(0.92) translateY(10px);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+        .admin-confirm-backdrop.is-active .admin-confirm-card {
+            transform: scale(1) translateY(0);
+        }
+        .admin-confirm-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #94A3B8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            padding: 0;
+        }
+        .admin-confirm-close-btn:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+        .admin-confirm-icon-wrap {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-confirm-icon-pulse {
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.15);
+            animation: adminConfirmPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes adminConfirmPulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 0.15; }
+        }
+        .admin-confirm-icon-inner {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FEE2E2 0%, #FEF2F2 100%);
+            border: 1.5px solid #FECACA;
+            color: #DC2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.15);
+        }
+        .admin-confirm-icon-inner.is-warning {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 100%);
+            border-color: #FDE68A;
+            color: #D97706;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.15);
+        }
+        .admin-confirm-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0F172A;
+            margin: 0 0 8px 0;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+        .admin-confirm-msg {
+            font-size: 13.5px;
+            color: #64748B;
+            line-height: 1.6;
+            margin: 0 0 24px 0;
+            word-break: break-word;
+        }
+        .admin-confirm-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .admin-confirm-btn {
+            flex: 1;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .admin-confirm-btn-cancel {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            color: #475569;
+        }
+        .admin-confirm-btn-cancel:hover {
+            background: #F8FAFC;
+            border-color: #CBD5E1;
+            color: #0F172A;
+        }
+        .admin-confirm-btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+        }
+        .admin-confirm-btn-danger:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.38);
+        }
+        .admin-confirm-btn-danger:active {
+            transform: translateY(0);
+        }
     </style>
 </head>
 <body>
@@ -2224,6 +2381,224 @@
                     window.AdminNotifications.close();
                 }
             });
+        })();
+    </script>
+
+    <!-- Admin Premium Confirmation Modal -->
+    <div id="admin-confirm-modal" class="admin-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
+        <div class="admin-confirm-card">
+            <button type="button" class="admin-confirm-close-btn" id="admin-confirm-close" aria-label="Close dialog">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <div class="admin-confirm-icon-wrap">
+                <div class="admin-confirm-icon-pulse"></div>
+                <div class="admin-confirm-icon-inner" id="admin-confirm-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="admin-confirm-body">
+                <h3 class="admin-confirm-title" id="admin-confirm-title">Confirm Deletion</h3>
+                <p class="admin-confirm-msg" id="admin-confirm-message">Are you sure you want to permanently delete this item? This action cannot be undone.</p>
+            </div>
+
+            <div class="admin-confirm-actions">
+                <button type="button" class="admin-confirm-btn admin-confirm-btn-cancel" id="admin-confirm-cancel">
+                    Cancel
+                </button>
+                <button type="button" class="admin-confirm-btn admin-confirm-btn-danger" id="admin-confirm-proceed">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span id="admin-confirm-proceed-text">Yes, Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Global Confirmation Modal Controller & Universal Form Interceptor -->
+    <script>
+        (function() {
+            var activeModalCleanup = null;
+
+            window.AdminConfirm = function(options) {
+                return new Promise(function(resolve) {
+                    if (typeof activeModalCleanup === 'function') {
+                        activeModalCleanup(false);
+                    }
+
+                    options = options || {};
+                    var title = options.title || 'Confirm Deletion';
+                    var message = options.message || options.text || 'Are you sure you want to permanently delete this? This action cannot be undone.';
+                    var confirmText = options.confirmText || 'Yes, Delete';
+                    var cancelText = options.cancelText || 'Cancel';
+                    var type = options.type || 'danger';
+
+                    var modal = document.getElementById('admin-confirm-modal');
+                    var titleEl = document.getElementById('admin-confirm-title');
+                    var msgEl = document.getElementById('admin-confirm-message');
+                    var proceedBtn = document.getElementById('admin-confirm-proceed');
+                    var proceedText = document.getElementById('admin-confirm-proceed-text');
+                    var cancelBtn = document.getElementById('admin-confirm-cancel');
+                    var closeBtn = document.getElementById('admin-confirm-close');
+                    var iconInner = document.getElementById('admin-confirm-icon');
+
+                    if (!modal) {
+                        resolve(confirm(message));
+                        return;
+                    }
+
+                    titleEl.textContent = title;
+                    msgEl.textContent = message;
+                    proceedText.textContent = confirmText;
+                    cancelBtn.textContent = cancelText;
+
+                    if (type === 'warning') {
+                        iconInner.classList.add('is-warning');
+                        proceedBtn.style.background = 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)';
+                        proceedBtn.style.boxShadow = '0 4px 14px rgba(234, 88, 12, 0.28)';
+                    } else {
+                        iconInner.classList.remove('is-warning');
+                        proceedBtn.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+                        proceedBtn.style.boxShadow = '0 4px 14px rgba(220, 38, 38, 0.28)';
+                    }
+
+                    modal.style.display = 'flex';
+                    void modal.offsetWidth;
+                    modal.classList.add('is-active');
+
+                    var isResolved = false;
+
+                    function cleanup(result) {
+                        if (isResolved) return;
+                        isResolved = true;
+                        activeModalCleanup = null;
+
+                        modal.classList.remove('is-active');
+                        setTimeout(function() {
+                            if (!modal.classList.contains('is-active')) {
+                                modal.style.display = 'none';
+                            }
+                        }, 220);
+
+                        proceedBtn.removeEventListener('click', onProceed);
+                        cancelBtn.removeEventListener('click', onCancel);
+                        closeBtn.removeEventListener('click', onCancel);
+                        document.removeEventListener('keydown', onKey);
+                        modal.removeEventListener('click', onBackdrop);
+
+                        if (result) {
+                            if (typeof options.onConfirm === 'function') options.onConfirm();
+                            resolve(true);
+                        } else {
+                            if (typeof options.onCancel === 'function') options.onCancel();
+                            resolve(false);
+                        }
+                    }
+
+                    function onProceed() { cleanup(true); }
+                    function onCancel() { cleanup(false); }
+
+                    function onKey(e) {
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            cleanup(false);
+                        }
+                    }
+
+                    function onBackdrop(e) {
+                        if (e.target === modal) {
+                            cleanup(false);
+                        }
+                    }
+
+                    activeModalCleanup = cleanup;
+
+                    proceedBtn.addEventListener('click', onProceed);
+                    cancelBtn.addEventListener('click', onCancel);
+                    closeBtn.addEventListener('click', onCancel);
+                    document.addEventListener('keydown', onKey);
+                    modal.addEventListener('click', onBackdrop);
+
+                    setTimeout(function() {
+                        cancelBtn.focus();
+                    }, 50);
+                });
+            };
+
+            // Global submit interception for delete / destructive forms across all admin views
+            document.addEventListener('submit', function(e) {
+                var form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+
+                if (form.dataset.adminConfirmed === 'true') {
+                    form.removeAttribute('data-admin-confirmed');
+                    return;
+                }
+
+                var action = (form.getAttribute('action') || '').toLowerCase();
+                var onsubmitStr = form.getAttribute('onsubmit') || '';
+                var isExplicitConfirm = form.hasAttribute('data-confirm') || onsubmitStr.includes('confirm(');
+                var isDeleteAction = action.includes('/delete') || action.includes('/cancel') || action.includes('/destroy');
+                var hasDeleteButton = form.querySelector('.btn-act-del, .btn-danger, .btn-danger-soft, .btn-cancel-order, .delete-slide-form') !== null;
+
+                if (isExplicitConfirm || isDeleteAction || hasDeleteButton) {
+                    if (form.checkValidity && !form.checkValidity()) {
+                        form.reportValidity();
+                        return;
+                    }
+
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+
+                    var msg = form.getAttribute('data-confirm');
+                    if (!msg && onsubmitStr) {
+                        var match = onsubmitStr.match(/confirm\(\s*['"](.*?)['"]\s*\)/s);
+                        if (match && match[1]) {
+                            msg = match[1].replace(/\\'/g, "'").replace(/\\"/g, '"');
+                        }
+                    }
+                    if (!msg) {
+                        msg = 'Are you sure you want to permanently delete this item? This action cannot be undone.';
+                    }
+
+                    var title = form.getAttribute('data-confirm-title');
+                    if (!title) {
+                        if (action.includes('/cancel')) {
+                            title = 'Cancel Order';
+                        } else if (action.includes('featured') || action.includes('unfeature')) {
+                            title = 'Remove Featured Product';
+                        } else {
+                            title = 'Confirm Deletion';
+                        }
+                    }
+
+                    var btnText = form.getAttribute('data-confirm-btn') || (action.includes('/cancel') ? 'Yes, Cancel' : 'Yes, Delete');
+
+                    window.AdminConfirm({
+                        title: title,
+                        message: msg,
+                        confirmText: btnText,
+                        type: 'danger',
+                        onConfirm: function() {
+                            form.dataset.adminConfirmed = 'true';
+                            form.submit();
+                        }
+                    });
+
+                    return false;
+                }
+            }, true);
         })();
     </script>
 </body>

@@ -990,7 +990,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Delete Single Notification Permanently
     document.querySelectorAll('.btn-action-delete').forEach(btn => {
         btn.addEventListener('click', async function () {
-            if (!confirm('Are you sure you want to permanently delete this notification?')) return;
+            const ok = await window.AdminConfirm({
+                title: 'Delete Notification',
+                message: 'Are you sure you want to permanently delete this notification? This action cannot be undone.',
+                confirmText: 'Yes, Delete',
+                type: 'danger'
+            });
+            if (!ok) return;
             const id = btn.dataset.id;
             const row = document.getElementById('notif-row-' + id);
             btn.disabled = true;
@@ -1058,8 +1064,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. Global Mark All Read Button
     const globalMarkAllBtn = document.getElementById('btn-global-mark-all-read');
     if (globalMarkAllBtn) {
-        globalMarkAllBtn.addEventListener('click', function () {
-            if (!confirm('Mark all notifications across all categories as read?')) return;
+        globalMarkAllBtn.addEventListener('click', async function () {
+            const ok = await window.AdminConfirm({
+                title: 'Mark All Read',
+                message: 'Mark all notifications across all categories as read?',
+                confirmText: 'Yes, Mark Read',
+                type: 'warning'
+            });
+            if (!ok) return;
             globalMarkAllBtn.disabled = true;
 
             const postData = new URLSearchParams();
@@ -1097,9 +1109,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // 4. Mark This Tab Read Button
     const markTabBtn = document.getElementById('btn-mark-tab-read');
     if (markTabBtn) {
-        markTabBtn.addEventListener('click', function () {
+        markTabBtn.addEventListener('click', async function () {
             const targetTab = markTabBtn.dataset.tab;
-            if (!confirm('Mark all notifications in the "' + targetTab + '" tab as read?')) return;
+            const ok = await window.AdminConfirm({
+                title: 'Mark Tab Read',
+                message: 'Mark all notifications in the "' + targetTab + '" tab as read?',
+                confirmText: 'Yes, Mark Read',
+                type: 'warning'
+            });
+            if (!ok) return;
             markTabBtn.disabled = true;
 
             const postData = new URLSearchParams();
@@ -1138,7 +1156,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const globalDeleteAllBtn = document.getElementById('btn-global-delete-all');
     if (globalDeleteAllBtn) {
         globalDeleteAllBtn.addEventListener('click', async function () {
-            if (!confirm('Are you sure you want to permanently delete ALL notifications across all tabs? This action cannot be undone.')) return;
+            const ok = await window.AdminConfirm({
+                title: 'Delete All Notifications',
+                message: 'Are you sure you want to permanently delete ALL notifications across all tabs? This action cannot be undone.',
+                confirmText: 'Yes, Delete All',
+                type: 'danger'
+            });
+            if (!ok) return;
             globalDeleteAllBtn.disabled = true;
 
             const postData = new URLSearchParams();
@@ -1186,7 +1210,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (deleteTabBtn) {
         deleteTabBtn.addEventListener('click', async function () {
             const targetTab = deleteTabBtn.dataset.tab;
-            if (!confirm('Are you sure you want to permanently delete all notifications in the "' + targetTab + '" tab?')) return;
+            const ok = await window.AdminConfirm({
+                title: 'Delete Tab Notifications',
+                message: 'Are you sure you want to permanently delete all notifications in the "' + targetTab + '" tab? This action cannot be undone.',
+                confirmText: 'Yes, Delete Tab',
+                type: 'danger'
+            });
+            if (!ok) return;
             deleteTabBtn.disabled = true;
 
             const postData = new URLSearchParams();

@@ -261,8 +261,7 @@ $csrfToken = csrf_token();
                                                 </svg>
                                             </button>
 
-                                            <!-- Delete Button -->
-                                            <form action="<?= url('/admin/brands/' . $brand->id . '/delete') ?>" method="POST" style="margin: 0; display: inline-block;" onsubmit="return confirm('Are you sure you want to delete brand \'<?= addslashes(View::e($brand->name)) ?>\'?');">
+                                            <form action="<?= url('/admin/brands/' . $brand->id . '/delete') ?>" method="POST" style="margin: 0; display: inline-block;" data-confirm="Are you sure you want to permanently delete brand '<?= addslashes(View::e($brand->name)) ?>'? This cannot be undone." data-confirm-title="Delete Brand">
                                                 <?= csrf_field() ?>
                                                 <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Brand" aria-label="Delete Brand" title="Delete Brand">
                                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

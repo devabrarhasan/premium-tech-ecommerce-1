@@ -586,7 +586,7 @@ $search = $filters['search'] ?? '';
                                 Asked <?= date('d M Y, h:i A', strtotime($q->created_at)) ?>
                             </span>
 
-                            <form method="POST" action="/admin/questions/<?= $q->id ?>/delete" onsubmit="return confirm('Delete this question permanently?');" style="margin: 0; display: inline-block;">
+                            <form method="POST" action="/admin/questions/<?= $q->id ?>/delete" data-confirm="Are you sure you want to permanently delete this customer question? This action cannot be undone." data-confirm-title="Delete Question" style="margin: 0; display: inline-block;">
                                 <?= View::csrf() ?>
                                 <button type="submit" class="btn-act btn-act-del" title="Delete Question" data-tooltip="Delete Question" aria-label="Delete Question">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

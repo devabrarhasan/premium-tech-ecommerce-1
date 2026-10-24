@@ -1996,8 +1996,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (targetStatus === currentStatus) return;
 
-            const confirmMsg = `Move order #${orderId} from ${currentStatus} to ${targetStatus}?`;
-            if (!confirm(confirmMsg)) {
+            const confirmMsg = `Are you sure you want to transition order #${orderId} from ${currentStatus.toUpperCase()} to ${targetStatus.toUpperCase()}?`;
+            const ok = await window.AdminConfirm({
+                title: 'Update Order Status',
+                message: confirmMsg,
+                confirmText: 'Yes, Update',
+                type: 'warning'
+            });
+            if (!ok) {
                 this.value = currentStatus;
                 return;
             }

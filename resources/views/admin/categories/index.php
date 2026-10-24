@@ -159,7 +159,7 @@
                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                         </svg>
                                     </a>
-                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete category \'<?= \App\Core\View::e(addslashes($cat->name)) ?>\'?');">
+                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" data-confirm="Are you sure you want to permanently delete category '<?= \App\Core\View::e(addslashes($cat->name)) ?>'? All associated relations will be updated." data-confirm-title="Delete Category">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Category" aria-label="Delete Category">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

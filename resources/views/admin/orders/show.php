@@ -446,7 +446,7 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
                     </div>
                     <div class="od-card-body">
                         <p class="od-danger-desc">Cancelling will restore product inventory and notify the customer automatically.</p>
-                        <form action="<?= url('/admin/orders/' . $oid . '/cancel') ?>" method="POST" onsubmit="return confirm('Cancel this order? Stock will be restored.');">
+                        <form action="<?= url('/admin/orders/' . $oid . '/cancel') ?>" method="POST" data-confirm="Are you sure you want to cancel this order? Stock will be restored and the customer will be notified." data-confirm-title="Cancel Order" data-confirm-btn="Yes, Cancel Order">
                             <?= csrf_field() ?>
                             <input type="text" name="cancel_reason" class="od-input" placeholder="Cancellation reason..." required>
                             <button type="submit" class="btn-cancel-order">Cancel Order & Restock</button>

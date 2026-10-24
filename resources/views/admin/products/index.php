@@ -367,7 +367,9 @@ $hasActiveFilters = !empty($filters['search'])
                                                 action="<?= url('/admin/products/' . $prod->id . '/delete') ?>" 
                                                 method="POST" 
                                                 style="margin: 0; display: inline-block;"
-                                                onsubmit="return confirm('Archive \'<?= View::e(addslashes($prod->name)) ?>\'? This frees 1 slot in your 50 active capacity while preserving order history.');"
+                                                data-confirm="Archive '<?= View::e(addslashes($prod->name)) ?>'? This frees 1 slot in your 50 active capacity while preserving order history."
+                                                data-confirm-title="Archive Product"
+                                                data-confirm-btn="Yes, Archive"
                                             >
                                                 <?= csrf_field() ?>
                                                 <button type="submit" class="btn-act btn-act-del" data-tooltip="Archive Product" aria-label="Archive Product">

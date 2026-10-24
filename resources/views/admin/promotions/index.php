@@ -390,8 +390,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
                                             </svg>
                                         </a>
 
-                                        <!-- 3. Delete -->
-                                        <form action="<?= url('/admin/promotions/' . (int) $p['id'] . '/delete') ?>" method="POST" style="margin: 0; display: inline-block;" onsubmit="return confirm('Delete promotion \'<?= View::e(addslashes($p['name'])) ?>\'? This cannot be undone.');">
+                                        <form action="<?= url('/admin/promotions/' . (int) $p['id'] . '/delete') ?>" method="POST" style="margin: 0; display: inline-block;" data-confirm="Are you sure you want to permanently delete promotion '<?= View::e(addslashes($p['name'])) ?>'? This cannot be undone." data-confirm-title="Delete Promotion">
                                             <?= csrf_field() ?>
                                             <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Promotion" aria-label="Delete Promotion">
                                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
