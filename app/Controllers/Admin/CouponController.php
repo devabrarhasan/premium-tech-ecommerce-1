@@ -167,16 +167,21 @@ class CouponController extends Controller
     public function delete(Request $request, string|int $id): Response
     {
         $couponId = (int) $id;
-        $this->couponRepo->deleteCoupon($couponId);
+        $deleted = $this->couponRepo->deleteCoupon($couponId);
 
         if ($this->wantsJson($request)) {
             return $this->json([
-                'success' => true,
-                'message' => 'Coupon deleted successfully.',
+                'success' => $deleted,
+                'message' => $deleted ? 'Coupon permanently deleted successfully.' : 'Failed to delete coupon.',
             ]);
         }
 
-        Session::flash('success', 'Coupon deleted successfully.');
+        if ($deleted) {
+            Session::flash('success', 'Coupon permanently deleted successfully.');
+        } else {
+            Session::flash('error', 'Failed to delete coupon.');
+        }
+
         return $this->redirect('/admin/coupons');
     }
 

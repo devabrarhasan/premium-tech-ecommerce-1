@@ -370,13 +370,34 @@ class PromotionRepository extends BaseRepository
     }
 
     /**
-     * Delete promotion campaign by ID.
+     * Delete promotion campaign by ID, unlink banner image file, and cascade delete product links.
      */
     public function deletePromotion(int $id): bool
     {
         $db = $this->getConnection();
-        $stmt = $db->prepare("DELETE FROM `promotions` WHERE `id` = ?");
-        return $stmt->execute([$id]);
+
+        // 1. Fetch promotion to check for uploaded banner image
+        $stmt = $db->prepare("SELECT `banner_image` FROM `promotions` WHERE `id` = ? LIMIT 1");
+        $stmt->execute([$id]);
+        $img = $stmt->fetchColumn();
+        if ($img) {
+            $imgStr = (string) $img;
+            if (!str_starts_with($imgStr, 'http://') && !str_starts_with($imgStr, 'https://')) {
+                $imgPath = ROOT_PATH . '/public/' . ltrim($imgStr, '/');
+                if (file_exists($imgPath) && is_file($imgPath)) {
+                    @unlink($imgPath);
+                }
+            }
+        }
+
+        // 2. Remove promotion products linkages
+        try {
+            $db->prepare("DELETE FROM `promotion_products` WHERE `promotion_id` = ?")->execute([$id]);
+        } catch (\Throwable $e) {}
+
+        // 3. Delete the promotion row
+        $delStmt = $db->prepare("DELETE FROM `promotions` WHERE `id` = ?");
+        return $delStmt->execute([$id]);
     }
 
     /**

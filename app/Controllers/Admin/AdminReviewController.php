@@ -222,11 +222,21 @@ class AdminReviewController extends Controller
         $review = $this->reviewRepo->findReviewForAdmin($reviewId);
 
         if (!$review) {
+            if ($request->isAjax() || $request->isJson()) {
+                return $this->json(['success' => false, 'message' => "Review #{$reviewId} could not be found."], 404);
+            }
             Session::flash('error', "Review #{$reviewId} could not be found.");
             return $this->redirect('/admin/reviews');
         }
 
         $success = $this->reviewRepo->deleteReviewAdmin($reviewId);
+
+        if ($request->isAjax() || $request->isJson()) {
+            return $this->json([
+                'success' => $success,
+                'message' => $success ? "Review #{$reviewId} has been permanently deleted." : "Failed to delete review #{$reviewId}."
+            ], $success ? 200 : 500);
+        }
 
         if ($success) {
             Session::flash('success', "Review #{$reviewId} has been permanently deleted.");

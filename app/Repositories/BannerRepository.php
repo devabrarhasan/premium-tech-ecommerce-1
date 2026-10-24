@@ -288,11 +288,29 @@ class BannerRepository extends BaseRepository
     }
 
     /**
-     * Delete a banner record.
+     * Delete a banner record and unlink its uploaded images from disk.
      */
     public function deleteBanner(int $id): bool
     {
         $db = $this->getConnection();
+
+        // 1. Fetch banner to check for local image files
+        $banner = $this->findById($id);
+        if ($banner) {
+            foreach (['desktop_image', 'mobile_image'] as $imgKey) {
+                if (!empty($banner[$imgKey])) {
+                    $img = (string) $banner[$imgKey];
+                    if (!str_starts_with($img, 'http://') && !str_starts_with($img, 'https://')) {
+                        $imgPath = ROOT_PATH . '/public/' . ltrim($img, '/');
+                        if (file_exists($imgPath) && is_file($imgPath)) {
+                            @unlink($imgPath);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Delete banner row
         $stmt = $db->prepare("DELETE FROM `banners` WHERE `id` = ?");
         return $stmt->execute([$id]);
     }

@@ -699,7 +699,7 @@ class ReviewRepository extends BaseRepository
         $delStmt = $db->prepare("DELETE FROM `{$this->table}` WHERE `id` = :id");
         $deleted = $delStmt->execute(['id' => $id]);
 
-        if ($deleted && $review['status'] === 'approved') {
+        if ($deleted && !empty($review['product_id'])) {
             $this->recalculateProductRating((int) $review['product_id']);
         }
 

@@ -347,11 +347,15 @@ class CouponRepository extends BaseRepository
     }
 
     /**
-     * Delete coupon by ID.
+     * Delete coupon by ID and clean up usages.
      */
     public function deleteCoupon(int $id): bool
     {
         $db = $this->getConnection();
+        try {
+            $db->prepare("DELETE FROM `coupon_usages` WHERE `coupon_id` = ?")->execute([$id]);
+        } catch (\Throwable $e) {}
+
         $stmt = $db->prepare("DELETE FROM `coupons` WHERE `id` = ?");
         return $stmt->execute([$id]);
     }

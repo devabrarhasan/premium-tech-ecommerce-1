@@ -215,4 +215,58 @@ class CategoryRepository extends BaseRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Permanently delete category, unlink image file, and safely clean up related references.
+     */
+    public function permanentDelete(int $id): bool
+    {
+        $db = $this->getConnection();
+
+        // 1. Fetch category
+        $stmt = $db->prepare("SELECT * FROM `{$this->table}` WHERE id = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $category = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$category) {
+            return false;
+        }
+
+        // 2. Unlink category image and banner from disk if exists
+        foreach (['image', 'banner'] as $imgKey) {
+            if (!empty($category[$imgKey])) {
+                $img = (string) $category[$imgKey];
+                if (!str_starts_with($img, 'http://') && !str_starts_with($img, 'https://')) {
+                    $imgPath = ROOT_PATH . '/public/' . ltrim($img, '/');
+                    if (file_exists($imgPath) && is_file($imgPath)) {
+                        @unlink($imgPath);
+                    }
+                }
+            }
+        }
+
+        // 3. Set category_id = NULL on attached products
+        try {
+            $db->prepare("UPDATE `products` SET `category_id` = NULL WHERE `category_id` = :id")->execute(['id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 4. Set parent_id = NULL on child categories
+        try {
+            $db->prepare("UPDATE `categories` SET `parent_id` = NULL WHERE `parent_id` = :id")->execute(['id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 5. Delete top_categories card references
+        try {
+            $db->prepare("DELETE FROM `top_categories` WHERE `category_id` = :id")->execute(['id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 6. Delete specification groups and child fields
+        try {
+            $db->prepare("DELETE FROM `specification_groups` WHERE `category_id` = :id")->execute(['id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 7. Permanently delete category row
+        $delStmt = $db->prepare("DELETE FROM `{$this->table}` WHERE id = :id");
+        return $delStmt->execute(['id' => $id]);
+    }
 }
+

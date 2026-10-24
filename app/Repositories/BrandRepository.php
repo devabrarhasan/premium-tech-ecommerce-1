@@ -311,12 +311,37 @@ class BrandRepository extends BaseRepository
     }
 
     /**
-     * Delete a brand and safely unassign products linked to it.
+     * Delete a brand, unlink its logo file from disk, and safely unassign products linked to it.
      */
     public function deleteBrand(int $id): bool
     {
         $db = $this->getConnection();
-        $db->prepare("UPDATE `products` SET `brand_id` = NULL WHERE `brand_id` = :id")->execute([':id' => $id]);
+
+        // 1. Fetch brand
+        $stmt = $db->prepare("SELECT * FROM `{$this->table}` WHERE id = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        $brand = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$brand) {
+            return false;
+        }
+
+        // 2. Unlink logo file from disk if exists
+        if (!empty($brand['logo'])) {
+            $logo = (string) $brand['logo'];
+            if (!str_starts_with($logo, 'http://') && !str_starts_with($logo, 'https://')) {
+                $logoPath = ROOT_PATH . '/public/' . ltrim($logo, '/');
+                if (file_exists($logoPath) && is_file($logoPath)) {
+                    @unlink($logoPath);
+                }
+            }
+        }
+
+        // 3. Nullify brand_id on linked products
+        try {
+            $db->prepare("UPDATE `products` SET `brand_id` = NULL WHERE `brand_id` = :id")->execute([':id' => $id]);
+        } catch (\Throwable $e) {}
+
+        // 4. Delete the brand row
         return $this->delete($id);
     }
 }

@@ -182,26 +182,25 @@ class AdminOrderController extends Controller
     }
 
     /**
-     * Soft-delete Order from Admin Display (DB record preserved with deleted_at timestamp).
+     * Permanently delete order and cascade/decrease all related data.
      */
     public function delete(Request $request, int|string|null $id = null): Response
     {
         $orderId = (int) ($id !== null ? $id : ($request->param('id') ?? $request->post('order_id', 0)));
-        $adminName = Session::get('admin_name', 'Administrator');
 
-        $deleted = $this->orderRepo->softDeleteOrderAdmin($orderId, $adminName);
+        $deleted = $this->orderRepo->permanentDeleteOrderAdmin($orderId);
 
         if ($request->isAjax() || $request->isJson() || $request->header('Accept') === 'application/json') {
             return $this->json([
                 'success' => $deleted,
-                'message' => $deleted ? 'Order removed from display successfully.' : 'Failed to remove order.',
+                'message' => $deleted ? 'Order permanently deleted successfully.' : 'Failed to delete order.',
             ]);
         }
 
         if ($deleted) {
-            Session::flash('success', 'Order removed from display successfully.');
+            Session::flash('success', 'Order permanently deleted successfully.');
         } else {
-            Session::flash('error', 'Failed to remove order.');
+            Session::flash('error', 'Failed to delete order.');
         }
 
         return $this->redirect('/admin/orders');

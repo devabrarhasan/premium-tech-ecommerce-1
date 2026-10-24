@@ -110,17 +110,14 @@ class BrandService extends BaseService
             return $this->error('Brand not found.', 404);
         }
 
-        // Product safety check (PRD Page 41: "Prevent accidental data loss")
-        $productCount = $this->brandRepository->countProducts($id);
-        if ($productCount > 0) {
-            return $this->error("Cannot delete brand '{$brand->name}'. It has {$productCount} product(s) attached.", 422);
+        $deleted = $this->brandRepository->deleteBrand($id);
+        if (!$deleted) {
+            return $this->error('Failed to delete brand.', 500);
         }
 
-        $this->brandRepository->delete($id);
+        $this->logAdminAction($adminId, 'delete', $id, "Permanently deleted brand '{$brand->name}' and cleaned up associations");
 
-        $this->logAdminAction($adminId, 'delete', $id, "Deleted brand '{$brand->name}'");
-
-        return $this->success(null, 'Brand deleted successfully.');
+        return $this->success(null, "Brand '{$brand->name}' permanently deleted successfully.");
     }
 
     public function toggleStatus(int $id, ?int $adminId = null): array

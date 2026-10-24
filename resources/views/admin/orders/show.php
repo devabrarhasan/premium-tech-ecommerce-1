@@ -455,6 +455,23 @@ $payBadgeCls = $payBadgeMap[$paymentStatus] ?? 'pay-neutral';
                 </div>
             <?php endif; ?>
 
+            <!-- Permanently Delete Order Card -->
+            <div class="od-card od-danger-card" style="border-color: #FECACA; background: #FFF5F5;">
+                <div class="od-card-header">
+                    <div class="od-card-title-row">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        <h2 class="od-card-title od-danger-title" style="color: #DC2626;">Permanently Delete Order</h2>
+                    </div>
+                </div>
+                <div class="od-card-body">
+                    <p class="od-danger-desc" style="color: #991B1B;">Permanently erase this order, all order items, payments, and tracking history from the system and database.</p>
+                    <form action="<?= url('/admin/orders/' . $oid . '/delete') ?>" method="POST" data-confirm="Are you sure you want to permanently delete order #<?= View::e($orderNumber) ?>? This cannot be undone and will completely erase it from the database." data-confirm-title="Permanently Delete Order" data-confirm-btn="Yes, Delete Order">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn-cancel-order" style="background: #DC2626; border-color: #B91C1C; color: #FFF;">Permanently Delete Order</button>
+                    </form>
+                </div>
+            </div>
+
         </div><!-- /od-sidebar -->
 
     </div><!-- /od-grid -->

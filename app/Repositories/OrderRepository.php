@@ -1105,17 +1105,105 @@ class OrderRepository extends BaseRepository
     }
 
     /**
-     * Soft-delete an order from admin view (preserves DB record for audits).
+     * Soft-delete an order from admin view (backwards compatibility).
      */
     public function softDeleteOrderAdmin(int $orderId, ?string $adminName = null): bool
     {
+        return $this->permanentDeleteOrderAdmin($orderId);
+    }
+
+    /**
+     * Permanently delete an order and cascade/decrease all related data.
+     * Decrements coupon used_count, decrements product sales_count, restores product/variant stock,
+     * removes order items, payments, history, return requests, and the order itself completely from DB.
+     */
+    public function permanentDeleteOrderAdmin(int $orderId): bool
+    {
         $db = $this->getConnection();
-        $stmt = $db->prepare("UPDATE `orders` SET `deleted_at` = NOW() WHERE `id` = :id");
-        $result = $stmt->execute(['id' => $orderId]);
-        if ($result) {
-            $this->recordStatusHistory($orderId, 'deleted', $adminName ?? 'Administrator', 'Order hidden/soft-deleted from admin list');
+
+        // 1. Fetch order details
+        $stmt = $db->prepare("SELECT * FROM `orders` WHERE `id` = :id LIMIT 1");
+        $stmt->execute(['id' => $orderId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$order) {
+            return false;
         }
-        return $result;
+
+        // 2. Fetch order items
+        $itemStmt = $db->prepare("SELECT product_id, variant_id, quantity FROM `order_items` WHERE `order_id` = :id");
+        $itemStmt->execute(['id' => $orderId]);
+        $items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 3. Decrement coupon used_count if coupon was used
+        if (!empty($order['coupon_code'])) {
+            try {
+                $cpStmt = $db->prepare("UPDATE `coupons` SET `used_count` = GREATEST(0, `used_count` - 1) WHERE `code` = :code");
+                $cpStmt->execute(['code' => trim($order['coupon_code'])]);
+            } catch (\Throwable $e) {}
+        }
+
+        // 4. Update product sales_count and restore stock if order wasn't cancelled/failed/returned
+        $shouldRestoreStock = !in_array($order['order_status'] ?? '', ['cancelled', 'failed', 'returned'], true);
+
+        foreach ($items as $item) {
+            $pid = (int) ($item['product_id'] ?? 0);
+            $vid = (int) ($item['variant_id'] ?? 0);
+            $qty = (int) ($item['quantity'] ?? 0);
+
+            if ($pid > 0 && $qty > 0) {
+                try {
+                    // Decrement sales count on product
+                    $sStmt = $db->prepare("UPDATE `products` SET `sales_count` = GREATEST(0, `sales_count` - :qty) WHERE `id` = :pid");
+                    $sStmt->execute(['qty' => $qty, 'pid' => $pid]);
+                } catch (\Throwable $e) {}
+
+                // Restore stock if applicable
+                if ($shouldRestoreStock) {
+                    try {
+                        $stockStmt = $db->prepare("UPDATE `products` SET `stock` = `stock` + :qty WHERE `id` = :pid");
+                        $stockStmt->execute(['qty' => $qty, 'pid' => $pid]);
+
+                        if ($vid > 0) {
+                            $vStockStmt = $db->prepare("UPDATE `product_variants` SET `stock` = `stock` + :qty WHERE `id` = :vid");
+                            $vStockStmt->execute(['qty' => $qty, 'vid' => $vid]);
+                        }
+                    } catch (\Throwable $e) {}
+                }
+            }
+        }
+
+        // 5. Clean up any related tables that might have loose constraints or relations
+        try {
+            $db->prepare("DELETE FROM `coupon_usages` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `return_requests` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `service_requests` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `refund_proofs` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("UPDATE `support_tickets` SET `order_id` = NULL WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `order_items` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `order_status_history` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `payments` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+        try {
+            $db->prepare("DELETE FROM `shipments` WHERE `order_id` = :id")->execute(['id' => $orderId]);
+        } catch (\Throwable $e) {}
+
+        // 6. Delete order permanently
+        $delStmt = $db->prepare("DELETE FROM `orders` WHERE `id` = :id");
+        return $delStmt->execute(['id' => $orderId]);
     }
 
     /**

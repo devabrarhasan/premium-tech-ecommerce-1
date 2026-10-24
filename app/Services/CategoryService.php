@@ -117,17 +117,14 @@ class CategoryService extends BaseService
             return $this->error('Category not found.', 404);
         }
 
-        // Prevent accidental data loss (PRD Page 41: "Prevent accidental data loss")
-        $productCount = $this->categoryRepository->countProducts($id);
-        if ($productCount > 0) {
-            return $this->error("Cannot delete category '{$category->name}'. It has {$productCount} product(s) attached.", 422);
+        $deleted = $this->categoryRepository->permanentDelete($id);
+        if (!$deleted) {
+            return $this->error('Failed to delete category.', 500);
         }
 
-        $this->categoryRepository->delete($id);
+        $this->logAdminAction($adminId, 'delete', $id, "Permanently deleted category '{$category->name}' and cleaned up associations");
 
-        $this->logAdminAction($adminId, 'delete', $id, "Deleted category '{$category->name}'");
-
-        return $this->success(null, 'Category deleted successfully.');
+        return $this->success(null, "Category '{$category->name}' permanently deleted successfully.");
     }
 
     public function toggleStatus(int $id, ?int $adminId = null): array
