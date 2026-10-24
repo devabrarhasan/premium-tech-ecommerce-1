@@ -1462,6 +1462,13 @@ if (!empty($product->specifications)) {
 
 <script>
     // ----------------------------------------------------
+    // Product Form Dirty Tracking & State Management (Global)
+    // ----------------------------------------------------
+    var isFormSubmitting = false;
+    var initialFormSnapshot = null;
+    var isEditMode = <?= $isEdit ? 'true' : 'false' ?>;
+
+    // ----------------------------------------------------
     // 1. Live Discount Calculator in BDT (৳)
     // ----------------------------------------------------
     // Prevent accidental trackpad / mouse-wheel decrementing on all number inputs during scrolling
@@ -2654,10 +2661,6 @@ if (!empty($product->specifications)) {
     // ====================================================
     // 8. Production-Grade Unsaved Changes Protection System
     // ====================================================
-    let isFormSubmitting = false;
-    let initialFormSnapshot = null;
-    const isEditMode = <?= $isEdit ? 'true' : 'false' ?>;
-
     function serializeFormState() {
         const form = document.getElementById('product-form');
         if (!form) return '';
@@ -2708,12 +2711,13 @@ if (!empty($product->specifications)) {
     }
 
     function isFormDirty() {
-        if (isFormSubmitting) return false;
+        if (typeof isFormSubmitting !== 'undefined' && isFormSubmitting) return false;
         if (!initialFormSnapshot) return false;
         return serializeFormState() !== initialFormSnapshot;
     }
 
     function updateDirtyBadge() {
+        if (!initialFormSnapshot) return;
         const badge = document.getElementById('form-dirty-status-badge');
         const topBadge = document.getElementById('top-dirty-status-badge');
         const dirty = isFormDirty();
@@ -2753,7 +2757,7 @@ if (!empty($product->specifications)) {
     } catch(err) {}
 
     // Main Leave & Discard Handler
-    window.handleProductFormLeave = function(targetUrl) {
+    function handleProductFormLeave(targetUrl) {
         if (!isFormDirty()) {
             isFormSubmitting = true;
             window.location.href = targetUrl || '<?= url('/admin/products') ?>';
@@ -2786,7 +2790,8 @@ if (!empty($product->specifications)) {
                 window.location.href = targetUrl || '<?= url('/admin/products') ?>';
             }
         }
-    };
+    }
+    window.handleProductFormLeave = handleProductFormLeave;
 
     // Intercept clicks on links that navigate away from page
     document.addEventListener('click', function(e) {

@@ -2468,20 +2468,27 @@
                     var warningBtnSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>';
                     var dangerBtnSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
 
-                    var btnSvgEl = proceedBtn.querySelector('svg');
+                    if (iconInner) {
+                        if (type === 'warning') {
+                            iconInner.classList.add('is-warning');
+                            iconInner.innerHTML = warningIconSvg;
+                        } else {
+                            iconInner.classList.remove('is-warning');
+                            iconInner.innerHTML = dangerIconSvg;
+                        }
+                    }
 
-                    if (type === 'warning') {
-                        iconInner.classList.add('is-warning');
-                        iconInner.innerHTML = warningIconSvg;
-                        if (btnSvgEl) btnSvgEl.outerHTML = warningBtnSvg;
-                        proceedBtn.style.background = 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)';
-                        proceedBtn.style.boxShadow = '0 4px 14px rgba(234, 88, 12, 0.28)';
-                    } else {
-                        iconInner.classList.remove('is-warning');
-                        iconInner.innerHTML = dangerIconSvg;
-                        if (btnSvgEl) btnSvgEl.outerHTML = dangerBtnSvg;
-                        proceedBtn.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
-                        proceedBtn.style.boxShadow = '0 4px 14px rgba(220, 38, 38, 0.28)';
+                    if (proceedBtn) {
+                        var btnSvgEl = proceedBtn.querySelector('svg');
+                        if (type === 'warning') {
+                            if (btnSvgEl) btnSvgEl.outerHTML = warningBtnSvg;
+                            proceedBtn.style.background = 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)';
+                            proceedBtn.style.boxShadow = '0 4px 14px rgba(234, 88, 12, 0.28)';
+                        } else {
+                            if (btnSvgEl) btnSvgEl.outerHTML = dangerBtnSvg;
+                            proceedBtn.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+                            proceedBtn.style.boxShadow = '0 4px 14px rgba(220, 38, 38, 0.28)';
+                        }
                     }
 
                     modal.style.display = 'flex';
