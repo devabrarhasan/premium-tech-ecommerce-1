@@ -11,7 +11,7 @@
             <p style="font-size: 13px; color: #64748B; margin: 0;">Manage product catalog categories, icons, and homepage showcase</p>
         </div>
         <div style="display: flex; gap: 10px;">
-            <a href="/admin/categories/create" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
+            <a href="<?= url('/admin/categories/create') ?>" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFF; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); transition: all 0.15s ease;" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
                 <span style="font-size: 15px;">+</span> Add Category
             </a>
         </div>
@@ -153,13 +153,13 @@
                             <!-- 5. Actions (Edit & Delete) -->
                             <td style="padding: 14px 20px; text-align: right;">
                                 <div class="actions-group">
-                                    <a href="/admin/categories/<?= $cat->id ?>/edit" class="btn-act btn-act-edit" data-tooltip="Edit Category" aria-label="Edit Category">
+                                    <a href="<?= url('/admin/categories/' . $cat->id . '/edit') ?>" class="btn-act btn-act-edit" data-tooltip="Edit Category" aria-label="Edit Category">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                         </svg>
                                     </a>
-                                    <form action="/admin/categories/<?= $cat->id ?>/delete" method="POST" style="display: inline-block; margin: 0;" data-confirm="Are you sure you want to permanently delete category '<?= \App\Core\View::e(addslashes($cat->name)) ?>'? All associated relations will be updated." data-confirm-title="Delete Category">
+                                    <form action="<?= url('/admin/categories/' . $cat->id . '/delete') ?>" method="POST" style="display: inline-block; margin: 0;" data-confirm="Are you sure you want to permanently delete category '<?= \App\Core\View::e(addslashes($cat->name)) ?>'? All associated relations will be updated." data-confirm-title="Delete Category">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Category" aria-label="Delete Category">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

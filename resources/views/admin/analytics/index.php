@@ -508,7 +508,7 @@ if (!empty($filterStartDate) && !empty($filterEndDate)) {
                     Ranked dynamically by total units sold and gross revenue from database records.
                 </p>
             </div>
-            <a href="/admin/categories" class="btn-outline-neutral" style="font-size:12px;font-weight:700;">
+            <a href="<?= url('/admin/categories') ?>" class="btn-outline-neutral" style="font-size:12px;font-weight:700;">
                 Manage Categories &rarr;
             </a>
         </div>

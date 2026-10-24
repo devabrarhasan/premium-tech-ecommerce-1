@@ -2,7 +2,7 @@
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="/admin/categories" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('/admin/categories');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';" title="Back to Categories">
+            <a href="<?= url('/admin/categories') ?>" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('<?= url('/admin/categories') ?>');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';" title="Back to Categories">
                 &larr;
             </a>
             <div>
@@ -19,7 +19,7 @@
             </div>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
-            <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('/admin/categories')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 Close / Cancel
             </button>
             <button type="submit" form="category-form" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
@@ -35,7 +35,7 @@
         </div>
     <?php endif; ?>
 
-    <form id="category-form" action="<?= $mode === 'create' ? '/admin/categories' : '/admin/categories/' . $category->id ?>" method="POST">
+    <form id="category-form" action="<?= $mode === 'create' ? url('/admin/categories') : url('/admin/categories/' . $category->id) ?>" method="POST">
         <?= csrf_field() ?>
         <input type="hidden" name="status" value="<?= \App\Core\View::e($category->status ?? 'active') ?>">
         <input type="hidden" name="sort_order" value="<?= (int) ($category->sort_order ?? 0) ?>">
@@ -123,7 +123,7 @@
 
             <!-- Bottom Action Buttons -->
             <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #F1F5F9; padding-top: 20px;">
-                <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('/admin/categories')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+                <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                     Cancel
                 </button>
                 <button type="submit" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
@@ -213,6 +213,7 @@
     var isCategoryFormSubmitting = false;
     var initialCategorySnapshot = null;
     var isCategoryEditMode = <?= $mode === 'edit' ? 'true' : 'false' ?>;
+    var categoriesBaseUrl = '<?= url('/admin/categories') ?>';
 
     function serializeCategoryFormState() {
         var form = document.getElementById('category-form');
@@ -248,9 +249,10 @@
     }
 
     function handleCategoryFormLeave(targetUrl) {
+        var destination = targetUrl || categoriesBaseUrl;
         if (!isCategoryFormDirty()) {
             isCategoryFormSubmitting = true;
-            window.location.href = targetUrl || '/admin/categories';
+            window.location.href = destination;
             return;
         }
 
@@ -271,13 +273,13 @@
             }).then(function(confirmed) {
                 if (confirmed) {
                     isCategoryFormSubmitting = true;
-                    window.location.href = targetUrl || '/admin/categories';
+                    window.location.href = destination;
                 }
             });
         } else {
             if (confirm(message)) {
                 isCategoryFormSubmitting = true;
-                window.location.href = targetUrl || '/admin/categories';
+                window.location.href = destination;
             }
         }
     }
@@ -337,7 +339,7 @@
             window.addEventListener('popstate', function() {
                 if (isCategoryFormDirty() && !isCategoryFormSubmitting) {
                     history.pushState({ page: 'category_form' }, '', location.href);
-                    handleCategoryFormLeave('/admin/categories');
+                    handleCategoryFormLeave(categoriesBaseUrl);
                 }
             });
         } catch(err) {}
