@@ -29,12 +29,91 @@ if (!function_exists('settingsField')) {
             echo '<span style="font-size:10px;font-weight:700;color:#64748B;background:#E2E8F0;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:0.04em;">Read-Only</span>';
         }
         echo '</div>';
-        echo '<input type="' . $type . '" name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . $req . $ro . $step . ' style="' . $style . 'border:1px solid var(--admin-border);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;">';
+        echo '<input type="' . $type . '" name="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . $req . $ro . $step . ' class="admin-setting-input" style="' . $style . 'border:1px solid var(--admin-border);padding:9px 13px;border-radius:8px;font-size:13px;outline:none;width:100%;box-sizing:border-box;transition:border-color 0.15s, box-shadow 0.15s;">';
         if ($hint) echo '<span style="font-size:11px;color:var(--admin-muted);line-height:1.4;">' . htmlspecialchars($hint, ENT_QUOTES, 'UTF-8') . '</span>';
         echo '</div>';
     }
 }
 ?>
+
+<style>
+    /* Premium Orange Theme for Settings */
+    .settings-tab-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .settings-tab-link.active {
+        background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 10px rgba(234, 88, 12, 0.35);
+        border: 1px solid #EA580C;
+    }
+    .settings-tab-link.active svg {
+        stroke: #FFFFFF !important;
+    }
+    .settings-tab-link.active span {
+        color: #FFFFFF !important;
+    }
+    .settings-tab-link:not(.active) {
+        background: transparent;
+        color: #64748B;
+        border: 1px solid transparent;
+    }
+    .settings-tab-link:not(.active):hover {
+        background: #FFF7ED;
+        color: #EA580C;
+        border-color: #FFEDD5;
+    }
+    .settings-tab-link:not(.active):hover svg {
+        stroke: #EA580C;
+    }
+    .btn-orange-submit {
+        background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+        color: #FFFFFF !important;
+        border: none;
+        padding: 11px 26px;
+        border-radius: 9px;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 3px 12px rgba(234, 88, 12, 0.28);
+        transition: all 0.15s ease;
+    }
+    .btn-orange-submit:hover {
+        background: #C2410C !important;
+        box-shadow: 0 5px 16px rgba(234, 88, 12, 0.4);
+        transform: translateY(-1px);
+    }
+    .btn-orange-submit svg {
+        stroke: #FFFFFF !important;
+    }
+    .admin-setting-input:focus,
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    input[type="number"]:focus,
+    input[type="url"]:focus,
+    select:focus,
+    textarea:focus {
+        border-color: #EA580C !important;
+        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important;
+    }
+    input[type="checkbox"] {
+        accent-color: #EA580C !important;
+    }
+</style>
 
 <div style="max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:24px;">
 
@@ -48,7 +127,9 @@ if (!function_exists('settingsField')) {
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
             <a href="/" target="_blank" rel="noopener"
-               style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--admin-border);border-radius:8px;font-size:13px;font-weight:500;color:var(--admin-text);text-decoration:none;background:var(--admin-surface);">
+               style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--admin-border);border-radius:8px;font-size:13px;font-weight:600;color:var(--admin-text);text-decoration:none;background:var(--admin-surface);transition:all 0.15s ease;"
+               onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FED7AA'; this.style.color='#EA580C';"
+               onmouseout="this.style.background='var(--admin-surface)'; this.style.borderColor='var(--admin-border)'; this.style.color='var(--admin-text)';">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 View Storefront
             </a>
@@ -70,16 +151,15 @@ if (!function_exists('settingsField')) {
     <?php endif; ?>
 
     <!-- Tab Navigation -->
-    <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:10px;padding:6px;display:flex;gap:4px;flex-wrap:wrap;">
+    <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:10px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;">
         <?php foreach ($groups as $grpKey => $grpLabel):
             $isCurrent = ($active === $grpKey);
         ?>
             <a href="/admin/settings?tab=<?= urlencode($grpKey) ?>"
-               style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:7px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:all 0.15s;
-                      background:<?= $isCurrent ? 'var(--admin-accent)' : 'transparent' ?>;
-                      color:<?= $isCurrent ? '#fff' : 'var(--admin-muted)' ?>;">
+               class="settings-tab-link <?= $isCurrent ? 'active' : '' ?>"
+               style="<?= $isCurrent ? 'background:linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important; color:#FFFFFF !important; border:1px solid #EA580C !important;' : '' ?>">
                 <?= $groupIcons[$grpKey] ?? '⚙️' ?>
-                <?= \App\Core\View::e($grpLabel) ?>
+                <span style="<?= $isCurrent ? 'color:#FFFFFF !important; font-weight:700 !important;' : '' ?>"><?= \App\Core\View::e($grpLabel) ?></span>
             </a>
         <?php endforeach; ?>
     </div>
@@ -237,7 +317,7 @@ if (!function_exists('settingsField')) {
                         <?php endif; ?>
 
                         <?php if ($isCod): ?>
-                            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);padding:5px 11px;border-radius:20px;font-size:11.5px;color:#2563EB;font-weight:600;">
+                            <span style="display:inline-flex;align-items:center;gap:6px;background:#FFF7ED;border:1px solid #FFEDD5;padding:5px 11px;border-radius:20px;font-size:11.5px;color:#EA580C;font-weight:700;">
                                 📦 COD Active
                             </span>
                         <?php else: ?>
@@ -307,11 +387,13 @@ if (!function_exists('settingsField')) {
                                 </span>
                             </div>
                             <button type="button" onclick="copyWebhookUrl()" id="btnCopyWebhook"
-                                    style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s;">
+                                    style="background:var(--admin-surface);border:1px solid var(--admin-border);color:var(--admin-text);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s;"
+                                    onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FED7AA'; this.style.color='#EA580C';"
+                                    onmouseout="this.style.background='var(--admin-surface)'; this.style.borderColor='var(--admin-border)'; this.style.color='var(--admin-text)';">
                                 📋 Copy URL
                             </button>
                         </div>
-                        <div style="background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:6px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--admin-accent);word-break:break-all;user-select:all;" id="webhookUrlText"><?= \App\Core\View::e($webhookUrl) ?></div>
+                        <div style="background:#FFF7ED;border:1px solid #FFEDD5;border-radius:6px;padding:9px 13px;font-family:monospace;font-size:12px;color:#EA580C;font-weight:600;word-break:break-all;user-select:all;" id="webhookUrlText"><?= \App\Core\View::e($webhookUrl) ?></div>
                     </div>
 
                     <!-- Section 2: Gateways & Payment Modes (Toggles) -->
@@ -348,7 +430,7 @@ if (!function_exists('settingsField')) {
                     </div>
 
                     <!-- Supported Channels Banner -->
-                    <div style="background:rgba(37,99,235,0.05);border:1px solid rgba(37,99,235,0.18);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                    <div style="background:#FFF7ED;border:1px solid #FFEDD5;border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <span style="font-size:20px;">🛡️</span>
                             <div>
@@ -357,12 +439,12 @@ if (!function_exists('settingsField')) {
                             </div>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">bKash</span>
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Nagad</span>
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Rocket</span>
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Upay</span>
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Visa</span>
-                            <span style="background:var(--admin-surface);border:1px solid var(--admin-border);padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;color:var(--admin-text);">Mastercard</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">bKash</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">Nagad</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">Rocket</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">Upay</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">Visa</span>
+                            <span style="background:#FFFFFF;border:1px solid #FED7AA;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:#EA580C;">Mastercard</span>
                         </div>
                     </div>
                 </div>
@@ -446,7 +528,7 @@ if (!function_exists('settingsField')) {
                             <h2 style="font-size:16px;font-weight:700;color:var(--admin-text);margin:0 0 4px;letter-spacing:-0.01em;">Social Media &amp; Footer Links</h2>
                             <p style="font-size:12px;color:var(--admin-muted);margin:0;">Manage official brand profiles, footer direct contact email &amp; WhatsApp concierge integration.</p>
                         </div>
-                        <div style="font-size:11px;font-weight:600;color:#2563EB;background:rgba(37,99,235,0.08);padding:5px 12px;border-radius:20px;border:1px solid rgba(37,99,235,0.2);">
+                        <div style="font-size:11px;font-weight:700;color:#EA580C;background:#FFF7ED;padding:5px 12px;border-radius:20px;border:1px solid #FFEDD5;">
                             ✓ Checked channels appear automatically in storefront footer
                         </div>
                     </div>
@@ -804,9 +886,10 @@ if (!function_exists('settingsField')) {
             <!-- Save Button -->
             <div style="display:flex;justify-content:flex-end;border-top:1px solid var(--admin-border);padding-top:20px;margin-top:4px;">
                 <button type="submit"
-                        style="background:var(--admin-accent);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    Save <?= \App\Core\View::e($groups[$active] ?? 'Settings') ?>
+                        class="btn-orange-submit"
+                        style="background:linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;color:#FFFFFF !important;border:none;padding:11px 26px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 12px rgba(234, 88, 12, 0.28);letter-spacing:0.01em;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span style="color:#FFFFFF !important;font-weight:700;">Save <?= \App\Core\View::e($groups[$active] ?? 'Settings') ?></span>
                 </button>
             </div>
         </form>
