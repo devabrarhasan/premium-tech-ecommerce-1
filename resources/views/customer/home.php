@@ -435,29 +435,32 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        height: auto !important;
+        height: 100% !important;
         position: absolute !important;
-        bottom: 0 !important;
+        inset: 0 !important;
+        top: 0 !important;
         left: 0 !important;
         right: 0 !important;
+        bottom: 0 !important;
+        object-fit: fill !important;
         display: block !important;
         opacity: 1 !important;
         margin: 0 !important;
         max-width: 100% !important;
-        object-fit: contain !important;
+        max-height: 100% !important;
         transform: none !important;
     }
-    /* Contrast Protection: vertical soft gradient ensuring headline & text remain crystal clear while letting artwork shine */
+    /* Contrast Protection: smooth gradient to keep left-aligned text crystal clear over background artwork */
     .ubuyee-hero-bg-container::after {
         content: '' !important;
         position: absolute !important;
         inset: 0 !important;
         top: 0 !important;
         background: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.92) 0%,
-            rgba(255, 255, 255, 0.58) 42%,
-            rgba(255, 255, 255, 0) 76%
+            90deg,
+            rgba(255, 255, 255, 0.90) 0%,
+            rgba(255, 255, 255, 0.70) 55%,
+            rgba(255, 255, 255, 0.15) 100%
         ) !important;
         pointer-events: none !important;
         z-index: 2 !important;
@@ -465,14 +468,14 @@
     }
     [data-theme="dark"] .ubuyee-hero-bg-container::after {
         background: linear-gradient(
-            180deg,
-            rgba(15, 23, 42, 0.92) 0%,
-            rgba(15, 23, 42, 0.58) 42%,
-            rgba(15, 23, 42, 0) 76%
+            90deg,
+            rgba(15, 23, 42, 0.90) 0%,
+            rgba(15, 23, 42, 0.70) 55%,
+            rgba(15, 23, 42, 0.15) 100%
         ) !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 8px !important;
+        bottom: 12px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -516,11 +519,8 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        height: auto !important;
-        position: absolute !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
+        height: 100% !important;
+        object-fit: fill !important;
         transform: none !important;
     }
 }
