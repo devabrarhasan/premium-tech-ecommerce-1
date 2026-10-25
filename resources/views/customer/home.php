@@ -330,9 +330,9 @@
     }
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 24px 0 28px !important;
-        min-height: 480px !important; /* Increased height */
-        align-items: center !important;
+        padding: 24px 0 20px !important;
+        min-height: 520px !important;
+        align-items: flex-start !important;
         background: #FFFFFF !important;
         position: relative !important;
     }
@@ -364,15 +364,15 @@
     .ubuyee-hero-desc {
         font-size: 13.5px;
         line-height: 1.45;
-        margin-bottom: 30px !important; /* Increased spacing between text and action buttons */
+        margin-bottom: 22px !important;
         max-width: 320px;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 12px !important;
-        margin-top: 6px !important;
+        gap: 11px !important;
+        margin-top: 4px !important;
         margin-bottom: 16px !important;
         width: 100% !important;
         max-width: 320px !important;
@@ -417,7 +417,9 @@
         pointer-events: none !important;
         padding: 0 !important;
         margin: 0 !important;
-        display: block !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
     }
     .ubuyee-hero-bg-slide {
         position: absolute !important;
@@ -428,54 +430,30 @@
         bottom: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        padding: 0 !important;
+        padding: 0 0 24px 0 !important;
         margin: 0 !important;
         overflow: hidden !important;
-        display: block !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        height: 100% !important;
-        position: absolute !important;
-        inset: 0 !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        object-fit: fill !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 200px !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
         display: block !important;
         opacity: 1 !important;
-        margin: 0 !important;
-        max-width: 100% !important;
-        max-height: 100% !important;
+        margin: 0 auto !important;
         transform: none !important;
     }
-    /* Contrast Protection: smooth gradient to keep left-aligned text crystal clear over background artwork */
     .ubuyee-hero-bg-container::after {
-        content: '' !important;
-        position: absolute !important;
-        inset: 0 !important;
-        top: 0 !important;
-        background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.90) 0%,
-            rgba(255, 255, 255, 0.70) 55%,
-            rgba(255, 255, 255, 0.15) 100%
-        ) !important;
-        pointer-events: none !important;
-        z-index: 2 !important;
-        display: block !important;
-    }
-    [data-theme="dark"] .ubuyee-hero-bg-container::after {
-        background: linear-gradient(
-            90deg,
-            rgba(15, 23, 42, 0.90) 0%,
-            rgba(15, 23, 42, 0.70) 55%,
-            rgba(15, 23, 42, 0.15) 100%
-        ) !important;
+        display: none !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 12px !important;
+        bottom: 8px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -519,8 +497,11 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        height: 100% !important;
-        object-fit: fill !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 185px !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
         transform: none !important;
     }
 }
