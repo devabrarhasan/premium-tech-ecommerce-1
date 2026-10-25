@@ -124,16 +124,37 @@
     display: none !important;
 }
 
+@media (min-width: 992px) {
+    .ubuyee-hero-desktop-img {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    .ubuyee-hero-mobile-img {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+    }
+}
+
 @media (max-width: 991px) {
     .ubuyee-hero-desktop-img {
         display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
     }
     .ubuyee-hero-mobile-img {
         display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        object-position: center center !important;
+        object-position: center bottom !important;
     }
 }
 
@@ -345,12 +366,21 @@
         width: 100% !important;
         height: 100% !important;
     }
-    .ubuyee-hero-bg-img {
+    .ubuyee-hero-desktop-img {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+    }
+    .ubuyee-hero-mobile-img {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        object-position: center center !important;
-        display: block !important;
+        object-position: center bottom !important;
     }
     .ubuyee-hero-bg-container::after {
         content: '';
@@ -358,10 +388,10 @@
         inset: 0;
         background: linear-gradient(
             180deg,
-            rgba(255, 255, 255, 0.88) 0%,
-            rgba(255, 255, 255, 0.74) 35%,
-            rgba(255, 255, 255, 0.42) 70%,
-            rgba(255, 255, 255, 0.86) 100%
+            rgba(255, 255, 255, 0.40) 0%,
+            rgba(255, 255, 255, 0.15) 35%,
+            rgba(255, 255, 255, 0.10) 70%,
+            rgba(255, 255, 255, 0.35) 100%
         );
         pointer-events: none;
         z-index: 2;
@@ -369,10 +399,10 @@
     [data-theme="dark"] .ubuyee-hero-bg-container::after {
         background: linear-gradient(
             180deg,
-            rgba(15, 23, 42, 0.88) 0%,
-            rgba(15, 23, 42, 0.76) 35%,
-            rgba(15, 23, 42, 0.46) 70%,
-            rgba(15, 23, 42, 0.90) 100%
+            rgba(15, 23, 42, 0.50) 0%,
+            rgba(15, 23, 42, 0.25) 35%,
+            rgba(15, 23, 42, 0.15) 70%,
+            rgba(15, 23, 42, 0.45) 100%
         );
     }
 }
