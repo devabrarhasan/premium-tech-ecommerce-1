@@ -320,12 +320,18 @@
 /* Responsive Hero Media Queries */
 @media (max-width: 768px) {
     .ubuyee-hero-section {
-        padding: 44px 0 38px;
-        min-height: 480px;
-        align-items: flex-start;
+        padding: 38px 0 24px !important;
+        min-height: 520px !important;
+        align-items: flex-start !important;
+        background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F6 45%, #FDF3EB 100%) !important;
+    }
+    [data-theme="dark"] .ubuyee-hero-section {
+        background: linear-gradient(180deg, #0F172A 0%, #151D2E 45%, #1E293B 100%) !important;
     }
     .ubuyee-hero-wrapper {
         width: 100%;
+        position: relative;
+        z-index: 5;
     }
     .ubuyee-hero-content {
         max-width: 100%;
@@ -355,7 +361,7 @@
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 10px !important;
-        margin-bottom: 24px !important;
+        margin-bottom: 20px !important;
         width: 100% !important;
         max-width: 320px !important;
     }
@@ -385,61 +391,58 @@
         margin-bottom: 22px;
     }
     .ubuyee-hero-bg-container {
-        position: absolute;
-        inset: 0;
+        position: absolute !important;
+        inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        pointer-events: none !important;
+        overflow: hidden !important;
     }
     .ubuyee-hero-bg-slide {
+        position: absolute !important;
+        inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
+        display: flex !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 16px 24px 16px !important;
+        box-sizing: border-box !important;
     }
     .ubuyee-hero-bg-img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        object-position: 78% center !important;
+        width: 92% !important;
+        max-width: 440px !important;
+        height: auto !important;
+        max-height: 200px !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
+        display: block !important;
+        opacity: 1 !important;
+        margin: 0 auto !important;
     }
     .ubuyee-hero-bg-container::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.40) 0%,
-            rgba(255, 255, 255, 0.15) 35%,
-            rgba(255, 255, 255, 0) 65%,
-            rgba(255, 255, 255, 0) 100%
-        );
-        pointer-events: none;
-        z-index: 2;
-    }
-    [data-theme="dark"] .ubuyee-hero-bg-container::after {
-        background: linear-gradient(
-            180deg,
-            rgba(15, 23, 42, 0.65) 0%,
-            rgba(15, 23, 42, 0.25) 35%,
-            rgba(15, 23, 42, 0) 65%,
-            rgba(15, 23, 42, 0) 100%
-        );
+        display: none !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 12px !important;
-        background: rgba(255, 255, 255, 0.75);
-        backdrop-filter: blur(8px);
-        padding: 4px 10px;
-        border-radius: 9999px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        bottom: 8px !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(8px) !important;
+        padding: 4px 10px !important;
+        border-radius: 9999px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
     }
     [data-theme="dark"] .ubuyee-hero-dots-bar {
-        background: rgba(15, 23, 42, 0.65);
+        background: rgba(15, 23, 42, 0.75) !important;
     }
 }
 
 @media (max-width: 480px) {
     .ubuyee-hero-section {
-        padding: 34px 0 30px;
-        min-height: 460px;
+        padding: 28px 0 18px !important;
+        min-height: 480px !important;
     }
     .ubuyee-hero-title {
         font-size: 26px;
@@ -461,8 +464,16 @@
         padding: 11px 20px !important;
         font-size: 13.5px !important;
     }
+    .ubuyee-hero-bg-slide {
+        padding: 0 10px 22px 10px !important;
+    }
     .ubuyee-hero-bg-img {
-        object-position: 80% center !important;
+        width: 95% !important;
+        max-width: 360px !important;
+        height: auto !important;
+        max-height: 175px !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
     }
 }
 
