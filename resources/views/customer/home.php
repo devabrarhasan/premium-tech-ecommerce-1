@@ -319,9 +319,18 @@
 
 /* Responsive Hero Media Queries */
 @media (max-width: 768px) {
+    main#main-content,
+    .home-page-container {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    .ubuyee-site-header {
+        margin-bottom: 0 !important;
+    }
     .ubuyee-hero-section {
-        padding: 34px 0 26px !important;
-        min-height: 420px !important;
+        margin-top: 0 !important;
+        padding: 22px 0 26px !important;
+        min-height: 460px !important;
         align-items: center !important;
         background: #FFFFFF !important;
         position: relative !important;
@@ -354,14 +363,15 @@
     .ubuyee-hero-desc {
         font-size: 13.5px;
         line-height: 1.45;
-        margin-bottom: 20px;
+        margin-bottom: 28px !important; /* Increased spacing between text and action buttons */
         max-width: 320px;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 10px !important;
+        gap: 11px !important;
+        margin-top: 4px !important;
         margin-bottom: 16px !important;
         width: 100% !important;
         max-width: 320px !important;
@@ -451,7 +461,7 @@
         ) !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 10px !important;
+        bottom: 12px !important;
         background: rgba(255, 255, 255, 0.85) !important;
         backdrop-filter: blur(8px) !important;
         padding: 4px 10px !important;
@@ -465,8 +475,9 @@
 
 @media (max-width: 480px) {
     .ubuyee-hero-section {
-        padding: 28px 0 22px !important;
-        min-height: 390px !important;
+        margin-top: 0 !important;
+        padding: 18px 0 22px !important;
+        min-height: 440px !important;
     }
     .ubuyee-hero-title {
         font-size: 25px;
@@ -476,12 +487,13 @@
     .ubuyee-hero-desc {
         font-size: 13px;
         line-height: 1.4;
-        margin-bottom: 16px;
+        margin-bottom: 26px !important; /* Increased spacing between text and action buttons */
         max-width: 280px;
     }
     .ubuyee-hero-actions {
         max-width: 280px !important;
-        gap: 9px !important;
+        gap: 10px !important;
+        margin-top: 4px !important;
         margin-bottom: 14px !important;
     }
     .ubuyee-btn-primary,
