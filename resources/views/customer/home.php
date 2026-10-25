@@ -113,15 +113,16 @@
     transition: opacity 0.6s ease;
 }
 .ubuyee-hero-bg-slide.active {
-    opacity: 1;
-    visibility: visible;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 .ubuyee-hero-bg-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center right;
-    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center right !important;
+    display: block !important;
+    opacity: 1 !important;
 }
 
 /* Dots Navigation for multi-slide background */
@@ -250,6 +251,72 @@
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     color: #0F172A !important;
 }
+
+/* Trust Value Badges Row (Desktop View Inside Hero Content - "Ager moto") */
+.ubuyee-trust-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 5;
+    margin-top: 8px;
+}
+.ubuyee-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ubuyee-trust-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0F172A;
+    flex-shrink: 0;
+}
+.ubuyee-trust-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.ubuyee-trust-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+}
+[data-theme="dark"] .ubuyee-trust-title {
+    color: #F1F5F9;
+}
+.ubuyee-trust-sub {
+    font-size: 11.5px;
+    color: #64748B;
+    margin: 2px 0 0 0;
+}
+[data-theme="dark"] .ubuyee-trust-sub {
+    color: #94A3B8;
+}
+.ubuyee-trust-divider {
+    width: 1px;
+    height: 28px;
+    background: #E2E8F0;
+}
+
+/* Standalone Trust Bar Section: Hidden on PC/Desktop because trust badges are inside hero */
+.ubuyee-trust-bar-section {
+    display: none;
+    position: relative;
+    z-index: 10;
+    margin-top: 14px;
+    margin-bottom: 24px;
+}
+
 /* Responsive Hero Media Queries */
 @media (max-width: 768px) {
     .ubuyee-hero-section {
@@ -306,6 +373,16 @@
     .ubuyee-btn-secondary {
         background: rgba(255, 255, 255, 0.92) !important;
         backdrop-filter: blur(8px) !important;
+    }
+    /* On mobile: hide trust row inside hero section to keep wallpaper clean */
+    .ubuyee-trust-row {
+        display: none !important;
+    }
+    /* On mobile: show dedicated trust bar section immediately after hero */
+    .ubuyee-trust-bar-section {
+        display: block !important;
+        margin-top: 14px;
+        margin-bottom: 22px;
     }
     .ubuyee-hero-bg-container {
         position: absolute;
@@ -393,12 +470,6 @@
    STORE TRUST HIGHLIGHTS BAR (IMMEDIATELY AFTER HERO)
    Matching customer screenshot: 3 items with dividers & circular icon badges
 ------------------------------------------------------------- */
-.ubuyee-trust-bar-section {
-    position: relative;
-    z-index: 10;
-    margin-top: -24px;
-    margin-bottom: 28px;
-}
 .ubuyee-trust-bar-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -1147,6 +1218,7 @@
                 </div>
                 <div class="sk-hero-card-col">
                     <div class="skeleton-shimmer sk-hero-card-box"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1158,12 +1230,11 @@
                 $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
             ?>
                 <?php if (!empty($sDeskImg)): ?>
-                    <div class="ubuyee-hero-bg-slide img-skeleton-wrap <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
+                    <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
                         <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
                              alt="<?= htmlspecialchars($sTitle) ?>" 
                              class="ubuyee-hero-bg-img"
-                             decoding="async"
-                             onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
+                             decoding="async">
                     </div>
                 <?php endif; ?>
             <?php endforeach; ?>
@@ -1199,6 +1270,43 @@
                     <a href="<?= url('/products') ?>" class="ubuyee-btn-secondary">
                         <span>Explore Deals</span>
                     </a>
+                </div>
+
+                <!-- Trust Value Badges Row (Desktop View - "Ager moto") -->
+                <div class="ubuyee-trust-row">
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="Free Shipping on All Orders">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">Free Shipping</span>
+                            <span class="ubuyee-trust-sub">On All Orders</span>
+                        </div>
+                    </div>
+
+                    <div class="ubuyee-trust-divider" aria-hidden="true"></div>
+
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="100% Secure Payment">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">Secure Payment</span>
+                            <span class="ubuyee-trust-sub">100% Secure</span>
+                        </div>
+                    </div>
+
+                    <div class="ubuyee-trust-divider" aria-hidden="true"></div>
+
+                    <div class="ubuyee-trust-item">
+                        <div class="ubuyee-trust-icon-box" title="24/7 Dedicated Support">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                        </div>
+                        <div class="ubuyee-trust-text">
+                            <span class="ubuyee-trust-title">24/7 Support</span>
+                            <span class="ubuyee-trust-sub">We're Here</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
