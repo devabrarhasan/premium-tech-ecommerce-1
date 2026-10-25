@@ -254,7 +254,7 @@ $heading = $isEdit
                             <label for="mobile_image" style="font-size: 13px; font-weight: 700; color: #0F172A;">
                                 Mobile Hero BG Image (Optional)
                             </label>
-                            <span style="font-size: 11px; color: #64748B;">Recommended: 768 &times; 800px (Optional fallback to desktop)</span>
+                            <span style="font-size: 11px; color: #7C3AED; font-weight: 600;">Auto-fits mobile hero section (Any size / aspect ratio supported)</span>
                         </div>
                         
                         <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">

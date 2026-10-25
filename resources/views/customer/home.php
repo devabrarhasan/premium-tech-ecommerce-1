@@ -316,8 +316,22 @@
         gap: 14px;
         margin-top: 10px;
     }
+    .ubuyee-hero-bg-container {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+    }
+    .ubuyee-hero-bg-slide {
+        width: 100% !important;
+        height: 100% !important;
+    }
     .ubuyee-hero-bg-img {
-        object-position: center bottom;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        display: block !important;
     }
     .ubuyee-hero-bg-container::after {
         content: '';
@@ -325,10 +339,10 @@
         inset: 0;
         background: linear-gradient(
             180deg,
-            rgba(255, 255, 255, 0.94) 0%,
-            rgba(255, 255, 255, 0.85) 35%,
-            rgba(255, 255, 255, 0.45) 70%,
-            rgba(255, 255, 255, 0.88) 100%
+            rgba(255, 255, 255, 0.88) 0%,
+            rgba(255, 255, 255, 0.74) 35%,
+            rgba(255, 255, 255, 0.42) 70%,
+            rgba(255, 255, 255, 0.86) 100%
         );
         pointer-events: none;
         z-index: 2;
@@ -336,10 +350,10 @@
     [data-theme="dark"] .ubuyee-hero-bg-container::after {
         background: linear-gradient(
             180deg,
-            rgba(15, 23, 42, 0.94) 0%,
-            rgba(15, 23, 42, 0.86) 35%,
-            rgba(15, 23, 42, 0.50) 70%,
-            rgba(15, 23, 42, 0.92) 100%
+            rgba(15, 23, 42, 0.88) 0%,
+            rgba(15, 23, 42, 0.76) 35%,
+            rgba(15, 23, 42, 0.46) 70%,
+            rgba(15, 23, 42, 0.90) 100%
         );
     }
 }
@@ -1006,13 +1020,13 @@
                 $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
                 $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : null;
             ?>
-                <?php if (!empty($sDeskImg)): ?>
+                <?php if (!empty($sDeskImg) || !empty($sMobImg)): ?>
                     <div class="ubuyee-hero-bg-slide img-skeleton-wrap <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
                         <picture style="width: 100%; height: 100%; display: block;">
                             <?php if (!empty($sMobImg)): ?>
                                 <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
                             <?php endif; ?>
-                            <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
+                            <img src="<?= htmlspecialchars(asset($sDeskImg ?: $sMobImg)) ?>" 
                                  alt="<?= htmlspecialchars($sTitle) ?>" 
                                  class="ubuyee-hero-bg-img"
                                  decoding="async"
