@@ -471,14 +471,16 @@
     }
     .ubuyee-hero-dots-bar {
         bottom: 12px !important;
-        background: rgba(255, 255, 255, 0.85) !important;
-        backdrop-filter: blur(8px) !important;
-        padding: 4px 10px !important;
-        border-radius: 9999px !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
     }
     [data-theme="dark"] .ubuyee-hero-dots-bar {
-        background: rgba(15, 23, 42, 0.75) !important;
+        background: transparent !important;
     }
 }
 
