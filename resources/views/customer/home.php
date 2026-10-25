@@ -435,27 +435,29 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        object-position: 86% top !important; /* touches top with zero gap */
-        transform: none !important; /* no scale transform so top never pulls down */
+        height: auto !important;
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         display: block !important;
         opacity: 1 !important;
         margin: 0 !important;
         max-width: 100% !important;
-        max-height: 100% !important;
+        object-fit: contain !important;
+        transform: none !important;
     }
-    /* Contrast Protection: smooth gradient to keep left-aligned text crystal clear over background artwork */
+    /* Contrast Protection: vertical soft gradient ensuring headline & text remain crystal clear while letting artwork shine */
     .ubuyee-hero-bg-container::after {
         content: '' !important;
         position: absolute !important;
         inset: 0 !important;
         top: 0 !important;
         background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.95) 0%,
-            rgba(255, 255, 255, 0.78) 52%,
-            rgba(255, 255, 255, 0.12) 100%
+            180deg,
+            rgba(255, 255, 255, 0.92) 0%,
+            rgba(255, 255, 255, 0.58) 42%,
+            rgba(255, 255, 255, 0) 76%
         ) !important;
         pointer-events: none !important;
         z-index: 2 !important;
@@ -463,14 +465,14 @@
     }
     [data-theme="dark"] .ubuyee-hero-bg-container::after {
         background: linear-gradient(
-            90deg,
-            rgba(15, 23, 42, 0.95) 0%,
-            rgba(15, 23, 42, 0.80) 52%,
-            rgba(15, 23, 42, 0.16) 100%
+            180deg,
+            rgba(15, 23, 42, 0.92) 0%,
+            rgba(15, 23, 42, 0.58) 42%,
+            rgba(15, 23, 42, 0) 76%
         ) !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 12px !important;
+        bottom: 8px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -513,7 +515,12 @@
         font-size: 13.5px !important;
     }
     .ubuyee-hero-bg-img {
-        object-position: 86% top !important;
+        width: 100% !important;
+        height: auto !important;
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         transform: none !important;
     }
 }
