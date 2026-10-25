@@ -117,6 +117,25 @@
     object-position: center right;
     display: block;
 }
+.ubuyee-hero-desktop-img {
+    display: block !important;
+}
+.ubuyee-hero-mobile-img {
+    display: none !important;
+}
+
+@media (max-width: 991px) {
+    .ubuyee-hero-desktop-img {
+        display: none !important;
+    }
+    .ubuyee-hero-mobile-img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+    }
+}
 
 /* Dots Navigation for multi-slide background */
 .ubuyee-hero-dots-bar {
@@ -1018,20 +1037,39 @@
             <?php foreach ($heroSlides as $sIdx => $slide): 
                 $sTitle = $slide['title'] ?: 'Hero Background';
                 $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
-                $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : null;
+                $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
             ?>
                 <?php if (!empty($sDeskImg) || !empty($sMobImg)): ?>
                     <div class="ubuyee-hero-bg-slide img-skeleton-wrap <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
-                        <picture style="width: 100%; height: 100%; display: block;">
-                            <?php if (!empty($sMobImg)): ?>
-                                <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
-                            <?php endif; ?>
-                            <img src="<?= htmlspecialchars(asset($sDeskImg ?: $sMobImg)) ?>" 
+                        <!-- 🖥️ PC Desktop Image (Shown on screen > 991px) -->
+                        <?php if (!empty($sDeskImg)): ?>
+                            <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
                                  alt="<?= htmlspecialchars($sTitle) ?>" 
-                                 class="ubuyee-hero-bg-img"
+                                 class="ubuyee-hero-bg-img ubuyee-hero-desktop-img"
                                  decoding="async"
-                                 onload="this.classList.add('is-loaded'); if(this.parentElement && this.parentElement.parentElement) this.parentElement.parentElement.classList.add('loaded');">
-                        </picture>
+                                 onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
+                        <?php elseif (!empty($sMobImg)): ?>
+                            <img src="<?= htmlspecialchars(asset($sMobImg)) ?>" 
+                                 alt="<?= htmlspecialchars($sTitle) ?>" 
+                                 class="ubuyee-hero-bg-img ubuyee-hero-desktop-img"
+                                 decoding="async"
+                                 onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
+                        <?php endif; ?>
+
+                        <!-- 📱 Mobile View Image (Auto-Fits mobile screen <= 991px) -->
+                        <?php if (!empty($sMobImg)): ?>
+                            <img src="<?= htmlspecialchars(asset($sMobImg)) ?>" 
+                                 alt="<?= htmlspecialchars($sTitle) ?> (Mobile)" 
+                                 class="ubuyee-hero-bg-img ubuyee-hero-mobile-img"
+                                 decoding="async"
+                                 onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
+                        <?php elseif (!empty($sDeskImg)): ?>
+                            <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
+                                 alt="<?= htmlspecialchars($sTitle) ?> (Mobile Fallback)" 
+                                 class="ubuyee-hero-bg-img ubuyee-hero-mobile-img"
+                                 decoding="async"
+                                 onload="this.classList.add('is-loaded'); if(this.parentElement) this.parentElement.classList.add('loaded');">
+                        <?php endif; ?>
                     </div>
                 <?php endif; ?>
             <?php endforeach; ?>
@@ -1150,7 +1188,7 @@
         stopAutoBg();
         timer = setInterval(() => {
             showBgSlide(currentIndex + 1);
-        }, 3000); // 3 seconds per user request
+        }, 6000); // 6 seconds for comfortable viewing
     }
 
     function stopAutoBg() {
@@ -1173,6 +1211,10 @@
     if (heroSec) {
         heroSec.addEventListener('mouseenter', stopAutoBg);
         heroSec.addEventListener('mouseleave', startAutoBg);
+        heroSec.addEventListener('touchstart', stopAutoBg, { passive: true });
+        heroSec.addEventListener('touchend', function() {
+            setTimeout(startAutoBg, 4000);
+        }, { passive: true });
     }
 
     startAutoBg();
