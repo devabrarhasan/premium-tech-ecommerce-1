@@ -331,7 +331,7 @@
     .ubuyee-hero-section {
         margin-top: 0 !important;
         padding: 24px 0 20px !important;
-        min-height: 520px !important;
+        min-height: 440px !important; /* 400px plus */
         align-items: flex-start !important;
         background: #FFFFFF !important;
         position: relative !important;
@@ -373,7 +373,7 @@
         align-items: stretch !important;
         gap: 11px !important;
         margin-top: 4px !important;
-        margin-bottom: 16px !important;
+        margin-bottom: 14px !important;
         width: 100% !important;
         max-width: 320px !important;
     }
@@ -417,9 +417,7 @@
         pointer-events: none !important;
         padding: 0 !important;
         margin: 0 !important;
-        display: flex !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
+        display: block !important;
     }
     .ubuyee-hero-bg-slide {
         position: absolute !important;
@@ -430,18 +428,19 @@
         bottom: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        padding: 0 0 24px 0 !important;
+        padding: 0 !important;
         margin: 0 !important;
         overflow: hidden !important;
-        display: flex !important;
-        align-items: flex-end !important;
-        justify-content: center !important;
+        display: block !important;
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
-        max-height: 200px !important;
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         object-fit: contain !important;
         object-position: center bottom !important;
         display: block !important;
@@ -453,7 +452,7 @@
         display: none !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 8px !important;
+        bottom: 6px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -470,8 +469,8 @@
 @media (max-width: 480px) {
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 20px 0 24px !important;
-        min-height: 460px !important; /* Increased height */
+        padding: 20px 0 20px !important;
+        min-height: 420px !important; /* 400px plus */
     }
     .ubuyee-hero-title {
         font-size: 25px;
@@ -481,13 +480,13 @@
     .ubuyee-hero-desc {
         font-size: 13px;
         line-height: 1.4;
-        margin-bottom: 28px !important; /* Increased spacing between text and action buttons */
+        margin-bottom: 22px !important;
         max-width: 280px;
     }
     .ubuyee-hero-actions {
         max-width: 280px !important;
         gap: 11px !important;
-        margin-top: 6px !important;
+        margin-top: 4px !important;
         margin-bottom: 14px !important;
     }
     .ubuyee-btn-primary,
@@ -499,7 +498,10 @@
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
-        max-height: 185px !important;
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         object-fit: contain !important;
         object-position: center bottom !important;
         transform: none !important;
