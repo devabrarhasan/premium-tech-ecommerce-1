@@ -4050,7 +4050,7 @@ function navigateFeaturedSlide(direction) {
             letter-spacing: -0.01em;
         }
 
-        /* Marquee Ticker Moving Animation (> 4 Real Reviews) */
+        /* Marquee Ticker Moving Animation (> 4 Real Reviews on Desktop) */
         .customer-feedback-marquee-wrap {
             overflow: hidden;
             position: relative;
@@ -4081,15 +4081,23 @@ function navigateFeaturedSlide(direction) {
             }
         }
 
+        /* Reviews Responsive Wrappers: Desktop vs Mobile */
+        .reviews-desktop-wrapper {
+            display: block;
+        }
+        .reviews-mobile-wrapper {
+            display: none;
+        }
+
         @media (max-width: 1100px) {
             .customer-feedback-grid {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 18px;
             }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             #reviews {
-                padding: 44px 0 !important;
+                padding: 48px 0 !important;
             }
             #reviews .section-title {
                 font-size: 26px !important;
@@ -4097,35 +4105,124 @@ function navigateFeaturedSlide(direction) {
             #reviews .section-head {
                 margin-bottom: 26px !important;
             }
-            .customer-feedback-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
+            .reviews-desktop-wrapper {
+                display: none !important;
+            }
+            .reviews-mobile-wrapper {
+                display: block !important;
+                width: 100%;
+                overflow: hidden;
+            }
+            /* On mobile: keep reviews in a continuous horizontal ROW, not a column */
+            .mobile-reviews-wrap {
+                overflow: hidden !important;
+                position: relative !important;
+                width: 100vw !important;
+                margin-left: calc(-50vw + 50%) !important;
+                padding: 10px 0 !important;
+                mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+                -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+            }
+            .mobile-reviews-track {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                gap: 16px !important;
+                width: max-content !important;
+                animation: mobileReviewsScroll 28s linear infinite !important;
+                will-change: transform;
+                padding: 0 16px;
+            }
+            .mobile-reviews-track.is-paused,
+            .mobile-reviews-wrap:hover .mobile-reviews-track,
+            .mobile-reviews-wrap:active .mobile-reviews-track {
+                animation-play-state: paused !important;
+            }
+            .mobile-reviews-track .customer-feedback-card {
+                width: 275px !important;
+                min-width: 275px !important;
+                max-width: 275px !important;
+                flex-shrink: 0 !important;
+                padding: 22px 18px 18px !important;
+                border-radius: 18px !important;
+                background: #FFFFFF !important;
+                border: 1px solid #EDF2F7 !important;
+                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
+                min-height: 200px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+            .mobile-reviews-track .customer-feedback-text {
+                font-size: 13.5px !important;
+                margin-bottom: 18px !important;
+                line-height: 1.5 !important;
             }
         }
-        @media (max-width: 480px) {
-            .customer-feedback-marquee-track .customer-feedback-card {
-                width: 260px;
-                padding: 20px 16px;
+        @keyframes mobileReviewsScroll {
+            0% {
+                transform: translateX(0);
             }
-            .customer-feedback-card {
-                padding: 20px 16px;
-            }
-            .customer-feedback-text {
-                font-size: 13.5px;
-                margin-bottom: 16px;
+            100% {
+                transform: translateX(-33.333333%);
             }
         }
         </style>
 
-        <?php if ($isMarqueeActive): ?>
-            <!-- Continuous Moving Marquee Animation (Triggered when real reviews > 4) -->
-            <div class="customer-feedback-marquee-wrap">
-                <div class="customer-feedback-marquee-track">
-                    <?php 
-                        // Duplicate array once for seamless infinite loop
-                        $loopReviews = array_merge($displayReviews, $displayReviews);
-                    ?>
-                    <?php foreach ($loopReviews as $idx => $revItem): 
+        <!-- 1. Desktop Reviews Display (Preserving 4-Card Grid or Desktop Marquee) -->
+        <div class="reviews-desktop-wrapper">
+            <?php if ($isMarqueeActive): ?>
+                <!-- Continuous Moving Marquee Animation (Triggered on Desktop when real reviews > 4) -->
+                <div class="customer-feedback-marquee-wrap">
+                    <div class="customer-feedback-marquee-track">
+                        <?php 
+                            // Duplicate array once for seamless infinite loop
+                            $loopReviews = array_merge($displayReviews, $displayReviews);
+                        ?>
+                        <?php foreach ($loopReviews as $idx => $revItem): 
+                            $rRating = (int) ($revItem['rating'] ?? 5);
+                            $rName = $revItem['customer_name'] ?? 'Customer';
+                            $rComment = $revItem['comment'] ?? '';
+                            $rAvatar = $revItem['avatar'] ?? null;
+                        ?>
+                            <div class="customer-feedback-card">
+                                <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
+                                    <?php for ($s = 1; $s <= 5; $s++): ?>
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                        </svg>
+                                    <?php endfor; ?>
+                                </div>
+
+                                <p class="customer-feedback-text">
+                                    &ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;
+                                </p>
+
+                                <div class="customer-feedback-author">
+                                    <div class="customer-feedback-avatar">
+                                        <?php if (!empty($rAvatar)): ?>
+                                            <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                                <?= strtoupper(substr($rName, 0, 1)) ?>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
+                                                <?= strtoupper(substr($rName, 0, 1)) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="customer-feedback-name">
+                                        <?= htmlspecialchars($rName) ?>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php else: ?>
+                <!-- Static 4 Cards Grid (Desktop View) -->
+                <div class="customer-feedback-grid">
+                    <?php foreach ($displayReviews as $idx => $revItem): 
                         $rRating = (int) ($revItem['rating'] ?? 5);
                         $rName = $revItem['customer_name'] ?? 'Customer';
                         $rComment = $revItem['comment'] ?? '';
@@ -4164,50 +4261,110 @@ function navigateFeaturedSlide(direction) {
                         </div>
                     <?php endforeach; ?>
                 </div>
-            </div>
-        <?php else: ?>
-            <!-- Static 4 Cards Grid (Matching Screenshot) -->
-            <div class="customer-feedback-grid">
-                <?php foreach ($displayReviews as $idx => $revItem): 
-                    $rRating = (int) ($revItem['rating'] ?? 5);
-                    $rName = $revItem['customer_name'] ?? 'Customer';
-                    $rComment = $revItem['comment'] ?? '';
-                    $rAvatar = $revItem['avatar'] ?? null;
-                ?>
-                    <div class="customer-feedback-card">
-                        <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
-                            <?php for ($s = 1; $s <= 5; $s++): ?>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                                </svg>
-                            <?php endfor; ?>
-                        </div>
+            <?php endif; ?>
+        </div>
 
-                        <p class="customer-feedback-text">
-                            &ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;
-                        </p>
+        <!-- 2. Mobile Reviews Display: Horizontal Moving Row when > 1 review, never column -->
+        <div class="reviews-mobile-wrapper">
+            <?php if (count($displayReviews) > 1): ?>
+                <div class="customer-feedback-marquee-wrap mobile-reviews-wrap">
+                    <div class="customer-feedback-marquee-track mobile-reviews-track" id="mobileReviewsTrack">
+                        <?php 
+                            // Tripled array for completely seamless infinite loop on mobile
+                            $mobileLoopReviews = array_merge($displayReviews, $displayReviews, $displayReviews);
+                        ?>
+                        <?php foreach ($mobileLoopReviews as $mIdx => $revItem): 
+                            $rRating = (int) ($revItem['rating'] ?? 5);
+                            $rName = $revItem['customer_name'] ?? 'Customer';
+                            $rComment = $revItem['comment'] ?? '';
+                            $rAvatar = $revItem['avatar'] ?? null;
+                        ?>
+                            <div class="customer-feedback-card">
+                                <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
+                                    <?php for ($s = 1; $s <= 5; $s++): ?>
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                        </svg>
+                                    <?php endfor; ?>
+                                </div>
 
-                        <div class="customer-feedback-author">
-                            <div class="customer-feedback-avatar">
-                                <?php if (!empty($rAvatar)): ?>
-                                    <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
-                                        <?= strtoupper(substr($rName, 0, 1)) ?>
+                                <p class="customer-feedback-text">
+                                    &ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;
+                                </p>
+
+                                <div class="customer-feedback-author">
+                                    <div class="customer-feedback-avatar">
+                                        <?php if (!empty($rAvatar)): ?>
+                                            <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[$mIdx % count($avatarGradients)] ?>;">
+                                                <?= strtoupper(substr($rName, 0, 1)) ?>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[$mIdx % count($avatarGradients)] ?>;">
+                                                <?= strtoupper(substr($rName, 0, 1)) ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
-                                <?php else: ?>
-                                    <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[$idx % count($avatarGradients)] ?>;">
-                                        <?= strtoupper(substr($rName, 0, 1)) ?>
+                                    <div class="customer-feedback-name">
+                                        <?= htmlspecialchars($rName) ?>
                                     </div>
-                                <?php endif; ?>
+                                </div>
                             </div>
-                            <div class="customer-feedback-name">
-                                <?= htmlspecialchars($rName) ?>
-                            </div>
-                        </div>
+                        <?php endforeach; ?>
                     </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+                </div>
+            <?php else: ?>
+                <!-- Single Review Card on Mobile (Centered, no movement needed) -->
+                <div style="max-width: 320px; margin: 0 auto;">
+                    <?php foreach ($displayReviews as $mIdx => $revItem): 
+                        $rRating = (int) ($revItem['rating'] ?? 5);
+                        $rName = $revItem['customer_name'] ?? 'Customer';
+                        $rComment = $revItem['comment'] ?? '';
+                        $rAvatar = $revItem['avatar'] ?? null;
+                    ?>
+                        <div class="customer-feedback-card" style="box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);">
+                            <div class="customer-feedback-stars" aria-label="<?= $rRating ?> out of 5 stars">
+                                <?php for ($s = 1; $s <= 5; $s++): ?>
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="<?= $s <= $rRating ? '#FF8A00' : '#E2E8F0' ?>" stroke="<?= $s <= $rRating ? '#FF8A00' : '#CBD5E1' ?>" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                <?php endfor; ?>
+                            </div>
+                            <p class="customer-feedback-text">&ldquo;<?= htmlspecialchars($rComment) ?>&rdquo;</p>
+                            <div class="customer-feedback-author">
+                                <div class="customer-feedback-avatar">
+                                    <?php if (!empty($rAvatar)): ?>
+                                        <img src="<?= htmlspecialchars($rAvatar) ?>" alt="<?= htmlspecialchars($rName) ?>" class="customer-feedback-avatar-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div class="customer-feedback-avatar-fallback" style="display: none; background: <?= $avatarGradients[0] ?>;">
+                                            <?= strtoupper(substr($rName, 0, 1)) ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="customer-feedback-avatar-fallback" style="background: <?= $avatarGradients[0] ?>;">
+                                            <?= strtoupper(substr($rName, 0, 1)) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="customer-feedback-name"><?= htmlspecialchars($rName) ?></div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <script>
+        (function() {
+            var mTrack = document.getElementById('mobileReviewsTrack');
+            if (mTrack) {
+                mTrack.addEventListener('touchstart', function() {
+                    mTrack.classList.add('is-paused');
+                }, { passive: true });
+                mTrack.addEventListener('touchend', function() {
+                    mTrack.classList.remove('is-paused');
+                }, { passive: true });
+            }
+        })();
+        </script>
     </div>
 </section>
 <?php endif; ?>
