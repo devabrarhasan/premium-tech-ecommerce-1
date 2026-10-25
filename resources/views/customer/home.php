@@ -114,7 +114,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center center;
+    object-position: center right;
     display: block;
 }
 
@@ -189,7 +189,7 @@
     font-size: 16px;
     line-height: 1.6;
     color: #475569;
-    margin: 0 0 24px 0;
+    margin: 0 0 32px 0;
     font-weight: 450;
     font-family: 'Inter', -apple-system, sans-serif;
 }
@@ -200,7 +200,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 18px;
+    margin-bottom: 40px;
     flex-wrap: wrap;
 }
 .ubuyee-btn-primary {
@@ -251,6 +251,7 @@
     flex-wrap: wrap;
     position: relative;
     z-index: 5;
+    margin-top: 8px;
 }
 .ubuyee-trust-item {
     display: flex;
@@ -299,39 +300,69 @@
 }
 @media (max-width: 768px) {
     .ubuyee-hero-section {
-        padding: 44px 0 36px;
-        min-height: 400px;
+        padding: 44px 0 44px;
+        min-height: 420px;
+    }
+    .ubuyee-hero-desc {
+        margin-bottom: 28px;
     }
     .ubuyee-hero-actions {
-        margin-bottom: 28px;
+        margin-bottom: 38px;
     }
     .ubuyee-trust-divider {
         display: none;
     }
     .ubuyee-trust-row {
         gap: 14px;
+        margin-top: 10px;
+    }
+    .ubuyee-hero-bg-img {
+        object-position: center bottom;
+    }
+    .ubuyee-hero-bg-container::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.94) 0%,
+            rgba(255, 255, 255, 0.85) 35%,
+            rgba(255, 255, 255, 0.45) 70%,
+            rgba(255, 255, 255, 0.88) 100%
+        );
+        pointer-events: none;
+        z-index: 2;
+    }
+    [data-theme="dark"] .ubuyee-hero-bg-container::after {
+        background: linear-gradient(
+            180deg,
+            rgba(15, 23, 42, 0.94) 0%,
+            rgba(15, 23, 42, 0.86) 35%,
+            rgba(15, 23, 42, 0.50) 70%,
+            rgba(15, 23, 42, 0.92) 100%
+        );
     }
 }
 @media (max-width: 480px) {
     .ubuyee-hero-section {
-        padding: 36px 0 28px;
-        min-height: 380px;
+        padding: 36px 0 54px;
+        min-height: 420px;
     }
     .ubuyee-hero-title {
         font-size: 30px;
         line-height: 1.16;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
     }
     .ubuyee-hero-desc {
         font-size: 14px;
         line-height: 1.5;
-        margin-bottom: 18px;
+        margin-bottom: 28px;
     }
     .ubuyee-hero-actions {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
-        margin-bottom: 24px;
+        margin-bottom: 38px;
         width: 100%;
     }
     .ubuyee-btn-primary,
@@ -345,15 +376,20 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 12px;
         width: 100%;
+        margin-top: 10px;
     }
     .ubuyee-trust-item {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(8px);
-        padding: 10px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(226, 232, 240, 0.85);
+        padding: 11px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    .ubuyee-hero-dots-bar {
+        bottom: 16px;
     }
 }
 </style>
@@ -973,7 +1009,7 @@
                 <?php if (!empty($sDeskImg)): ?>
                     <div class="ubuyee-hero-bg-slide img-skeleton-wrap <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
                         <picture style="width: 100%; height: 100%; display: block;">
-                            <?php if (!empty($sMobImg) && $sMobImg !== $sDeskImg): ?>
+                            <?php if (!empty($sMobImg)): ?>
                                 <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
                             <?php endif; ?>
                             <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
