@@ -14,7 +14,6 @@ class Banner extends Model
         'title',
         'subtitle',
         'desktop_image',
-        'mobile_image',
         'cta_text',
         'cta_link',
         'start_date',
@@ -100,13 +99,5 @@ class Banner extends Model
         }
 
         return 'active';
-    }
-
-    /**
-     * Check if a dedicated mobile banner asset exists.
-     */
-    public function hasMobileImage(): bool
-    {
-        return !empty($this->mobile_image);
     }
 }

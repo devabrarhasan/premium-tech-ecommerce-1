@@ -47,8 +47,6 @@ class AdminBannerController extends Controller
             }
         }
 
-        $mobileSlideCount = count(array_filter($heroSlides, fn($s) => !empty($s['mobile_image'])));
-
         return $this->view('admin/banners/index', [
             'pageTitle' => 'Hero BG Image Management - ' . config('app.name', 'TechStore') . ' Admin',
             'banners' => $banners,
@@ -56,7 +54,6 @@ class AdminBannerController extends Controller
             'filters' => $filters,
             'heroSlides' => $heroSlides,
             'slideCount' => count($heroSlides),
-            'mobileSlideCount' => $mobileSlideCount,
             'maxBanners' => 3,
         ], 'layouts/admin');
     }
@@ -118,15 +115,6 @@ class AdminBannerController extends Controller
             return $this->redirect('/admin/banners/create');
         }
 
-        // Handle mobile image
-        $mobileImage = trim((string) ($data['mobile_image'] ?? ''));
-        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob');
-            if ($uploaded) {
-                $mobileImage = $uploaded;
-            }
-        }
-
         $startDate = !empty($data['start_date']) ? (string) $data['start_date'] : null;
         $endDate = !empty($data['end_date']) ? (string) $data['end_date'] : null;
 
@@ -142,7 +130,6 @@ class AdminBannerController extends Controller
             'title' => trim((string) ($data['title'] ?? '')) ?: ('Hero Slide #' . (count($existingBanners) + 1)),
             'subtitle' => trim((string) ($data['subtitle'] ?? '')),
             'desktop_image' => $desktopImage,
-            'mobile_image' => $mobileImage ?: null,
             'cta_text' => trim((string) ($data['cta_text'] ?? 'Shop Products')) ?: 'Shop Products',
             'cta_link' => trim((string) ($data['cta_link'] ?? '/products')) ?: '/products',
             'start_date' => $startDate,
@@ -217,15 +204,6 @@ class AdminBannerController extends Controller
             return $this->redirect('/admin/banners/' . $bannerId . '/edit');
         }
 
-        // Handle mobile image
-        $mobileImage = trim((string) ($data['mobile_image'] ?? ($banner['mobile_image'] ?? '')));
-        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob');
-            if ($uploaded) {
-                $mobileImage = $uploaded;
-            }
-        }
-
         $startDate = !empty($data['start_date']) ? (string) $data['start_date'] : null;
         $endDate = !empty($data['end_date']) ? (string) $data['end_date'] : null;
 
@@ -241,7 +219,6 @@ class AdminBannerController extends Controller
             'title' => trim((string) ($data['title'] ?? $banner['title'])),
             'subtitle' => trim((string) ($data['subtitle'] ?? $banner['subtitle'])),
             'desktop_image' => $desktopImage,
-            'mobile_image' => $mobileImage ?: null,
             'cta_text' => trim((string) ($data['cta_text'] ?? $banner['cta_text'])),
             'cta_link' => trim((string) ($data['cta_link'] ?? $banner['cta_link'])),
             'start_date' => $startDate,
@@ -322,7 +299,6 @@ class AdminBannerController extends Controller
         $ctaText = trim((string) ($request->post('cta_text') ?? 'Shop Products')) ?: 'Shop Products';
         $ctaLink = trim((string) ($request->post('cta_link') ?? '/products')) ?: '/products';
         $status = 'active';
-        $targetDevice = strtolower(trim((string) ($request->post('target_device') ?? 'desktop')));
 
         // Retrieve existing banner if editing
         $existingBanner = null;
@@ -333,87 +309,12 @@ class AdminBannerController extends Controller
         $heroSlides = $this->bannerRepo->getBannersByPosition('homepage_hero', 10);
         $currentCount = count($heroSlides);
 
-        // =========================================================
-        // CASE A: Dedicated Mobile Hero BG Image Upload / Update
-        // =========================================================
-        if ($targetDevice === 'mobile') {
-            $mobileImage = trim((string) ($request->post('mobile_image') ?? ''));
-            if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
-                $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
-                if ($uploaded) {
-                    $mobileImage = $uploaded;
-                }
-            }
-
-            if (empty($mobileImage) && $existingBanner && !empty($existingBanner['mobile_image'])) {
-                $mobileImage = $existingBanner['mobile_image'];
-            }
-
-            if (empty($mobileImage)) {
-                $err = 'Mobile hero background image file or URL is required.';
-                if ($this->wantsJson($request)) {
-                    return $this->json(['success' => false, 'error' => $err], 422);
-                }
-                Session::flash('error', $err);
-                return $this->redirect('/admin/banners');
-            }
-
-            if ($bannerId > 0 && $existingBanner) {
-                // Update mobile image on existing slot
-                $this->bannerRepo->updateBanner($bannerId, [
-                    'mobile_image' => $mobileImage,
-                    'title' => $title ?: ($existingBanner['title'] ?? 'Homepage Hero Slide'),
-                ]);
-                $actionMsg = "Mobile hero background image for Slot #{$existingBanner['sort_order']} updated successfully!";
-            } else {
-                // Adding a new slot via mobile upload (max 3 check)
-                if ($currentCount >= 3) {
-                    $limitMsg = "Maximum 3 background images allowed for the hero section.";
-                    if ($this->wantsJson($request)) {
-                        return $this->json(['success' => false, 'error' => $limitMsg], 422);
-                    }
-                    Session::flash('error', $limitMsg);
-                    return $this->redirect('/admin/banners');
-                }
-
-                $newId = $this->bannerRepo->createBanner([
-                    'title' => $title ?: ('Hero BG Image #' . ($currentCount + 1)),
-                    'subtitle' => $subtitle,
-                    'desktop_image' => $mobileImage, // fallback for desktop
-                    'mobile_image' => $mobileImage,
-                    'cta_text' => $ctaText,
-                    'cta_link' => $ctaLink,
-                    'status' => $status,
-                    'sort_order' => $currentCount + 1,
-                    'position' => 'homepage_hero',
-                ]);
-                $actionMsg = "New mobile hero background image #" . ($currentCount + 1) . " added successfully!";
-            }
-
-            if ($this->wantsJson($request)) {
-                return $this->json([
-                    'success' => true,
-                    'message' => $actionMsg,
-                ]);
-            }
-
-            Session::flash('success', $actionMsg);
-            return $this->redirect('/admin/banners');
-        }
-
-        // =========================================================
-        // CASE B: Desktop (or Unified) Hero BG Image Upload / Update
-        // =========================================================
         $desktopImage = trim((string) ($request->post('desktop_image') ?? ''));
-        $hasNewDesktop = false;
         if (!empty($_FILES['desktop_image_file']['name']) && $_FILES['desktop_image_file']['error'] === UPLOAD_ERR_OK) {
             $uploaded = $this->handleImageUpload($_FILES['desktop_image_file'], 'hero_slide');
             if ($uploaded) {
                 $desktopImage = $uploaded;
-                $hasNewDesktop = true;
             }
-        } elseif (!empty($desktopImage) && (!$existingBanner || $desktopImage !== ($existingBanner['desktop_image'] ?? ''))) {
-            $hasNewDesktop = true;
         }
 
         if (empty($desktopImage)) {
@@ -424,31 +325,12 @@ class AdminBannerController extends Controller
             }
         }
 
-        // Mobile image handling for desktop modal
-        $mobileImage = trim((string) ($request->post('mobile_image') ?? ''));
-        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
-            $uploaded = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
-            if ($uploaded) {
-                $mobileImage = $uploaded;
-            }
-        }
-        if (empty($mobileImage)) {
-            if ($existingBanner && !empty($existingBanner['mobile_image'])) {
-                $mobileImage = $existingBanner['mobile_image'];
-            } elseif ($hasNewDesktop) {
-                $mobileImage = $desktopImage;
-            } else {
-                $mobileImage = $desktopImage;
-            }
-        }
-
         if ($bannerId > 0 && $existingBanner) {
             // Update existing slide
             $this->bannerRepo->updateBanner($bannerId, [
                 'title' => $title ?: ($existingBanner['title'] ?? 'Homepage Hero Slide'),
                 'subtitle' => $subtitle,
                 'desktop_image' => $desktopImage,
-                'mobile_image' => $mobileImage ?: null,
                 'cta_text' => $ctaText,
                 'cta_link' => $ctaLink,
                 'status' => $status,
@@ -470,7 +352,6 @@ class AdminBannerController extends Controller
                 'title' => $title ?: ('Hero BG Image #' . ($currentCount + 1)),
                 'subtitle' => $subtitle,
                 'desktop_image' => $desktopImage,
-                'mobile_image' => $mobileImage ?: null,
                 'cta_text' => $ctaText,
                 'cta_link' => $ctaLink,
                 'status' => $status,
@@ -491,38 +372,7 @@ class AdminBannerController extends Controller
         return $this->redirect('/admin/banners');
     }
 
-    /**
-     * Remove the mobile background image for a hero slide (reverts to desktop image fallback).
-     */
-    public function deleteMobile(Request $request, string|int $id): Response
-    {
-        $bannerId = (int) $id;
-        $banner = $this->bannerRepo->findById($bannerId);
 
-        if (!$banner) {
-            if ($this->wantsJson($request)) {
-                return $this->json(['success' => false, 'error' => 'Banner not found.'], 404);
-            }
-            Session::flash('error', 'Hero background image not found.');
-            return $this->redirect('/admin/banners');
-        }
-
-        $this->bannerRepo->updateBanner($bannerId, [
-            'mobile_image' => null,
-        ]);
-
-        $msg = 'Mobile hero background image removed. Storefront will now use desktop background as fallback on mobile.';
-
-        if ($this->wantsJson($request)) {
-            return $this->json([
-                'success' => true,
-                'message' => $msg,
-            ]);
-        }
-
-        Session::flash('success', $msg);
-        return $this->redirect('/admin/banners');
-    }
 
     /**
      * Reorder banners sequence.

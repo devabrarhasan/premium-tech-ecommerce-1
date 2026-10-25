@@ -20,7 +20,6 @@ use App\Core\Session;
 
 $heroSlides = $heroSlides ?? [];
 $slideCount = count($heroSlides);
-$mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) => !empty($s['mobile_image'])));
 ?>
 
 <div class="banner-mgmt-container">
@@ -30,10 +29,10 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
         <div class="header-left">
             <div class="header-title-row">
                 <h1 class="page-title">Hero BG Images</h1>
-                <span class="badge-showcase">Desktop &amp; Mobile Hero Backgrounds</span>
+                <span class="badge-showcase">Full-Width Hero Slides (Max 3)</span>
             </div>
             <p class="header-subtitle">
-                Configure storefront hero background images for PC screens and mobile view. Maximum 3 images allowed for Desktop and 3 for Mobile. Any uploaded mobile image automatically adjusts, scales, and covers the mobile hero section.
+                Manage storefront hero background images. Maximum 3 images are supported. Images span 100% across the hero section and automatically adjust for both desktop and mobile screens.
             </p>
         </div>
 
@@ -44,13 +43,9 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
             </a>
             
             <?php if ($slideCount < 3): ?>
-                <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>, 'desktop')" class="btn-create-banner">
+                <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>)" class="btn-create-banner">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Upload Desktop BG</span>
-                </button>
-                <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>, 'mobile')" class="btn-create-mobile-banner">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    <span>Upload Mobile BG</span>
+                    <span>Upload Hero BG</span>
                 </button>
             <?php else: ?>
                 <button type="button" disabled class="btn-create-banner btn-disabled" data-tooltip="Maximum 3 hero background images reached. Delete or replace an existing image to upload a new one.">
@@ -76,43 +71,20 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
         </div>
     <?php endif; ?>
 
-    <!-- View Switcher (Desktop View / Mobile View / Both) -->
-    <div class="hero-device-switcher-bar">
-        <div class="device-segmented-control" role="tablist">
-            <button type="button" class="device-tab-btn active" id="btnTabDesktop" onclick="switchHeroView('desktop')" role="tab" aria-selected="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span>🖥️ Desktop View</span>
-                <span class="tab-badge <?= $slideCount >= 3 ? 'tab-badge-full' : '' ?>"><?= $slideCount ?>/3</span>
-            </button>
-            <button type="button" class="device-tab-btn" id="btnTabMobile" onclick="switchHeroView('mobile')" role="tab" aria-selected="false">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span>📱 Mobile View (Auto-Fit)</span>
-                <span class="tab-badge <?= $mobileSlideCount >= 3 ? 'tab-badge-full' : '' ?>"><?= $mobileSlideCount ?>/3</span>
-            </button>
-            <button type="button" class="device-tab-btn" id="btnTabBoth" onclick="switchHeroView('both')" role="tab" aria-selected="false">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                <span>Show Both Views</span>
-            </button>
-        </div>
-        <div class="switcher-hint">
-            <span>✨ Responsive Hero System: Desktop &amp; Mobile versions can be managed independently</span>
-        </div>
-    </div>
-
     <!-- 2. Main Layout Cards -->
     <div class="banner-layout-single">
         
         <!-- ========================================================= -->
-        <!-- CARD 1: STOREFRONT PC DESKTOP HERO BACKGROUNDS (MAX 3)    -->
+        <!-- STOREFRONT HERO BACKGROUNDS (MAX 3)                       -->
         <!-- ========================================================= -->
         <div class="banner-card hero-card full-width-hero" id="desktopHeroSection">
             
             <!-- Card Header -->
             <div class="card-header">
                 <div class="card-header-main">
-                    <span class="slot-pill">🖥️ DESKTOP BG</span>
+                    <span class="slot-pill">🖼️ HERO BG SLIDES</span>
                     <div>
-                        <h2 class="card-title">Storefront Desktop Hero Background Images</h2>
+                        <h2 class="card-title">Storefront Hero Background Images</h2>
                         <div class="card-specs">
                             <span>Max 3 background images</span>
                             <span class="spec-dot">&bull;</span>
@@ -120,7 +92,7 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
                             <span class="spec-dot">&bull;</span>
                             <span class="destination-tag">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                                <span>Spans <strong>100% PC Screen Width</strong></span>
+                                <span>Spans <strong>100% Screen Width</strong> on Desktop &amp; Mobile</span>
                             </span>
                         </div>
                     </div>
@@ -132,9 +104,9 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
                     </span>
 
                     <?php if ($slideCount < 3): ?>
-                        <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>, 'desktop')" class="btn-add-slide-mini">
+                        <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>)" class="btn-add-slide-mini">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Add Desktop BG</span>
+                            <span>Add Background Image</span>
                         </button>
                     <?php endif; ?>
                 </div>
@@ -242,169 +214,9 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
 
         </div>
 
-        <!-- ========================================================= -->
-        <!-- CARD 2: STOREFRONT MOBILE HERO BACKGROUNDS (MAX 3)        -->
-        <!-- ========================================================= -->
-        <div class="banner-card hero-card full-width-hero mobile-hero-card" id="mobileHeroSection">
-            
-            <!-- Card Header -->
-            <div class="card-header">
-                <div class="card-header-main">
-                    <span class="slot-pill slot-pill-mobile">📱 MOBILE HERO BG</span>
-                    <div>
-                        <h2 class="card-title">Mobile View Hero Background Images</h2>
-                        <div class="card-specs">
-                            <span>Max 3 mobile background images</span>
-                            <span class="spec-dot">&bull;</span>
-                            <span class="destination-tag destination-mobile">
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                                <span><strong>Auto-Fits Any Size / Aspect Ratio</strong> on Mobile Screens</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-header-actions">
-                    <span class="slide-count-badge slide-count-mobile <?= $mobileSlideCount >= 3 ? 'count-full' : '' ?>">
-                        <?= $mobileSlideCount ?> of 3 Configured
-                    </span>
-
-                    <?php if ($slideCount < 3): ?>
-                        <button type="button" onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>, 'mobile')" class="btn-add-slide-mini btn-add-mobile">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Add Mobile BG</span>
-                        </button>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <!-- Mobile Feature Callout Banner -->
-            <div class="mobile-feature-callout">
-                <div class="callout-icon-phone">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                </div>
-                <div class="callout-content">
-                    <div class="callout-heading">Adaptive Mobile Hero Background System (Maximum 3)</div>
-                    <div class="callout-sub">
-                        Upload custom background artwork for mobile devices &amp; tablets (width &le; 768px). <strong>Whatever dimensions or aspect ratio you upload</strong> (portrait 9:16, square 1:1, tall, or landscape), it automatically scales, fits, and covers 100% of the mobile hero section's width and height seamlessly without distortion.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slides List (Mobile) -->
-            <div class="slides-container">
-                <?php if (empty($heroSlides)): ?>
-                    <div class="slides-empty-state">
-                        <div class="empty-icon-wrap empty-icon-mobile">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                        </div>
-                        <h4 class="empty-title">No mobile hero background images active</h4>
-                        <p class="empty-desc">Upload up to 3 mobile background images. Any uploaded size will automatically adapt to the mobile hero section's dimensions.</p>
-                        <button type="button" onclick="openUploadModal(1, 0, null, 1, 'mobile')" class="btn-create-mobile-banner" style="margin-top: 12px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            <span>Upload First Mobile BG Image</span>
-                        </button>
-                    </div>
-                <?php else: ?>
-                    <div class="slides-list">
-                        <?php foreach ($heroSlides as $idx => $slide): 
-                            $sId = (int) $slide['id'];
-                            $hasCustomMob = !empty($slide['mobile_image']);
-                            $sMobImg = $hasCustomMob ? $slide['mobile_image'] : $slide['desktop_image'];
-                            $sTitle = !empty($slide['title']) ? $slide['title'] : ('Hero Slide #' . ($idx + 1));
-                            $isActive = ($slide['status'] ?? 'active') === 'active';
-                        ?>
-                            <div class="slide-row-item slide-row-mobile">
-                                <!-- Order & Thumbnail -->
-                                <div class="slide-left-group">
-                                    <span class="slide-index-pill slide-index-mobile">
-                                        <?= sprintf('%02d', $idx + 1) ?>
-                                    </span>
-
-                                    <!-- Phone Frame Thumbnail -->
-                                    <div class="mobile-phone-thumb-box <?= !$hasCustomMob ? 'is-fallback' : '' ?>">
-                                        <img src="<?= View::e(asset($sMobImg)) ?>" alt="Mobile Banner <?= $idx + 1 ?>" loading="lazy">
-                                        <?php if (!$hasCustomMob): ?>
-                                            <span class="thumb-fallback-tag">Fallback</span>
-                                        <?php endif; ?>
-                                    </div>
-
-                                    <div class="slide-meta">
-                                        <div class="slide-label">
-                                            <span><?= View::e($sTitle) ?></span>
-                                            <?php if ($hasCustomMob): ?>
-                                                <span class="badge-auto-fit">
-                                                    <span class="dot-green"></span>
-                                                    <span>Live on Mobile View &bull; Auto-Fits Screen</span>
-                                                </span>
-                                            <?php else: ?>
-                                                <span class="badge-fallback">
-                                                    <span class="dot-orange"></span>
-                                                    <span>Using Desktop Fallback (No Mobile Image)</span>
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div class="slide-specs-hint">
-                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                                            <span>Auto-adjusts to 100% height &amp; width on mobile screen &bull; Slot <?= $idx + 1 ?> of 3</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="slide-actions-group">
-                                    <!-- Upload / Replace Mobile BG Image -->
-                                    <button type="button" 
-                                            onclick='openUploadModal(1, <?= $sId ?>, <?= json_encode($slide) ?>, <?= $idx + 1 ?>, "mobile")'
-                                            class="btn-act btn-act-mobile-edit"
-                                            data-tooltip="<?= $hasCustomMob ? 'Replace Mobile Background Image' : 'Upload Dedicated Mobile BG Image' ?>"
-                                            aria-label="Upload Mobile BG">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                            <polyline points="17 8 12 3 7 8"/>
-                                            <line x1="12" y1="3" x2="12" y2="15"/>
-                                        </svg>
-                                        <span class="btn-act-text"><?= $hasCustomMob ? 'Change Mobile BG' : 'Set Mobile BG' ?></span>
-                                    </button>
-
-                                    <!-- Remove Mobile Image (revert to desktop fallback) -->
-                                    <?php if ($hasCustomMob): ?>
-                                        <form method="POST" action="<?= url('/admin/banners/' . $sId . '/delete-mobile') ?>" data-confirm="Remove custom mobile background image? Storefront will fall back to using the desktop background image on mobile." data-confirm-title="Remove Mobile Background" class="delete-slide-form">
-                                            <?= csrf_field() ?>
-                                            <button type="submit" 
-                                                    class="btn-act btn-act-del"
-                                                    data-tooltip="Remove Mobile Image (Use Desktop Fallback)"
-                                                    aria-label="Remove Mobile Image">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <circle cx="12" cy="12" r="10"/>
-                                                    <line x1="15" y1="9" x2="9" y2="15"/>
-                                                    <line x1="9" y1="9" x2="15" y2="15"/>
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <?php if ($slideCount < 3): ?>
-                        <div onclick="openUploadModal(1, 0, null, <?= $slideCount + 1 ?>, 'mobile')" class="add-slide-dropzone add-slide-mobile-dropzone">
-                            <div class="dropzone-icon dropzone-icon-mobile">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                            </div>
-                            <span class="dropzone-text">
-                                Add Mobile Banner Slide <?= sprintf('%02d', $slideCount + 1) ?> of 03 &mdash; Click to upload mobile background image (Auto-Fits Mobile Screen)
-                            </span>
-                        </div>
-                    <?php endif; ?>
-
-                <?php endif; ?>
-            </div>
-
-        </div>
-
     </div>
+
+</div>
 
 </div>
 
@@ -431,25 +243,12 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
             </button>
         </div>
 
-        <!-- Target Device Segmented Toggle Inside Modal -->
-        <div class="modal-device-segmented">
-            <button type="button" class="modal-segment-btn active" id="modalSegDesktop" onclick="setModalDeviceMode('desktop')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span>🖥️ Desktop BG (1920&times;700+)</span>
-            </button>
-            <button type="button" class="modal-segment-btn" id="modalSegMobile" onclick="setModalDeviceMode('mobile')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span>📱 Mobile BG (Auto-Fit Any Size)</span>
-            </button>
-        </div>
-
         <!-- Form -->
         <form method="POST" id="uploadBannerForm" action="<?= url('/admin/banners/save-slot') ?>" enctype="multipart/form-data" class="modal-form-body">
             <?= csrf_field() ?>
             <input type="hidden" name="slot" id="uploadInputSlot" value="1">
             <input type="hidden" name="banner_id" id="uploadInputBannerId" value="0">
             <input type="hidden" name="status" id="uploadStatus" value="active">
-            <input type="hidden" name="target_device" id="uploadInputDevice" value="desktop">
 
             <!-- Title / Label Input -->
             <div class="form-group">
@@ -549,88 +348,7 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
                 </div>
             </div>
 
-            <!-- ============================================= -->
-            <!-- 2. MOBILE UPLOAD SECTION                      -->
-            <!-- ============================================= -->
-            <div id="mobileUploadFields" style="display: none;">
-                <div class="form-group">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <label class="form-label" style="margin-bottom: 0;">
-                            <span>Mobile Background Artwork</span>
-                            <span class="required-star">*</span>
-                        </label>
-                        <span style="font-size: 11.5px; color: #7C3AED; font-weight: 600;">
-                            Auto-Fits Any Size / Aspect Ratio
-                        </span>
-                    </div>
 
-                    <!-- Dropzone & Smartphone Viewport Preview for Mobile -->
-                    <div id="mobileDropzone" class="hero-upload-card mobile-upload-card" onclick="triggerMobileFileInput()">
-                        <input type="file" 
-                               name="mobile_image_file" 
-                               id="mobileImageFileInput"
-                               accept="image/png,image/jpeg,image/webp,image/avif" 
-                               onchange="handleMobileImageSelection(this)" 
-                               style="display: none;">
-
-                        <!-- Placeholder -->
-                        <div id="uploadMobileImgPlaceholder" class="upload-empty-placeholder">
-                            <div class="upload-icon-circle upload-icon-purple">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
-                                    <line x1="12" y1="18" x2="12.01" y2="18"/>
-                                </svg>
-                            </div>
-                            <div class="upload-primary-text">
-                                <span class="upload-browse-highlight" style="color: #7C3AED;">Click to browse</span> or drag & drop mobile artwork
-                            </div>
-                            <div class="upload-sub-text">
-                                Square, Portrait (9:16), Tall or Landscape &bull; Max 10MB
-                            </div>
-                            <div class="upload-badge-autofit">
-                                <span>⚡ Automatically adapts to 100% of mobile hero section</span>
-                            </div>
-                        </div>
-
-                        <!-- Live Mobile Preview inside Smartphone Bezel -->
-                        <div id="uploadMobilePreviewWrapper" class="upload-live-preview-box mobile-preview-wrapper" style="display: none;">
-                            <div class="phone-mockup-frame">
-                                <img id="uploadMobileImgPreview" src="" alt="Mobile Hero Background Preview" class="upload-mobile-preview-img">
-                                <div class="phone-screen-overlay">
-                                    <span class="phone-pill">Auto-Fits Screen</span>
-                                </div>
-                            </div>
-                            <div class="preview-overlay-bar" style="margin-top: 10px;">
-                                <span class="preview-status-pill preview-status-purple">
-                                    <span class="preview-live-dot" style="background: #7C3AED;"></span>
-                                    <span>Mobile View Preview</span>
-                                </span>
-                                <button type="button" class="btn-change-image" onclick="event.stopPropagation(); triggerMobileFileInput();">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                    <span>Change Artwork</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mobile URL Accordion -->
-                <div class="form-group" style="margin-top: 10px; margin-bottom: 18px;">
-                    <button type="button" id="toggleMobileUrlBtn" class="btn-toggle-url" onclick="toggleMobileUrlField()">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>Or enter external Mobile image URL</span>
-                        <svg id="urlMobileToggleChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div id="urlMobileInputContainer" style="display: none; margin-top: 8px;">
-                        <input type="text" 
-                               id="uploadMobileImageUrl" 
-                               name="mobile_image" 
-                               placeholder="https://... or /assets/images/..." 
-                               oninput="previewMobileUrlImage(this.value)"
-                               class="text-input-control">
-                    </div>
-                </div>
-            </div>
 
             <!-- Modal Footer Actions -->
             <div class="modal-footer-actions">
@@ -1682,88 +1400,10 @@ $mobileSlideCount = $mobileSlideCount ?? count(array_filter($heroSlides, fn($s) 
 </style>
 
 <script>
-// Switch between Desktop, Mobile, or Both views on the main management page
-function switchHeroView(view) {
-    const dSec = document.getElementById('desktopHeroSection');
-    const mSec = document.getElementById('mobileHeroSection');
-    const btnD = document.getElementById('btnTabDesktop');
-    const btnM = document.getElementById('btnTabMobile');
-    const btnB = document.getElementById('btnTabBoth');
-
-    [btnD, btnM, btnB].forEach(b => b.classList.remove('active'));
-
-    if (view === 'desktop') {
-        if (dSec) dSec.style.display = 'block';
-        if (mSec) mSec.style.display = 'none';
-        if (btnD) btnD.classList.add('active');
-    } else if (view === 'mobile') {
-        if (dSec) dSec.style.display = 'none';
-        if (mSec) mSec.style.display = 'block';
-        if (btnM) btnM.classList.add('active');
-    } else {
-        if (dSec) dSec.style.display = 'block';
-        if (mSec) mSec.style.display = 'block';
-        if (btnB) btnB.classList.add('active');
-    }
-}
-
 // Modal State Management
-let currentModalDevice = 'desktop';
 let currentSlideData = null;
 
-function setModalDeviceMode(device) {
-    currentModalDevice = device;
-    document.getElementById('uploadInputDevice').value = device;
-
-    const segDesk = document.getElementById('modalSegDesktop');
-    const segMob = document.getElementById('modalSegMobile');
-    const dFields = document.getElementById('desktopUploadFields');
-    const mFields = document.getElementById('mobileUploadFields');
-    const submitBtn = document.getElementById('uploadSubmitBtn');
-    const submitBtnText = document.getElementById('uploadSubmitBtnText');
-    const destBox = document.getElementById('uploadDestinationAlert');
-    const destText = document.getElementById('uploadDestinationText');
-    const badgeEl = document.getElementById('uploadModalBadge');
-    const titleEl = document.getElementById('uploadModalTitleText');
-    const dimEl = document.getElementById('uploadDimText');
-
-    const sNum = badgeEl.dataset.slideNum || '1';
-    const bId = parseInt(document.getElementById('uploadInputBannerId').value, 10) || 0;
-
-    if (device === 'mobile') {
-        if (segDesk) segDesk.classList.remove('active');
-        if (segMob) segMob.classList.add('active');
-        if (dFields) dFields.style.display = 'none';
-        if (mFields) mFields.style.display = 'block';
-        if (submitBtn) submitBtn.classList.add('submit-purple');
-        if (submitBtnText) submitBtnText.textContent = 'Save Mobile Background';
-
-        badgeEl.textContent = `📱 MOBILE 0${sNum}`;
-        badgeEl.classList.add('pill-purple');
-        titleEl.textContent = bId > 0 ? `Update Mobile Hero BG #0${sNum}` : 'Upload Mobile Hero BG Image';
-        dimEl.innerHTML = 'Auto-fits mobile hero section width &amp; height. Any size or aspect ratio is supported.';
-
-        destBox.classList.add('callout-purple');
-        destText.innerHTML = '📱 <strong>Adaptive Mobile Hero Cover:</strong> Whatever dimensions or aspect ratio you upload (square 1:1, portrait 9:16, tall, or landscape), it automatically fits and covers 100% of the mobile hero section seamlessly without stretching or distortion.';
-    } else {
-        if (segDesk) segDesk.classList.add('active');
-        if (segMob) segMob.classList.remove('active');
-        if (dFields) dFields.style.display = 'block';
-        if (mFields) mFields.style.display = 'none';
-        if (submitBtn) submitBtn.classList.remove('submit-purple');
-        if (submitBtnText) submitBtnText.textContent = 'Save Desktop Background';
-
-        badgeEl.textContent = `🖥️ DESKTOP 0${sNum}`;
-        badgeEl.classList.remove('pill-purple');
-        titleEl.textContent = bId > 0 ? `Replace Desktop Hero BG #0${sNum}` : 'Upload Desktop Hero BG Image';
-        dimEl.innerHTML = 'Recommended: 1920 &times; 700 px+ (Full Width Cover)';
-
-        destBox.classList.remove('callout-purple');
-        destText.innerHTML = 'Desktop hero background image automatically covers 100% of the PC screen width behind the hero content.';
-    }
-}
-
-function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = 1, defaultDevice = 'desktop') {
+function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = 1) {
     const bId = parseInt(bannerId, 10) || 0;
     const data = existingData || {};
     currentSlideData = data;
@@ -1774,6 +1414,12 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = 1, 
 
     const badgeEl = document.getElementById('uploadModalBadge');
     badgeEl.dataset.slideNum = slideNum || '1';
+    badgeEl.textContent = `SLIDE 0${slideNum || 1}`;
+
+    const titleEl = document.getElementById('uploadModalTitleText');
+    if (titleEl) {
+        titleEl.textContent = bId > 0 ? `Replace Hero Background #0${slideNum || 1}` : `Upload Hero Background #0${slideNum || 1}`;
+    }
 
     // Reset Desktop fields
     const dFileInput = document.getElementById('desktopImageFileInput');
@@ -1787,26 +1433,9 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = 1, 
         hideDesktopPreview();
     }
 
-    // Reset Mobile fields
-    const mFileInput = document.getElementById('mobileImageFileInput');
-    if (mFileInput) mFileInput.value = '';
-    const mUrlInput = document.getElementById('uploadMobileImageUrl');
-    const mImg = (data && data.mobile_image) ? data.mobile_image : '';
-    if (mUrlInput) mUrlInput.value = mImg;
-    if (mImg && mImg.trim().length > 0) {
-        showMobilePreview(mImg);
-    } else {
-        hideMobilePreview();
-    }
-
-    // Collapse URL toggles
+    // Collapse URL toggle
     const dUrlCont = document.getElementById('urlInputContainer');
-    const mUrlCont = document.getElementById('urlMobileInputContainer');
     if (dUrlCont) dUrlCont.style.display = 'none';
-    if (mUrlCont) mUrlCont.style.display = 'none';
-
-    // Set initial device mode
-    setModalDeviceMode(defaultDevice);
 
     const overlay = document.getElementById('uploadBannerModalOverlay');
     overlay.style.display = 'flex';
@@ -1989,89 +1618,6 @@ function handleDesktopImageSelection(input) {
 }
 
 // -------------------------------------------------------------
-// Mobile Upload Triggers & Previews
-// -------------------------------------------------------------
-function triggerMobileFileInput() {
-    const fileInput = document.getElementById('mobileImageFileInput');
-    if (fileInput) fileInput.click();
-}
-
-function toggleMobileUrlField() {
-    const container = document.getElementById('urlMobileInputContainer');
-    const chevron = document.getElementById('urlMobileToggleChevron');
-    if (!container) return;
-    if (container.style.display === 'none' || container.style.display === '') {
-        container.style.display = 'block';
-        if (chevron) chevron.style.transform = 'rotate(180deg)';
-        const input = document.getElementById('uploadMobileImageUrl');
-        if (input) input.focus();
-    } else {
-        container.style.display = 'none';
-        if (chevron) chevron.style.transform = 'rotate(0deg)';
-    }
-}
-
-function showMobilePreview(src) {
-    const img = document.getElementById('uploadMobileImgPreview');
-    const previewWrap = document.getElementById('uploadMobilePreviewWrapper');
-    const placeholder = document.getElementById('uploadMobileImgPlaceholder');
-    const dropzone = document.getElementById('mobileDropzone');
-    
-    if (img && previewWrap && placeholder) {
-        let fullSrc = src;
-        const base = '<?= base_path_url() ?>';
-        if (base && fullSrc.startsWith('/') && !fullSrc.startsWith(base) && !fullSrc.startsWith('//')) {
-            fullSrc = base + fullSrc;
-        }
-        img.src = fullSrc;
-        placeholder.style.display = 'none';
-        previewWrap.style.display = 'flex';
-        if (dropzone) {
-            dropzone.style.padding = '12px';
-            dropzone.style.borderStyle = 'solid';
-            dropzone.style.borderColor = '#DDD6FE';
-        }
-    }
-}
-
-function hideMobilePreview() {
-    const img = document.getElementById('uploadMobileImgPreview');
-    const previewWrap = document.getElementById('uploadMobilePreviewWrapper');
-    const placeholder = document.getElementById('uploadMobileImgPlaceholder');
-    const dropzone = document.getElementById('mobileDropzone');
-    
-    if (img && previewWrap && placeholder) {
-        img.src = '';
-        previewWrap.style.display = 'none';
-        placeholder.style.display = 'flex';
-        if (dropzone) {
-            dropzone.style.padding = '24px 18px';
-            dropzone.style.borderStyle = 'dashed';
-            dropzone.style.borderColor = '#CBD5E1';
-        }
-    }
-}
-
-function previewMobileUrlImage(url) {
-    if (url && url.trim().length > 0) {
-        showMobilePreview(url.trim());
-    } else {
-        hideMobilePreview();
-    }
-}
-
-function handleMobileImageSelection(input) {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            showMobilePreview(e.target.result);
-            setTimeout(updateUploadModalDirtyBadge, 50);
-        };
-        reader.readAsDataURL(input.files[0]);
-    }
-}
-
-// -------------------------------------------------------------
 // Drag & drop support
 // -------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', function() {
@@ -2099,35 +1645,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (fileInput) {
                     fileInput.files = dt.files;
                     handleDesktopImageSelection(fileInput);
-                }
-            }
-        }, false);
-    }
-
-    // Mobile Drag & Drop
-    const mDrop = document.getElementById('mobileDropzone');
-    if (mDrop) {
-        ['dragenter', 'dragover'].forEach(name => {
-            mDrop.addEventListener(name, function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                mDrop.classList.add('drag-over');
-            }, false);
-        });
-        ['dragleave', 'drop'].forEach(name => {
-            mDrop.addEventListener(name, function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                mDrop.classList.remove('drag-over');
-            }, false);
-        });
-        mDrop.addEventListener('drop', function(e) {
-            const dt = e.dataTransfer;
-            if (dt && dt.files && dt.files.length > 0) {
-                const fileInput = document.getElementById('mobileImageFileInput');
-                if (fileInput) {
-                    fileInput.files = dt.files;
-                    handleMobileImageSelection(fileInput);
                 }
             }
         }, false);

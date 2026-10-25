@@ -22,7 +22,6 @@ $actionUrl = $isEdit ? url("/admin/banners/{$bannerId}") : url("/admin/banners")
 $titleVal = $banner['title'] ?? '';
 $subtitleVal = $banner['subtitle'] ?? '';
 $desktopVal = $banner['desktop_image'] ?? '';
-$mobileVal = $banner['mobile_image'] ?? '';
 $ctaTextVal = $banner['cta_text'] ?? '';
 $ctaLinkVal = $banner['cta_link'] ?? '';
 $startDateVal = !empty($banner['start_date']) ? date('Y-m-d\TH:i', strtotime((string) $banner['start_date'])) : '';
@@ -248,49 +247,7 @@ $heading = $isEdit
                         </div>
                     </div>
 
-                    <!-- Mobile Banner Image (Art Directed) -->
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <label for="mobile_image" style="font-size: 13px; font-weight: 700; color: #0F172A;">
-                                Mobile Hero BG Image (Optional)
-                            </label>
-                            <span style="font-size: 11px; color: #7C3AED; font-weight: 600;">Auto-fits mobile hero section (Any size / aspect ratio supported)</span>
-                        </div>
-                        
-                        <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;">
-                            <input 
-                                type="text" 
-                                id="mobile_image" 
-                                name="mobile_image" 
-                                placeholder="Enter mobile image URL or upload below..." 
-                                value="<?= View::e($mobileVal) ?>" 
-                                style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 13px; outline: none;"
-                                oninput="updateMobPreview(this.value)"
-                            >
-                            
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <span style="font-size: 12px; color: #64748B;">Or upload mobile file:</span>
-                                <input 
-                                    type="file" 
-                                    name="mobile_image_file" 
-                                    accept="image/*"
-                                    onchange="previewFormFile(this, 'mobPreviewImg', 'mobPreviewPlaceholder')"
-                                    style="font-size: 12px; color: #475569;"
-                                >
-                            </div>
-                        </div>
 
-                        <!-- Mobile Preview -->
-                        <div id="mobPreviewContainer" style="width: 240px; height: 140px; border-radius: 8px; overflow: hidden; background: #F8FAFC; border: 2px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; position: relative;">
-                            <img id="mobPreviewImg" 
-                                 src="<?= View::e($mobileVal) ?>" 
-                                 alt="Mobile Hero BG Preview" 
-                                 style="width: 100%; height: 100%; object-fit: cover; <?= empty($mobileVal) ? 'display: none;' : '' ?>">
-                            <span id="mobPreviewPlaceholder" style="font-size: 12px; color: #64748B; font-weight: 600; <?= !empty($mobileVal) ? 'display: none;' : '' ?>">
-                                📱 Mobile Hero BG Preview
-                            </span>
-                        </div>
-                    </div>
 
                 </div>
 

@@ -219,17 +219,16 @@ class BannerRepository extends BaseRepository
 
         $stmt = $db->prepare("
             INSERT INTO `banners` (
-                `title`, `subtitle`, `desktop_image`, `mobile_image`, 
+                `title`, `subtitle`, `desktop_image`, 
                 `cta_text`, `cta_link`, `start_date`, `end_date`, 
                 `status`, `sort_order`, `position`, `created_at`, `updated_at`
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
         ");
 
         $stmt->execute([
             !empty($data['title']) ? trim((string) $data['title']) : null,
             !empty($data['subtitle']) ? trim((string) $data['subtitle']) : null,
             trim((string) ($data['desktop_image'] ?? '')),
-            !empty($data['mobile_image']) ? trim((string) $data['mobile_image']) : null,
             !empty($data['cta_text']) ? trim((string) $data['cta_text']) : null,
             !empty($data['cta_link']) ? trim((string) $data['cta_link']) : null,
             !empty($data['start_date']) ? (string) $data['start_date'] : null,
@@ -259,7 +258,6 @@ class BannerRepository extends BaseRepository
             SET `title` = ?,
                 `subtitle` = ?,
                 `desktop_image` = ?,
-                `mobile_image` = ?,
                 `cta_text` = ?,
                 `cta_link` = ?,
                 `start_date` = ?,
@@ -275,7 +273,6 @@ class BannerRepository extends BaseRepository
             isset($data['title']) ? trim((string) $data['title']) : $banner['title'],
             isset($data['subtitle']) ? trim((string) $data['subtitle']) : $banner['subtitle'],
             isset($data['desktop_image']) ? trim((string) $data['desktop_image']) : $banner['desktop_image'],
-            isset($data['mobile_image']) ? (!empty($data['mobile_image']) ? trim((string) $data['mobile_image']) : null) : $banner['mobile_image'],
             isset($data['cta_text']) ? trim((string) $data['cta_text']) : $banner['cta_text'],
             isset($data['cta_link']) ? trim((string) $data['cta_link']) : $banner['cta_link'],
             isset($data['start_date']) ? (!empty($data['start_date']) ? (string) $data['start_date'] : null) : $banner['start_date'],
@@ -297,14 +294,12 @@ class BannerRepository extends BaseRepository
         // 1. Fetch banner to check for local image files
         $banner = $this->findById($id);
         if ($banner) {
-            foreach (['desktop_image', 'mobile_image'] as $imgKey) {
-                if (!empty($banner[$imgKey])) {
-                    $img = (string) $banner[$imgKey];
-                    if (!str_starts_with($img, 'http://') && !str_starts_with($img, 'https://')) {
-                        $imgPath = ROOT_PATH . '/public/' . ltrim($img, '/');
-                        if (file_exists($imgPath) && is_file($imgPath)) {
-                            @unlink($imgPath);
-                        }
+            if (!empty($banner['desktop_image'])) {
+                $img = (string) $banner['desktop_image'];
+                if (!str_starts_with($img, 'http://') && !str_starts_with($img, 'https://')) {
+                    $imgPath = ROOT_PATH . '/public/' . ltrim($img, '/');
+                    if (file_exists($imgPath) && is_file($imgPath)) {
+                        @unlink($imgPath);
                     }
                 }
             }

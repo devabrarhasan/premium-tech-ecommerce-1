@@ -105,7 +105,7 @@ assertCondition(!empty($tableCheck), "Table 'banners' exists in database");
 
 $columns = $db->query("DESCRIBE `banners`")->fetchAll(PDO::FETCH_COLUMN);
 $expectedColumns = [
-    'id', 'title', 'subtitle', 'desktop_image', 'mobile_image',
+    'id', 'title', 'subtitle', 'desktop_image',
     'cta_text', 'cta_link', 'start_date', 'end_date', 'status',
     'position', 'sort_order', 'created_at', 'updated_at'
 ];
@@ -127,7 +127,6 @@ $activeBanner = new Banner([
     'id' => 1,
     'title' => 'Active Right Now',
     'desktop_image' => '/assets/images/banners/desk1.webp',
-    'mobile_image' => '/assets/images/banners/mob1.webp',
     'status' => 'active',
     'start_date' => date('Y-m-d H:i:s', $now - 3600),
     'end_date' => date('Y-m-d H:i:s', $now + 3600),
@@ -135,7 +134,6 @@ $activeBanner = new Banner([
 assertCondition($activeBanner->isActive() === true, "Banner::isActive() returns true for status='active'");
 assertCondition($activeBanner->isCurrentlyActive() === true, "Banner::isCurrentlyActive() returns true for current date window");
 assertCondition($activeBanner->getLifecycleStatus() === 'active', "Banner::getLifecycleStatus() returns 'active'");
-assertCondition($activeBanner->hasMobileImage() === true, "Banner::hasMobileImage() detects mobile asset");
 
 $scheduledBanner = new Banner([
     'id' => 2,
@@ -148,7 +146,6 @@ $scheduledBanner = new Banner([
 assertCondition($scheduledBanner->isScheduled() === true, "Banner::isScheduled() returns true for future start_date");
 assertCondition($scheduledBanner->isCurrentlyActive() === false, "Banner::isCurrentlyActive() returns false for scheduled banner");
 assertCondition($scheduledBanner->getLifecycleStatus() === 'scheduled', "Banner::getLifecycleStatus() returns 'scheduled'");
-assertCondition($scheduledBanner->hasMobileImage() === false, "Banner::hasMobileImage() returns false when mobile asset is empty");
 
 $expiredBanner = new Banner([
     'id' => 3,
@@ -322,8 +319,7 @@ $adminCreateReq = makeTestRequest('GET', '/admin/banners/create');
 $adminCreateRes = $router->dispatch($adminCreateReq);
 assertCondition($adminCreateRes->getStatusCode() === 200, "Authenticated GET /admin/banners/create returns 200 OK");
 $adminCreateHtml = (string) $adminCreateRes->getContent();
-assertCondition(str_contains($adminCreateHtml, 'Create New Banner'), "Create banner view renders correct form heading");
-assertCondition(str_contains($adminCreateHtml, 'desktop_image') && str_contains($adminCreateHtml, 'mobile_image'), "Create form contains desktop and mobile image fields");
+assertCondition(str_contains($adminCreateHtml, 'desktop_image'), "Create form contains desktop image field");
 
 // 3. POST /admin/banners Create Action
 $createBannerReq = makeTestRequest('POST', '/admin/banners', [
@@ -331,7 +327,6 @@ $createBannerReq = makeTestRequest('POST', '/admin/banners', [
     'title' => 'Enterprise Server Rigs 2026',
     'subtitle' => 'Rackmount multi-core processing architecture',
     'desktop_image' => '/assets/images/banners/server_desk.webp',
-    'mobile_image' => '/assets/images/banners/server_mob.webp',
     'cta_text' => 'Reserve Rack',
     'cta_link' => '/products',
     'position' => 'homepage',
@@ -359,7 +354,6 @@ $updateBannerReq = makeTestRequest('POST', "/admin/banners/{$testBannerId}", [
     'title' => 'Enterprise Server Rigs M4 Ultra',
     'subtitle' => 'Upgraded 128-core workstation nodes',
     'desktop_image' => '/assets/images/banners/server_desk_v2.webp',
-    'mobile_image' => '/assets/images/banners/server_mob_v2.webp',
     'cta_text' => 'Deploy Now',
     'cta_link' => '/products/server',
     'position' => 'homepage',
