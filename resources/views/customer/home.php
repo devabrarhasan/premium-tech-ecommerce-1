@@ -326,11 +326,12 @@
     }
     .ubuyee-site-header {
         margin-bottom: 0 !important;
+        border-bottom: 1px solid #EEF2F6 !important;
     }
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 22px 0 26px !important;
-        min-height: 460px !important;
+        padding: 24px 0 28px !important;
+        min-height: 480px !important; /* Increased height */
         align-items: center !important;
         background: #FFFFFF !important;
         position: relative !important;
@@ -363,15 +364,15 @@
     .ubuyee-hero-desc {
         font-size: 13.5px;
         line-height: 1.45;
-        margin-bottom: 28px !important; /* Increased spacing between text and action buttons */
+        margin-bottom: 30px !important; /* Increased spacing between text and action buttons */
         max-width: 320px;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 11px !important;
-        margin-top: 4px !important;
+        gap: 12px !important;
+        margin-top: 6px !important;
         margin-bottom: 16px !important;
         width: 100% !important;
         max-width: 320px !important;
@@ -401,10 +402,14 @@
         margin-top: 14px;
         margin-bottom: 22px;
     }
-    /* Hero background: full width, edge-to-edge, in the background of the hero section */
+    /* Hero background: full width, edge-to-edge, touching the navbar with 0 gap */
     .ubuyee-hero-bg-container {
         position: absolute !important;
         inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
         width: 100% !important;
         height: 100% !important;
         overflow: hidden !important;
@@ -417,6 +422,10 @@
     .ubuyee-hero-bg-slide {
         position: absolute !important;
         inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
         width: 100% !important;
         height: 100% !important;
         padding: 0 !important;
@@ -428,9 +437,8 @@
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        object-position: 84% center !important;
-        transform: scale(0.88) !important;
-        transform-origin: right center !important;
+        object-position: 86% top !important; /* touches top with zero gap */
+        transform: none !important; /* no scale transform so top never pulls down */
         display: block !important;
         opacity: 1 !important;
         margin: 0 !important;
@@ -442,6 +450,7 @@
         content: '' !important;
         position: absolute !important;
         inset: 0 !important;
+        top: 0 !important;
         background: linear-gradient(
             90deg,
             rgba(255, 255, 255, 0.95) 0%,
@@ -476,8 +485,8 @@
 @media (max-width: 480px) {
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 18px 0 22px !important;
-        min-height: 440px !important;
+        padding: 20px 0 24px !important;
+        min-height: 460px !important; /* Increased height */
     }
     .ubuyee-hero-title {
         font-size: 25px;
@@ -487,13 +496,13 @@
     .ubuyee-hero-desc {
         font-size: 13px;
         line-height: 1.4;
-        margin-bottom: 26px !important; /* Increased spacing between text and action buttons */
+        margin-bottom: 28px !important; /* Increased spacing between text and action buttons */
         max-width: 280px;
     }
     .ubuyee-hero-actions {
         max-width: 280px !important;
-        gap: 10px !important;
-        margin-top: 4px !important;
+        gap: 11px !important;
+        margin-top: 6px !important;
         margin-bottom: 14px !important;
     }
     .ubuyee-btn-primary,
@@ -502,9 +511,8 @@
         font-size: 13.5px !important;
     }
     .ubuyee-hero-bg-img {
-        object-position: 86% center !important;
-        transform: scale(0.85) !important;
-        transform-origin: right center !important;
+        object-position: 86% top !important;
+        transform: none !important;
     }
 }
 
