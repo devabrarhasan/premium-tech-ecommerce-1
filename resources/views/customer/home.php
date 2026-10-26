@@ -116,6 +116,13 @@
     opacity: 1 !important;
     visibility: visible !important;
 }
+.ubuyee-hero-bg-slide picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+}
 .ubuyee-hero-bg-img {
     width: 100% !important;
     height: 100% !important;
@@ -330,8 +337,8 @@
     }
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 24px 0 24px !important;
-        min-height: 480px !important; /* Increased height for full background visibility */
+        padding: 22px 0 16px !important;
+        min-height: 520px !important;
         align-items: flex-start !important;
         background: #FFFFFF !important;
         position: relative !important;
@@ -351,56 +358,128 @@
         align-items: flex-start;
     }
     .ubuyee-hero-eyebrow {
-        font-size: 11px;
-        letter-spacing: 0.12em;
-        font-weight: 800;
-        margin-bottom: 8px;
+        font-size: 11px !important;
+        letter-spacing: 0.08em !important;
+        font-weight: 800 !important;
+        color: #0F172A !important;
+        margin-bottom: 7px !important;
+        text-transform: uppercase !important;
     }
     .ubuyee-hero-title {
-        font-size: 28px;
-        line-height: 1.16;
-        margin-bottom: 10px;
+        font-size: 27px !important;
+        line-height: 1.15 !important;
+        margin-bottom: 9px !important;
+        color: #0F172A !important;
+        font-weight: 900 !important;
+    }
+    .ubuyee-hero-title .highlight-orange {
+        color: #F97316 !important;
     }
     .ubuyee-hero-desc {
-        font-size: 13.5px;
-        line-height: 1.45;
-        margin-bottom: 22px !important;
-        max-width: 320px;
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+        color: #64748B !important;
+        margin-bottom: 18px !important;
+        max-width: 290px !important;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 11px !important;
-        margin-top: 4px !important;
-        margin-bottom: 14px !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        margin-top: 2px !important;
+        margin-bottom: 24px !important;
         width: 100% !important;
-        max-width: 320px !important;
     }
-    .ubuyee-btn-primary,
-    .ubuyee-btn-secondary {
-        width: 100% !important;
-        padding: 12px 24px !important;
+    .ubuyee-btn-primary {
+        display: inline-flex !important;
+        width: auto !important;
+        max-width: fit-content !important;
+        padding: 11px 28px !important;
         font-size: 14px !important;
         font-weight: 700 !important;
+        align-items: center !important;
         justify-content: center !important;
-        text-align: center !important;
+        gap: 6px !important;
         border-radius: 9999px !important;
         box-sizing: border-box !important;
+        background: #F97316 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+        border: none !important;
     }
     .ubuyee-btn-secondary {
-        background: rgba(255, 255, 255, 0.94) !important;
-        backdrop-filter: blur(8px) !important;
+        display: inline-flex !important;
+        width: auto !important;
+        max-width: fit-content !important;
+        padding: 11px 28px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 9999px !important;
+        box-sizing: border-box !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
     }
-    /* On mobile: hide trust row inside hero section to keep wallpaper clean */
+    /* Trust Value Badges Row on Mobile: Shown inside hero section at bottom matching user reference */
     .ubuyee-trust-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        margin-top: 36px !important;
+        margin-bottom: 12px !important;
+        padding: 0 2px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+    .ubuyee-trust-item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+    .ubuyee-trust-icon-box {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        border-radius: 50% !important;
+        background: rgba(15, 23, 42, 0.08) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #0F172A !important;
+    }
+    .ubuyee-trust-icon-box svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+    .ubuyee-trust-text {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .ubuyee-trust-title {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+    .ubuyee-trust-sub {
+        font-size: 9px !important;
+        color: #64748B !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+    .ubuyee-trust-divider {
         display: none !important;
     }
-    /* On mobile: show dedicated trust bar section immediately after hero */
+    /* On mobile: hide separate trust bar section outside hero */
     .ubuyee-trust-bar-section {
-        display: block !important;
-        margin-top: 14px;
-        margin-bottom: 22px;
+        display: none !important;
     }
     /* Hero background: full width, edge-to-edge, touching the navbar with 0 gap */
     .ubuyee-hero-bg-container {
@@ -433,6 +512,13 @@
         overflow: hidden !important;
         display: block !important;
     }
+    .ubuyee-hero-bg-slide picture {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        position: absolute !important;
+        inset: 0 !important;
+    }
     .ubuyee-hero-bg-img {
         width: 100% !important;
         height: 100% !important;
@@ -443,7 +529,7 @@
         right: 0 !important;
         bottom: 0 !important;
         object-fit: cover !important;
-        object-position: 80% center !important;
+        object-position: center bottom !important;
         display: block !important;
         opacity: 1 !important;
         margin: 0 !important;
@@ -451,32 +537,11 @@
         max-height: 100% !important;
         transform: none !important;
     }
-    /* Contrast Protection: smooth gradient keeping text crystal clear over background artwork */
     .ubuyee-hero-bg-container::after {
-        content: '' !important;
-        position: absolute !important;
-        inset: 0 !important;
-        top: 0 !important;
-        background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.92) 0%,
-            rgba(255, 255, 255, 0.68) 52%,
-            rgba(255, 255, 255, 0.12) 100%
-        ) !important;
-        pointer-events: none !important;
-        z-index: 2 !important;
-        display: block !important;
-    }
-    [data-theme="dark"] .ubuyee-hero-bg-container::after {
-        background: linear-gradient(
-            90deg,
-            rgba(15, 23, 42, 0.92) 0%,
-            rgba(15, 23, 42, 0.68) 52%,
-            rgba(15, 23, 42, 0.12) 100%
-        ) !important;
+        display: none !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 12px !important;
+        bottom: 8px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -484,6 +549,21 @@
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
+    }
+    .ubuyee-hero-dot {
+        height: 8px !important;
+        border-radius: 9999px !important;
+        background: #CBD5E1 !important;
+        border: none !important;
+        padding: 0 !important;
+        transition: all 0.3s ease !important;
+    }
+    .ubuyee-hero-dot.active {
+        width: 26px !important;
+        background: #F97316 !important;
+    }
+    .ubuyee-hero-dot:not(.active) {
+        width: 8px !important;
     }
     [data-theme="dark"] .ubuyee-hero-dots-bar {
         background: transparent !important;
@@ -493,30 +573,53 @@
 @media (max-width: 480px) {
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 20px 0 20px !important;
-        min-height: 460px !important; /* Increased height */
+        padding: 20px 0 16px !important;
+        min-height: 500px !important;
     }
     .ubuyee-hero-title {
-        font-size: 25px;
-        line-height: 1.15;
-        margin-bottom: 8px;
+        font-size: 25px !important;
+        line-height: 1.15 !important;
+        margin-bottom: 8px !important;
     }
     .ubuyee-hero-desc {
-        font-size: 13px;
-        line-height: 1.4;
-        margin-bottom: 22px !important;
-        max-width: 280px;
+        font-size: 12.5px !important;
+        line-height: 1.4 !important;
+        margin-bottom: 16px !important;
+        max-width: 270px !important;
     }
     .ubuyee-hero-actions {
         max-width: 280px !important;
-        gap: 11px !important;
-        margin-top: 4px !important;
-        margin-bottom: 14px !important;
+        gap: 10px !important;
+        margin-top: 2px !important;
+        margin-bottom: 20px !important;
     }
     .ubuyee-btn-primary,
     .ubuyee-btn-secondary {
-        padding: 11px 20px !important;
+        padding: 10px 24px !important;
         font-size: 13.5px !important;
+    }
+    .ubuyee-trust-row {
+        margin-top: 28px !important;
+        margin-bottom: 12px !important;
+        padding: 0 2px !important;
+    }
+    .ubuyee-trust-item {
+        gap: 5px !important;
+    }
+    .ubuyee-trust-icon-box {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+    }
+    .ubuyee-trust-icon-box svg {
+        width: 14px !important;
+        height: 14px !important;
+    }
+    .ubuyee-trust-title {
+        font-size: 9.5px !important;
+    }
+    .ubuyee-trust-sub {
+        font-size: 8.5px !important;
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
@@ -528,7 +631,7 @@
         right: 0 !important;
         bottom: 0 !important;
         object-fit: cover !important;
-        object-position: 80% center !important;
+        object-position: center bottom !important;
         transform: none !important;
     }
 }
@@ -1295,13 +1398,23 @@
             <?php foreach ($heroSlides as $sIdx => $slide): 
                 $sTitle = $slide['title'] ?: 'Hero Background';
                 $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
+                $sMobImg = '';
+                $mobRel = 'assets/images/banners/banner_hero_slide_' . ($sIdx + 1) . '_mob.jpg';
+                if (defined('ROOT_PATH') && file_exists(ROOT_PATH . '/public/' . $mobRel)) {
+                    $sMobImg = '/' . $mobRel;
+                }
             ?>
                 <?php if (!empty($sDeskImg)): ?>
                     <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
-                        <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
-                             alt="<?= htmlspecialchars($sTitle) ?>" 
-                             class="ubuyee-hero-bg-img"
-                             decoding="async">
+                        <picture>
+                            <?php if (!empty($sMobImg)): ?>
+                                <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
+                            <?php endif; ?>
+                            <img src="<?= htmlspecialchars(asset($sDeskImg)) ?>" 
+                                 alt="<?= htmlspecialchars($sTitle) ?>" 
+                                 class="ubuyee-hero-bg-img"
+                                 decoding="async">
+                        </picture>
                     </div>
                 <?php endif; ?>
             <?php endforeach; ?>
