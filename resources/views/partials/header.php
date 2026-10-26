@@ -636,11 +636,11 @@
             max-height: 40px;
         }
         .ubuyee-right-action-group {
-            gap: 8px;
+            gap: 2px !important;
         }
         .ubuyee-action-btn {
-            width: 36px;
-            height: 36px;
+            width: 34px !important;
+            height: 34px !important;
         }
     }
 
