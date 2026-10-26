@@ -330,8 +330,8 @@
     }
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 24px 0 20px !important;
-        min-height: 440px !important; /* 400px plus */
+        padding: 24px 0 24px !important;
+        min-height: 480px !important; /* Increased height for full background visibility */
         align-items: flex-start !important;
         background: #FFFFFF !important;
         position: relative !important;
@@ -435,24 +435,48 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
+        height: 100% !important;
         position: absolute !important;
-        bottom: 0 !important;
+        inset: 0 !important;
+        top: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        object-fit: contain !important;
-        object-position: center bottom !important;
+        bottom: 0 !important;
+        object-fit: cover !important;
+        object-position: 80% center !important;
         display: block !important;
         opacity: 1 !important;
-        margin: 0 auto !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
         transform: none !important;
     }
+    /* Contrast Protection: smooth gradient keeping text crystal clear over background artwork */
     .ubuyee-hero-bg-container::after {
-        display: none !important;
+        content: '' !important;
+        position: absolute !important;
+        inset: 0 !important;
+        top: 0 !important;
+        background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.92) 0%,
+            rgba(255, 255, 255, 0.68) 52%,
+            rgba(255, 255, 255, 0.12) 100%
+        ) !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
+        display: block !important;
+    }
+    [data-theme="dark"] .ubuyee-hero-bg-container::after {
+        background: linear-gradient(
+            90deg,
+            rgba(15, 23, 42, 0.92) 0%,
+            rgba(15, 23, 42, 0.68) 52%,
+            rgba(15, 23, 42, 0.12) 100%
+        ) !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 6px !important;
+        bottom: 12px !important;
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -470,7 +494,7 @@
     .ubuyee-hero-section {
         margin-top: 0 !important;
         padding: 20px 0 20px !important;
-        min-height: 420px !important; /* 400px plus */
+        min-height: 460px !important; /* Increased height */
     }
     .ubuyee-hero-title {
         font-size: 25px;
@@ -496,14 +520,15 @@
     }
     .ubuyee-hero-bg-img {
         width: 100% !important;
-        max-width: 100% !important;
-        height: auto !important;
+        height: 100% !important;
         position: absolute !important;
-        bottom: 0 !important;
+        inset: 0 !important;
+        top: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        object-fit: contain !important;
-        object-position: center bottom !important;
+        bottom: 0 !important;
+        object-fit: cover !important;
+        object-position: 80% center !important;
         transform: none !important;
     }
 }
