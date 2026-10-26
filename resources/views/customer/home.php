@@ -335,12 +335,15 @@
         margin-bottom: 0 !important;
         border-bottom: 1px solid #EEF2F6 !important;
     }
-    /* Hero section: takes 100% full screen width, height scales proportionally to mobile background image */
+    /* Hero section: takes exact 100% mobile screen width, and height auto-adjusts strictly to image aspect ratio */
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: clamp(16px, 4vw, 24px) 0 14px !important;
+        padding: clamp(14px, 3.8vw, 20px) 0 clamp(8px, 2vw, 12px) !important;
         width: 100% !important;
-        min-height: clamp(520px, calc(100vw * 1.44), 660px) !important;
+        max-width: 100vw !important;
+        /* Width = 100vw (e.g. 412px on 412px mobile). Height auto-adjusts to image ratio (1200 / 828 = 1.449275) */
+        height: calc(100vw * 1.449275) !important;
+        min-height: calc(100vw * 1.449275) !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
@@ -376,9 +379,16 @@
         max-width: 100% !important;
         display: flex !important;
         flex-direction: column !important;
+        justify-content: space-between !important;
         align-items: flex-start !important;
         height: 100% !important;
         flex: 1 !important;
+    }
+    .ubuyee-hero-text-block {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100% !important;
     }
     /* Auto-adjusting hero typography & elements based on mobile width */
     .ubuyee-hero-eyebrow {
@@ -1447,23 +1457,25 @@
     <div class="container" style="position: relative; z-index: 3;">
         <div class="ubuyee-hero-wrapper">
             <div class="ubuyee-hero-content">
-                <span class="ubuyee-hero-eyebrow">WELCOME TO UBUYEE</span>
-                <h1 class="ubuyee-hero-title">
-                    Premium Tech<br>
-                    for a <span class="highlight-orange">Better You</span>
-                </h1>
-                <p class="ubuyee-hero-desc">
-                    Discover the latest gadgets, devices and accessories<br class="hide-mobile">
-                    from top brands — all in one place.
-                </p>
-                <div class="ubuyee-hero-actions">
-                    <a href="<?= url('/products') ?>" class="ubuyee-btn-primary">
-                        <span>Shop Now</span>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                    </a>
-                    <a href="<?= url('/products') ?>" class="ubuyee-btn-secondary">
-                        <span>Explore Deals</span>
-                    </a>
+                <div class="ubuyee-hero-text-block">
+                    <span class="ubuyee-hero-eyebrow">WELCOME TO UBUYEE</span>
+                    <h1 class="ubuyee-hero-title">
+                        Premium Tech<br>
+                        for a <span class="highlight-orange">Better You</span>
+                    </h1>
+                    <p class="ubuyee-hero-desc">
+                        Discover the latest gadgets, devices and accessories<br class="hide-mobile">
+                        from top brands — all in one place.
+                    </p>
+                    <div class="ubuyee-hero-actions">
+                        <a href="<?= url('/products') ?>" class="ubuyee-btn-primary">
+                            <span>Shop Now</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                        <a href="<?= url('/products') ?>" class="ubuyee-btn-secondary">
+                            <span>Explore Deals</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Trust Value Badges Row (Desktop View - "Ager moto") -->
@@ -1507,17 +1519,79 @@
     </div>
 </section>
 
-<?php if (!empty($heroSlides) && count($heroSlides) > 1): ?>
+<?php if (!empty($heroSlides)): ?>
 <script>
 (function() {
     const bgContainer = document.getElementById('ubuyeeHeroBgContainer');
-    if (!bgContainer) return;
+    const heroSec = document.querySelector('.ubuyee-hero-section');
+    if (!heroSec) return;
 
+    // -------------------------------------------------------------
+    // Dynamic Mobile Hero Background Height Sync (Exact Pixel Match)
+    // -------------------------------------------------------------
+    function syncMobileHeroBgHeight() {
+        if (window.innerWidth > 768) {
+            heroSec.style.height = '';
+            heroSec.style.minHeight = '';
+            heroSec.style.maxHeight = '';
+            return;
+        }
+
+        const activeSlide = heroSec.querySelector('.ubuyee-hero-bg-slide.active') || heroSec.querySelector('.ubuyee-hero-bg-slide');
+        if (!activeSlide) return;
+
+        const pic = activeSlide.querySelector('picture');
+        const mobSource = pic ? pic.querySelector('source[media*="768"]') : null;
+        const imgEl = activeSlide.querySelector('img');
+        const src = (mobSource && mobSource.srcset) ? mobSource.srcset : (imgEl ? imgEl.src : '');
+        const screenW = heroSec.offsetWidth || window.innerWidth || document.documentElement.clientWidth;
+
+        if (!src) {
+            const defaultH = Math.round(screenW * (1200 / 828));
+            heroSec.style.height = defaultH + 'px';
+            heroSec.style.minHeight = defaultH + 'px';
+            heroSec.style.maxHeight = defaultH + 'px';
+            return;
+        }
+
+        const tempImg = new Image();
+        tempImg.src = src;
+
+        function applyCalculatedHeight() {
+            const nw = tempImg.naturalWidth;
+            const nh = tempImg.naturalHeight;
+            const ratio = (nw > 0 && nh > 0) ? (nh / nw) : (1200 / 828);
+            const exactH = Math.round(screenW * ratio);
+            heroSec.style.height = exactH + 'px';
+            heroSec.style.minHeight = exactH + 'px';
+            heroSec.style.maxHeight = exactH + 'px';
+        }
+
+        if (tempImg.complete && tempImg.naturalWidth > 0) {
+            applyCalculatedHeight();
+        } else {
+            tempImg.onload = applyCalculatedHeight;
+        }
+    }
+
+    window.syncMobileHeroBgHeight = syncMobileHeroBgHeight;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncMobileHeroBgHeight);
+    } else {
+        syncMobileHeroBgHeight();
+    }
+
+    window.addEventListener('resize', syncMobileHeroBgHeight, { passive: true });
+    window.addEventListener('orientationchange', syncMobileHeroBgHeight, { passive: true });
+
+    <?php if (count($heroSlides) > 1): ?>
+    // -------------------------------------------------------------
+    // Slider Transitions & Indicator Navigation
+    // -------------------------------------------------------------
     const slides = bgContainer.querySelectorAll('.ubuyee-hero-bg-slide');
     const dots = document.querySelectorAll('.ubuyee-hero-dot');
     const total = slides.length;
-    if (total <= 1) return;
-
     let currentIndex = 0;
     let timer = null;
 
@@ -1541,13 +1615,15 @@
                 d.classList.remove('active');
             }
         });
+
+        syncMobileHeroBgHeight();
     }
 
     function startAutoBg() {
         stopAutoBg();
         timer = setInterval(() => {
             showBgSlide(currentIndex + 1);
-        }, 6000); // 6 seconds for comfortable viewing
+        }, 6000);
     }
 
     function stopAutoBg() {
@@ -1566,17 +1642,15 @@
         startAutoBg();
     };
 
-    const heroSec = document.querySelector('.ubuyee-hero-section');
-    if (heroSec) {
-        heroSec.addEventListener('mouseenter', stopAutoBg);
-        heroSec.addEventListener('mouseleave', startAutoBg);
-        heroSec.addEventListener('touchstart', stopAutoBg, { passive: true });
-        heroSec.addEventListener('touchend', function() {
-            setTimeout(startAutoBg, 4000);
-        }, { passive: true });
-    }
+    heroSec.addEventListener('mouseenter', stopAutoBg);
+    heroSec.addEventListener('mouseleave', startAutoBg);
+    heroSec.addEventListener('touchstart', stopAutoBg, { passive: true });
+    heroSec.addEventListener('touchend', function() {
+        setTimeout(startAutoBg, 4000);
+    }, { passive: true });
 
     startAutoBg();
+    <?php endif; ?>
 })();
 </script>
 <?php endif; ?>
