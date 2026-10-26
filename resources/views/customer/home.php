@@ -389,6 +389,7 @@
         flex-direction: column !important;
         align-items: flex-start !important;
         width: 100% !important;
+        margin-top: clamp(8px, 2.5vw, 14px) !important;
     }
     /* Auto-adjusting hero typography & elements based on mobile width */
     .ubuyee-hero-eyebrow {
@@ -396,14 +397,14 @@
         letter-spacing: 0.08em !important;
         font-weight: 800 !important;
         color: #0F172A !important;
-        margin-bottom: clamp(4px, 1.2vw, 6px) !important;
+        margin-bottom: clamp(7px, 2vw, 10px) !important;
         text-transform: uppercase !important;
     }
     .ubuyee-hero-title {
         font-size: clamp(23px, 6.4vw, 29px) !important;
-        line-height: 1.15 !important;
+        line-height: 1.2 !important;
         letter-spacing: -0.025em !important;
-        margin-bottom: clamp(6px, 1.8vw, 9px) !important;
+        margin-bottom: clamp(9px, 2.5vw, 13px) !important;
         color: #0F172A !important;
         font-weight: 900 !important;
     }
@@ -412,16 +413,16 @@
     }
     .ubuyee-hero-desc {
         font-size: clamp(12px, 3.2vw, 13.5px) !important;
-        line-height: 1.45 !important;
+        line-height: 1.48 !important;
         color: #64748B !important;
-        margin-bottom: clamp(12px, 3.5vw, 18px) !important;
+        margin-bottom: clamp(15px, 4vw, 20px) !important;
         max-width: clamp(260px, 75vw, 320px) !important;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
         align-items: flex-start !important;
-        gap: clamp(7px, 1.8vw, 9px) !important;
+        gap: clamp(10px, 2.6vw, 13px) !important;
         margin-top: 2px !important;
         margin-bottom: clamp(14px, 3.5vw, 20px) !important;
         width: auto !important;
@@ -430,7 +431,7 @@
         display: inline-flex !important;
         width: auto !important;
         max-width: fit-content !important;
-        padding: clamp(8px, 2.2vw, 10px) clamp(20px, 5.2vw, 28px) !important;
+        padding: clamp(9px, 2.4vw, 11px) clamp(22px, 5.5vw, 30px) !important;
         font-size: clamp(12.5px, 3.2vw, 14px) !important;
         font-weight: 700 !important;
         align-items: center !important;
@@ -447,7 +448,7 @@
         display: inline-flex !important;
         width: auto !important;
         max-width: fit-content !important;
-        padding: clamp(8px, 2.2vw, 10px) clamp(20px, 5.2vw, 28px) !important;
+        padding: clamp(9px, 2.4vw, 11px) clamp(22px, 5.5vw, 30px) !important;
         font-size: clamp(12.5px, 3.2vw, 14px) !important;
         font-weight: 700 !important;
         align-items: center !important;
