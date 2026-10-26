@@ -195,6 +195,20 @@
                 height: 48px;
             }
         }
+        @media (max-width: 640px) {
+            .floating-whatsapp-wrap {
+                bottom: 18px;
+                right: 16px;
+            }
+            .whatsapp-icon-circle {
+                width: 46px;
+                height: 46px;
+            }
+            .whatsapp-pulse-ring {
+                width: 46px;
+                height: 46px;
+            }
+        }
         </style>
     <?php endif; ?>
 

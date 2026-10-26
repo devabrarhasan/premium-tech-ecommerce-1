@@ -120,24 +120,39 @@
 .sk-shop-grid {
     background: #FFFFFF;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 18px;
     align-content: start;
     border-radius: 16px;
 }
-@media (max-width: 1280px) {
+@media (min-width: 1280px) {
+    .sk-shop-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+}
+@media (max-width: 1279px) and (min-width: 992px) {
     .sk-shop-grid {
         grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
     }
 }
-@media (max-width: 900px) {
+@media (max-width: 991px) and (min-width: 641px) {
+    .sk-shop-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+}
+@media (max-width: 640px) {
     .sk-shop-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 }
-@media (max-width: 520px) {
+@media (max-width: 340px) {
     .sk-shop-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 }
 
@@ -153,7 +168,7 @@
 }
 </style>
 
-<div class="container" style="padding-top: 28px; padding-bottom: 72px;">
+<div class="container shop-main-container" style="padding-top: 28px; padding-bottom: 72px;">
     
     <!-- 1. Breadcrumbs Navigation -->
     <div class="shop-breadcrumbs-wrapper" style="position: relative; margin-bottom: 24px; min-height: 22px;">
@@ -550,12 +565,12 @@
                     <!-- Mobile Filter Trigger -->
                     <button 
                         type="button" 
-                        class="btn btn-secondary btn-sm show-mobile" 
+                        class="btn btn-secondary btn-sm show-mobile shop-mobile-filter-btn" 
                         onclick="document.getElementById('mobile-filter-drawer').classList.add('active')"
-                        style="display: none; gap: 8px; font-weight: 600;"
+                        aria-label="Open Filter Menu"
                     >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-                        Filters <?= !empty($activeFilters) ? '<span class="mobile-badge">' . count($activeFilters) . '</span>' : '' ?>
+                        <span>Filters</span> <?= !empty($activeFilters) ? '<span class="mobile-badge">' . count($activeFilters) . '</span>' : '' ?>
                     </button>
 
                     <!-- Sort Dropdown -->
@@ -638,7 +653,7 @@
                 <!-- Products Grid or List -->
                 <?php if (!empty($products)): ?>
                     <?php if ($viewMode === 'list'): ?>
-                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <div class="catalog-products-list">
                             <?php foreach ($products as $product): ?>
                                 <?php require ROOT_PATH . '/resources/views/components/product-card.php'; ?>
                             <?php endforeach; ?>
@@ -690,22 +705,26 @@
 <div id="mobile-filter-drawer" class="mobile-filter-drawer">
     <div class="mobile-filter-backdrop" onclick="document.getElementById('mobile-filter-drawer').classList.remove('active')"></div>
     <div class="mobile-filter-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border);">
+        <!-- Drawer Header -->
+        <div class="mobile-filter-drawer-header">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0;">Refine Hardware</h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                <h3 style="font-size: 17px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">Refine Products</h3>
+                <?php if (!empty($activeFilters)): ?>
+                    <span class="filter-count-pill" style="background: #FFF7ED; color: #EA580C; font-weight: 700;"><?= count($activeFilters) ?></span>
+                <?php endif; ?>
             </div>
             <button 
                 type="button" 
-                class="btn-icon btn-ghost" 
+                class="mobile-filter-close-btn" 
                 onclick="document.getElementById('mobile-filter-drawer').classList.remove('active')"
-                style="width: 32px; height: 32px; border-radius: 50%; font-size: 16px;"
+                aria-label="Close Filter Drawer"
             >
                 ✕
             </button>
         </div>
 
-        <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET">
+        <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET" style="display: flex; flex-direction: column; flex: 1;">
             <?php if ($search !== ''): ?>
                 <input type="hidden" name="q" value="<?= \App\Core\View::e($search) ?>">
             <?php endif; ?>
@@ -714,8 +733,8 @@
 
             <!-- Mobile Facet 1: Categories -->
             <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 10px;">
-                    Category
+                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                    Categories
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 4px;">
                     <a href="<?= url('/products') ?>" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
@@ -734,29 +753,34 @@
 
             <!-- Mobile Facet 2: Price Range -->
             <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 10px;">
+                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
                     Price Range (BDT ৳)
                 </div>
-                <div style="display: flex; gap: 8px;">
-                    <input type="number" name="min_price" placeholder="Min (৳)" value="<?= $minPrice !== null ? (int) $minPrice : '' ?>" class="form-input" style="flex: 1;">
-                    <input type="number" name="max_price" placeholder="Max (৳)" value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>" class="form-input" style="flex: 1;">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <div style="position: relative; flex: 1;">
+                        <input type="number" name="min_price" placeholder="Min ৳" value="<?= $minPrice !== null ? (int) $minPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
+                    </div>
+                    <span style="color: #94A3B8; font-weight: 600;">—</span>
+                    <div style="position: relative; flex: 1;">
+                        <input type="number" name="max_price" placeholder="Max ৳" value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
+                    </div>
                 </div>
             </div>
 
             <!-- Mobile Facet 3: Availability -->
-            <div style="margin-bottom: 26px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 10px;">
+            <div style="margin-bottom: 22px;">
+                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
                     Availability
                 </div>
-                <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-primary); cursor: pointer; margin-bottom: 8px;">
-                    <input type="checkbox" name="availability" value="in_stock" <?= $availability === 'in_stock' ? 'checked' : '' ?> class="custom-filter-checkbox">
-                    <span style="font-weight: 500;">In Stock Only</span>
+                <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #1E293B; cursor: pointer; padding: 6px 0;">
+                    <input type="checkbox" name="availability" value="in_stock" <?= $availability === 'in_stock' ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 18px; height: 18px;">
+                    <span style="font-weight: 600;">In Stock Only</span>
                 </label>
             </div>
 
             <!-- Mobile Facet 4: Brands -->
-            <div style="margin-bottom: 26px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary); margin-bottom: 10px;">
+            <div style="margin-bottom: 22px;">
+                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
                     Brands
                 </div>
                 <?php if (!empty($allBrands)): ?>
@@ -767,8 +791,8 @@
                                 $bName = is_array($brandItem) ? ($brandItem['name'] ?? '') : ($brandItem->name ?? '');
                                 $isBChecked = in_array($bSlug, (array) ($selectedBrands ?? []), true);
                             ?>
-                            <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-primary); cursor: pointer;">
-                                <input type="checkbox" name="brands[]" value="<?= \App\Core\View::e($bSlug) ?>" <?= $isBChecked ? 'checked' : '' ?> class="custom-filter-checkbox">
+                            <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 3px 0;">
+                                <input type="checkbox" name="brands[]" value="<?= \App\Core\View::e($bSlug) ?>" <?= $isBChecked ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 17px; height: 17px;">
                                 <span><?= \App\Core\View::e($bName) ?></span>
                             </label>
                         <?php endforeach; ?>
@@ -781,11 +805,33 @@
                 <?php endif; ?>
             </div>
 
-            <div style="display: flex; gap: 10px;">
-                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; height: 44px; font-weight: 700; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);">
+            <!-- Mobile Facet 5: Customer Rating -->
+            <div style="margin-bottom: 26px;">
+                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                    Rating
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <?php for ($star = 5; $star >= 3; $star--): ?>
+                        <?php 
+                            $isStarActive = ($rating !== null && (int)$rating === $star);
+                        ?>
+                        <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 4px 0;">
+                            <input type="radio" name="rating" value="<?= $star ?>" <?= $isStarActive ? 'checked' : '' ?> style="accent-color: #FF6B00; width: 16px; height: 16px;">
+                            <span style="display: inline-flex; align-items: center; gap: 4px;">
+                                <span style="color: #F59E0B; letter-spacing: 1px;">★</span>
+                                <span style="font-weight: 600;"><?= $star === 5 ? '5 Star Only' : "{$star} Stars & Up" ?></span>
+                            </span>
+                        </label>
+                    <?php endfor; ?>
+                </div>
+            </div>
+
+            <!-- Sticky Bottom Apply & Reset Actions -->
+            <div class="mobile-filter-footer-sticky">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; height: 46px; font-weight: 700; border-radius: 12px; background: #FF6B00; border: none; box-shadow: 0 4px 14px rgba(255, 107, 0, 0.3); font-size: 15px;">
                     Apply Filters
                 </button>
-                <a href="<?= $resetUrl ?>" class="btn btn-secondary" style="height: 44px; border-radius: 12px; font-weight: 600;">
+                <a href="<?= $resetUrl ?>" class="btn btn-secondary" style="height: 46px; border-radius: 12px; font-weight: 600; padding: 0 20px; display: flex; align-items: center; justify-content: center;">
                     Reset
                 </a>
             </div>
@@ -796,22 +842,37 @@
 <style>
 .catalog-products-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 18px;
 }
-@media (max-width: 1280px) {
+@media (min-width: 1280px) {
+    .catalog-products-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+}
+@media (max-width: 1279px) and (min-width: 992px) {
     .catalog-products-grid {
         grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
     }
 }
-@media (max-width: 900px) {
+@media (max-width: 991px) and (min-width: 641px) {
+    .catalog-products-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+}
+@media (max-width: 640px) {
     .catalog-products-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 }
-@media (max-width: 520px) {
+@media (max-width: 340px) {
     .catalog-products-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 }
 
@@ -833,6 +894,7 @@
     justify-content: space-between;
     transition: all 0.25s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    overflow: hidden;
 }
 .product-card:hover {
     transform: translateY(-3px);
@@ -873,6 +935,7 @@
     margin-bottom: 12px;
     text-decoration: none;
     overflow: hidden;
+    position: relative;
 }
 .card-thumb-img {
     max-width: 100%;
@@ -954,7 +1017,10 @@
     color: #0F172A;
     line-height: 1.35;
     margin: 0 0 6px 0;
-    white-space: nowrap;
+    height: 38px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -1037,6 +1103,129 @@
     border-color: #E2E8F0;
     color: #94A3B8;
     cursor: not-allowed;
+}
+
+/* List View Container & Styles */
+.catalog-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.catalog-products-list .product-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+}
+.catalog-products-list .card-thumb-link {
+    width: 140px;
+    height: 120px;
+    flex-shrink: 0;
+    margin-bottom: 0;
+}
+.catalog-products-list .card-content-wrap {
+    flex: 1;
+}
+.catalog-products-list .card-footer-action {
+    width: 170px;
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+/* Mobile & Tablet Product Card Responsive Overrides */
+@media (max-width: 640px) {
+    .product-card {
+        padding: 10px 10px 12px 10px;
+        border-radius: 12px;
+    }
+    .card-thumb-link {
+        height: 125px;
+        margin-bottom: 8px;
+    }
+    .card-wishlist-btn {
+        top: 6px;
+        right: 6px;
+        padding: 4px;
+    }
+    .card-wishlist-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+    .card-badges-row {
+        gap: 4px;
+        margin-bottom: 4px;
+        min-height: 18px;
+    }
+    .card-badge {
+        font-size: 9px;
+        padding: 1.5px 5px;
+    }
+    .card-brand-name {
+        font-size: 9.5px;
+        margin-bottom: 2px;
+    }
+    .card-product-title {
+        font-size: 12.5px;
+        line-height: 1.3;
+        margin: 0 0 4px 0;
+        height: 32px;
+    }
+    .card-rating-row {
+        gap: 2px;
+        margin-bottom: 4px;
+        font-size: 10.5px;
+    }
+    .card-stars {
+        font-size: 9.5px;
+        letter-spacing: 0.5px;
+    }
+    .card-rating-score, .card-review-count {
+        font-size: 10.5px;
+    }
+    .card-price-row {
+        gap: 4px;
+        margin-bottom: 8px;
+    }
+    .card-price-current {
+        font-size: 14px;
+    }
+    .card-price-old {
+        font-size: 11px;
+    }
+    .btn-card-cart {
+        height: 32px;
+        font-size: 11.5px;
+        border-radius: 8px;
+        padding: 0 4px;
+        gap: 4px;
+    }
+    .btn-card-cart svg {
+        width: 12px;
+        height: 12px;
+    }
+    .skeleton-product-card {
+        padding: 10px 10px 12px 10px;
+        min-height: 270px;
+    }
+    .skeleton-product-card .sk-thumb {
+        height: 125px;
+        margin-bottom: 8px;
+    }
+
+    /* List view on mobile stacks neatly */
+    .catalog-products-list .product-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px;
+    }
+    .catalog-products-list .card-thumb-link {
+        width: 100%;
+        height: 140px;
+    }
+    .catalog-products-list .card-footer-action {
+        width: 100%;
+    }
 }
 
 /* Pagination Styles (Screenshot Design) */
@@ -1365,6 +1554,187 @@
 }
 .promo-cta-link:hover {
     gap: 7px;
+}
+
+/* ============================================================
+   RESPONSIVE PRODUCTION SYSTEM FOR PRODUCTS & CATALOG PAGE
+   ============================================================ */
+
+/* Mobile Filter Trigger Button */
+.shop-mobile-filter-btn {
+    display: none !important;
+}
+@media (max-width: 1024px) {
+    .shop-mobile-filter-btn {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1.5px solid #FFEDD5;
+        background: #FFF7ED;
+        color: #EA580C;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .shop-mobile-filter-btn:hover {
+        background: #FFEDD5;
+        border-color: #EA580C;
+    }
+}
+
+/* Mobile Filter Drawer Polished System */
+.mobile-filter-drawer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+}
+.mobile-filter-drawer.active {
+    display: block;
+}
+.mobile-filter-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+}
+.mobile-filter-content {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 88vh;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    border-radius: 24px 24px 0 0;
+    padding: 22px 20px 20px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 -12px 48px rgba(15, 23, 42, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+.mobile-filter-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #F1F5F9;
+    position: sticky;
+    top: -22px;
+    background: #FFFFFF;
+    z-index: 5;
+    margin-top: -6px;
+}
+.mobile-filter-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    border: none;
+    color: #475569;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.mobile-filter-close-btn:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+.mobile-filter-footer-sticky {
+    position: sticky;
+    bottom: -20px;
+    margin: 20px -20px -20px -20px;
+    padding: 14px 20px;
+    background: #FFFFFF;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+}
+
+/* Tablet & Mobile Layout Adaptations */
+@media (max-width: 1024px) {
+    .shop-layout {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+    .shop-sidebar {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .shop-main-container {
+        padding-top: 16px !important;
+        padding-bottom: 48px !important;
+    }
+    .shop-breadcrumbs-wrapper {
+        margin-bottom: 16px !important;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .shop-breadcrumbs-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+    .category-hero-card {
+        padding: 22px 18px !important;
+        margin-bottom: 20px !important;
+        border-radius: 14px !important;
+    }
+    .catalog-header {
+        margin-bottom: 20px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .shop-toolbar {
+        padding: 10px 14px !important;
+        border-radius: 12px !important;
+        margin-bottom: 16px !important;
+        gap: 10px !important;
+    }
+    .toolbar-stats {
+        font-size: 12.5px !important;
+        width: 100% !important;
+    }
+    .toolbar-actions {
+        width: 100% !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+    }
+    .shop-mobile-filter-btn {
+        height: 36px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+    }
+    .sort-select {
+        height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        max-width: 140px !important;
+    }
+    .view-toggle-btn {
+        width: 34px !important;
+        height: 34px !important;
+    }
+    .page-item .page-link {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 12.5px !important;
+    }
 }
 </style>
 
