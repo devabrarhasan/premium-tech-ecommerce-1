@@ -2016,16 +2016,19 @@ img {
 
 .mobile-filter-content {
     position: absolute;
+    top: 0;
     left: 0;
     bottom: 0;
-    width: 100%;
-    max-height: 85vh;
+    width: 320px;
+    max-width: 86vw;
+    height: 100vh;
+    max-height: 100vh;
     background: var(--color-surface);
-    border-top: 1px solid var(--color-border);
-    border-radius: 20px 20px 0 0;
+    border-right: 1px solid var(--color-border);
+    border-radius: 0 20px 20px 0;
     padding: 24px;
     overflow-y: auto;
-    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.15);
 }
 
 /* ----------------------------------------------------

@@ -1585,7 +1585,7 @@
     }
 }
 
-/* Mobile Filter Drawer Polished System */
+/* Mobile & Tablet Left Filter Off-Canvas Drawer System */
 .mobile-filter-drawer {
     display: none;
     position: fixed;
@@ -1602,35 +1602,58 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     transition: opacity 0.3s ease;
+    animation: fadeInBackdrop 0.25s ease forwards;
 }
 .mobile-filter-content {
     position: fixed;
+    top: 0;
     left: 0;
-    right: 0;
     bottom: 0;
-    max-height: 88vh;
+    width: 320px;
+    max-width: 86vw;
+    height: 100vh;
+    max-height: 100vh;
     background: #FFFFFF;
-    border-top: 1px solid #E2E8F0;
-    border-radius: 24px 24px 0 0;
-    padding: 22px 20px 20px 20px;
+    border-right: 1px solid #E2E8F0;
+    border-top: none;
+    border-radius: 0 20px 20px 0;
+    padding: 20px 18px 20px 20px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    box-shadow: 0 -12px 48px rgba(15, 23, 42, 0.2);
+    box-shadow: 10px 0 40px rgba(15, 23, 42, 0.22);
     display: flex;
     flex-direction: column;
+    animation: slideInFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes slideInFromLeft {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+@keyframes fadeInBackdrop {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 .mobile-filter-drawer-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     padding-bottom: 14px;
     border-bottom: 1px solid #F1F5F9;
     position: sticky;
-    top: -22px;
+    top: -20px;
     background: #FFFFFF;
     z-index: 5;
-    margin-top: -6px;
+    margin-top: -4px;
 }
 .mobile-filter-close-btn {
     width: 36px;
@@ -1653,8 +1676,8 @@
 .mobile-filter-footer-sticky {
     position: sticky;
     bottom: -20px;
-    margin: 20px -20px -20px -20px;
-    padding: 14px 20px;
+    margin: 18px -18px -20px -20px;
+    padding: 14px 18px;
     background: #FFFFFF;
     border-top: 1px solid #F1F5F9;
     display: flex;
