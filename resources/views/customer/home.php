@@ -335,40 +335,65 @@
         margin-bottom: 0 !important;
         border-bottom: 1px solid #EEF2F6 !important;
     }
+    /* Hero section: takes 100% full screen width, height scales proportionally to mobile background image */
     .ubuyee-hero-section {
         margin-top: 0 !important;
-        padding: 22px 0 16px !important;
-        min-height: 520px !important;
-        align-items: flex-start !important;
+        padding: clamp(16px, 4vw, 24px) 0 14px !important;
+        width: 100% !important;
+        min-height: clamp(520px, calc(100vw * 1.44), 660px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
         background: #FFFFFF !important;
         position: relative !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
     }
     [data-theme="dark"] .ubuyee-hero-section {
         background: #0F172A !important;
     }
+    .ubuyee-hero-section > .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: clamp(14px, 4.5vw, 22px) !important;
+        padding-right: clamp(14px, 4.5vw, 22px) !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+        box-sizing: border-box !important;
+    }
     .ubuyee-hero-wrapper {
-        width: 100%;
-        position: relative;
-        z-index: 5;
+        width: 100% !important;
+        position: relative !important;
+        z-index: 5 !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
     }
     .ubuyee-hero-content {
-        max-width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        height: 100% !important;
+        flex: 1 !important;
     }
+    /* Auto-adjusting hero typography & elements based on mobile width */
     .ubuyee-hero-eyebrow {
-        font-size: 11px !important;
+        font-size: clamp(10px, 2.7vw, 11.5px) !important;
         letter-spacing: 0.08em !important;
         font-weight: 800 !important;
         color: #0F172A !important;
-        margin-bottom: 7px !important;
+        margin-bottom: clamp(4px, 1.2vw, 6px) !important;
         text-transform: uppercase !important;
     }
     .ubuyee-hero-title {
-        font-size: 27px !important;
+        font-size: clamp(23px, 6.4vw, 29px) !important;
         line-height: 1.15 !important;
-        margin-bottom: 9px !important;
+        letter-spacing: -0.025em !important;
+        margin-bottom: clamp(6px, 1.8vw, 9px) !important;
         color: #0F172A !important;
         font-weight: 900 !important;
     }
@@ -376,27 +401,27 @@
         color: #F97316 !important;
     }
     .ubuyee-hero-desc {
-        font-size: 13px !important;
+        font-size: clamp(12px, 3.2vw, 13.5px) !important;
         line-height: 1.45 !important;
         color: #64748B !important;
-        margin-bottom: 18px !important;
-        max-width: 290px !important;
+        margin-bottom: clamp(12px, 3.5vw, 18px) !important;
+        max-width: clamp(260px, 75vw, 320px) !important;
     }
     .ubuyee-hero-actions {
         display: flex !important;
         flex-direction: column !important;
         align-items: flex-start !important;
-        gap: 10px !important;
+        gap: clamp(7px, 1.8vw, 9px) !important;
         margin-top: 2px !important;
-        margin-bottom: 24px !important;
-        width: 100% !important;
+        margin-bottom: clamp(14px, 3.5vw, 20px) !important;
+        width: auto !important;
     }
     .ubuyee-btn-primary {
         display: inline-flex !important;
         width: auto !important;
         max-width: fit-content !important;
-        padding: 11px 28px !important;
-        font-size: 14px !important;
+        padding: clamp(8px, 2.2vw, 10px) clamp(20px, 5.2vw, 28px) !important;
+        font-size: clamp(12.5px, 3.2vw, 14px) !important;
         font-weight: 700 !important;
         align-items: center !important;
         justify-content: center !important;
@@ -412,8 +437,8 @@
         display: inline-flex !important;
         width: auto !important;
         max-width: fit-content !important;
-        padding: 11px 28px !important;
-        font-size: 14px !important;
+        padding: clamp(8px, 2.2vw, 10px) clamp(20px, 5.2vw, 28px) !important;
+        font-size: clamp(12.5px, 3.2vw, 14px) !important;
         font-weight: 700 !important;
         align-items: center !important;
         justify-content: center !important;
@@ -421,58 +446,89 @@
         box-sizing: border-box !important;
         background: #FFFFFF !important;
         color: #0F172A !important;
-        border: 1px solid rgba(0, 0, 0, 0.08) !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
     }
-    /* Trust Value Badges Row on Mobile: Shown inside hero section at bottom matching user reference */
+    /* Trust Value Badges Row on Mobile: Pushed to bottom naturally with frosted glass capsule */
     .ubuyee-trust-row {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
         width: 100% !important;
-        margin-top: 36px !important;
-        margin-bottom: 12px !important;
-        padding: 0 2px !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        border: none !important;
+        margin-top: auto !important;
+        margin-bottom: clamp(10px, 2.5vw, 14px) !important;
+        padding: clamp(6px, 1.8vw, 8px) clamp(8px, 2.2vw, 12px) !important;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.9) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+        gap: clamp(4px, 1.5vw, 8px) !important;
+        box-sizing: border-box !important;
+        position: relative !important;
+        z-index: 6 !important;
+    }
+    [data-theme="dark"] .ubuyee-trust-row {
+        background: rgba(15, 23, 42, 0.82) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
     }
     .ubuyee-trust-item {
         display: flex !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: clamp(4px, 1.2vw, 6px) !important;
+        flex: 1 !important;
+        min-width: 0 !important;
     }
     .ubuyee-trust-icon-box {
-        width: 32px !important;
-        height: 32px !important;
-        min-width: 32px !important;
+        width: clamp(26px, 6.8vw, 32px) !important;
+        height: clamp(26px, 6.8vw, 32px) !important;
+        min-width: clamp(26px, 6.8vw, 32px) !important;
         border-radius: 50% !important;
-        background: rgba(15, 23, 42, 0.08) !important;
+        background: rgba(15, 23, 42, 0.06) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         color: #0F172A !important;
+        flex-shrink: 0 !important;
+    }
+    [data-theme="dark"] .ubuyee-trust-icon-box {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #F8FAFC !important;
     }
     .ubuyee-trust-icon-box svg {
-        width: 16px !important;
-        height: 16px !important;
+        width: clamp(13px, 3.4vw, 16px) !important;
+        height: clamp(13px, 3.4vw, 16px) !important;
     }
     .ubuyee-trust-text {
         display: flex !important;
         flex-direction: column !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
     }
     .ubuyee-trust-title {
-        font-size: 10.5px !important;
+        font-size: clamp(9px, 2.5vw, 10.5px) !important;
         font-weight: 700 !important;
         color: #0F172A !important;
         line-height: 1.2 !important;
         white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    [data-theme="dark"] .ubuyee-trust-title {
+        color: #F8FAFC !important;
     }
     .ubuyee-trust-sub {
-        font-size: 9px !important;
+        font-size: clamp(8px, 2.1vw, 9px) !important;
         color: #64748B !important;
         line-height: 1.2 !important;
         white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    [data-theme="dark"] .ubuyee-trust-sub {
+        color: #94A3B8 !important;
     }
     .ubuyee-trust-divider {
         display: none !important;
@@ -481,7 +537,7 @@
     .ubuyee-trust-bar-section {
         display: none !important;
     }
-    /* Hero background: full width, edge-to-edge, touching the navbar with 0 gap */
+    /* Hero background: spans 100% full screen width, edge-to-edge, touching navbar with 0 gap */
     .ubuyee-hero-bg-container {
         position: absolute !important;
         inset: 0 !important;
@@ -541,17 +597,23 @@
         display: none !important;
     }
     .ubuyee-hero-dots-bar {
-        bottom: 8px !important;
+        position: absolute !important;
+        bottom: 4px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        z-index: 10 !important;
+        pointer-events: auto !important;
         background: transparent !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
         padding: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
     }
     .ubuyee-hero-dot {
-        height: 8px !important;
+        height: 6px !important;
         border-radius: 9999px !important;
         background: #CBD5E1 !important;
         border: none !important;
@@ -559,11 +621,11 @@
         transition: all 0.3s ease !important;
     }
     .ubuyee-hero-dot.active {
-        width: 26px !important;
+        width: 22px !important;
         background: #F97316 !important;
     }
     .ubuyee-hero-dot:not(.active) {
-        width: 8px !important;
+        width: 6px !important;
     }
     [data-theme="dark"] .ubuyee-hero-dots-bar {
         background: transparent !important;
@@ -571,68 +633,18 @@
 }
 
 @media (max-width: 480px) {
-    .ubuyee-hero-section {
-        margin-top: 0 !important;
-        padding: 20px 0 16px !important;
-        min-height: 500px !important;
-    }
-    .ubuyee-hero-title {
-        font-size: 25px !important;
-        line-height: 1.15 !important;
-        margin-bottom: 8px !important;
-    }
-    .ubuyee-hero-desc {
-        font-size: 12.5px !important;
-        line-height: 1.4 !important;
-        margin-bottom: 16px !important;
-        max-width: 270px !important;
-    }
     .ubuyee-hero-actions {
-        max-width: 280px !important;
-        gap: 10px !important;
-        margin-top: 2px !important;
-        margin-bottom: 20px !important;
+        gap: 7px !important;
+        margin-bottom: clamp(12px, 3vw, 16px) !important;
     }
     .ubuyee-btn-primary,
     .ubuyee-btn-secondary {
-        padding: 10px 24px !important;
-        font-size: 13.5px !important;
+        padding: 8px 22px !important;
+        font-size: 13px !important;
     }
     .ubuyee-trust-row {
-        margin-top: 28px !important;
-        margin-bottom: 12px !important;
-        padding: 0 2px !important;
-    }
-    .ubuyee-trust-item {
-        gap: 5px !important;
-    }
-    .ubuyee-trust-icon-box {
-        width: 28px !important;
-        height: 28px !important;
-        min-width: 28px !important;
-    }
-    .ubuyee-trust-icon-box svg {
-        width: 14px !important;
-        height: 14px !important;
-    }
-    .ubuyee-trust-title {
-        font-size: 9.5px !important;
-    }
-    .ubuyee-trust-sub {
-        font-size: 8.5px !important;
-    }
-    .ubuyee-hero-bg-img {
-        width: 100% !important;
-        height: 100% !important;
-        position: absolute !important;
-        inset: 0 !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        object-fit: cover !important;
-        object-position: center bottom !important;
-        transform: none !important;
+        padding: 6px 8px !important;
+        gap: 4px !important;
     }
 }
 
