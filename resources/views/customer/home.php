@@ -341,9 +341,9 @@
         padding: clamp(14px, 3.8vw, 20px) 0 clamp(8px, 2vw, 12px) !important;
         width: 100% !important;
         max-width: 100vw !important;
-        /* Width = 100vw (e.g. 412px on 412px mobile). Height auto-adjusts to image ratio (1200 / 828 = 1.449275) */
-        height: calc(100vw * 1.449275) !important;
-        min-height: calc(100vw * 1.449275) !important;
+        /* Width = 100vw (e.g. 412px on 412px mobile). Height auto-adjusts dynamically to actual image ratio */
+        height: calc(100vw * var(--hero-mob-ratio, 1.449275)) !important;
+        min-height: calc(100vw * var(--hero-mob-ratio, 1.449275)) !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
@@ -594,7 +594,7 @@
         left: 0 !important;
         right: 0 !important;
         bottom: 0 !important;
-        object-fit: cover !important;
+        object-fit: fill !important;
         object-position: center bottom !important;
         display: block !important;
         opacity: 1 !important;
@@ -1392,8 +1392,42 @@
 </script>
 <?php endif; ?>
 
+<?php
+    $heroMobRatios = [];
+    if (!empty($heroSlides)) {
+        foreach ($heroSlides as $sIdx => $slide) {
+            $r = 1.449275; // default 1200 / 828
+            $mImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
+            if (empty($mImg)) {
+                $mobRel = 'assets/images/banners/banner_hero_slide_' . ($sIdx + 1) . '_mob.jpg';
+                if (defined('ROOT_PATH') && file_exists(ROOT_PATH . '/public/' . $mobRel)) {
+                    $mImg = '/' . $mobRel;
+                }
+            }
+            if (!empty($mImg)) {
+                $cleanPath = ltrim($mImg, '/');
+                $bPath = trim(base_path_url(), '/');
+                if ($bPath && str_starts_with($cleanPath, $bPath)) {
+                    $cleanPath = ltrim(substr($cleanPath, strlen($bPath)), '/');
+                }
+                if (defined('ROOT_PATH')) {
+                    $fullPath = ROOT_PATH . '/public/' . $cleanPath;
+                    if (file_exists($fullPath)) {
+                        $sz = @getimagesize($fullPath);
+                        if ($sz && $sz[0] > 0 && $sz[1] > 0) {
+                            $r = round($sz[1] / $sz[0], 6);
+                        }
+                    }
+                }
+            }
+            $heroMobRatios[$sIdx] = $r;
+        }
+    }
+    $initialMobRatio = $heroMobRatios[0] ?? 1.449275;
+?>
+
 <!-- FULL-WIDTH BRAND HERO SHOWCASE (WITH FULL-WIDTH HERO BG IMAGES - MAX 3) -->
-<section class="ubuyee-hero-section" id="bannerSlidesTrack" data-section="ubuyee-hero" style="position: relative; overflow: hidden;">
+<section class="ubuyee-hero-section" id="bannerSlidesTrack" data-section="ubuyee-hero" style="position: relative; overflow: hidden; --hero-mob-ratio: <?= $initialMobRatio ?>;">
     <!-- Hero Section Dedicated Skeleton Loader -->
     <div class="section-skeleton-overlay hero-bg home-skeleton-loader" id="hero-skeleton-loader" aria-hidden="true">
         <div class="container" style="width: 100%; position: relative; z-index: 2;">
@@ -1427,9 +1461,10 @@
                         $sMobImg = '/' . $mobRel;
                     }
                 }
+                $slideRatio = $heroMobRatios[$sIdx] ?? 1.449275;
             ?>
                 <?php if (!empty($sDeskImg)): ?>
-                    <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>">
+                    <div class="ubuyee-hero-bg-slide <?= $sIdx === 0 ? 'active' : '' ?>" data-bg-index="<?= $sIdx ?>" data-mob-ratio="<?= $slideRatio ?>">
                         <picture>
                             <?php if (!empty($sMobImg)): ?>
                                 <source media="(max-width: 768px)" srcset="<?= htmlspecialchars(asset($sMobImg)) ?>">
@@ -1531,46 +1566,54 @@
     // -------------------------------------------------------------
     function syncMobileHeroBgHeight() {
         if (window.innerWidth > 768) {
-            heroSec.style.height = '';
-            heroSec.style.minHeight = '';
-            heroSec.style.maxHeight = '';
+            heroSec.style.removeProperty('height');
+            heroSec.style.removeProperty('min-height');
+            heroSec.style.removeProperty('max-height');
+            heroSec.style.removeProperty('--hero-mob-ratio');
             return;
         }
 
         const activeSlide = heroSec.querySelector('.ubuyee-hero-bg-slide.active') || heroSec.querySelector('.ubuyee-hero-bg-slide');
         if (!activeSlide) return;
 
+        const screenW = heroSec.offsetWidth || window.innerWidth || document.documentElement.clientWidth;
+        let ratio = parseFloat(activeSlide.getAttribute('data-mob-ratio')) || 0;
+
+        function applyHeroRatio(r) {
+            if (!r || isNaN(r) || r <= 0) r = 1.449275;
+            const exactH = Math.round(screenW * r);
+            heroSec.style.setProperty('--hero-mob-ratio', r);
+            document.documentElement.style.setProperty('--hero-mob-ratio', r);
+            heroSec.style.setProperty('height', exactH + 'px', 'important');
+            heroSec.style.setProperty('min-height', exactH + 'px', 'important');
+            heroSec.style.setProperty('max-height', exactH + 'px', 'important');
+        }
+
+        if (ratio > 0) {
+            applyHeroRatio(ratio);
+        }
+
         const pic = activeSlide.querySelector('picture');
         const mobSource = pic ? pic.querySelector('source[media*="768"]') : null;
         const imgEl = activeSlide.querySelector('img');
         const src = (mobSource && mobSource.srcset) ? mobSource.srcset : (imgEl ? imgEl.src : '');
-        const screenW = heroSec.offsetWidth || window.innerWidth || document.documentElement.clientWidth;
 
-        if (!src) {
-            const defaultH = Math.round(screenW * (1200 / 828));
-            heroSec.style.height = defaultH + 'px';
-            heroSec.style.minHeight = defaultH + 'px';
-            heroSec.style.maxHeight = defaultH + 'px';
-            return;
-        }
-
-        const tempImg = new Image();
-        tempImg.src = src;
-
-        function applyCalculatedHeight() {
-            const nw = tempImg.naturalWidth;
-            const nh = tempImg.naturalHeight;
-            const ratio = (nw > 0 && nh > 0) ? (nh / nw) : (1200 / 828);
-            const exactH = Math.round(screenW * ratio);
-            heroSec.style.height = exactH + 'px';
-            heroSec.style.minHeight = exactH + 'px';
-            heroSec.style.maxHeight = exactH + 'px';
-        }
-
-        if (tempImg.complete && tempImg.naturalWidth > 0) {
-            applyCalculatedHeight();
-        } else {
-            tempImg.onload = applyCalculatedHeight;
+        if (src) {
+            const tempImg = new Image();
+            tempImg.src = src;
+            function onImgReady() {
+                if (tempImg.naturalWidth > 0 && tempImg.naturalHeight > 0) {
+                    const natRatio = tempImg.naturalHeight / tempImg.naturalWidth;
+                    applyHeroRatio(natRatio);
+                }
+            }
+            if (tempImg.complete && tempImg.naturalWidth > 0) {
+                onImgReady();
+            } else {
+                tempImg.onload = onImgReady;
+            }
+        } else if (!ratio) {
+            applyHeroRatio(1.449275);
         }
     }
 
