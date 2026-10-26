@@ -1288,12 +1288,13 @@
         color: #FF6A00;
     }
 
-    /* Pill Search Bar */
+    /* Pill Search Bar (Compact & Right-aligned) */
+    #header-search-container,
     .ubuyee-search-wrap {
-        flex: 0 0 280px;
-        width: 280px;
-        max-width: 300px;
-        margin-left: auto;
+        flex: 0 0 220px;
+        width: 220px;
+        max-width: 230px;
+        margin-left: auto !important;
         position: relative;
     }
     .ubuyee-search-pill-box {
