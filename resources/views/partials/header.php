@@ -1291,9 +1291,9 @@
     /* Pill Search Bar (Compact & Right-aligned) */
     #header-search-container,
     .ubuyee-search-wrap {
-        flex: 0 0 220px;
-        width: 220px;
-        max-width: 230px;
+        flex: 0 0 330px;
+        width: 330px;
+        max-width: 345px;
         margin-left: auto !important;
         position: relative;
     }
