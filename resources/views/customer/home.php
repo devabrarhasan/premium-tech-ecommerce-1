@@ -459,7 +459,7 @@
         border: 1px solid rgba(0, 0, 0, 0.1) !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
     }
-    /* Trust Value Badges Row on Mobile: Pushed to bottom naturally with frosted glass capsule */
+    /* Trust Value Badges Row on Mobile: Seamless & transparent like desktop view, no capsule background */
     .ubuyee-trust-row {
         display: flex !important;
         align-items: center !important;
@@ -467,22 +467,22 @@
         width: 100% !important;
         margin-top: auto !important;
         margin-bottom: clamp(10px, 2.5vw, 14px) !important;
-        padding: clamp(6px, 1.8vw, 8px) clamp(8px, 2.2vw, 12px) !important;
-        background: rgba(255, 255, 255, 0.85) !important;
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.9) !important;
-        border-radius: 14px !important;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+        padding: 0 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
         gap: clamp(4px, 1.5vw, 8px) !important;
         box-sizing: border-box !important;
         position: relative !important;
         z-index: 6 !important;
     }
     [data-theme="dark"] .ubuyee-trust-row {
-        background: rgba(15, 23, 42, 0.82) !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }
     .ubuyee-trust-item {
         display: flex !important;
@@ -496,7 +496,9 @@
         height: clamp(26px, 6.8vw, 32px) !important;
         min-width: clamp(26px, 6.8vw, 32px) !important;
         border-radius: 50% !important;
-        background: rgba(15, 23, 42, 0.06) !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(226, 232, 240, 0.9) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -504,7 +506,9 @@
         flex-shrink: 0 !important;
     }
     [data-theme="dark"] .ubuyee-trust-icon-box {
-        background: rgba(255, 255, 255, 0.1) !important;
+        background: #1E293B !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
         color: #F8FAFC !important;
     }
     .ubuyee-trust-icon-box svg {
