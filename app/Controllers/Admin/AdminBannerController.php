@@ -126,10 +126,20 @@ class AdminBannerController extends Controller
         $sortOrder = isset($data['sort_order']) ? (int) $data['sort_order'] : (count($existingBanners) + 1);
         $position = 'homepage_hero';
 
+        // Handle mobile image
+        $mobileImage = trim((string) ($data['mobile_image'] ?? ''));
+        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
+            $uploadedMob = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
+            if ($uploadedMob) {
+                $mobileImage = $uploadedMob;
+            }
+        }
+
         $id = $this->bannerRepo->createBanner([
             'title' => trim((string) ($data['title'] ?? '')) ?: ('Hero Slide #' . (count($existingBanners) + 1)),
             'subtitle' => trim((string) ($data['subtitle'] ?? '')),
             'desktop_image' => $desktopImage,
+            'mobile_image' => !empty($mobileImage) ? $mobileImage : null,
             'cta_text' => trim((string) ($data['cta_text'] ?? 'Shop Products')) ?: 'Shop Products',
             'cta_link' => trim((string) ($data['cta_link'] ?? '/products')) ?: '/products',
             'start_date' => $startDate,
@@ -215,10 +225,20 @@ class AdminBannerController extends Controller
         $sortOrder = isset($data['sort_order']) ? (int) $data['sort_order'] : (int) $banner['sort_order'];
         $position = trim((string) ($data['position'] ?? ($banner['position'] ?? 'homepage'))) ?: 'homepage';
 
+        // Handle mobile image
+        $mobileImage = trim((string) ($data['mobile_image'] ?? ($banner['mobile_image'] ?? '')));
+        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
+            $uploadedMob = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
+            if ($uploadedMob) {
+                $mobileImage = $uploadedMob;
+            }
+        }
+
         $this->bannerRepo->updateBanner($bannerId, [
             'title' => trim((string) ($data['title'] ?? $banner['title'])),
             'subtitle' => trim((string) ($data['subtitle'] ?? $banner['subtitle'])),
             'desktop_image' => $desktopImage,
+            'mobile_image' => !empty($mobileImage) ? $mobileImage : null,
             'cta_text' => trim((string) ($data['cta_text'] ?? $banner['cta_text'])),
             'cta_link' => trim((string) ($data['cta_link'] ?? $banner['cta_link'])),
             'start_date' => $startDate,
@@ -325,12 +345,26 @@ class AdminBannerController extends Controller
             }
         }
 
+        // Handle mobile image
+        $mobileImage = trim((string) ($request->post('mobile_image') ?? ''));
+        if (!empty($_FILES['mobile_image_file']['name']) && $_FILES['mobile_image_file']['error'] === UPLOAD_ERR_OK) {
+            $uploadedMob = $this->handleImageUpload($_FILES['mobile_image_file'], 'mob_slide');
+            if ($uploadedMob) {
+                $mobileImage = $uploadedMob;
+            }
+        }
+
+        if (empty($mobileImage) && $existingBanner && !empty($existingBanner['mobile_image'])) {
+            $mobileImage = $existingBanner['mobile_image'];
+        }
+
         if ($bannerId > 0 && $existingBanner) {
             // Update existing slide
             $this->bannerRepo->updateBanner($bannerId, [
                 'title' => $title ?: ($existingBanner['title'] ?? 'Homepage Hero Slide'),
                 'subtitle' => $subtitle,
                 'desktop_image' => $desktopImage,
+                'mobile_image' => !empty($mobileImage) ? $mobileImage : null,
                 'cta_text' => $ctaText,
                 'cta_link' => $ctaLink,
                 'status' => $status,
@@ -352,6 +386,7 @@ class AdminBannerController extends Controller
                 'title' => $title ?: ('Hero BG Image #' . ($currentCount + 1)),
                 'subtitle' => $subtitle,
                 'desktop_image' => $desktopImage,
+                'mobile_image' => !empty($mobileImage) ? $mobileImage : null,
                 'cta_text' => $ctaText,
                 'cta_link' => $ctaLink,
                 'status' => $status,

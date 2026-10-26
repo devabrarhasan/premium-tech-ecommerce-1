@@ -142,15 +142,35 @@ $slideCount = count($heroSlides);
                                         <?= sprintf('%02d', $idx + 1) ?>
                                     </span>
 
-                                    <div class="slide-thumbnail-box">
-                                        <img src="<?= View::e(asset($sImg)) ?>" alt="Banner <?= $idx + 1 ?>" loading="lazy">
+                                    <!-- Desktop Thumbnail -->
+                                    <div class="slide-thumbnail-box" data-tooltip="Desktop Artwork (1920x700px)">
+                                        <img src="<?= View::e(asset($sImg)) ?>" alt="Banner <?= $idx + 1 ?> Desktop" loading="lazy">
+                                        <span class="thumb-device-tag">Desktop</span>
                                     </div>
+
+                                    <!-- Mobile Thumbnail -->
+                                    <?php 
+                                        $sMob = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
+                                    ?>
+                                    <?php if (!empty($sMob)): ?>
+                                        <div class="mobile-phone-thumb-box" data-tooltip="Mobile Artwork (828x1200px)">
+                                            <img src="<?= View::e(asset($sMob)) ?>" alt="Banner <?= $idx + 1 ?> Mobile" loading="lazy">
+                                            <span class="thumb-device-tag mob">Mobile</span>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="mobile-phone-thumb-box is-fallback" data-tooltip="No dedicated mobile image uploaded yet (auto-adapts from desktop)">
+                                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #94A3B8; font-size: 10px; text-align: center; padding: 4px;">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                                <span style="font-size: 8.5px; margin-top: 2px; color: #EA580C; font-weight: 600;">+ Mobile</span>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <div class="slide-meta">
                                         <div class="slide-label">
                                             <span><?= View::e($sTitle) ?></span>
                                             <?php if ($isActive): ?>
-                                                <span class="status-live-dot" data-tooltip="Live on Homepage Desktop"></span>
+                                                <span class="status-live-dot" data-tooltip="Live on Homepage"></span>
                                             <?php else: ?>
                                                 <span class="status-inactive-badge">Inactive</span>
                                             <?php endif; ?>
@@ -158,6 +178,10 @@ $slideCount = count($heroSlides);
                                         <div class="slide-destination">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                                             <span>Destination: <code><?= View::e($sLink) ?></code></span>
+                                            <span style="margin: 0 4px; color: #CBD5E1;">&bull;</span>
+                                            <span style="font-size: 11px; color: <?= !empty($sMob) ? '#10B981' : '#F59E0B' ?>; font-weight: 600;">
+                                                <?= !empty($sMob) ? '✓ Mobile Artwork Ready' : '⚡ Using Desktop on Mobile' ?>
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -348,7 +372,93 @@ $slideCount = count($heroSlides);
                 </div>
             </div>
 
+            <!-- ============================================= -->
+            <!-- 2. MOBILE UPLOAD SECTION (MINIMALIST UI)     -->
+            <!-- ============================================= -->
+            <div id="mobileUploadFields" style="border-top: 1px dashed #E2E8F0; padding-top: 18px; margin-top: 6px;">
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="form-label" style="margin-bottom: 0;">
+                            <span>Mobile Background Artwork</span>
+                            <span style="font-size: 11px; font-weight: 600; color: #64748B; margin-left: 4px;">(Optional / Recommended)</span>
+                        </label>
+                        <span style="font-size: 11.5px; color: #7C3AED; font-weight: 600;">
+                            828 &times; 1200 px (Portrait / Mobile Ratio)
+                        </span>
+                    </div>
 
+                    <!-- Unified Dropzone & Preview Box for Mobile -->
+                    <div id="mobileDropzone" class="hero-upload-card" onclick="triggerMobileFileInput()">
+                        <input type="file" 
+                               name="mobile_image_file" 
+                               id="mobileImageFileInput"
+                               accept="image/png,image/jpeg,image/webp,image/avif" 
+                               onchange="handleMobileImageSelection(this)" 
+                               style="display: none;">
+
+                        <!-- Placeholder -->
+                        <div id="uploadMobPlaceholder" class="upload-empty-placeholder">
+                            <div class="upload-icon-circle" style="background: #F3E8FF; color: #7C3AED;">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                                </svg>
+                            </div>
+                            <div class="upload-primary-text">
+                                <span class="upload-browse-highlight" style="color: #7C3AED;">Click to browse</span> or drag & drop mobile artwork
+                            </div>
+                            <div class="upload-sub-text">
+                                Auto-fits mobile screens without cropping important visual elements
+                            </div>
+                        </div>
+
+                        <!-- Live Mobile Preview -->
+                        <div id="uploadMobPreviewWrapper" class="upload-live-preview-box" style="display: none;">
+                            <div class="mobile-preview-box-container" style="display: flex; justify-content: center; align-items: center; padding: 4px 0;">
+                                <div class="phone-mockup-frame">
+                                    <img id="uploadMobImgPreview" src="" alt="Mobile Hero Background Preview" class="upload-mobile-preview-img">
+                                    <div class="phone-screen-overlay">
+                                        <span class="phone-pill">Mobile Hero BG</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preview-overlay-bar">
+                                <span class="preview-status-pill preview-status-purple">
+                                    <span class="preview-live-dot" style="background: #7C3AED;"></span>
+                                    <span>Mobile Artwork Active</span>
+                                </span>
+                                <div style="display: flex; gap: 6px;">
+                                    <button type="button" class="btn-change-image" onclick="event.stopPropagation(); triggerMobileFileInput();">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span>Change Mobile</span>
+                                    </button>
+                                    <button type="button" class="btn-change-image" onclick="event.stopPropagation(); clearMobileImage();" style="color: #EF4444;" title="Remove dedicated mobile image (fallback to desktop)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                        <span>Remove</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile URL Accordion -->
+                <div class="form-group" style="margin-top: 10px; margin-bottom: 12px;">
+                    <button type="button" id="toggleMobileUrlBtn" class="btn-toggle-url" onclick="toggleMobileUrlField()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        <span>Or enter external Mobile image URL</span>
+                        <svg id="mobileUrlToggleChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="mobileUrlInputContainer" style="display: none; margin-top: 8px;">
+                        <input type="text" 
+                               id="uploadMobileImageUrl" 
+                               name="mobile_image" 
+                               placeholder="https://... or /assets/images/..." 
+                               oninput="previewMobileUrlImage(this.value)"
+                               class="text-input-control">
+                    </div>
+                </div>
+            </div>
 
             <!-- Modal Footer Actions -->
             <div class="modal-footer-actions">
@@ -790,6 +900,7 @@ $slideCount = count($heroSlides);
     background: #0F172A;
     border: 1px solid #CBD5E1;
     flex-shrink: 0;
+    position: relative;
 }
 .slide-thumbnail-box img {
     width: 100%;
@@ -819,6 +930,26 @@ $slideCount = count($heroSlides);
 .mobile-phone-thumb-box.is-fallback {
     border-style: dashed;
     border-color: #FDBA74;
+}
+.thumb-device-tag {
+    position: absolute;
+    bottom: 3px;
+    left: 4px;
+    background: rgba(15, 23, 42, 0.8);
+    color: #F8FAFC;
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    line-height: 1.2;
+}
+.thumb-device-tag.mob {
+    background: rgba(124, 58, 237, 0.88);
+    color: #FFFFFF;
 }
 .thumb-fallback-tag {
     position: absolute;
@@ -1436,6 +1567,26 @@ function openUploadModal(slot, bannerId = 0, existingData = null, slideNum = 1) 
     // Collapse URL toggle
     const dUrlCont = document.getElementById('urlInputContainer');
     if (dUrlCont) dUrlCont.style.display = 'none';
+    const dChevron = document.getElementById('urlToggleChevron');
+    if (dChevron) dChevron.style.transform = 'rotate(0deg)';
+
+    // Reset Mobile fields
+    const mFileInput = document.getElementById('mobileImageFileInput');
+    if (mFileInput) mFileInput.value = '';
+    const mUrlInput = document.getElementById('uploadMobileImageUrl');
+    const mImg = (data && data.mobile_image) ? data.mobile_image : '';
+    if (mUrlInput) mUrlInput.value = mImg;
+    if (mImg && mImg.trim().length > 0) {
+        showMobilePreview(mImg);
+    } else {
+        hideMobilePreview();
+    }
+
+    // Collapse Mobile URL toggle
+    const mUrlCont = document.getElementById('mobileUrlInputContainer');
+    if (mUrlCont) mUrlCont.style.display = 'none';
+    const mChevron = document.getElementById('mobileUrlToggleChevron');
+    if (mChevron) mChevron.style.transform = 'rotate(0deg)';
 
     const overlay = document.getElementById('uploadBannerModalOverlay');
     overlay.style.display = 'flex';
@@ -1618,6 +1769,100 @@ function handleDesktopImageSelection(input) {
 }
 
 // -------------------------------------------------------------
+// Mobile Upload Triggers & Previews
+// -------------------------------------------------------------
+function triggerMobileFileInput() {
+    const fileInput = document.getElementById('mobileImageFileInput');
+    if (fileInput) fileInput.click();
+}
+
+function toggleMobileUrlField() {
+    const container = document.getElementById('mobileUrlInputContainer');
+    const chevron = document.getElementById('mobileUrlToggleChevron');
+    if (!container) return;
+    if (container.style.display === 'none' || container.style.display === '') {
+        container.style.display = 'block';
+        if (chevron) chevron.style.transform = 'rotate(180deg)';
+        const input = document.getElementById('uploadMobileImageUrl');
+        if (input) input.focus();
+    } else {
+        container.style.display = 'none';
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+}
+
+function showMobilePreview(src) {
+    const img = document.getElementById('uploadMobImgPreview');
+    const previewWrap = document.getElementById('uploadMobPreviewWrapper');
+    const placeholder = document.getElementById('uploadMobPlaceholder');
+    const dropzone = document.getElementById('mobileDropzone');
+    
+    if (img && previewWrap && placeholder) {
+        let fullSrc = src;
+        const base = '<?= base_path_url() ?>';
+        if (base && fullSrc.startsWith('/') && !fullSrc.startsWith(base) && !fullSrc.startsWith('//')) {
+            fullSrc = base + fullSrc;
+        }
+        img.src = fullSrc;
+        placeholder.style.display = 'none';
+        previewWrap.style.display = 'block';
+        if (dropzone) {
+            dropzone.style.padding = '12px 14px';
+            dropzone.style.borderStyle = 'solid';
+            dropzone.style.borderColor = '#DDD6FE';
+            dropzone.style.background = '#FAF5FF';
+        }
+    }
+}
+
+function hideMobilePreview() {
+    const img = document.getElementById('uploadMobImgPreview');
+    const previewWrap = document.getElementById('uploadMobPreviewWrapper');
+    const placeholder = document.getElementById('uploadMobPlaceholder');
+    const dropzone = document.getElementById('mobileDropzone');
+    
+    if (img && previewWrap && placeholder) {
+        img.src = '';
+        previewWrap.style.display = 'none';
+        placeholder.style.display = 'flex';
+        if (dropzone) {
+            dropzone.style.padding = '24px 18px';
+            dropzone.style.borderStyle = 'dashed';
+            dropzone.style.borderColor = '#CBD5E1';
+            dropzone.style.background = '#F8FAFC';
+        }
+    }
+}
+
+function clearMobileImage() {
+    const fileInput = document.getElementById('mobileImageFileInput');
+    if (fileInput) fileInput.value = '';
+    const urlInput = document.getElementById('uploadMobileImageUrl');
+    if (urlInput) urlInput.value = '';
+    hideMobilePreview();
+    updateUploadModalDirtyBadge();
+}
+
+function previewMobileUrlImage(url) {
+    if (url && url.trim().length > 0) {
+        showMobilePreview(url.trim());
+    } else {
+        hideMobilePreview();
+    }
+}
+
+function handleMobileImageSelection(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            showMobilePreview(e.target.result);
+            setTimeout(updateUploadModalDirtyBadge, 50);
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// -------------------------------------------------------------
 // Drag & drop support
 // -------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', function() {
@@ -1645,6 +1890,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (fileInput) {
                     fileInput.files = dt.files;
                     handleDesktopImageSelection(fileInput);
+                }
+            }
+        }, false);
+    }
+
+    // Mobile Drag & Drop
+    const mDrop = document.getElementById('mobileDropzone');
+    if (mDrop) {
+        ['dragenter', 'dragover'].forEach(name => {
+            mDrop.addEventListener(name, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                mDrop.classList.add('drag-over');
+            }, false);
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            mDrop.addEventListener(name, function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                mDrop.classList.remove('drag-over');
+            }, false);
+        });
+        mDrop.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            if (dt && dt.files && dt.files.length > 0) {
+                const fileInput = document.getElementById('mobileImageFileInput');
+                if (fileInput) {
+                    fileInput.files = dt.files;
+                    handleMobileImageSelection(fileInput);
                 }
             }
         }, false);

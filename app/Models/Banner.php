@@ -14,6 +14,7 @@ class Banner extends Model
         'title',
         'subtitle',
         'desktop_image',
+        'mobile_image',
         'cta_text',
         'cta_link',
         'start_date',

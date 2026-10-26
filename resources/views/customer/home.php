@@ -1398,10 +1398,12 @@
             <?php foreach ($heroSlides as $sIdx => $slide): 
                 $sTitle = $slide['title'] ?: 'Hero Background';
                 $sDeskImg = !empty($slide['desktop_image']) ? $slide['desktop_image'] : '';
-                $sMobImg = '';
-                $mobRel = 'assets/images/banners/banner_hero_slide_' . ($sIdx + 1) . '_mob.jpg';
-                if (defined('ROOT_PATH') && file_exists(ROOT_PATH . '/public/' . $mobRel)) {
-                    $sMobImg = '/' . $mobRel;
+                $sMobImg = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
+                if (empty($sMobImg)) {
+                    $mobRel = 'assets/images/banners/banner_hero_slide_' . ($sIdx + 1) . '_mob.jpg';
+                    if (defined('ROOT_PATH') && file_exists(ROOT_PATH . '/public/' . $mobRel)) {
+                        $sMobImg = '/' . $mobRel;
+                    }
                 }
             ?>
                 <?php if (!empty($sDeskImg)): ?>
