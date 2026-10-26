@@ -445,6 +445,14 @@
                     </a>
                 </div>
             <?php else: ?>
+                <div class="ubuyee-drawer-welcome-block">
+                    <div class="ubuyee-drawer-welcome-badge">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>Welcome to Ubuyee</span>
+                    </div>
+                    <h3 class="ubuyee-drawer-welcome-title">Your Premium Tech Hub</h3>
+                    <p class="ubuyee-drawer-welcome-sub">Sign in to track orders, manage your wishlist &amp; access exclusive deals.</p>
+                </div>
                 <div class="ubuyee-drawer-auth-btns">
                     <a href="<?= url('/login') ?>" class="ubuyee-drawer-auth-btn ubuyee-drawer-auth-btn-primary" onclick="window.MobileNav.close()">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
@@ -569,24 +577,50 @@
 <style>
     @media (max-width: 1024px) {
         .hide-tablet { display: none !important; }
+        .show-mobile,
+        .ubuyee-hamburger-btn { display: inline-flex !important; }
+        .ubuyee-header-container {
+            height: 64px;
+            gap: 12px !important;
+            justify-content: flex-start !important;
+        }
+        .ubuyee-header-logo-link {
+            margin-right: auto !important;
+            margin-left: 0 !important;
+        }
+        .ubuyee-right-action-group {
+            margin-left: auto;
+            gap: 12px !important;
+        }
+        .ubuyee-action-btn {
+            width: 38px !important;
+            height: 38px !important;
+        }
     }
     @media (max-width: 768px) {
         .hide-mobile { display: none !important; }
-        .show-mobile { display: inline-flex !important; }
+        .show-mobile,
+        .ubuyee-hamburger-btn { display: inline-flex !important; }
         .ubuyee-header-container {
             height: 62px;
-            gap: 12px;
+            gap: 10px !important;
+            justify-content: flex-start !important;
         }
         .ubuyee-header-logo-img {
             height: 38px;
             max-height: 40px;
         }
+        .ubuyee-header-logo-link {
+            margin-right: auto !important;
+            margin-left: 0 !important;
+        }
         .ubuyee-right-action-group {
-            gap: 2px !important;
+            margin-left: auto;
+            gap: 12px !important;
         }
         .ubuyee-action-btn {
-            width: 34px !important;
-            height: 34px !important;
+            width: 38px !important;
+            height: 38px !important;
         }
     }
 
@@ -778,12 +812,50 @@
     .ubuyee-drawer-auth-box {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
         padding-bottom: 14px;
         border-bottom: 1px solid #EEF2F6;
     }
     [data-theme="dark"] .ubuyee-drawer-auth-box {
         border-color: #1E293B;
+    }
+    .ubuyee-drawer-welcome-block {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .ubuyee-drawer-welcome-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 99px;
+        background: rgba(255, 106, 0, 0.08);
+        color: #FF6A00;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        width: fit-content;
+    }
+    .ubuyee-drawer-welcome-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #0F172A;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.01em;
+    }
+    [data-theme="dark"] .ubuyee-drawer-welcome-title {
+        color: #F8FAFC;
+    }
+    .ubuyee-drawer-welcome-sub {
+        font-size: 12px;
+        color: #64748B;
+        line-height: 1.4;
+        margin: 0;
+    }
+    [data-theme="dark"] .ubuyee-drawer-welcome-sub {
+        color: #94A3B8;
     }
     .ubuyee-drawer-auth-btns {
         display: grid;
@@ -1058,11 +1130,15 @@
     }
 
     /* Desktop Navigation */
+    nav.hide-tablet,
     .ubuyee-desktop-nav {
         display: flex;
-        gap: 26px;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 24px;
         align-items: center;
         white-space: nowrap;
+        flex-shrink: 0;
     }
     .ubuyee-nav-link {
         position: relative;
