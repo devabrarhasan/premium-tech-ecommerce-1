@@ -794,12 +794,12 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     Order Summary
                 </h2>
                 <p style="font-size: 12.5px; color: #64748B; margin: 0;">
-                    <?= (int) ($orderSummary['total_orders'] ?? 0) ?> orders in system
+                    <span id="order-summary-total-count"><?= (int) ($orderSummary['total_orders'] ?? 0) ?></span> orders in system
                 </p>
             </div>
 
             <!-- Visual Multi-segment Distribution Bar -->
-            <div style="height: 10px; border-radius: 9999px; overflow: hidden; background: #F1F5F9; display: flex; margin-bottom: 22px; border: 1px solid #E2E8F0;">
+            <div id="order-summary-progress-bar" style="height: 10px; border-radius: 9999px; overflow: hidden; background: #F1F5F9; display: flex; margin-bottom: 22px; border: 1px solid #E2E8F0;">
                 <?php foreach (($orderSummary['statuses'] ?? []) as $stKey => $stData): ?>
                     <?php if (($stData['percentage'] ?? 0) > 0): ?>
                         <div style="width: <?= $stData['percentage'] ?>%; height: 100%; background: <?= $stData['color'] ?>;" title="<?= $stData['label'] ?>: <?= $stData['count'] ?> (<?= $stData['percentage'] ?>%)"></div>
@@ -808,7 +808,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             </div>
 
             <!-- Detailed Status Breakdown List -->
-            <div style="display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: space-around;">
+            <div id="order-summary-list" style="display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: space-around;">
                 <?php foreach (($orderSummary['statuses'] ?? []) as $stKey => $stData): ?>
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
                         <div style="display: flex; align-items: center; gap: 9px;">
@@ -1582,6 +1582,49 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                 </p>
                             </div>
                         `;
+                    }
+                }
+
+                // 3. Dynamic Order Summary Breakdown
+                if (d.order_summary) {
+                    const totalCountEl = document.getElementById('order-summary-total-count');
+                    if (totalCountEl && d.order_summary.total_orders !== undefined) {
+                        totalCountEl.textContent = d.order_summary.total_orders;
+                    }
+
+                    const progressBarEl = document.getElementById('order-summary-progress-bar');
+                    if (progressBarEl && d.order_summary.statuses) {
+                        let barHtml = '';
+                        Object.keys(d.order_summary.statuses).forEach(k => {
+                            const st = d.order_summary.statuses[k];
+                            if (st && st.percentage > 0) {
+                                barHtml += `<div class="order-summary-bar-seg" data-status="${escapeHtml(k)}" style="width: ${st.percentage}%; height: 100%; background: ${st.color};" title="${escapeHtml(st.label)}: ${st.count} (${st.percentage}%)"></div>`;
+                            }
+                        });
+                        progressBarEl.innerHTML = barHtml;
+                    }
+
+                    const listEl = document.getElementById('order-summary-list');
+                    if (listEl && d.order_summary.statuses) {
+                        let listHtml = '';
+                        Object.keys(d.order_summary.statuses).forEach(k => {
+                            const st = d.order_summary.statuses[k];
+                            if (st) {
+                                listHtml += `
+                                    <div class="order-summary-row" data-status="${escapeHtml(k)}" style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                                        <div style="display: flex; align-items: center; gap: 9px;">
+                                            <span style="width: 9px; height: 9px; border-radius: 50%; background: ${st.color}; flex-shrink: 0;"></span>
+                                            <span style="color: #334155; font-weight: 600;">${escapeHtml(st.label)}</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <span class="order-summary-count" style="font-weight: 700; color: #0F172A;">${st.count}</span>
+                                            <span class="order-summary-percent" style="font-size: 11px; color: #64748B; background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-weight: 600; min-width: 38px; text-align: right;">${st.percentage}%</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        });
+                        listEl.innerHTML = listHtml;
                     }
                 }
 

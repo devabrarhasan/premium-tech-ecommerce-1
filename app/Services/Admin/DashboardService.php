@@ -236,7 +236,7 @@ class DashboardService
 
     /**
      * Get Order Summary status breakdown (PRD Section 79).
-     * Grouping: Pending, Processing, Shipped, Delivered, Cancelled.
+     * Grouping: Confirmed, Processing, Shipped, Delivered, Cancelled.
      */
     public function getOrderSummary(): array
     {
@@ -248,7 +248,7 @@ class DashboardService
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $statuses = [
-            'pending' => ['label' => 'Pending', 'count' => 0, 'amount' => 0.0, 'color' => '#F59E0B'],
+            'confirmed' => ['label' => 'Confirmed', 'count' => 0, 'amount' => 0.0, 'color' => '#F59E0B'],
             'processing' => ['label' => 'Processing', 'count' => 0, 'amount' => 0.0, 'color' => '#2563EB'],
             'shipped' => ['label' => 'Shipped', 'count' => 0, 'amount' => 0.0, 'color' => '#8B5CF6'],
             'delivered' => ['label' => 'Delivered', 'count' => 0, 'amount' => 0.0, 'color' => '#10B981'],
@@ -257,22 +257,29 @@ class DashboardService
 
         $totalCount = 0;
         foreach ($rows as $r) {
-            $status = strtolower($r['order_status']);
+            $status = strtolower(trim((string)($r['order_status'] ?? '')));
             $count = (int) $r['cnt'];
             $amount = (float) $r['amt'];
             $totalCount += $count;
 
-            if ($status === 'confirmed') {
-                // Confirmed is mapped under processing pipeline
+            if ($status === 'confirmed' || $status === 'pending') {
+                $statuses['confirmed']['count'] += $count;
+                $statuses['confirmed']['amount'] += $amount;
+            } elseif ($status === 'processing' || $status === 'packed') {
                 $statuses['processing']['count'] += $count;
                 $statuses['processing']['amount'] += $amount;
-            } elseif (isset($statuses[$status])) {
-                $statuses[$status]['count'] += $count;
-                $statuses[$status]['amount'] += $amount;
+            } elseif ($status === 'shipped') {
+                $statuses['shipped']['count'] += $count;
+                $statuses['shipped']['amount'] += $amount;
+            } elseif ($status === 'delivered') {
+                $statuses['delivered']['count'] += $count;
+                $statuses['delivered']['amount'] += $amount;
+            } elseif (in_array($status, ['cancelled', 'failed', 'returned', 'refunded'], true)) {
+                $statuses['cancelled']['count'] += $count;
+                $statuses['cancelled']['amount'] += $amount;
             } else {
-                // Any other status falls into processing
-                $statuses['processing']['count'] += $count;
-                $statuses['processing']['amount'] += $amount;
+                $statuses['confirmed']['count'] += $count;
+                $statuses['confirmed']['amount'] += $amount;
             }
         }
 

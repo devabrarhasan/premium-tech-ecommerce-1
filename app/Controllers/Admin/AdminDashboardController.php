@@ -118,6 +118,8 @@ class AdminDashboardController extends Controller
         unset($ro);
         $stats['recent_orders'] = $recentOrders;
 
+        $stats['order_summary'] = $this->dashboardService->getOrderSummary();
+
         return $this->json([
             'success' => true,
             'data' => $stats,

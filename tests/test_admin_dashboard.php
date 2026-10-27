@@ -12,7 +12,7 @@ declare(strict_types=1);
  * 3. Commercial 50-Product Limit tracking, progress percentage, and limit alerts
  * 4. Revenue Overview chart aggregation across periods (7d, 30d, 3m, 12m)
  * 5. Async API endpoint (/admin/api/dashboard/revenue-chart) JSON structure
- * 6. Order Summary status distribution (Pending, Processing, Shipped, Delivered, Cancelled)
+ * 6. Order Summary status distribution (Confirmed, Processing, Shipped, Delivered, Cancelled)
  * 7. Top-selling hardware products query & sorting
  * 8. Low stock alert items filtering (stock <= threshold)
  * 9. Complete UI view rendering with all cards, charts, and tables
@@ -183,7 +183,7 @@ it('validates Order Summary distribution matches orders in database', function (
         throw new Exception("Order summary total orders mismatch: Service={$summary['total_orders']}, DB={$expectedTotal}");
     }
 
-    $requiredStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    $requiredStatuses = ['confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
     $sumOfCounts = 0;
     foreach ($requiredStatuses as $st) {
         if (!isset($summary['statuses'][$st])) {
@@ -194,6 +194,28 @@ it('validates Order Summary distribution matches orders in database', function (
 
     if ($sumOfCounts !== $expectedTotal) {
         throw new Exception("Sum of status breakdown counts ({$sumOfCounts}) does not match total orders ({$expectedTotal})");
+    }
+
+    // Dynamic verification across all 5 statuses using a safe database transaction
+    $db->beginTransaction();
+    try {
+        $db->exec("INSERT INTO `orders` (`order_number`, `customer_name`, `customer_email`, `customer_phone`, `shipping_address`, `shipping_district`, `subtotal`, `shipping_cost`, `total_amount`, `payment_method`, `payment_status`, `order_status`, `placed_at`, `created_at`, `updated_at`) VALUES
+            ('TEST-ORD-01', 'Test Customer', 'test@example.com', '01700000000', 'Dhaka', 'Dhaka', 1000, 60, 1060, 'cod', 'pending', 'confirmed', NOW(), NOW(), NOW()),
+            ('TEST-ORD-02', 'Test Customer', 'test@example.com', '01700000000', 'Dhaka', 'Dhaka', 2000, 60, 2060, 'cod', 'pending', 'processing', NOW(), NOW(), NOW()),
+            ('TEST-ORD-03', 'Test Customer', 'test@example.com', '01700000000', 'Dhaka', 'Dhaka', 3000, 60, 3060, 'cod', 'pending', 'shipped', NOW(), NOW(), NOW()),
+            ('TEST-ORD-04', 'Test Customer', 'test@example.com', '01700000000', 'Dhaka', 'Dhaka', 4000, 60, 4060, 'cod', 'completed', 'delivered', NOW(), NOW(), NOW()),
+            ('TEST-ORD-05', 'Test Customer', 'test@example.com', '01700000000', 'Dhaka', 'Dhaka', 5000, 60, 5060, 'cod', 'failed', 'cancelled', NOW(), NOW(), NOW())
+        ");
+
+        $dynSummary = $service->getOrderSummary();
+        if ($dynSummary['statuses']['confirmed']['count'] < 1) throw new Exception("Dynamic confirmed order not counted");
+        if ($dynSummary['statuses']['processing']['count'] < 1) throw new Exception("Dynamic processing order not counted");
+        if ($dynSummary['statuses']['shipped']['count'] < 1) throw new Exception("Dynamic shipped order not counted");
+        if ($dynSummary['statuses']['delivered']['count'] < 1) throw new Exception("Dynamic delivered order not counted");
+        if ($dynSummary['statuses']['cancelled']['count'] < 1) throw new Exception("Dynamic cancelled order not counted");
+        if ($dynSummary['total_orders'] !== $expectedTotal + 5) throw new Exception("Dynamic total orders mismatch");
+    } finally {
+        $db->rollBack();
     }
 });
 
