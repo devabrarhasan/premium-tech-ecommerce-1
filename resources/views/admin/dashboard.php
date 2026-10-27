@@ -224,6 +224,16 @@ $isLimitReached = !empty($stats['is_limit_reached']);
 }
 
 /* ==========================================================================
+   TABLET & MOBILE STOREFRONT TOPBAR HIDE (<= 1366px)
+   ========================================================================== */
+@media (max-width: 1366px) {
+    .btn-storefront,
+    #admin-topbar-storefront-btn {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
    TABLET RESPONSIVENESS (<= 1024px)
    ========================================================================== */
 @media (max-width: 1024px) {
