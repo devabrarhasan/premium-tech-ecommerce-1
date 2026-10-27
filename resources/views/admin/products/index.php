@@ -175,6 +175,13 @@ $hasActiveFilters = !empty($filters['search'])
 
     <!-- 5. Minimal Products Table -->
     <div class="table-card" id="products-table-container">
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+            <span>Scroll horizontally to view category, price, stock &amp; actions</span>
+        </div>
         <div class="table-wrap">
             <table class="product-table">
                 <thead>
@@ -1165,50 +1172,305 @@ $hasActiveFilters = !empty($filters['search'])
     color: #94A3B8;
 }
 
-/* Responsive Breakpoints */
+/* Mobile Table Scroll Hint */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748B;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 7px 12px;
+    text-align: center;
+}
+
+/* Custom Sleek Scrollbar for Touch Devices */
+.table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+}
+.table-wrap::-webkit-scrollbar {
+    height: 6px;
+}
+.table-wrap::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+.table-wrap::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+.table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* ==========================================================================
+   TABLET RESPONSIVENESS (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .catalog-page {
+        padding: 4px 6px 32px;
+    }
+    .btn-storefront {
+        display: none !important;
+    }
+    .header-buttons {
+        gap: 8px;
+    }
+    .btn-create {
+        padding: 9px 16px;
+        min-height: 42px;
+        font-size: 13px;
+    }
+    .capacity-card {
+        padding: 14px 16px;
+        border-radius: 12px;
+    }
+    .filter-card {
+        padding: 14px 16px;
+        border-radius: 12px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+        gap: 8px;
+        align-items: center;
+    }
+    .filter-search-box {
+        min-width: 0;
+    }
+    .filter-select {
+        min-width: 0;
+        width: 100%;
+        padding: 8px 10px;
+    }
+    .product-table {
+        min-width: 760px;
+    }
+    .product-table th,
+    .product-table td {
+        padding: 10px 10px;
+    }
+    .actions-group .btn-act {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+/* ==========================================================================
+   MOBILE PHABLET & STANDARD MOBILE (<= 768px)
+   ========================================================================== */
 @media (max-width: 768px) {
     .catalog-header {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .title-row {
+        justify-content: space-between;
+    }
+    .page-title {
+        font-size: 20px;
     }
     .header-buttons {
         width: 100%;
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: 8px;
     }
-    .btn-storefront, .btn-create {
-        flex: 1;
+    .btn-storefront {
+        display: none !important;
+    }
+    .btn-create {
+        width: 100%;
         justify-content: center;
-        text-align: center;
+        min-height: 44px;
+        font-size: 14px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
+    }
+    .capacity-card {
+        padding: 12px 14px;
+        border-radius: 10px;
+        margin-bottom: 14px;
     }
     .capacity-header {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .capacity-left {
+        justify-content: space-between;
+        width: 100%;
     }
     .capacity-right {
         width: 100%;
+        display: flex;
         justify-content: space-between;
+        align-items: center;
+    }
+    .capacity-count {
+        font-size: 12px;
+    }
+    .capacity-pill {
+        font-size: 10px;
+        padding: 2.5px 8px;
+    }
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
     }
     .filter-form {
-        flex-direction: column;
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
     }
     .filter-search-box {
+        grid-column: 1 / -1;
         width: 100%;
-        min-width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
     }
     .filter-select {
         width: 100%;
-        min-width: 100%;
+        min-width: 0;
+        height: 40px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 38px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .product-table {
+        min-width: 720px;
+    }
+    .product-table th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .product-table td {
+        padding: 10px 10px;
+    }
+    .product-col {
+        gap: 10px;
+    }
+    .thumb-container {
+        width: 40px;
+        height: 40px;
+        border-radius: 7px;
+    }
+    .product-name {
+        font-size: 13px;
+        max-width: 200px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .cat-brand-col {
+        max-width: 130px;
+    }
+    .cat-name {
+        font-size: 12px;
+    }
+    .brand-name {
+        font-size: 11px;
+    }
+    .actions-group {
+        gap: 6px;
+    }
+    .actions-group .btn-act {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+    .actions-group .btn-act svg {
+        width: 14px;
+        height: 14px;
     }
     .pagination-footer {
         flex-direction: column;
         align-items: center;
         gap: 12px;
+        padding: 14px 12px;
         text-align: center;
+    }
+    .pagination-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+    .pg-link, .pg-num {
+        padding: 6px 12px;
+        min-height: 38px;
+        min-width: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        border-radius: 6px;
+    }
+}
+
+/* ==========================================================================
+   COMPACT MOBILE (<= 480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+    .catalog-page {
+        padding: 2px 0 24px;
+    }
+    .page-title {
+        font-size: 18px !important;
+    }
+    .page-subtitle {
+        font-size: 12px;
+    }
+    .count-pill {
+        font-size: 10.5px;
+        padding: 1.5px 7px;
+    }
+    .filter-search-box input {
+        font-size: 16px !important; /* Prevents iOS auto-zoom lock */
+    }
+    .filter-form {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+    .capacity-right {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    .product-table {
+        min-width: 680px;
+    }
+    .actions-group .btn-act {
+        width: 36px;
+        height: 36px;
+    }
+    .pagination-text {
+        font-size: 11.5px;
     }
 }
 </style>
