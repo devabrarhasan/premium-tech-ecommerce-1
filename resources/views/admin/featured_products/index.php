@@ -609,12 +609,36 @@
     gap: 24px;
     padding: 22px 24px;
     align-items: center;
+    box-sizing: border-box;
 }
 
-@media (max-width: 992px) {
+/* Tablet (769px to 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
     .featured-card-inner {
-        grid-template-columns: 1fr;
-        gap: 18px;
+        grid-template-columns: 170px 1fr !important;
+        gap: 20px !important;
+        padding: 20px !important;
+    }
+    .featured-card-actions {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: 1.3fr 1fr 1fr !important;
+        gap: 10px !important;
+        margin-top: 6px !important;
+    }
+    .featured-card-actions .btn {
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+    }
+}
+
+/* Mobile & Phablet (<= 768px) */
+@media (max-width: 768px) {
+    .featured-card-inner {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        padding: 16px 14px !important;
     }
 }
 
@@ -1567,6 +1591,209 @@
     background: #FFFFFF;
     box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.04);
     z-index: 2;
+}
+
+/* ========================================================
+   RESPONSIVE ARCHITECTURE: TABLET & MOBILE BREAKPOINTS
+   ======================================================== */
+
+/* Tablet & Mobile Header & Controls (<= 768px) */
+@media (max-width: 768px) {
+    .admin-featured-container {
+        padding: 16px 12px 40px !important;
+    }
+
+    .page-header-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .header-actions {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+    }
+
+    .header-actions .btn {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+        padding: 10px 14px !important;
+        font-size: 13px !important;
+    }
+
+    /* Stats & Tip Banner */
+    .featured-stats-banner {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding: 14px 16px !important;
+    }
+
+    .stat-pill {
+        border-right: none !important;
+        border-bottom: 1px solid #E2E8F0 !important;
+        padding-right: 0 !important;
+        padding-bottom: 10px !important;
+        width: 100% !important;
+    }
+
+    .stat-tip {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 12.5px !important;
+    }
+
+    /* Featured Product Card Media */
+    .featured-card-media {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 200px !important;
+        margin: 0 auto !important;
+    }
+
+    /* Featured Product Actions */
+    .featured-card-actions {
+        display: grid !important;
+        grid-template-columns: 1.3fr 1fr 1fr !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .featured-card-actions .btn {
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        font-size: 13px !important;
+    }
+
+    /* Modal Responsiveness */
+    .modal-backdrop {
+        padding: 8px !important;
+        align-items: flex-end !important;
+    }
+
+    .modal-dialog-featured {
+        max-height: 94vh !important;
+        height: 94vh !important;
+        border-radius: 18px 18px 0 0 !important;
+    }
+
+    .modal-header {
+        padding: 16px 18px !important;
+    }
+
+    .modal-title {
+        font-size: 16px !important;
+    }
+
+    .modal-subtitle {
+        font-size: 12px !important;
+    }
+
+    .modal-body-scrollable {
+        padding: 16px 14px !important;
+        gap: 16px !important;
+    }
+
+    .form-group-card {
+        padding: 14px 14px !important;
+        border-radius: 12px !important;
+    }
+
+    .feature-edit-box {
+        padding: 14px 14px !important;
+        border-radius: 14px !important;
+    }
+
+    .feature-box-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+
+    .feature-inputs-row {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+
+    .icon-input-dual {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    .dual-divider {
+        margin: 2px 0 !important;
+    }
+
+    .main-image-edit-layout {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    .modal-footer {
+        padding: 12px 16px !important;
+        flex-direction: column-reverse !important;
+        gap: 8px !important;
+    }
+
+    .modal-footer .btn {
+        width: 100% !important;
+        min-height: 44px !important;
+        justify-content: center !important;
+    }
+}
+
+/* Compact Mobile Screens (<= 540px) */
+@media (max-width: 540px) {
+    .page-heading {
+        font-size: 20px !important;
+    }
+
+    .featured-card-actions {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+    }
+
+    .featured-info-grid {
+        flex-direction: column !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+}
+
+/* Ultra Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .admin-featured-container {
+        padding: 12px 8px 36px !important;
+    }
+
+    .header-actions {
+        grid-template-columns: 1fr !important;
+    }
+
+    .featured-card-inner {
+        padding: 14px 12px !important;
+        gap: 14px !important;
+    }
+
+    .form-control,
+    .file-input-field {
+        font-size: 16px !important; /* iOS Safari auto-zoom prevention */
+    }
+
+    .featured-product-name {
+        font-size: 17px !important;
+    }
+
+    .price-sale {
+        font-size: 17px !important;
+    }
 }
 </style>
 
