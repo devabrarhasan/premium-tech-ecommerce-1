@@ -203,19 +203,33 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     white-space: nowrap;
     border: none;
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
     color: #64748B;
     background: transparent;
     cursor: pointer;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 6px 14px;
-    min-height: 34px;
+    min-height: 42px;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 1px;
     transition: all 0.15s ease;
     -webkit-tap-highlight-color: transparent;
+}
+.period-tab-btn .period-num {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+.period-tab-btn .period-unit {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    opacity: 0.9;
 }
 .period-tab-btn:hover:not(.active-tab) {
     background: #E2E8F0;
@@ -292,10 +306,14 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         border-radius: 10px;
     }
     .period-tab-btn {
-        min-height: 36px;
-        padding: 7px 14px;
-        font-size: 12px;
-        font-weight: 600;
+        min-height: 44px;
+        padding: 6px 14px;
+    }
+    .period-tab-btn .period-num {
+        font-size: 14px;
+    }
+    .period-tab-btn .period-unit {
+        font-size: 9.5px;
     }
 }
 
@@ -418,18 +436,26 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     .period-tab-btn {
         width: 100% !important;
         min-width: 0 !important;
-        padding: 8px 2px !important;
-        min-height: 38px !important;
-        font-size: 11.5px !important;
-        font-weight: 700 !important;
-        text-align: center !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        display: flex !important;
+        padding: 6px 2px !important;
+        min-height: 44px !important;
+        flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
+        text-align: center !important;
         box-sizing: border-box !important;
+        gap: 1px !important;
+    }
+    .period-tab-btn .period-num {
+        font-size: 14px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+    }
+    .period-tab-btn .period-unit {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.03em !important;
+        line-height: 1.1 !important;
+        text-transform: uppercase !important;
     }
     #chart-viewport {
         min-height: 220px !important;
@@ -475,10 +501,15 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         padding: 3px !important;
     }
     .period-tab-btn {
-        padding: 7px 2px !important;
-        font-size: 11px !important;
-        min-height: 36px !important;
-        letter-spacing: -0.01em !important;
+        padding: 6px 1px !important;
+        min-height: 42px !important;
+    }
+    .period-tab-btn .period-num {
+        font-size: 13px !important;
+    }
+    .period-tab-btn .period-unit {
+        font-size: 9px !important;
+        letter-spacing: 0.02em !important;
     }
     .admin-table-clean {
         min-width: 520px;
@@ -487,9 +518,14 @@ $isLimitReached = !empty($stats['is_limit_reached']);
 
 @media (max-width: 360px) {
     .period-tab-btn {
-        font-size: 10px !important;
-        padding: 6px 1px !important;
-        letter-spacing: -0.02em !important;
+        min-height: 40px !important;
+        padding: 5px 1px !important;
+    }
+    .period-tab-btn .period-num {
+        font-size: 12px !important;
+    }
+    .period-tab-btn .period-unit {
+        font-size: 8.5px !important;
     }
 }
 </style>
@@ -708,16 +744,20 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 <!-- Period Switcher Controls -->
                 <div class="chart-period-tabs">
                     <button type="button" class="period-tab-btn" data-period="7d">
-                        7 Days
+                        <span class="period-num">7</span>
+                        <span class="period-unit">Days</span>
                     </button>
                     <button type="button" class="period-tab-btn active-tab" data-period="30d">
-                        30 Days
+                        <span class="period-num">30</span>
+                        <span class="period-unit">Days</span>
                     </button>
                     <button type="button" class="period-tab-btn" data-period="3m">
-                        3 Months
+                        <span class="period-num">3</span>
+                        <span class="period-unit">Months</span>
                     </button>
                     <button type="button" class="period-tab-btn" data-period="12m">
-                        12 Months
+                        <span class="period-num">12</span>
+                        <span class="period-unit">Months</span>
                     </button>
                 </div>
             </div>
@@ -1175,12 +1215,35 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             if (i % labelInterval === 0 || i === n - 1) {
                 const xText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                 xText.setAttribute('x', pt.x);
-                xText.setAttribute('y', height - 8);
                 xText.setAttribute('fill', '#94A3B8');
                 xText.setAttribute('font-size', '9.5');
                 xText.setAttribute('font-weight', '500');
                 xText.setAttribute('text-anchor', 'middle');
-                xText.textContent = pt.label;
+
+                if (typeof pt.label === 'string' && pt.label.includes(',')) {
+                    const parts = pt.label.split(',').map(s => s.trim());
+                    // 2-line vertical lombalombi date label to prevent text crowding
+                    xText.setAttribute('y', height - 16);
+
+                    const tspan1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+                    tspan1.setAttribute('x', pt.x);
+                    tspan1.setAttribute('dy', '0');
+                    tspan1.setAttribute('font-weight', '600');
+                    tspan1.textContent = parts[0];
+
+                    const tspan2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+                    tspan2.setAttribute('x', pt.x);
+                    tspan2.setAttribute('dy', '11');
+                    tspan2.setAttribute('font-size', '9');
+                    tspan2.setAttribute('fill', '#64748B');
+                    tspan2.textContent = parts[1] || '';
+
+                    xText.appendChild(tspan1);
+                    xText.appendChild(tspan2);
+                } else {
+                    xText.setAttribute('y', height - 8);
+                    xText.textContent = pt.label;
+                }
                 svg.appendChild(xText);
             }
 
