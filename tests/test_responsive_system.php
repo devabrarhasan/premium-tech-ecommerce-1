@@ -631,6 +631,94 @@ assertResponsive(
 );
 
 // -----------------------------------------------------------------------------
+// SECTION 13: CRITICAL FLOWS RESPONSIVENESS (SIGN IN, SIGN UP, WISHLIST, CART)
+// -----------------------------------------------------------------------------
+echo PHP_EOL . "--- 13. Critical Customer Flows Responsiveness (Sign In, Sign Up, Wishlist, Cart) ---" . PHP_EOL;
+
+$loginView = file_get_contents(ROOT_PATH . '/resources/views/customer/auth/login.php');
+$registerView = file_get_contents(ROOT_PATH . '/resources/views/customer/auth/register.php');
+$wishlistView = file_get_contents(ROOT_PATH . '/resources/views/customer/wishlist/index.php');
+$cartViewFile = file_get_contents(ROOT_PATH . '/resources/views/customer/cart/index.php');
+
+assertResponsive(
+    "Sign In page defines mobile iOS auto-zoom prevention and touch target scaling",
+    str_contains($loginView, 'font-size: 16px !important;') &&
+    str_contains($loginView, '@media (max-width: 480px)') &&
+    str_contains($loginView, '@media (max-width: 360px)'),
+    "Ensures login inputs do not jitter and touch buttons meet WCAG 2.5.5"
+);
+
+assertResponsive(
+    "Sign Up page defines mobile password grid collapse and iOS auto-zoom prevention",
+    str_contains($registerView, 'font-size: 16px !important;') &&
+    str_contains($registerView, 'grid-template-columns: 1fr;') &&
+    str_contains($registerView, '@media (max-width: 480px)'),
+    "Ensures registration form fields stack gracefully on phones"
+);
+
+assertResponsive(
+    "Wishlist page features table-to-card transformation with >= 44px touch ergonomics",
+    str_contains($wishlistView, 'display: block !important;') &&
+    str_contains($wishlistView, 'height: 44px !important;') &&
+    str_contains($wishlistView, '@media (max-width: 768px)') &&
+    str_contains($wishlistView, '@media (max-width: 480px)'),
+    "Allows smooth thumb-tapping of Add to Cart and Remove buttons on touchscreens"
+);
+
+assertResponsive(
+    "Cart page features mobile card layout with iOS-safe stepper and >= 44px remove targets",
+    str_contains($cartViewFile, 'grid-template-areas:') &&
+    str_contains($cartViewFile, 'width: 44px !important;') &&
+    str_contains($cartViewFile, 'font-size: 16px !important;') &&
+    str_contains($cartViewFile, '@media (max-width: 768px)'),
+    "Guarantees seamless quantity adjustment and checkout CTA access on mobile"
+);
+
+// Test View Render: Login Page
+ob_start();
+require ROOT_PATH . '/resources/views/customer/auth/login.php';
+$loginHtml = ob_get_clean();
+
+assertResponsive(
+    "Sign In Page HTML renders without errors with responsive auth-card elements",
+    str_contains($loginHtml, 'auth-page-wrapper') &&
+    str_contains($loginHtml, 'auth-card') &&
+    str_contains($loginHtml, 'id="login-form"'),
+    "Sign in template renders successfully across viewport targets"
+);
+
+// Test View Render: Register Page
+ob_start();
+require ROOT_PATH . '/resources/views/customer/auth/register.php';
+$registerHtml = ob_get_clean();
+
+assertResponsive(
+    "Sign Up Page HTML renders without errors with responsive registration elements",
+    str_contains($registerHtml, 'auth-page-wrapper') &&
+    str_contains($registerHtml, 'auth-card-register') &&
+    str_contains($registerHtml, 'id="register-form"'),
+    "Sign up template renders successfully across viewport targets"
+);
+
+// Test View Render: Wishlist Page
+ob_start();
+$items = [];
+$count = 0;
+$suggestedProducts = [];
+$breadcrumbs = [['name' => 'Home', 'url' => '/'], ['name' => 'Wishlist', 'url' => null]];
+$pageTitle = 'Your Wishlist';
+require ROOT_PATH . '/resources/views/customer/wishlist/index.php';
+$wishlistHtml = ob_get_clean();
+
+assertResponsive(
+    "Wishlist Page HTML renders without errors with responsive table card and empty state",
+    str_contains($wishlistHtml, 'wishlist-page-container') &&
+    str_contains($wishlistHtml, 'wishlist-items-card') &&
+    str_contains($wishlistHtml, 'wishlist-empty-state'),
+    "Wishlist template renders successfully across viewport targets"
+);
+
+// -----------------------------------------------------------------------------
 // SUMMARY
 // -----------------------------------------------------------------------------
 $totalTests = $passed + $failed;

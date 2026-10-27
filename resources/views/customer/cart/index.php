@@ -1487,19 +1487,20 @@
     }
 
     .cart-qty-stepper {
-        height: 36px !important;
+        height: 42px !important;
+        border-radius: 10px !important;
     }
 
     .qty-btn {
-        width: 32px !important;
-        height: 36px !important;
-        font-size: 15px !important;
+        width: 38px !important;
+        height: 42px !important;
+        font-size: 16px !important;
     }
 
     .qty-input {
-        width: 44px !important;
-        height: 36px !important;
-        font-size: 14px !important;
+        width: 48px !important;
+        height: 42px !important;
+        font-size: 16px !important; /* Prevents iOS Safari auto-zoom on mobile */
     }
 
     .cart-td-subtotal {
@@ -1511,37 +1512,59 @@
     }
 
     .cart-line-total {
-        font-size: 17px !important;
+        font-size: 17.5px !important;
         font-weight: 800 !important;
         color: #EA580C !important;
     }
 
     .cart-td-action {
         position: absolute !important;
-        top: 14px !important;
-        right: 14px !important;
+        top: 12px !important;
+        right: 12px !important;
         z-index: 2 !important;
     }
 
     .cart-item-remove-btn {
-        width: 32px !important;
-        height: 32px !important;
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         background: #F8FAFC !important;
         border: 1px solid #E2E8F0 !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
         color: #94A3B8 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .cart-item-remove-btn:hover {
+        color: #EF4444 !important;
+        background: #FEF2F2 !important;
+        border-color: #FECACA !important;
+    }
+
+    .coupon-text-input {
+        font-size: 16px !important; /* Prevents iOS Safari auto-zoom */
+        height: 44px !important;
+    }
+
+    .btn-apply-coupon {
+        height: 44px !important;
+        min-height: 44px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        padding: 0 16px !important;
     }
 
     .cart-summary-card {
-        padding: 20px 16px !important;
-        border-radius: 12px !important;
+        padding: 22px 18px !important;
+        border-radius: 14px !important;
     }
 
     .summary-card-title {
-        font-size: 18px !important;
+        font-size: 19px !important;
         margin-bottom: 16px !important;
     }
 
@@ -1550,17 +1573,19 @@
     }
 
     .btn-proceed-checkout {
-        height: 48px !important;
-        font-size: 15px !important;
+        height: 52px !important;
+        min-height: 48px !important;
+        font-size: 15.5px !important;
+        border-radius: 10px !important;
     }
 
     .cart-empty-state {
         padding: 48px 16px !important;
-        border-radius: 12px !important;
+        border-radius: 14px !important;
     }
 
     .cart-empty-title {
-        font-size: 20px !important;
+        font-size: 22px !important;
     }
 
     .cart-empty-subtitle {
@@ -1571,8 +1596,8 @@
 
 @media (max-width: 480px) {
     .cart-thumb-wrap {
-        width: 58px !important;
-        height: 58px !important;
+        width: 60px !important;
+        height: 60px !important;
     }
 
     .cart-item-title {
@@ -1585,13 +1610,36 @@
     }
 
     .coupon-text-input {
-        font-size: 12px !important;
-        padding: 0 8px !important;
+        font-size: 16px !important;
+        padding: 0 10px !important;
     }
 
     .btn-apply-coupon {
-        padding: 0 12px !important;
-        font-size: 11.5px !important;
+        padding: 0 14px !important;
+        font-size: 12px !important;
+    }
+
+    .summary-payment-icons {
+        gap: 6px !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .cart-item-row {
+        padding: 12px 10px !important;
+    }
+
+    .cart-thumb-wrap {
+        width: 52px !important;
+        height: 52px !important;
+    }
+
+    .qty-btn {
+        width: 34px !important;
+    }
+
+    .qty-input {
+        width: 40px !important;
     }
 }
 </style>

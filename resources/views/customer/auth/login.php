@@ -850,10 +850,21 @@
     border-radius: 6px;
 }
 
+@media (max-width: 768px) {
+    .auth-input {
+        font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
+    }
+}
+
 @media (max-width: 640px) {
     .auth-page-wrapper {
         padding: 30px 16px;
         min-height: calc(100vh - 100px);
+    }
+
+    .auth-card {
+        padding: 32px 24px;
+        border-radius: 20px;
     }
 }
 
@@ -863,7 +874,7 @@
     }
 
     .auth-card {
-        padding: 28px 18px;
+        padding: 26px 18px;
         border-radius: 18px;
         box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
@@ -898,7 +909,7 @@
     }
 
     .auth-title {
-        font-size: 21px;
+        font-size: clamp(20px, 5vw, 22px);
         margin-bottom: 6px;
     }
 
@@ -908,15 +919,17 @@
     }
 
     .btn-auth-social {
-        height: 44px;
+        height: 46px;
+        min-height: 44px;
         font-size: 13px;
         padding: 8px 12px;
         gap: 10px;
     }
 
     .auth-input {
-        height: 46px;
-        font-size: 15px;
+        height: 48px;
+        min-height: 44px;
+        font-size: 16px !important;
         padding: 10px 14px 10px 38px;
     }
 
@@ -924,9 +937,15 @@
         left: 12px;
     }
 
+    .auth-password-toggle {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
     .btn-auth-primary {
-        height: 48px;
-        font-size: 14.5px;
+        height: 50px;
+        min-height: 48px;
+        font-size: 15px;
     }
 
     .auth-footer-prompt {
@@ -943,14 +962,18 @@
     }
 
     .auth-skeleton-overlay {
-        padding: 28px 18px;
+        padding: 26px 18px;
         border-radius: 18px;
     }
 }
 
 @media (max-width: 360px) {
+    .auth-page-wrapper {
+        padding: 16px 8px;
+    }
+
     .auth-card {
-        padding: 22px 14px;
+        padding: 20px 12px;
         border-radius: 16px;
     }
 
