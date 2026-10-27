@@ -23,7 +23,6 @@ $storeName = config('app.name', 'ubuyee');
     position: relative;
     font-family: inherit;
     min-height: 80vh;
-    overflow-x: hidden;
 }
 
 /* 1. Page Skeleton Loader Overlay */
@@ -74,7 +73,7 @@ $storeName = config('app.name', 'ubuyee');
 .sk-body-col { display: flex; flex-direction: column; gap: 24px; }
 .sk-card-item { height: 160px; border-radius: 16px; }
 
-@media (max-width: 992px) {
+@media (max-width: 1024px) {
     .sk-trust-strip { grid-template-columns: repeat(2, 1fr); }
     .sk-main-layout { grid-template-columns: 1fr; }
     .sk-sidebar { display: none; }
@@ -121,7 +120,7 @@ $storeName = config('app.name', 'ubuyee');
 }
 .terms-hero-title {
     font-family: 'Manrope', var(--font-display, sans-serif);
-    font-size: clamp(26px, 4.2vw, 44px);
+    font-size: clamp(24px, 4.2vw, 44px);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: #0F172A;
@@ -181,6 +180,7 @@ $storeName = config('app.name', 'ubuyee');
     gap: 14px;
     transition: all 0.2s ease;
     min-width: 0;
+    box-sizing: border-box;
 }
 .terms-trust-card:hover {
     background: #FFFFFF;
@@ -219,13 +219,16 @@ $storeName = config('app.name', 'ubuyee');
     line-height: 1.4;
 }
 
-/* 4. Two-Column Layout */
+/* 4. Main Two-Column Layout (Desktop) */
 .terms-layout-grid {
     display: grid;
     grid-template-columns: 280px 1fr;
     gap: 40px;
     padding-top: 36px;
     align-items: start;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 /* 5. Sticky Navigation Sidebar */
@@ -235,6 +238,9 @@ $storeName = config('app.name', 'ubuyee');
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .terms-nav-card {
     background: #FFFFFF;
@@ -242,6 +248,8 @@ $storeName = config('app.name', 'ubuyee');
     border-radius: 16px;
     padding: 22px 20px;
     box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+    box-sizing: border-box;
 }
 .terms-nav-header {
     display: flex;
@@ -272,6 +280,8 @@ $storeName = config('app.name', 'ubuyee');
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 .terms-nav-link {
     display: flex;
@@ -309,6 +319,52 @@ $storeName = config('app.name', 'ubuyee');
 }
 .terms-nav-link.active .nav-num {
     color: #EA580C !important;
+}
+
+/* Mobile Quick Jump Selector (hidden on desktop) */
+.terms-mobile-quick-jump {
+    display: none;
+}
+.terms-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+.terms-select-icon {
+    position: absolute;
+    left: 14px;
+    pointer-events: none;
+    color: #EA580C;
+    z-index: 2;
+}
+.terms-select-arrow {
+    position: absolute;
+    right: 14px;
+    pointer-events: none;
+    color: #64748B;
+    z-index: 2;
+}
+.terms-mobile-toc-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px 0 38px;
+    border-radius: 12px;
+    border: 1.5px solid #E2E8F0;
+    background: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0F172A;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+.terms-mobile-toc-select:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
 }
 
 /* Sidebar Action Card */
@@ -364,9 +420,11 @@ $storeName = config('app.name', 'ubuyee');
 /* 6. Policy Body Sections */
 .terms-body-col {
     min-width: 0;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     gap: 22px;
+    box-sizing: border-box;
 }
 .terms-card-section {
     background: #FFFFFF;
@@ -378,6 +436,9 @@ $storeName = config('app.name', 'ubuyee');
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     overflow-wrap: break-word;
     word-break: break-word;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .terms-card-section:hover {
     border-color: #CBD5E1;
@@ -459,6 +520,8 @@ $storeName = config('app.name', 'ubuyee');
     display: flex;
     align-items: flex-start;
     gap: 12px;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 .terms-highlight-callout svg {
     color: #EA580C;
@@ -478,87 +541,149 @@ $storeName = config('app.name', 'ubuyee');
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS & TOUCH ERGONOMICS (WCAG 2.5.5)
+   PRODUCTION RESPONSIVE BREAKPOINTS (Tablets <= 1024px & Mobile)
    ========================================================================== */
 
-/* Tablet (<= 992px) */
-@media (max-width: 992px) {
+/* Tablets & Small Laptops (<= 1024px) */
+@media (max-width: 1024px) {
     .terms-hero-section {
         padding: 48px 0 32px;
     }
     .terms-trust-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
     }
+    /* Switch from 2-column grid to full-width block to eliminate any grid overflow */
     .terms-layout-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        padding-top: 16px;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding-top: 18px !important;
+        margin: 0 !important;
     }
     .terms-sidebar-sticky {
-        position: sticky;
-        top: 64px;
-        z-index: 30;
-        background: #FFFFFF;
-        padding: 8px 0;
-        margin-bottom: 8px;
+        position: sticky !important;
+        top: 64px !important;
+        z-index: 25 !important;
+        background: rgba(255, 255, 255, 0.98) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding: 10px 0 12px 0 !important;
+        margin: 0 0 20px 0 !important;
+        border-bottom: 1px solid #EEF2F6 !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03) !important;
+    }
+    .terms-mobile-quick-jump {
+        display: block !important;
+        width: 100% !important;
+        margin-bottom: 8px !important;
+        box-sizing: border-box !important;
     }
     .terms-nav-card {
-        padding: 8px 10px;
-        border-radius: 14px;
-        border-color: #E2E8F0;
-        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
     }
     .terms-nav-header {
-        display: none;
+        display: none !important;
     }
     .terms-nav-list {
-        flex-direction: row;
-        overflow-x: auto;
-        gap: 8px;
-        padding: 4px 2px;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        scroll-snap-type: x proximity;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        gap: 8px !important;
+        padding: 4px 2px !important;
+        scrollbar-width: none !important;
     }
     .terms-nav-list::-webkit-scrollbar {
-        display: none;
+        display: none !important;
     }
     .terms-nav-link {
-        white-space: nowrap;
-        flex-shrink: 0;
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        min-height: 44px; /* WCAG 2.5.5 touch ergonomics */
-        padding: 0 16px;
-        border-radius: 9999px;
-        font-size: 12.5px;
-        font-weight: 600;
-        gap: 6px;
-        display: inline-flex;
-        align-items: center;
-        scroll-snap-align: start;
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        min-height: 44px !important;
+        padding: 0 16px !important;
+        border-radius: 9999px !important;
+        background: #F8FAFC !important;
+        border: 1.5px solid #E2E8F0 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        gap: 6px !important;
+        box-sizing: border-box !important;
     }
-    .terms-nav-link .nav-num {
-        width: auto;
-        font-size: 11px;
+    .terms-nav-link:hover {
+        background: #FFF7ED !important;
+        border-color: #FFEDD5 !important;
+        color: #EA580C !important;
+    }
+    .terms-nav-link.active {
+        background: #EA580C !important;
+        border-color: #EA580C !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 8px rgba(234, 88, 12, 0.3) !important;
+    }
+    .terms-nav-link.active .nav-num {
+        color: #FFFFFF !important;
     }
     .terms-sidebar-action-card {
-        display: none;
+        display: none !important;
+    }
+    .terms-body-col {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        gap: 18px !important;
     }
     .terms-card-section {
-        scroll-margin-top: 125px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 24px 22px !important;
+        border-radius: 16px !important;
+        scroll-margin-top: 140px !important;
+        box-sizing: border-box !important;
     }
 }
 
-/* Phablets & Mobile Landscape (<= 768px) */
+/* Standard Tablets (<= 992px) */
+@media (max-width: 992px) {
+    .terms-hero-section {
+        padding: 44px 0 28px;
+    }
+}
+
+/* Phablets & Mobile Devices (<= 768px) */
 @media (max-width: 768px) {
     .terms-sidebar-sticky {
-        top: 62px;
+        top: 62px !important;
+        padding: 8px 0 !important;
+    }
+    .terms-trust-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
     }
     .terms-card-section {
-        padding: 24px 20px;
-        border-radius: 16px;
-        scroll-margin-top: 120px;
+        scroll-margin-top: 135px !important;
     }
 }
 
@@ -568,7 +693,7 @@ $storeName = config('app.name', 'ubuyee');
         padding-bottom: 60px;
     }
     .terms-hero-section {
-        padding: 40px 0 28px;
+        padding: 38px 0 26px;
     }
     .terms-hero-title {
         font-size: clamp(22px, 6vw, 30px);
@@ -586,16 +711,12 @@ $storeName = config('app.name', 'ubuyee');
     .terms-meta-sep {
         display: none;
     }
-    .terms-trust-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
     .terms-trust-card {
         padding: 12px 14px;
     }
     .terms-card-section {
-        padding: 20px 16px;
-        border-radius: 14px;
+        padding: 20px 16px !important;
+        border-radius: 14px !important;
     }
     .terms-section-header {
         gap: 10px;
@@ -632,7 +753,7 @@ $storeName = config('app.name', 'ubuyee');
 /* Compact Mobile (<= 480px) */
 @media (max-width: 480px) {
     .terms-hero-section {
-        padding: 32px 0 22px;
+        padding: 30px 0 20px;
     }
     .legal-badge-pill {
         font-size: 10px;
@@ -653,16 +774,16 @@ $storeName = config('app.name', 'ubuyee');
     .terms-trust-card-content p {
         font-size: 11.5px;
     }
-    .terms-nav-link {
-        font-size: 12px;
-        padding: 0 14px;
+    .terms-card-section {
+        padding: 16px 14px !important;
+        border-radius: 12px !important;
     }
 }
 
 /* Ultra-compact (<= 360px) */
 @media (max-width: 360px) {
     .terms-card-section {
-        padding: 16px 12px;
+        padding: 14px 10px !important;
     }
     .terms-hero-title {
         font-size: 20px;
@@ -710,7 +831,13 @@ $storeName = config('app.name', 'ubuyee');
     border-color: #334155;
 }
 [data-theme="dark"] .terms-sidebar-sticky {
-    background: #0B1120;
+    background: #0B1120 !important;
+    border-color: #1E293B !important;
+}
+[data-theme="dark"] .terms-mobile-toc-select {
+    background: #1E293B;
+    border-color: #334155;
+    color: #F8FAFC;
 }
 [data-theme="dark"] .terms-nav-link {
     color: #CBD5E1;
@@ -722,9 +849,9 @@ $storeName = config('app.name', 'ubuyee');
     color: #FB923C;
 }
 [data-theme="dark"] .terms-nav-link.active {
-    background: rgba(234, 88, 12, 0.2) !important;
-    color: #FB923C !important;
-    border-color: rgba(234, 88, 12, 0.35) !important;
+    background: #EA580C !important;
+    color: #FFFFFF !important;
+    border-color: #EA580C !important;
 }
 [data-theme="dark"] .terms-card-section {
     background: #1E293B;
@@ -912,6 +1039,29 @@ $storeName = config('app.name', 'ubuyee');
 
                 <!-- Sticky Sidebar -->
                 <aside class="terms-sidebar-sticky">
+                    <!-- Mobile / Tablet Quick Jump Selector -->
+                    <div class="terms-mobile-quick-jump">
+                        <div class="terms-select-wrap">
+                            <svg class="terms-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
+                            <select id="terms-mobile-toc-select" class="terms-mobile-toc-select" aria-label="Quick jump to section" onchange="if(this.value){var el=document.getElementById(this.value);if(el){el.scrollIntoView({behavior:'smooth'});}}">
+                                <option value="">Jump directly to section (1–12)...</option>
+                                <option value="acceptance">01. Acceptance of Terms</option>
+                                <option value="eligibility">02. Eligibility</option>
+                                <option value="ordering">03. Placing Orders</option>
+                                <option value="pricing">04. Pricing &amp; Payment</option>
+                                <option value="delivery">05. Delivery</option>
+                                <option value="returns-terms">06. Returns &amp; Replacements</option>
+                                <option value="warranty-terms">07. Warranty</option>
+                                <option value="accounts">08. Accounts &amp; Security</option>
+                                <option value="ip">09. Intellectual Property</option>
+                                <option value="liability">10. Limitation of Liability</option>
+                                <option value="changes">11. Changes to Terms</option>
+                                <option value="governing">12. Governing Law</option>
+                            </select>
+                            <svg class="terms-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                    </div>
+
                     <nav class="terms-nav-card" aria-label="Terms of Service Table of Contents">
                         <div class="terms-nav-header">
                             <h3>Table of Contents</h3>
@@ -1106,9 +1256,10 @@ $storeName = config('app.name', 'ubuyee');
     if (!navLinks.length || !sections.length) return;
 
     var navList = document.querySelector('.terms-nav-list');
+    var selectEl = document.getElementById('terms-mobile-toc-select');
 
     function updateActiveNav() {
-        var scrollPos = window.scrollY + 140;
+        var scrollPos = window.scrollY + 150;
         var currentSectionId = '';
 
         sections.forEach(function(sec) {
@@ -1118,12 +1269,15 @@ $storeName = config('app.name', 'ubuyee');
         });
 
         if (currentSectionId) {
+            if (selectEl && selectEl.value !== currentSectionId) {
+                selectEl.value = currentSectionId;
+            }
             navLinks.forEach(function(link) {
                 var href = link.getAttribute('href');
                 if (href === '#' + currentSectionId) {
                     if (!link.classList.contains('active')) {
                         link.classList.add('active');
-                        if (navList && window.innerWidth <= 992) {
+                        if (navList && window.innerWidth <= 1024) {
                             var linkLeft = link.offsetLeft;
                             var navScroll = navList.scrollLeft;
                             var navWidth = navList.clientWidth;

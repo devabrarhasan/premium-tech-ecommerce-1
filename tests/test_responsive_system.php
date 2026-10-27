@@ -769,6 +769,7 @@ $privacyView = file_get_contents(ROOT_PATH . '/resources/views/customer/static/p
 
 assertResponsive(
     "Terms of Service includes multi-tier responsive media queries and touch ergonomics",
+    str_contains($termsView, '@media (max-width: 1024px)') &&
     str_contains($termsView, '@media (max-width: 992px)') &&
     str_contains($termsView, '@media (max-width: 768px)') &&
     str_contains($termsView, '@media (max-width: 640px)') &&
@@ -789,6 +790,7 @@ assertResponsive(
 
 assertResponsive(
     "Privacy Policy includes multi-tier responsive media queries and touch ergonomics",
+    str_contains($privacyView, '@media (max-width: 1024px)') &&
     str_contains($privacyView, '@media (max-width: 992px)') &&
     str_contains($privacyView, '@media (max-width: 768px)') &&
     str_contains($privacyView, '@media (max-width: 640px)') &&
