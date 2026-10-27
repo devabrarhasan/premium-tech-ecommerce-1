@@ -672,27 +672,374 @@ if (!empty($product->specifications)) {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+   Responsive Architecture for Admin Product Create/Edit Form
+   Supports Desktop (>1024px), Tablet (768px-1024px), Mobile (<=768px), Compact (<=480px)
+   ========================================================================== */
+.product-form-container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 4px 60px;
+    box-sizing: border-box;
+}
+
+.product-form-card {
+    transition: padding 0.2s ease, border-radius 0.2s ease;
+    box-sizing: border-box;
+}
+
+.spec-mobile-label {
+    display: none;
+}
+
+.product-form-grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.pricing-grid-3col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+}
+
+.form-grid-auto-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: center;
+}
+
+/* Tablet & Mobile Adaptations (<= 1024px) */
+@media (max-width: 1024px) {
+    .product-form-container {
+        padding: 0 8px 60px;
+    }
+    .spec-main-card {
+        padding: 20px !important;
+    }
+}
+
+/* Standard Mobile & Tablet (<= 768px) */
+@media (max-width: 768px) {
+    .product-form-container {
+        padding: 0 0 60px;
+    }
+    
+    .product-form-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        margin-bottom: 20px !important;
+    }
+    
+    .product-form-header-title-wrap {
+        width: 100%;
+    }
+    
+    .product-form-heading {
+        font-size: 19px !important;
+        line-height: 1.3 !important;
+    }
+    
+    .product-form-subheading {
+        font-size: 12px !important;
+    }
+    
+    .product-form-header-actions {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1.5fr !important;
+        gap: 10px !important;
+    }
+    
+    .btn-cancel-product,
+    .btn-submit-product {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+        padding: 10px 14px !important;
+        font-size: 13.5px !important;
+    }
+
+    .product-form-card {
+        padding: 18px 16px !important;
+        border-radius: 12px !important;
+    }
+
+    .pricing-grid-3col {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 14px !important;
+    }
+    
+    .pricing-grid-3col > div:nth-child(3) {
+        grid-column: 1 / -1 !important;
+    }
+
+    /* Mobile Variants Row on Tablets & Phones */
+    .mobile-variant-row {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px !important;
+        position: relative !important;
+        padding: 16px 14px 14px !important;
+    }
+    
+    .mobile-variant-row .variant-field-name {
+        grid-column: 1 / -1 !important;
+        padding-right: 44px !important; /* Avoid overlap with absolute remove button */
+    }
+    
+    .mobile-variant-row .variant-field-price {
+        grid-column: 1 / 2 !important;
+    }
+    
+    .mobile-variant-row .variant-field-saleprice {
+        grid-column: 2 / 3 !important;
+    }
+    
+    .mobile-variant-row .variant-field-remove {
+        position: absolute !important;
+        top: 14px !important;
+        right: 14px !important;
+    }
+
+    /* Specifications Header */
+    .spec-main-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+    }
+
+    .spec-main-header-info {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .btn-add-section-top {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+    }
+
+    .spec-section-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .spec-section-title-wrap {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .btn-remove-spec-section {
+        align-self: flex-start !important;
+        min-height: 38px !important;
+    }
+
+    /* Bottom Action Bar */
+    .product-form-bottom-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        padding: 16px !important;
+    }
+
+    .product-form-bottom-bar > div:last-child {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1.5fr !important;
+        gap: 10px !important;
+    }
+
+    .product-form-bottom-bar .btn-cancel-product,
+    .product-form-bottom-bar .btn-submit-product {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px !important;
+    }
+}
+
+/* Compact Mobile Screens (<= 640px) */
+@media (max-width: 640px) {
+    .product-form-grid-2col {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    .form-grid-auto-col {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    /* Specifications Table to Stacked Cards */
+    .spec-items-table-header {
+        display: none !important;
+    }
+
+    .spec-mobile-label {
+        display: block !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: #64748B !important;
+        margin-bottom: 5px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.04em !important;
+    }
+
+    .spec-item-row {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        position: relative !important;
+        padding: 14px 12px !important;
+    }
+
+    .spec-field-name-wrap {
+        width: calc(100% - 46px) !important;
+    }
+
+    .spec-field-val-wrap {
+        width: 100% !important;
+    }
+
+    .spec-field-remove-wrap {
+        position: absolute !important;
+        top: 14px !important;
+        right: 12px !important;
+    }
+
+    /* Colors Row Box Grid Collapse */
+    .color-row-box {
+        display: grid !important;
+        grid-template-columns: auto 1fr auto !important;
+        gap: 10px !important;
+        align-items: center !important;
+        padding: 12px 10px !important;
+    }
+
+    .color-picker-wrap {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 / 2 !important;
+    }
+
+    .color-name-wrap {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 / 2 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .color-remove-wrap {
+        grid-column: 3 / 4 !important;
+        grid-row: 1 / 2 !important;
+    }
+
+    .color-hex-wrap {
+        grid-column: 1 / 2 !important;
+        grid-row: 2 / 3 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .color-rgb-wrap {
+        grid-column: 2 / 4 !important;
+        grid-row: 2 / 3 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .image-external-card .input-external-url {
+        min-width: 0 !important;
+    }
+}
+
+/* Ultra Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    /* iOS Auto-zoom prevention: inputs at least 16px */
+    .product-form-container input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    .product-form-container select,
+    .product-form-container textarea {
+        font-size: 16px !important;
+    }
+
+    .product-form-card {
+        padding: 14px 12px !important;
+    }
+
+    .product-form-header-actions {
+        grid-template-columns: 1fr !important;
+    }
+
+    .product-form-bottom-bar > div:last-child {
+        grid-template-columns: 1fr !important;
+    }
+
+    .pricing-grid-3col {
+        grid-template-columns: 1fr !important;
+    }
+
+    .mobile-variant-row {
+        grid-template-columns: 1fr !important;
+    }
+
+    .mobile-variant-row .variant-field-price,
+    .mobile-variant-row .variant-field-saleprice {
+        grid-column: 1 / -1 !important;
+    }
+
+    .external-url-input-group {
+        flex-direction: column !important;
+    }
+
+    .btn-submit-external-url {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 42px !important;
+    }
+
+    #image-previews-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+
+    .spec-preset-chip {
+        padding: 4px 10px !important;
+        font-size: 11.5px !important;
+    }
+
+    .btn-add-spec-field,
+    .btn-add-color {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 42px !important;
+    }
+}
 </style>
 
-<div style="width: 100%; max-width: 1380px; margin: 0 auto; padding-bottom: 60px;">
+<div class="product-form-container">
     <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
+    <div class="product-form-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div class="product-form-header-title-wrap" style="display: flex; align-items: center; gap: 12px;">
             <a href="<?= url('/admin/products') ?>" class="btn-back-product" onclick="event.preventDefault(); handleProductFormLeave('<?= url('/admin/products') ?>');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #1E293B; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.background='#F1F5F9';" onmouseout="this.style.background='#FFFFFF';" title="Back to Products">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </a>
             <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 3px;">
-                    <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0;"><?= $pageHeading ?></h1>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 3px; flex-wrap: wrap;">
+                    <h1 class="product-form-heading" style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0;"><?= $pageHeading ?></h1>
                     <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
                         <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
                         Unsaved Changes
                     </span>
                 </div>
-                <p style="font-size: 13px; color: #64748B; margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
+                <p class="product-form-subheading" style="font-size: 13px; color: #64748B; margin: 0;">Configure catalog info, BDT pricing, direct media uploads, and available colors</p>
             </div>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
+        <div class="product-form-header-actions" style="display: flex; gap: 10px; align-items: center;">
             <button type="button" class="btn-cancel-product" onclick="handleProductFormLeave('<?= url('/admin/products') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 <span>Close</span>
@@ -717,7 +1064,7 @@ if (!empty($product->specifications)) {
         $badgeColor = $isLimitReached ? '#DC2626' : '#166534';
         $badgeBorder = $isLimitReached ? '#FECACA' : '#BBF7D0';
     ?>
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
+    <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <span class="card-header-icon-bubble">
@@ -725,7 +1072,7 @@ if (!empty($product->specifications)) {
                 </span>
                 <span style="font-size: 14px; font-weight: 700; color: #0F172A;">Commercial Catalog Capacity</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <span style="font-size: 13px; font-weight: 700; color: #0F172A;"><?= $activeCount ?> / <?= $limit ?> Active Products</span>
                 <span style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: <?= $badgeBg ?>; color: <?= $badgeColor ?>; border: 1px solid <?= $badgeBorder ?>;">
                     <?= $isLimitReached ? 'CAPACITY REACHED' : "{$remaining} SLOTS AVAILABLE" ?>
@@ -777,7 +1124,7 @@ if (!empty($product->specifications)) {
         <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
 
                 <!-- 1. Basic Information (Name, Category Dropdown, Free-Text Brand) -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
+                <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span class="card-header-icon-bubble">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
@@ -801,7 +1148,7 @@ if (!empty($product->specifications)) {
                             >
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="product-form-grid-2col">
                             <!-- Category Dropdown (Select from DB) -->
                             <div>
                                 <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
@@ -824,7 +1171,7 @@ if (!empty($product->specifications)) {
                                         $selectedCatId = old('category_id', $product->category_id ?? '');
                                     ?>
                                         <option value="<?= $catId ?>" <?= ((string)$selectedCatId === (string)$catId) ? 'selected' : '' ?>>
-                                            <?= \App\Core\View::e($catName) ?>
+                                             <?= \App\Core\View::e($catName) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -869,7 +1216,7 @@ if (!empty($product->specifications)) {
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="product-form-grid-2col">
                             <div>
                                 <label style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                     <span>SKU (Stock Keeping Unit) <span style="color: #EF4444;">*</span></span>
@@ -917,7 +1264,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- Mobile Checkbox & RAM/ROM Variants -->
-                <div style="background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 18px 24px;">
+                <div class="product-form-card" style="background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 18px 24px;">
                     <label for="is_mobile_checkbox" style="font-size: 14.5px; font-weight: 700; color: #9A3412; cursor: pointer; display: flex; align-items: center; gap: 10px; margin: 0;">
                         <input 
                             type="checkbox" 
@@ -937,7 +1284,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- Mobile RAM/ROM Variants Card -->
-                <div id="mobile-variants-card" style="background: #FFFFFF; border: 1.5px solid #F97316; border-radius: 14px; padding: 24px; display: <?= $isMobileProduct ? 'block' : 'none' ?>; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.06);">
+                <div id="mobile-variants-card" class="product-form-card" style="background: #FFFFFF; border: 1.5px solid #F97316; border-radius: 14px; padding: 24px; display: <?= $isMobileProduct ? 'block' : 'none' ?>; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.06);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0; display: flex; align-items: center; gap: 8px;">
@@ -967,7 +1314,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 2. Standard Pricing & Discounts (BDT ৳) -->
-                <div id="standard-pricing-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); <?= $isMobileProduct ? 'display: none;' : '' ?>;">
+                <div id="standard-pricing-card" class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); <?= $isMobileProduct ? 'display: none;' : '' ?>;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span class="card-header-icon-bubble">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
@@ -975,7 +1322,7 @@ if (!empty($product->specifications)) {
                         Pricing &amp; Discounts (BDT ৳)
                     </h3>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: center;">
+                    <div class="pricing-grid-3col">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Regular Price (৳ BDT) <span style="color: #EF4444;">*</span>
@@ -1021,7 +1368,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 3. Descriptions (Short Summary & Big Detailed Description) -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
+                <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span class="card-header-icon-bubble">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="3" y2="14"></line><line x1="17" y1="18" x2="3" y2="18"></line></svg>
@@ -1060,7 +1407,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- Specifications Card (Required: Sections & Spec Name / Detail Pairs) -->
-                <div class="spec-main-card">
+                <div class="spec-main-card product-form-card">
                     <div class="spec-main-header">
                         <div class="spec-main-header-info">
                             <div class="spec-main-icon-title">
@@ -1097,7 +1444,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 4. Product Colors Manager (Optional: Unlimited Colors, Name, HEX, RGB 2-way Sync) -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
+                <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                         <div>
                             <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0;">
@@ -1130,7 +1477,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 5. Product Media (Direct File Upload & External URLs, Max 5 Images & Max 60s Video) -->
-                <div style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; width: 100%;">
+                <div class="product-form-card" style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 12px; padding: 24px; width: 100%;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
@@ -1200,7 +1547,7 @@ if (!empty($product->specifications)) {
                                     </div>
                                 </div>
                             </div>
-                            <div style="display: flex; gap: 8px; margin-top: 4px;">
+                            <div class="external-url-input-group" style="display: flex; gap: 8px; margin-top: 4px;">
                                 <input 
                                     type="url" 
                                     id="external-image-url-input" 
@@ -1328,7 +1675,7 @@ if (!empty($product->specifications)) {
                     </div>
                 </div>
                 <!-- 6. Publishing & Status -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
+                <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span class="card-header-icon-bubble">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
@@ -1336,7 +1683,7 @@ if (!empty($product->specifications)) {
                         Publishing &amp; Status
                     </h3>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: center;">
+                    <div class="form-grid-auto-col" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: center;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Catalog Status <span style="color: #EF4444;">*</span>
@@ -1378,7 +1725,7 @@ if (!empty($product->specifications)) {
                 </div>
 
                 <!-- 7. Inventory Management -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
+                <div class="product-form-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); width: 100%;">
                     <h3 style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
                         <span class="card-header-icon-bubble">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
@@ -1386,7 +1733,7 @@ if (!empty($product->specifications)) {
                         Inventory Management
                     </h3>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                    <div class="form-grid-auto-col" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 6px;">
                                 Total Stock In Hand <span style="color: #EF4444;">*</span>
@@ -1627,7 +1974,7 @@ if (!empty($product->specifications)) {
 
         row.innerHTML = `
             <!-- Color Swatch & Native Picker -->
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="color-picker-wrap" style="display: flex; align-items: center; gap: 8px;">
                 <div id="swatch-circle-${idx}" style="width: 34px; height: 34px; border-radius: 50%; background: ${initHex}; border: 2px solid #CBD5E1; box-shadow: 0 1px 4px rgba(0,0,0,0.12); flex-shrink: 0; transition: background 0.15s ease;"></div>
                 <input 
                     type="color" 
@@ -1641,7 +1988,7 @@ if (!empty($product->specifications)) {
             </div>
 
             <!-- Color Name -->
-            <div style="flex: 2; min-width: 140px;">
+            <div class="color-name-wrap" style="flex: 2; min-width: 140px;">
                 <input 
                     type="text" 
                     name="colors[${idx}][name]" 
@@ -1652,7 +1999,7 @@ if (!empty($product->specifications)) {
             </div>
 
             <!-- HEX Code Input -->
-            <div style="flex: 1.2; min-width: 110px;">
+            <div class="color-hex-wrap" style="flex: 1.2; min-width: 110px;">
                 <input 
                     type="text" 
                     id="hex-input-${idx}"
@@ -1668,7 +2015,7 @@ if (!empty($product->specifications)) {
             </div>
 
             <!-- RGB Code Input -->
-            <div style="flex: 1.5; min-width: 140px;">
+            <div class="color-rgb-wrap" style="flex: 1.5; min-width: 140px;">
                 <input 
                     type="text" 
                     id="rgb-input-${idx}"
@@ -1684,14 +2031,16 @@ if (!empty($product->specifications)) {
             </div>
 
             <!-- Delete Button -->
-            <button 
-                type="button" 
-                onclick="removeColorRow(${idx})" 
-                class="btn-remove-color"
-                data-tooltip="Remove Color"
-            >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
+            <div class="color-remove-wrap" style="display: flex; align-items: center; justify-content: center;">
+                <button 
+                    type="button" 
+                    onclick="removeColorRow(${idx})" 
+                    class="btn-remove-color"
+                    data-tooltip="Remove Color"
+                >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
         `;
 
         container.appendChild(row);
@@ -2368,7 +2717,7 @@ if (!empty($product->specifications)) {
 
         div.innerHTML = `
             ${id ? `<input type="hidden" name="variants[${curIdx}][id]" value="${escapeFormHtml(String(id))}">` : ''}
-            <div>
+            <div class="variant-field-name">
                 <label class="mobile-variant-label">
                     RAM / ROM <span style="color: #EF4444;">*</span>
                 </label>
@@ -2381,7 +2730,7 @@ if (!empty($product->specifications)) {
                     class="mobile-variant-input"
                 >
             </div>
-            <div>
+            <div class="variant-field-price">
                 <label class="mobile-variant-label">
                     Regular Price (৳) <span style="color: #EF4444;">*</span>
                 </label>
@@ -2397,7 +2746,7 @@ if (!empty($product->specifications)) {
                     style="font-weight: 700;"
                 >
             </div>
-            <div>
+            <div class="variant-field-saleprice">
                 <label class="mobile-variant-label">
                     Sale Price (৳) <span style="font-size: 11px; color: #64748B; font-weight: normal;">(Optional)</span>
                 </label>
@@ -2411,7 +2760,7 @@ if (!empty($product->specifications)) {
                     class="mobile-variant-input"
                 >
             </div>
-            <div>
+            <div class="variant-field-remove">
                 <button 
                     type="button" 
                     class="btn-remove-variant"
@@ -2552,7 +2901,8 @@ if (!empty($product->specifications)) {
         row.className = 'spec-item-row';
 
         row.innerHTML = `
-            <div>
+            <div class="spec-field-name-wrap">
+                <label class="spec-mobile-label">Spec Name / Feature</label>
                 <input 
                     type="text" 
                     name="spec_sections[${sIndex}][specs][${itemIndex}][name]" 
@@ -2562,7 +2912,8 @@ if (!empty($product->specifications)) {
                     class="spec-field-input"
                 >
             </div>
-            <div>
+            <div class="spec-field-val-wrap">
+                <label class="spec-mobile-label">Specification Details &amp; Values</label>
                 <input 
                     type="text" 
                     name="spec_sections[${sIndex}][specs][${itemIndex}][value]" 
@@ -2572,7 +2923,7 @@ if (!empty($product->specifications)) {
                     class="spec-field-input"
                 >
             </div>
-            <div style="display: flex; justify-content: center;">
+            <div class="spec-field-remove-wrap" style="display: flex; justify-content: center;">
                 <button 
                     type="button" 
                     class="btn-remove-spec-item"
