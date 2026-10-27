@@ -1082,16 +1082,6 @@ $storeName = config('app.name', 'ubuyee');
                             <a href="#governing" class="terms-nav-link"><span class="nav-num">12</span><span>Governing Law</span></a>
                         </div>
                     </nav>
-
-                    <div class="terms-sidebar-action-card">
-                        <button type="button" class="btn-print-policy" onclick="window.print()">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                            <span>Print or Save PDF</span>
-                        </button>
-                        <div class="terms-help-box">
-                            Have legal questions? Speak to our customer compliance desk at <a href="<?= url('/contact') ?>">Legal &amp; Support</a>.
-                        </div>
-                    </div>
                 </aside>
 
                 <!-- Policy Body Column -->
