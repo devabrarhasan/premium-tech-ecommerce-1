@@ -21,11 +21,378 @@ $isNearLimit = !empty($stats['is_near_limit']);
 $isLimitReached = !empty($stats['is_limit_reached']);
 ?>
 
-<div class="admin-dashboard-container" style="max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+<style>
+/* ==========================================================================
+   PRODUCTION RESPONSIVE ADMIN DASHBOARD STYLES
+   ========================================================================== */
+.admin-dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* 1. Header Card */
+.admin-dash-header-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+    box-sizing: border-box;
+}
+.admin-dash-header-left {
+    min-width: 0;
+    flex: 1 1 320px;
+}
+.admin-dash-header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+/* 2. Limit Banner */
+.admin-dash-limit-banner {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+    box-sizing: border-box;
+}
+.admin-dash-limit-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 300px;
+}
+.admin-dash-limit-progress-wrap {
+    width: 320px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+/* 3. Live Sync Header */
+.admin-dash-sync-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* 4. 5 KPI Cards Grid */
+.admin-dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.kpi-premium-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.kpi-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.kpi-card-value {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+.kpi-card-footer {
+    font-size: 12px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+
+/* 5. Split Grids (Chart + Summary, Top Products + Stock, Orders + Logs) */
+.admin-dash-split-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.admin-dash-split-grid.align-start {
+    align-items: start;
+}
+.admin-dash-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* Period Tabs */
+.chart-period-tabs {
+    display: inline-flex;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.period-tab-btn {
+    white-space: nowrap;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 7px;
+    padding: 6px 13px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+/* Table Responsive Container */
+.admin-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+    margin-top: 6px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+}
+.admin-table-clean {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 13px;
+    min-width: 580px;
+}
+
+/* ==========================================================================
+   TABLET RESPONSIVENESS (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .admin-dashboard-container {
+        gap: 20px;
+    }
+    .admin-dash-header-card {
+        padding: 20px 22px;
+    }
+    .admin-dash-kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+    }
+    /* Collapse split grid to single-column to give full width to widgets and tables */
+    .admin-dash-split-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+    }
+    .admin-dash-card {
+        padding: 22px;
+    }
+}
+
+/* ==========================================================================
+   PHABLET & MOBILE RESPONSIVENESS (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+    .admin-dashboard-container {
+        gap: 16px;
+    }
+    .admin-dash-header-card {
+        padding: 16px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+    .admin-dash-header-left h1 {
+        font-size: clamp(19px, 5vw, 22px) !important;
+    }
+    .admin-dash-header-actions {
+        width: 100%;
+        display: flex;
+        gap: 10px;
+    }
+    .admin-dash-header-actions a {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 42px;
+        text-align: center;
+        padding: 10px 14px !important;
+    }
+
+    .admin-dash-limit-banner {
+        padding: 16px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+    .admin-dash-limit-progress-wrap {
+        width: 100%;
+    }
+
+    .admin-dash-sync-bar {
+        gap: 10px;
+    }
+    .admin-dash-sync-left h2 {
+        font-size: 14.5px !important;
+    }
+
+    /* 2 Columns on mobile for compact professional dashboard layout */
+    .admin-dash-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .admin-dash-kpi-grid > .kpi-premium-card:last-child {
+        grid-column: span 2;
+    }
+    .kpi-premium-card {
+        padding: 16px 16px;
+        border-radius: 14px;
+    }
+    .kpi-card-header {
+        margin-bottom: 10px !important;
+    }
+    .kpi-card-value {
+        font-size: 23px !important;
+        margin-bottom: 4px !important;
+    }
+    .kpi-card-icon {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        font-size: 17px !important;
+    }
+    .kpi-card-footer {
+        margin-top: 10px !important;
+        padding-top: 10px !important;
+        font-size: 11px !important;
+    }
+
+    .admin-dash-card {
+        padding: 18px 16px;
+        border-radius: 14px;
+    }
+    .chart-period-tabs {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+    }
+    .chart-period-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .period-tab-btn {
+        flex: 1 0 auto;
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 11.5px;
+    }
+    #chart-viewport {
+        min-height: 220px !important;
+    }
+}
+
+/* ==========================================================================
+   COMPACT MOBILE (<= 480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+    .admin-dash-header-card {
+        padding: 14px 14px;
+    }
+    .admin-dash-header-left h1 {
+        font-size: 18px !important;
+    }
+    .admin-dash-header-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .admin-dash-header-actions a {
+        width: 100%;
+    }
+    .admin-dash-limit-banner {
+        padding: 14px 14px;
+    }
+    .admin-dash-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .admin-dash-kpi-grid > .kpi-premium-card:last-child {
+        grid-column: span 1;
+    }
+    .admin-dash-card {
+        padding: 16px 14px;
+        border-radius: 12px;
+    }
+    .admin-table-clean {
+        min-width: 520px;
+    }
+}
+</style>
+
+<div class="admin-dashboard-container">
 
     <!-- Top Greeting & Action Header -->
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-        <div>
+    <div class="admin-dash-header-card">
+        <div class="admin-dash-header-left">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                 <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #EA580C; background: #FFF7ED; padding: 2px 8px; border-radius: 6px; border: 1px solid #FFEDD5;">
                     Console Overview
@@ -42,7 +409,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 Here's what's happening with your store today. Everything is running smoothly.
             </p>
         </div>
-        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <div class="admin-dash-header-actions">
             <a href="/" target="_blank" rel="noopener" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 View Storefront
@@ -55,8 +422,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- Commercial Product Limit Tracker Banner -->
-    <div style="background: #FFFFFF; border: 1px solid <?= $isLimitReached ? '#FCA5A5' : ($isNearLimit ? '#FDE68A' : '#E2E8F0') ?>; border-radius: 16px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; position: relative; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-        <div style="display: flex; flex-direction: column; gap: 4px;">
+    <div class="admin-dash-limit-banner" style="border: 1px solid <?= $isLimitReached ? '#FCA5A5' : ($isNearLimit ? '#FDE68A' : '#E2E8F0') ?>;">
+        <div class="admin-dash-limit-info">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: <?= $isLimitReached ? '#B91C1C' : ($isNearLimit ? '#B45309' : '#EA580C') ?>; background: <?= $isLimitReached ? '#FEF2F2' : ($isNearLimit ? '#FFFBEB' : '#FFF7ED') ?>; border: 1px solid <?= $isLimitReached ? '#FECACA' : ($isNearLimit ? '#FDE68A' : '#FFEDD5') ?>; padding: 2px 8px; border-radius: 6px;">
                     Commercial Catalog Limit
@@ -77,7 +444,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             <?php endif; ?>
         </div>
 
-        <div style="width: 300px; max-width: 100%;">
+        <div class="admin-dash-limit-progress-wrap">
             <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748B; margin-bottom: 8px; font-weight: 500;">
                 <span>Slots Allocated</span>
                 <span><strong id="kpi-banner-usage-text" style="color: #0F172A; font-weight: 700;"><?= $usagePercent ?>%</strong> (<span id="kpi-banner-remaining"><?= max(0, $maxProducts - $activeProducts) ?></span> remaining)</span>
@@ -89,8 +456,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- Real-Time Data Sync Header & Controls -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 4px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
+    <div class="admin-dash-sync-bar">
+        <div class="admin-dash-sync-left" style="display: flex; align-items: center; gap: 10px;">
             <h2 style="font-size: 15.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.01em; margin: 0;">
                 Live Store Performance
             </h2>
@@ -99,7 +466,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 Live DB Sync
             </span>
         </div>
-        <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="admin-dash-sync-right" style="display: flex; align-items: center; gap: 12px;">
             <span id="kpi-last-synced-time" style="font-size: 12px; color: #64748B; font-weight: 500;">
                 Synced just now
             </span>
@@ -111,7 +478,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- 5 Core KPI Summary Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;">
+    <div class="admin-dash-kpi-grid">
         
         <!-- Card 1: Gross Revenue -->
         <div class="kpi-premium-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #10B981; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 28px -5px rgba(16, 185, 129, 0.12)'; this.style.borderColor='#A7F3D0'; this.style.borderTopColor='#10B981';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15, 23, 42, 0.04)'; this.style.borderColor='#E2E8F0'; this.style.borderTopColor='#10B981';">
@@ -215,10 +582,10 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- Middle Section: Revenue Overview Chart & Order Summary -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: stretch;">
+    <div class="admin-dash-split-grid" style="align-items: stretch;">
         
         <!-- Left: Revenue Overview Chart -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+        <div class="admin-dash-card">
             
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
                 <div>
@@ -269,7 +636,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         </div>
 
         <!-- Right: Order Summary Breakdown -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+        <div class="admin-dash-card">
             <div style="margin-bottom: 18px;">
                 <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 4px;">
                     Order Summary
@@ -314,11 +681,11 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- Lower Section: Top Products & Low Stock Widget -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start;">
+    <div class="admin-dash-split-grid align-start">
         
         <!-- Left: Top Best-Selling Products -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <div class="admin-dash-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                 <div>
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Top Products
@@ -332,8 +699,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
 
             <div id="top-products-container">
             <?php if (!empty($topProducts)): ?>
-                <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                <div class="admin-table-responsive">
+                    <table class="admin-table-clean">
                         <thead>
                             <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
                                 <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Product</th>
@@ -403,8 +770,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         </div>
 
         <!-- Right: Low Stock Widget -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <div class="admin-dash-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                 <div>
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Low Stock Alert
@@ -454,11 +821,11 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     </div>
 
     <!-- Bottom Section: Recent Orders & Audit Logs -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <div class="admin-dash-split-grid align-start">
         
         <!-- Recent Orders Table -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+        <div class="admin-dash-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                 <div>
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Recent Store Orders
@@ -472,8 +839,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
 
             <div id="recent-orders-container">
             <?php if (!empty($recentOrders)): ?>
-                <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                <div class="admin-table-responsive">
+                    <table class="admin-table-clean">
                         <thead>
                             <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
                                 <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Order #</th>
@@ -500,14 +867,14 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                                     </td>
                                     <td style="padding: 12px; border-bottom: 1px solid #F1F5F9;">
                                         <?php
-                                            $st = strtolower((string)$ro['order_status']);
-                                            $badgeStyle = match($st) {
-                                                'delivered' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;',
-                                                'shipped' => 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;',
-                                                'processing', 'confirmed' => 'background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;',
-                                                'cancelled' => 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;',
-                                                default => 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;',
-                                            };
+                                             $st = strtolower((string)$ro['order_status']);
+                                             $badgeStyle = match($st) {
+                                                 'delivered' => 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;',
+                                                 'shipped' => 'background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE;',
+                                                 'processing', 'confirmed' => 'background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5;',
+                                                 'cancelled' => 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;',
+                                                 default => 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;',
+                                             };
                                         ?>
                                         <span style="<?= $badgeStyle ?> padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
                                             <?= \App\Core\View::e($st) ?>
@@ -544,7 +911,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         </div>
 
         <!-- Recent Audit Logs -->
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+        <div class="admin-dash-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
                 <div>
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
@@ -722,8 +1089,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
             dot.style.cursor = 'pointer';
             dot.style.transition = 'all 0.15s ease';
 
-            // Hover interactions
-            dot.addEventListener('mouseenter', function(e) {
+            // Hover & Touch interactions
+            function showDotTooltip() {
                 dot.setAttribute('r', '6.5');
                 dot.setAttribute('fill', '#EA580C');
                 dot.setAttribute('stroke', '#FFFFFF');
@@ -741,17 +1108,31 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     tooltip.style.top = Math.max(0, tooltipY - 70) + 'px';
                     tooltip.style.display = 'block';
                 }
-            });
+            }
 
-            dot.addEventListener('mouseleave', function() {
+            function hideDotTooltip() {
                 dot.setAttribute('r', '4');
                 dot.setAttribute('fill', '#FFFFFF');
                 dot.setAttribute('stroke', '#F97316');
                 if (tooltip) tooltip.style.display = 'none';
-            });
+            }
+
+            dot.addEventListener('mouseenter', showDotTooltip);
+            dot.addEventListener('mouseleave', hideDotTooltip);
+            dot.addEventListener('touchstart', function(e) {
+                e.stopPropagation();
+                showDotTooltip();
+            }, { passive: true });
 
             svg.appendChild(dot);
         });
+
+        // Hide tooltip on outside touch
+        document.addEventListener('touchstart', function(e) {
+            if (tooltip && !svg.contains(e.target) && !tooltip.contains(e.target)) {
+                tooltip.style.display = 'none';
+            }
+        }, { passive: true });
     }
 
     // Initial render
@@ -935,8 +1316,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                         }).join('');
 
                         topProductsContainer.innerHTML = `
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                            <div class="admin-table-responsive">
+                                <table class="admin-table-clean">
                                     <thead>
                                         <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
                                             <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Product</th>
@@ -1016,8 +1397,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                         }).join('');
 
                         recentOrdersContainer.innerHTML = `
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px;">
+                            <div class="admin-table-responsive">
+                                <table class="admin-table-clean">
                                     <thead>
                                         <tr style="background: #F8FAFC; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #E2E8F0;">
                                             <th style="padding: 10px 12px; font-weight: 700; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">Order #</th>
