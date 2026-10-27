@@ -321,50 +321,315 @@ $storeName = config('app.name', 'ubuyee');
     color: #EA580C !important;
 }
 
-/* Mobile Quick Jump Selector (hidden on desktop) */
+/* Mobile Quick Jump Trigger Button (hidden on desktop > 1024px) */
 .privacy-mobile-quick-jump {
     display: none;
 }
-.privacy-select-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
+.privacy-mobile-toc-btn {
     width: 100%;
-}
-.privacy-select-icon {
-    position: absolute;
-    left: 14px;
-    pointer-events: none;
-    color: #EA580C;
-    z-index: 2;
-}
-.privacy-select-arrow {
-    position: absolute;
-    right: 14px;
-    pointer-events: none;
-    color: #64748B;
-    z-index: 2;
-}
-.privacy-mobile-toc-select {
-    width: 100%;
-    height: 44px;
-    padding: 0 38px 0 38px;
-    border-radius: 12px;
+    min-height: 48px;
+    padding: 8px 14px;
+    border-radius: 14px;
     border: 1.5px solid #E2E8F0;
     background: #FFFFFF;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #0F172A;
-    appearance: none;
-    -webkit-appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+    transition: all 0.2s ease;
+    text-align: left;
     outline: none;
+}
+.privacy-mobile-toc-btn:hover {
+    border-color: #EA580C;
+    box-shadow: 0 4px 14px -3px rgba(234, 88, 12, 0.15);
+}
+.privacy-toc-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+.privacy-toc-btn-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #FFF7ED;
+    color: #EA580C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.privacy-toc-active-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.privacy-toc-btn-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.privacy-toc-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #EA580C;
+    background: #FFF7ED;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    border: 1px solid #FFEDD5;
+}
+.privacy-toc-btn-arrow {
+    color: #64748B;
+    transition: transform 0.2s ease;
+}
+
+/* Mobile & Tablet Bottom Sheet Drawer Modal */
+.privacy-toc-sheet-drawer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+}
+.privacy-toc-sheet-drawer.active {
+    display: block;
+}
+.privacy-toc-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: privacyFadeIn 0.2s ease forwards;
+}
+.privacy-toc-sheet-content {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 82vh;
+    background: #FFFFFF;
+    border-radius: 24px 24px 0 0;
+    z-index: 2001;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.2);
+    animation: privacySlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+}
+@keyframes privacyFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes privacySlideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    .privacy-toc-sheet-content {
+        left: 50% !important;
+        right: auto !important;
+        bottom: 50% !important;
+        transform: translate(-50%, 50%) !important;
+        width: 90% !important;
+        max-width: 480px !important;
+        max-height: 75vh !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25) !important;
+        animation: privacyPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+    @keyframes privacyPopIn {
+        from { opacity: 0; transform: translate(-50%, 46%) scale(0.96); }
+        to { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+    }
+}
+
+.privacy-sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #E2E8F0;
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+}
+.privacy-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 14px;
+    border-bottom: 1px solid #F1F5F9;
+    flex-shrink: 0;
+}
+.privacy-sheet-header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.privacy-sheet-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #FFF7ED;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.privacy-sheet-header h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+.privacy-sheet-subtitle {
+    font-size: 12px;
+    color: #64748B;
+    margin: 2px 0 0 0;
+}
+.privacy-sheet-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background: #F1F5F9;
+    border: none;
+    color: #64748B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.privacy-sheet-close-btn:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+/* Sheet Search Box */
+.privacy-sheet-search-wrap {
+    padding: 12px 20px;
+    position: relative;
+    border-bottom: 1px solid #F1F5F9;
+    background: #FAFAFA;
+    flex-shrink: 0;
+}
+.privacy-sheet-search-icon {
+    position: absolute;
+    left: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.privacy-sheet-search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 36px 0 38px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    font-size: 13.5px;
+    color: #0F172A;
+    outline: none;
+    box-sizing: border-box;
     transition: border-color 0.15s ease;
 }
-.privacy-mobile-toc-select:focus {
+.privacy-sheet-search-input:focus {
     border-color: #EA580C;
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+.privacy-sheet-search-clear {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    padding: 4px;
+}
+
+/* Sheet Items List */
+.privacy-sheet-body {
+    padding: 12px 16px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto;
+    max-height: calc(82vh - 150px);
+}
+.privacy-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid #F1F5F9;
+    background: #FFFFFF;
+    margin-bottom: 6px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+.privacy-sheet-item:hover {
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+}
+.privacy-sheet-item.active {
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.08);
+}
+.privacy-sheet-item-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    color: #64748B;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.privacy-sheet-item.active .privacy-sheet-item-num {
+    background: #EA580C;
+    color: #FFFFFF;
+}
+.privacy-sheet-item-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #334155;
+    flex: 1;
+}
+.privacy-sheet-item.active .privacy-sheet-item-text {
+    color: #EA580C;
+    font-weight: 700;
+}
+.privacy-sheet-item-check {
+    color: transparent;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+}
+.privacy-sheet-item.active .privacy-sheet-item-check {
+    color: #EA580C;
+}
+.privacy-sheet-empty-state {
+    padding: 30px 16px;
+    text-align: center;
+    color: #94A3B8;
+    font-size: 13.5px;
 }
 
 /* Sidebar Action Card */
@@ -834,6 +1099,68 @@ $storeName = config('app.name', 'ubuyee');
     background: #0B1120 !important;
     border-color: #1E293B !important;
 }
+[data-theme="dark"] .privacy-mobile-toc-btn {
+    background: #1E293B;
+    border-color: #334155;
+    color: #F8FAFC;
+}
+[data-theme="dark"] .privacy-toc-active-title {
+    color: #F8FAFC;
+}
+[data-theme="dark"] .privacy-toc-btn-icon {
+    background: rgba(234, 88, 12, 0.15);
+    color: #FB923C;
+}
+[data-theme="dark"] .privacy-toc-sheet-content {
+    background: #0F172A;
+    border-top: 1px solid #1E293B;
+}
+[data-theme="dark"] .privacy-sheet-handle {
+    background: #334155;
+}
+[data-theme="dark"] .privacy-sheet-header {
+    border-color: #1E293B;
+}
+[data-theme="dark"] .privacy-sheet-header h3 {
+    color: #F8FAFC;
+}
+[data-theme="dark"] .privacy-sheet-subtitle {
+    color: #94A3B8;
+}
+[data-theme="dark"] .privacy-sheet-close-btn {
+    background: #1E293B;
+    color: #94A3B8;
+}
+[data-theme="dark"] .privacy-sheet-search-wrap {
+    background: #0B1120;
+    border-color: #1E293B;
+}
+[data-theme="dark"] .privacy-sheet-search-input {
+    background: #1E293B;
+    border-color: #334155;
+    color: #F8FAFC;
+}
+[data-theme="dark"] .privacy-sheet-item {
+    background: #1E293B;
+    border-color: #334155;
+}
+[data-theme="dark"] .privacy-sheet-item:hover {
+    background: #243248;
+}
+[data-theme="dark"] .privacy-sheet-item-num {
+    background: #0F172A;
+    color: #94A3B8;
+}
+[data-theme="dark"] .privacy-sheet-item-text {
+    color: #CBD5E1;
+}
+[data-theme="dark"] .privacy-sheet-item.active {
+    background: rgba(234, 88, 12, 0.16) !important;
+    border-color: rgba(234, 88, 12, 0.35) !important;
+}
+[data-theme="dark"] .privacy-sheet-item.active .privacy-sheet-item-text {
+    color: #FB923C;
+}
 [data-theme="dark"] .privacy-mobile-toc-select {
     background: #1E293B;
     border-color: #334155;
@@ -1039,24 +1366,20 @@ $storeName = config('app.name', 'ubuyee');
 
                 <!-- Sticky Sidebar -->
                 <aside class="privacy-sidebar-sticky">
-                    <!-- Mobile / Tablet Quick Jump Selector -->
+                    <!-- Mobile / Tablet Quick Jump Trigger Button -->
                     <div class="privacy-mobile-quick-jump">
-                        <div class="privacy-select-wrap">
-                            <svg class="privacy-select-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
-                            <select id="privacy-mobile-toc-select" class="privacy-mobile-toc-select" aria-label="Quick jump to section" onchange="if(this.value){var el=document.getElementById(this.value);if(el){el.scrollIntoView({behavior:'smooth'});}}">
-                                <option value="">Jump directly to section (1–9)...</option>
-                                <option value="collection">01. Information We Collect</option>
-                                <option value="use">02. How We Use It</option>
-                                <option value="sharing">03. Sharing &amp; Disclosure</option>
-                                <option value="cookies">04. Cookies &amp; Tracking</option>
-                                <option value="security">05. Data Security Safeguards</option>
-                                <option value="rights">06. Your Privacy Rights</option>
-                                <option value="retention">07. Data Retention Policy</option>
-                                <option value="third-party">08. Third-Party Links</option>
-                                <option value="contact">09. Contact &amp; DPO</option>
-                            </select>
-                            <svg class="privacy-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                        </div>
+                        <button type="button" class="privacy-mobile-toc-btn" id="privacy-mobile-toc-btn" onclick="window.openPrivacyTocSheet()" aria-label="Open Table of Contents">
+                            <div class="privacy-toc-btn-left">
+                                <span class="privacy-toc-btn-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
+                                </span>
+                                <span class="privacy-toc-active-title" id="privacy-toc-active-title">01. Information We Collect</span>
+                            </div>
+                            <div class="privacy-toc-btn-right">
+                                <span class="privacy-toc-count-pill">9 Sections</span>
+                                <svg class="privacy-toc-btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                            </div>
+                        </button>
                     </div>
 
                     <nav class="privacy-nav-card" aria-label="Privacy Policy Table of Contents">
@@ -1219,6 +1542,106 @@ $storeName = config('app.name', 'ubuyee');
             </div>
         </div>
     </section>
+
+    <!-- Mobile & Tablet Table of Contents Bottom Sheet / Modal Drawer -->
+    <div id="privacy-toc-sheet-drawer" class="privacy-toc-sheet-drawer" aria-hidden="true">
+        <div class="privacy-toc-sheet-backdrop" onclick="window.closePrivacyTocSheet()"></div>
+        <div class="privacy-toc-sheet-content" role="dialog" aria-modal="true" aria-labelledby="privacy-sheet-title">
+            <div class="privacy-sheet-handle"></div>
+
+            <div class="privacy-sheet-header">
+                <div class="privacy-sheet-header-title">
+                    <div class="privacy-sheet-icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h12"/></svg>
+                    </div>
+                    <div>
+                        <h3 id="privacy-sheet-title">Table of Contents</h3>
+                        <p class="privacy-sheet-subtitle">Select a section to jump directly</p>
+                    </div>
+                </div>
+                <button type="button" class="privacy-sheet-close-btn" onclick="window.closePrivacyTocSheet()" aria-label="Close Table of Contents">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="privacy-sheet-search-wrap">
+                <svg class="privacy-sheet-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="privacy-sheet-search-input" class="privacy-sheet-search-input" placeholder="Search section by name or topic..." oninput="window.filterPrivacySheetSections(this.value)" autocomplete="off">
+                <button type="button" class="privacy-sheet-search-clear" id="privacy-sheet-search-clear" onclick="window.clearPrivacySheetSearch()" style="display: none;" aria-label="Clear Search">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="privacy-sheet-body" id="privacy-sheet-items-list">
+                <a href="#collection" class="privacy-sheet-item active" data-section-id="collection" onclick="window.jumpPrivacySection('collection', event)">
+                    <span class="privacy-sheet-item-num">01</span>
+                    <span class="privacy-sheet-item-text">Information We Collect</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#use" class="privacy-sheet-item" data-section-id="use" onclick="window.jumpPrivacySection('use', event)">
+                    <span class="privacy-sheet-item-num">02</span>
+                    <span class="privacy-sheet-item-text">How We Use It</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#sharing" class="privacy-sheet-item" data-section-id="sharing" onclick="window.jumpPrivacySection('sharing', event)">
+                    <span class="privacy-sheet-item-num">03</span>
+                    <span class="privacy-sheet-item-text">Sharing &amp; Disclosure</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#cookies" class="privacy-sheet-item" data-section-id="cookies" onclick="window.jumpPrivacySection('cookies', event)">
+                    <span class="privacy-sheet-item-num">04</span>
+                    <span class="privacy-sheet-item-text">Cookies &amp; Tracking</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#security" class="privacy-sheet-item" data-section-id="security" onclick="window.jumpPrivacySection('security', event)">
+                    <span class="privacy-sheet-item-num">05</span>
+                    <span class="privacy-sheet-item-text">Data Security Safeguards</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#rights" class="privacy-sheet-item" data-section-id="rights" onclick="window.jumpPrivacySection('rights', event)">
+                    <span class="privacy-sheet-item-num">06</span>
+                    <span class="privacy-sheet-item-text">Your Privacy Rights</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#retention" class="privacy-sheet-item" data-section-id="retention" onclick="window.jumpPrivacySection('retention', event)">
+                    <span class="privacy-sheet-item-num">07</span>
+                    <span class="privacy-sheet-item-text">Data Retention Policy</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#third-party" class="privacy-sheet-item" data-section-id="third-party" onclick="window.jumpPrivacySection('third-party', event)">
+                    <span class="privacy-sheet-item-num">08</span>
+                    <span class="privacy-sheet-item-text">Third-Party Links</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <a href="#contact" class="privacy-sheet-item" data-section-id="contact" onclick="window.jumpPrivacySection('contact', event)">
+                    <span class="privacy-sheet-item-num">09</span>
+                    <span class="privacy-sheet-item-text">Contact &amp; DPO</span>
+                    <span class="privacy-sheet-item-check">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </a>
+                <div id="privacy-sheet-empty-state" class="privacy-sheet-empty-state" style="display: none;">
+                    <p>No matching sections found</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -1243,6 +1666,95 @@ $storeName = config('app.name', 'ubuyee');
     }
 })();
 
+// Mobile Table of Contents Bottom Sheet Controller
+(function() {
+    window.openPrivacyTocSheet = function() {
+        var drawer = document.getElementById('privacy-toc-sheet-drawer');
+        if (drawer) {
+            drawer.classList.add('active');
+            drawer.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            var searchInput = document.getElementById('privacy-sheet-search-input');
+            if (searchInput) {
+                searchInput.value = '';
+                window.filterPrivacySheetSections('');
+                setTimeout(function() {
+                    searchInput.focus();
+                }, 150);
+            }
+        }
+    };
+
+    window.closePrivacyTocSheet = function() {
+        var drawer = document.getElementById('privacy-toc-sheet-drawer');
+        if (drawer) {
+            drawer.classList.remove('active');
+            drawer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+    };
+
+    window.jumpPrivacySection = function(sectionId, event) {
+        if (event) event.preventDefault();
+        window.closePrivacyTocSheet();
+        var target = document.getElementById(sectionId);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+            var item = document.querySelector('.privacy-sheet-item[data-section-id="' + sectionId + '"]');
+            if (item) {
+                var titleText = item.querySelector('.privacy-sheet-item-text');
+                var numText = item.querySelector('.privacy-sheet-item-num');
+                var activeLabel = document.getElementById('privacy-toc-active-title');
+                if (activeLabel && titleText && numText) {
+                    activeLabel.textContent = numText.textContent + '. ' + titleText.textContent;
+                }
+            }
+        }
+    };
+
+    window.filterPrivacySheetSections = function(query) {
+        var items = document.querySelectorAll('.privacy-sheet-item');
+        var clearBtn = document.getElementById('privacy-sheet-search-clear');
+        var emptyState = document.getElementById('privacy-sheet-empty-state');
+        var trimmed = (query || '').toLowerCase().trim();
+        var matchCount = 0;
+
+        if (clearBtn) {
+            clearBtn.style.display = trimmed.length > 0 ? 'block' : 'none';
+        }
+
+        items.forEach(function(item) {
+            var text = item.textContent.toLowerCase();
+            if (!trimmed || text.indexOf(trimmed) !== -1) {
+                item.style.display = 'flex';
+                matchCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        if (emptyState) {
+            emptyState.style.display = matchCount === 0 ? 'block' : 'none';
+        }
+    };
+
+    window.clearPrivacySheetSearch = function() {
+        var input = document.getElementById('privacy-sheet-search-input');
+        if (input) {
+            input.value = '';
+            input.focus();
+            window.filterPrivacySheetSections('');
+        }
+    };
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.closePrivacyTocSheet();
+        }
+    });
+})();
+
 // Modern Mobile & Desktop ScrollSpy for Privacy Policy Navigation
 (function() {
     var navLinks = document.querySelectorAll('.privacy-nav-link');
@@ -1250,7 +1762,6 @@ $storeName = config('app.name', 'ubuyee');
     if (!navLinks.length || !sections.length) return;
 
     var navList = document.querySelector('.privacy-nav-list');
-    var selectEl = document.getElementById('privacy-mobile-toc-select');
 
     function updateActiveNav() {
         var scrollPos = window.scrollY + 150;
@@ -1263,9 +1774,24 @@ $storeName = config('app.name', 'ubuyee');
         });
 
         if (currentSectionId) {
-            if (selectEl && selectEl.value !== currentSectionId) {
-                selectEl.value = currentSectionId;
-            }
+            var activeLabel = document.getElementById('privacy-toc-active-title');
+            var sheetItems = document.querySelectorAll('.privacy-sheet-item');
+
+            sheetItems.forEach(function(item) {
+                if (item.getAttribute('data-section-id') === currentSectionId) {
+                    item.classList.add('active');
+                    if (activeLabel) {
+                        var titleText = item.querySelector('.privacy-sheet-item-text');
+                        var numText = item.querySelector('.privacy-sheet-item-num');
+                        if (titleText && numText) {
+                            activeLabel.textContent = numText.textContent + '. ' + titleText.textContent;
+                        }
+                    }
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
             navLinks.forEach(function(link) {
                 var href = link.getAttribute('href');
                 if (href === '#' + currentSectionId) {
