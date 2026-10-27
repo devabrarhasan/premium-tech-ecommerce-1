@@ -23,6 +23,7 @@ $storeName = config('app.name', 'ubuyee');
     position: relative;
     font-family: inherit;
     min-height: 80vh;
+    overflow-x: hidden;
 }
 
 /* 1. Page Skeleton Loader Overlay */
@@ -73,10 +74,14 @@ $storeName = config('app.name', 'ubuyee');
 .sk-body-col { display: flex; flex-direction: column; gap: 24px; }
 .sk-card-item { height: 160px; border-radius: 16px; }
 
-@media (max-width: 900px) {
+@media (max-width: 992px) {
     .sk-trust-strip { grid-template-columns: repeat(2, 1fr); }
     .sk-main-layout { grid-template-columns: 1fr; }
     .sk-sidebar { display: none; }
+}
+@media (max-width: 640px) {
+    .sk-trust-strip { grid-template-columns: 1fr; }
+    .sk-hero-box { padding: 48px 16px 32px; }
 }
 
 /* 2. Editorial Hero Header */
@@ -90,6 +95,7 @@ $storeName = config('app.name', 'ubuyee');
 .terms-hero-inner {
     max-width: 760px;
     margin: 0 auto;
+    padding: 0 16px;
 }
 .legal-badge-pill {
     display: inline-flex;
@@ -115,18 +121,20 @@ $storeName = config('app.name', 'ubuyee');
 }
 .terms-hero-title {
     font-family: 'Manrope', var(--font-display, sans-serif);
-    font-size: clamp(30px, 4.2vw, 44px);
+    font-size: clamp(26px, 4.2vw, 44px);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: #0F172A;
     margin: 0 0 14px;
     line-height: 1.18;
+    overflow-wrap: break-word;
 }
 .terms-hero-subtitle {
     font-size: 15px;
     color: #64748B;
     line-height: 1.6;
     margin: 0 0 20px;
+    overflow-wrap: break-word;
 }
 .terms-hero-meta-row {
     display: inline-flex;
@@ -141,6 +149,7 @@ $storeName = config('app.name', 'ubuyee');
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     flex-wrap: wrap;
     justify-content: center;
+    max-width: 100%;
 }
 .terms-meta-item {
     display: inline-flex;
@@ -171,6 +180,7 @@ $storeName = config('app.name', 'ubuyee');
     align-items: center;
     gap: 14px;
     transition: all 0.2s ease;
+    min-width: 0;
 }
 .terms-trust-card:hover {
     background: #FFFFFF;
@@ -190,24 +200,23 @@ $storeName = config('app.name', 'ubuyee');
     color: #EA580C;
     flex-shrink: 0;
 }
+.terms-trust-card-content {
+    min-width: 0;
+}
 .terms-trust-card-content h4 {
     font-size: 13.5px;
     font-weight: 700;
     color: #0F172A;
     margin: 0 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .terms-trust-card-content p {
     font-size: 12px;
     color: #64748B;
     margin: 0;
     line-height: 1.4;
-}
-
-@media (max-width: 992px) {
-    .terms-trust-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 540px) {
-    .terms-trust-grid { grid-template-columns: 1fr; }
 }
 
 /* 4. Two-Column Layout */
@@ -217,12 +226,6 @@ $storeName = config('app.name', 'ubuyee');
     gap: 40px;
     padding-top: 36px;
     align-items: start;
-}
-@media (max-width: 900px) {
-    .terms-layout-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
-    }
 }
 
 /* 5. Sticky Navigation Sidebar */
@@ -281,6 +284,7 @@ $storeName = config('app.name', 'ubuyee');
     color: #475569;
     text-decoration: none;
     transition: all 0.15s ease;
+    border: 1px solid transparent;
 }
 .terms-nav-link .nav-num {
     font-size: 11px;
@@ -296,6 +300,15 @@ $storeName = config('app.name', 'ubuyee');
 }
 .terms-nav-link:hover .nav-num {
     color: #EA580C;
+}
+.terms-nav-link.active {
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border-color: #FFEDD5 !important;
+    font-weight: 700 !important;
+}
+.terms-nav-link.active .nav-num {
+    color: #EA580C !important;
 }
 
 /* Sidebar Action Card */
@@ -314,6 +327,7 @@ $storeName = config('app.name', 'ubuyee');
     justify-content: center;
     gap: 8px;
     width: 100%;
+    min-height: 44px;
     padding: 10px 14px;
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
@@ -362,6 +376,8 @@ $storeName = config('app.name', 'ubuyee');
     box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.03);
     scroll-margin-top: 110px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 .terms-card-section:hover {
     border-color: #CBD5E1;
@@ -396,12 +412,14 @@ $storeName = config('app.name', 'ubuyee');
     letter-spacing: -0.015em;
     color: #0F172A;
     margin: 0;
+    line-height: 1.3;
 }
 .terms-card-section p {
     font-size: 14.5px;
     line-height: 1.75;
     color: #334155;
     margin: 0 0 12px;
+    overflow-wrap: break-word;
 }
 .terms-card-section p:last-child {
     margin-bottom: 0;
@@ -421,6 +439,7 @@ $storeName = config('app.name', 'ubuyee');
     font-size: 14px;
     line-height: 1.6;
     color: #475569;
+    overflow-wrap: break-word;
 }
 .terms-card-section ul li::before {
     content: '';
@@ -458,174 +477,300 @@ $storeName = config('app.name', 'ubuyee');
     text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-    .terms-hero-section {
-        padding: 44px 0 32px;
-    }
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS & TOUCH ERGONOMICS (WCAG 2.5.5)
+   ========================================================================== */
 
+/* Tablet (<= 992px) */
+@media (max-width: 992px) {
+    .terms-hero-section {
+        padding: 48px 0 32px;
+    }
+    .terms-trust-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
     .terms-layout-grid {
         grid-template-columns: 1fr;
         gap: 20px;
         padding-top: 16px;
     }
-
     .terms-sidebar-sticky {
         position: sticky;
-        top: 72px;
-        z-index: 15;
+        top: 64px;
+        z-index: 30;
         background: #FFFFFF;
-        padding: 6px 0;
-        margin-bottom: 6px;
+        padding: 8px 0;
+        margin-bottom: 8px;
     }
-
     .terms-nav-card {
-        padding: 8px 12px;
-        border-radius: 12px;
+        padding: 8px 10px;
+        border-radius: 14px;
         border-color: #E2E8F0;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
     }
-
     .terms-nav-header {
         display: none;
     }
-
     .terms-nav-list {
         flex-direction: row;
         overflow-x: auto;
-        gap: 6px;
-        padding: 2px 0;
+        gap: 8px;
+        padding: 4px 2px;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
     }
-
     .terms-nav-list::-webkit-scrollbar {
         display: none;
     }
-
     .terms-nav-link {
         white-space: nowrap;
         flex-shrink: 0;
         background: #F8FAFC;
         border: 1px solid #E2E8F0;
-        padding: 6px 12px;
+        min-height: 44px; /* WCAG 2.5.5 touch ergonomics */
+        padding: 0 16px;
         border-radius: 9999px;
-        font-size: 12px;
+        font-size: 12.5px;
+        font-weight: 600;
         gap: 6px;
+        display: inline-flex;
+        align-items: center;
+        scroll-snap-align: start;
     }
-
     .terms-nav-link .nav-num {
         width: auto;
         font-size: 11px;
     }
-
     .terms-sidebar-action-card {
         display: none;
     }
+    .terms-card-section {
+        scroll-margin-top: 125px;
+    }
 }
 
+/* Phablets & Mobile Landscape (<= 768px) */
+@media (max-width: 768px) {
+    .terms-sidebar-sticky {
+        top: 62px;
+    }
+    .terms-card-section {
+        padding: 24px 20px;
+        border-radius: 16px;
+        scroll-margin-top: 120px;
+    }
+}
+
+/* Small Devices (<= 640px) */
 @media (max-width: 640px) {
     .terms-page-wrapper {
         padding-bottom: 60px;
     }
-
-    .terms-hero-title {
-        font-size: clamp(24px, 6vw, 32px);
+    .terms-hero-section {
+        padding: 40px 0 28px;
     }
-
+    .terms-hero-title {
+        font-size: clamp(22px, 6vw, 30px);
+    }
     .terms-hero-subtitle {
         font-size: 13.5px;
         margin-bottom: 16px;
     }
-
     .terms-hero-meta-row {
         gap: 8px;
         padding: 6px 12px;
         font-size: 11.5px;
         border-radius: 12px;
     }
-
     .terms-meta-sep {
         display: none;
     }
-
+    .terms-trust-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .terms-trust-card {
+        padding: 12px 14px;
+    }
     .terms-card-section {
         padding: 20px 16px;
         border-radius: 14px;
-        scroll-margin-top: 130px;
     }
-
     .terms-section-header {
         gap: 10px;
         margin-bottom: 12px;
         padding-bottom: 10px;
     }
-
     .terms-section-num {
         width: 28px;
         height: 28px;
         font-size: 12px;
         border-radius: 6px;
     }
-
     .terms-card-section h2 {
-        font-size: 16px;
+        font-size: 16.5px;
     }
-
     .terms-card-section p {
         font-size: 13.5px;
         line-height: 1.65;
     }
-
     .terms-card-section ul li {
         font-size: 13px;
         gap: 8px;
     }
-
     .terms-highlight-callout {
         padding: 12px 14px;
         gap: 10px;
         margin: 12px 0;
     }
-
     .terms-highlight-callout p {
         font-size: 12.5px;
     }
 }
 
+/* Compact Mobile (<= 480px) */
 @media (max-width: 480px) {
     .terms-hero-section {
-        padding: 36px 0 24px;
+        padding: 32px 0 22px;
     }
-
     .legal-badge-pill {
         font-size: 10px;
         padding: 4px 10px;
         margin-bottom: 12px;
     }
-
     .terms-trust-strip {
-        padding: 20px 0 8px;
+        padding: 18px 0 6px;
     }
-
-    .terms-trust-card {
-        padding: 12px 14px;
-        gap: 10px;
-    }
-
     .terms-trust-icon-box {
         width: 36px;
         height: 36px;
+        border-radius: 8px;
     }
-
     .terms-trust-card-content h4 {
         font-size: 13px;
     }
-
     .terms-trust-card-content p {
         font-size: 11.5px;
     }
+    .terms-nav-link {
+        font-size: 12px;
+        padding: 0 14px;
+    }
 }
 
+/* Ultra-compact (<= 360px) */
+@media (max-width: 360px) {
+    .terms-card-section {
+        padding: 16px 12px;
+    }
+    .terms-hero-title {
+        font-size: 20px;
+    }
+}
+
+/* ==========================================================================
+   DARK THEME PALETTE SUPPORT ([data-theme="dark"])
+   ========================================================================== */
+[data-theme="dark"] .terms-page-wrapper {
+    background: #0B1120;
+    color: #F1F5F9;
+}
+[data-theme="dark"] .terms-hero-section {
+    background: linear-gradient(180deg, #0F172A 0%, #0B1120 100%);
+    border-color: #1E293B;
+}
+[data-theme="dark"] .terms-hero-title {
+    color: #F8FAFC;
+}
+[data-theme="dark"] .terms-hero-subtitle {
+    color: #94A3B8;
+}
+[data-theme="dark"] .terms-hero-meta-row {
+    background: #1E293B;
+    border-color: #334155;
+    color: #94A3B8;
+}
+[data-theme="dark"] .terms-trust-card {
+    background: #1E293B;
+    border-color: #334155;
+}
+[data-theme="dark"] .terms-trust-card:hover {
+    background: #243248;
+    border-color: #F97316;
+}
+[data-theme="dark"] .terms-trust-card-content h4 {
+    color: #F8FAFC;
+}
+[data-theme="dark"] .terms-trust-card-content p {
+    color: #94A3B8;
+}
+[data-theme="dark"] .terms-nav-card {
+    background: #1E293B;
+    border-color: #334155;
+}
+[data-theme="dark"] .terms-sidebar-sticky {
+    background: #0B1120;
+}
+[data-theme="dark"] .terms-nav-link {
+    color: #CBD5E1;
+    background: #0F172A;
+    border-color: #334155;
+}
+[data-theme="dark"] .terms-nav-link:hover {
+    background: rgba(234, 88, 12, 0.14);
+    color: #FB923C;
+}
+[data-theme="dark"] .terms-nav-link.active {
+    background: rgba(234, 88, 12, 0.2) !important;
+    color: #FB923C !important;
+    border-color: rgba(234, 88, 12, 0.35) !important;
+}
+[data-theme="dark"] .terms-card-section {
+    background: #1E293B;
+    border-color: #334155;
+}
+[data-theme="dark"] .terms-card-section:hover {
+    border-color: #475569;
+}
+[data-theme="dark"] .terms-section-header {
+    border-color: #334155;
+}
+[data-theme="dark"] .terms-card-section h2 {
+    color: #F8FAFC;
+}
+[data-theme="dark"] .terms-card-section p {
+    color: #CBD5E1;
+}
+[data-theme="dark"] .terms-card-section ul li {
+    color: #94A3B8;
+}
+[data-theme="dark"] .terms-highlight-callout {
+    background: rgba(234, 88, 12, 0.12);
+    border-color: rgba(234, 88, 12, 0.25);
+}
+[data-theme="dark"] .terms-highlight-callout p {
+    color: #FDBA74;
+}
+[data-theme="dark"] .terms-sidebar-action-card,
+[data-theme="dark"] .terms-help-box {
+    background: #1E293B;
+    border-color: #334155;
+}
+[data-theme="dark"] .btn-print-policy {
+    background: #0F172A;
+    border-color: #334155;
+    color: #F8FAFC;
+}
+[data-theme="dark"] .policy-skeleton-overlay {
+    background: #0B1120;
+}
+[data-theme="dark"] .sk-hero-box {
+    background: #0F172A;
+    border-color: #1E293B;
+}
+
+/* Print Optimization */
 @media print {
     .policy-skeleton-overlay,
     .terms-sidebar-sticky,
@@ -952,5 +1097,49 @@ $storeName = config('app.name', 'ubuyee');
         });
         setTimeout(hideTermsSkeleton, 600);
     }
+})();
+
+// Modern Mobile & Desktop ScrollSpy for Terms Navigation
+(function() {
+    var navLinks = document.querySelectorAll('.terms-nav-link');
+    var sections = document.querySelectorAll('.terms-card-section');
+    if (!navLinks.length || !sections.length) return;
+
+    var navList = document.querySelector('.terms-nav-list');
+
+    function updateActiveNav() {
+        var scrollPos = window.scrollY + 140;
+        var currentSectionId = '';
+
+        sections.forEach(function(sec) {
+            if (sec.offsetTop <= scrollPos) {
+                currentSectionId = sec.getAttribute('id');
+            }
+        });
+
+        if (currentSectionId) {
+            navLinks.forEach(function(link) {
+                var href = link.getAttribute('href');
+                if (href === '#' + currentSectionId) {
+                    if (!link.classList.contains('active')) {
+                        link.classList.add('active');
+                        if (navList && window.innerWidth <= 992) {
+                            var linkLeft = link.offsetLeft;
+                            var navScroll = navList.scrollLeft;
+                            var navWidth = navList.clientWidth;
+                            if (linkLeft < navScroll || linkLeft > navScroll + navWidth - 100) {
+                                navList.scrollTo({ left: Math.max(0, linkLeft - 24), behavior: 'smooth' });
+                            }
+                        }
+                    }
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+    }
+
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
 })();
 </script>

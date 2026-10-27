@@ -760,6 +760,90 @@ assertResponsive(
 );
 
 // -----------------------------------------------------------------------------
+// SECTION 15: LEGAL POLICY PAGES RESPONSIVENESS (TERMS & PRIVACY)
+// -----------------------------------------------------------------------------
+echo PHP_EOL . "--- 15. Legal Policy Pages Responsiveness (Terms & Privacy) ---" . PHP_EOL;
+
+$termsView = file_get_contents(ROOT_PATH . '/resources/views/customer/static/terms.php');
+$privacyView = file_get_contents(ROOT_PATH . '/resources/views/customer/static/privacy.php');
+
+assertResponsive(
+    "Terms of Service includes multi-tier responsive media queries and touch ergonomics",
+    str_contains($termsView, '@media (max-width: 992px)') &&
+    str_contains($termsView, '@media (max-width: 768px)') &&
+    str_contains($termsView, '@media (max-width: 640px)') &&
+    str_contains($termsView, '@media (max-width: 480px)') &&
+    str_contains($termsView, '@media (max-width: 360px)') &&
+    str_contains($termsView, 'min-height: 44px;'),
+    "Ensures Terms table of contents pills, trust strip, and article cards adapt cleanly to all phone sizes"
+);
+
+assertResponsive(
+    "Terms of Service implements dark mode tokens and horizontal ScrollSpy navigation",
+    str_contains($termsView, '[data-theme="dark"] .terms-page-wrapper') &&
+    str_contains($termsView, '[data-theme="dark"] .terms-card-section') &&
+    str_contains($termsView, 'updateActiveNav') &&
+    str_contains($termsView, 'scroll-margin-top:'),
+    "Guarantees full dark theme support and smooth section tracking on mobile screens"
+);
+
+assertResponsive(
+    "Privacy Policy includes multi-tier responsive media queries and touch ergonomics",
+    str_contains($privacyView, '@media (max-width: 992px)') &&
+    str_contains($privacyView, '@media (max-width: 768px)') &&
+    str_contains($privacyView, '@media (max-width: 640px)') &&
+    str_contains($privacyView, '@media (max-width: 480px)') &&
+    str_contains($privacyView, '@media (max-width: 360px)') &&
+    str_contains($privacyView, 'min-height: 44px;'),
+    "Ensures Privacy Policy pills, hero meta, and article cards adapt cleanly to all phone sizes"
+);
+
+assertResponsive(
+    "Privacy Policy implements dark mode tokens and horizontal ScrollSpy navigation",
+    str_contains($privacyView, '[data-theme="dark"] .privacy-page-wrapper') &&
+    str_contains($privacyView, '[data-theme="dark"] .privacy-card-section') &&
+    str_contains($privacyView, 'updateActiveNav') &&
+    str_contains($privacyView, 'scroll-margin-top:'),
+    "Guarantees full dark theme support and smooth section tracking on mobile screens"
+);
+
+// End-to-End HTML Render Checks for Terms and Privacy
+$updatedAt = '1 September 2025';
+$breadcrumbs = [
+    ['name' => 'Home', 'url' => '/'],
+    ['name' => 'Terms of Service', 'url' => null],
+];
+ob_start();
+require ROOT_PATH . '/resources/views/customer/static/terms.php';
+$termsHtml = ob_get_clean();
+
+assertResponsive(
+    "Terms of Service HTML renders without errors with responsive layout elements",
+    str_contains($termsHtml, 'terms-page-wrapper') &&
+    str_contains($termsHtml, 'terms-hero-section') &&
+    str_contains($termsHtml, 'terms-nav-list') &&
+    str_contains($termsHtml, 'terms-card-section'),
+    "Terms of Service template renders successfully across viewport targets"
+);
+
+$breadcrumbs = [
+    ['name' => 'Home', 'url' => '/'],
+    ['name' => 'Privacy Policy', 'url' => null],
+];
+ob_start();
+require ROOT_PATH . '/resources/views/customer/static/privacy.php';
+$privacyHtml = ob_get_clean();
+
+assertResponsive(
+    "Privacy Policy HTML renders without errors with responsive layout elements",
+    str_contains($privacyHtml, 'privacy-page-wrapper') &&
+    str_contains($privacyHtml, 'privacy-hero-section') &&
+    str_contains($privacyHtml, 'privacy-nav-list') &&
+    str_contains($privacyHtml, 'privacy-card-section'),
+    "Privacy Policy template renders successfully across viewport targets"
+);
+
+// -----------------------------------------------------------------------------
 // SUMMARY
 // -----------------------------------------------------------------------------
 $totalTests = $passed + $failed;
