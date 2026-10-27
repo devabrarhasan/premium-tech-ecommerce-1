@@ -1128,6 +1128,12 @@
         }
 
         /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .btn-storefront {
+                display: none !important;
+            }
+        }
+
         @media (max-width: 991px) {
             .admin-sidebar-toggle {
                 display: inline-flex;
@@ -1162,8 +1168,8 @@
             .topbar-search {
                 display: none;
             }
-            .btn-storefront span {
-                display: none;
+            .btn-storefront {
+                display: none !important;
             }
             .topbar-user-badge strong {
                 display: none;
