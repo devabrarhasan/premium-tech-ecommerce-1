@@ -53,7 +53,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
 }
 .admin-dash-header-left {
     min-width: 0;
-    flex: 1 1 320px;
+    flex: 1 1 auto;
 }
 .admin-dash-header-actions {
     display: flex;
@@ -83,7 +83,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     flex-direction: column;
     gap: 4px;
     min-width: 0;
-    flex: 1 1 300px;
+    flex: 1 1 auto;
 }
 .admin-dash-limit-progress-wrap {
     width: 320px;
@@ -255,10 +255,15 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         gap: 16px;
     }
     .admin-dash-header-card {
-        padding: 16px 18px;
+        padding: 18px 18px;
         flex-direction: column;
         align-items: stretch;
-        gap: 16px;
+        justify-content: flex-start;
+        gap: 14px;
+    }
+    .admin-dash-header-left {
+        flex: 0 0 auto !important;
+        width: 100%;
     }
     .admin-dash-header-left h1 {
         font-size: clamp(19px, 5vw, 22px) !important;
@@ -267,6 +272,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         width: 100%;
         display: flex;
         gap: 10px;
+        margin-top: 2px;
     }
     .admin-dash-header-actions a {
         flex: 1 1 auto;
@@ -277,13 +283,20 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     }
 
     .admin-dash-limit-banner {
-        padding: 16px 18px;
+        padding: 18px 18px;
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+    .admin-dash-limit-info {
+        flex: 0 0 auto !important;
+        width: 100%;
     }
     .admin-dash-limit-progress-wrap {
         width: 100%;
+        flex: 0 0 auto !important;
+        margin-top: 2px;
     }
 
     .admin-dash-sync-bar {
@@ -356,7 +369,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
    ========================================================================== */
 @media (max-width: 480px) {
     .admin-dash-header-card {
-        padding: 14px 14px;
+        padding: 16px 16px;
+        gap: 12px;
     }
     .admin-dash-header-left h1 {
         font-size: 18px !important;
@@ -364,12 +378,14 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     .admin-dash-header-actions {
         flex-direction: column;
         gap: 8px;
+        margin-top: 2px;
     }
     .admin-dash-header-actions a {
         width: 100%;
     }
     .admin-dash-limit-banner {
-        padding: 14px 14px;
+        padding: 16px 16px;
+        gap: 12px;
     }
     .admin-dash-kpi-grid {
         grid-template-columns: 1fr;
