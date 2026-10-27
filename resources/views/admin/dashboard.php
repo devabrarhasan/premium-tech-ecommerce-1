@@ -222,6 +222,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.02em;
+    color: inherit;
 }
 .period-tab-btn .period-unit {
     font-size: 10px;
@@ -230,6 +231,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     letter-spacing: 0.04em;
     line-height: 1.1;
     opacity: 0.9;
+    color: inherit;
 }
 .period-tab-btn:hover:not(.active-tab) {
     background: #E2E8F0;
@@ -239,6 +241,10 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF !important;
     box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);
+}
+.period-tab-btn.active-tab .period-num,
+.period-tab-btn.active-tab .period-unit {
+    color: #FFFFFF !important;
 }
 
 /* Table Responsive Container */
@@ -458,7 +464,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         text-transform: uppercase !important;
     }
     #chart-viewport {
-        min-height: 220px !important;
+        min-height: 260px !important;
     }
 }
 
@@ -769,7 +775,7 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                     <div id="tooltip-rev" style="font-size: 14px; font-weight: 700; color: #34D399;"></div>
                     <div id="tooltip-orders" style="color: #CBD5E1; font-size: 11px;"></div>
                 </div>
-                <svg id="revenue-svg-chart" viewBox="0 0 700 240" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block; overflow: visible;">
+                <svg id="revenue-svg-chart" viewBox="0 0 700 260" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block; overflow: visible;">
                     <defs>
                         <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#F97316" stop-opacity="0.22"></stop>
@@ -1110,11 +1116,11 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         if (!svg) return;
 
         const width = 700;
-        const height = 240;
+        const height = 260;
         const paddingLeft = 45;
         const paddingRight = 20;
         const paddingTop = 20;
-        const paddingBottom = 35;
+        const paddingBottom = 55;
 
         const labels = data.labels || [];
         const values = data.values || [];
@@ -1211,39 +1217,19 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         const labelInterval = Math.max(1, Math.ceil(n / 7));
 
         points.forEach((pt, i) => {
-            // X Label
+            // X Label: rotated 45 degrees to the left (-45 deg) with end-anchoring for clean diagonal orientation
             if (i % labelInterval === 0 || i === n - 1) {
                 const xText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                xText.setAttribute('x', pt.x);
-                xText.setAttribute('fill', '#94A3B8');
-                xText.setAttribute('font-size', '9.5');
-                xText.setAttribute('font-weight', '500');
-                xText.setAttribute('text-anchor', 'middle');
-
-                if (typeof pt.label === 'string' && pt.label.includes(',')) {
-                    const parts = pt.label.split(',').map(s => s.trim());
-                    // 2-line vertical lombalombi date label to prevent text crowding
-                    xText.setAttribute('y', height - 16);
-
-                    const tspan1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-                    tspan1.setAttribute('x', pt.x);
-                    tspan1.setAttribute('dy', '0');
-                    tspan1.setAttribute('font-weight', '600');
-                    tspan1.textContent = parts[0];
-
-                    const tspan2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-                    tspan2.setAttribute('x', pt.x);
-                    tspan2.setAttribute('dy', '11');
-                    tspan2.setAttribute('font-size', '9');
-                    tspan2.setAttribute('fill', '#64748B');
-                    tspan2.textContent = parts[1] || '';
-
-                    xText.appendChild(tspan1);
-                    xText.appendChild(tspan2);
-                } else {
-                    xText.setAttribute('y', height - 8);
-                    xText.textContent = pt.label;
-                }
+                const rotX = pt.x - 3;
+                const rotY = paddingTop + plotHeight + 14;
+                xText.setAttribute('x', rotX);
+                xText.setAttribute('y', rotY);
+                xText.setAttribute('fill', '#64748B');
+                xText.setAttribute('font-size', '10');
+                xText.setAttribute('font-weight', '600');
+                xText.setAttribute('text-anchor', 'end');
+                xText.setAttribute('transform', `rotate(-45, ${rotX}, ${rotY})`);
+                xText.textContent = pt.label;
                 svg.appendChild(xText);
             }
 
