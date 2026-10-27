@@ -16,7 +16,7 @@ $old = $old ?? [];
 
 <style>
 /* ==========================================================================
-   CONTACT PAGE — MINIMALIST & PROFESSIONAL PRODUCTION STYLES
+   CONTACT PAGE — MINIMALIST & PROFESSIONAL PRODUCTION RESPONSIVE STYLES
    ========================================================================== */
 .contact-page-wrapper {
     position: relative;
@@ -52,8 +52,8 @@ $old = $old ?? [];
     gap: 16px;
 }
 .sk-contact-pill { width: 140px; height: 26px; border-radius: 9999px; }
-.sk-contact-title { width: clamp(240px, 45%, 440px); height: 42px; border-radius: 10px; }
-.sk-contact-desc { width: clamp(260px, 60%, 580px); height: 20px; border-radius: 6px; }
+.sk-contact-title { width: clamp(220px, 45%, 440px); height: 40px; border-radius: 10px; }
+.sk-contact-desc { width: clamp(240px, 60%, 580px); height: 20px; border-radius: 6px; }
 .sk-contact-layout {
     max-width: 1200px;
     margin: 40px auto 0;
@@ -64,8 +64,15 @@ $old = $old ?? [];
 }
 .sk-contact-info-col { height: 460px; border-radius: 18px; }
 .sk-contact-form-col { height: 460px; border-radius: 18px; }
+
 @media (max-width: 900px) {
-    .sk-contact-layout { grid-template-columns: 1fr; }
+    .sk-contact-hero { padding: 44px 16px 32px; }
+    .sk-contact-layout { grid-template-columns: 1fr; gap: 24px; padding: 0 16px; }
+    .sk-contact-info-col { height: 320px; }
+}
+@media (max-width: 480px) {
+    .sk-contact-hero { padding: 32px 14px 24px; }
+    .sk-contact-layout { padding: 0 12px; }
 }
 
 /* 1. Hero Header */
@@ -78,12 +85,13 @@ $old = $old ?? [];
 .contact-hero-inner {
     max-width: 680px;
     margin: 0 auto;
+    padding: 0 20px;
 }
 .contact-mini-tag {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 12px;
+    padding: 5px 13px;
     border-radius: 9999px;
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
@@ -92,7 +100,7 @@ $old = $old ?? [];
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 .contact-mini-tag::before {
     content: '';
@@ -102,21 +110,23 @@ $old = $old ?? [];
     background: #EA580C;
 }
 .contact-hero-title {
-    font-size: clamp(30px, 4vw, 44px);
+    font-size: clamp(26px, 5vw, 44px);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.2;
     color: #0F172A;
     margin: 0 0 14px;
+    word-break: break-word;
 }
 .contact-hero-title span.accent-orange {
     color: #EA580C;
 }
 .contact-hero-desc {
-    font-size: 15.5px;
+    font-size: clamp(14px, 2.2vw, 15.5px);
     line-height: 1.65;
     color: #475569;
     margin: 0;
+    padding: 0 6px;
 }
 
 /* 2. Main Layout */
@@ -128,12 +138,6 @@ $old = $old ?? [];
     padding-bottom: 64px;
     align-items: start;
 }
-@media (max-width: 900px) {
-    .contact-main-grid {
-        grid-template-columns: 1fr;
-        gap: 36px;
-    }
-}
 
 /* Left: Direct Channels Card */
 .contact-sidebar-card {
@@ -144,6 +148,7 @@ $old = $old ?? [];
     display: flex;
     flex-direction: column;
     gap: 24px;
+    box-sizing: border-box;
 }
 .contact-sidebar-heading {
     font-size: 18px;
@@ -219,6 +224,8 @@ $old = $old ?? [];
     text-decoration: none;
     transition: color 0.15s ease;
     word-break: break-word;
+    display: inline-block;
+    min-height: 24px;
 }
 .channel-value-link:hover {
     color: #EA580C;
@@ -262,6 +269,7 @@ $old = $old ?? [];
     align-items: center;
     justify-content: space-between;
     transition: color 0.15s ease;
+    min-height: 32px;
 }
 .quick-help-links li a:hover {
     color: #EA580C;
@@ -275,17 +283,13 @@ $old = $old ?? [];
     padding: 36px 32px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
     position: relative;
-}
-@media (max-width: 600px) {
-    .contact-form-card {
-        padding: 24px 20px;
-    }
+    box-sizing: border-box;
 }
 .form-header-row {
     margin-bottom: 24px;
 }
 .form-header-title {
-    font-size: 20px;
+    font-size: clamp(18px, 3vw, 22px);
     font-weight: 800;
     letter-spacing: -0.01em;
     color: #0F172A;
@@ -305,11 +309,6 @@ $old = $old ?? [];
     gap: 16px;
     margin-bottom: 16px;
 }
-@media (max-width: 600px) {
-    .contact-form-grid {
-        grid-template-columns: 1fr;
-    }
-}
 .form-field-group {
     display: flex;
     flex-direction: column;
@@ -328,8 +327,9 @@ $old = $old ?? [];
 .contact-select,
 .contact-textarea {
     width: 100%;
-    padding: 10px 14px;
-    font-size: 14px;
+    padding: 11px 14px;
+    min-height: 44px;
+    font-size: 14.5px;
     border: 1px solid #CBD5E1;
     border-radius: 10px;
     background: #FFFFFF;
@@ -359,9 +359,10 @@ $old = $old ?? [];
     gap: 8px;
     width: 100%;
     padding: 13px 24px;
+    min-height: 48px;
     background: #EA580C;
     color: #FFFFFF !important;
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
     border: none;
     border-radius: 10px;
@@ -369,6 +370,7 @@ $old = $old ?? [];
     transition: all 0.2s ease;
     box-shadow: 0 1px 3px rgba(234, 88, 12, 0.25);
     margin-top: 6px;
+    box-sizing: border-box;
 }
 .btn-submit-contact:hover:not(:disabled) {
     background: #C2410C;
@@ -447,7 +449,7 @@ $old = $old ?? [];
     margin-bottom: 32px;
 }
 .contact-faq-heading h2 {
-    font-size: 24px;
+    font-size: clamp(20px, 3.5vw, 26px);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #0F172A;
@@ -463,16 +465,12 @@ $old = $old ?? [];
     grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
-@media (max-width: 768px) {
-    .contact-faq-grid {
-        grid-template-columns: 1fr;
-    }
-}
 .faq-box-item {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
     padding: 22px 20px;
+    box-sizing: border-box;
 }
 .faq-q-title {
     font-size: 14.5px;
@@ -482,6 +480,7 @@ $old = $old ?? [];
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    line-height: 1.4;
 }
 .faq-q-title svg {
     color: #EA580C;
@@ -493,6 +492,97 @@ $old = $old ?? [];
     color: #64748B;
     line-height: 1.6;
     margin: 0;
+}
+
+/* ==========================================================================
+   PRODUCTION RESPONSIVE BREAKPOINTS (Tablets, Phablets, Mobile Screens)
+   ========================================================================== */
+
+/* Tablets & Small Laptops (<= 960px) */
+@media (max-width: 960px) {
+    .contact-main-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-top: 36px;
+        padding-bottom: 48px;
+    }
+}
+
+/* Medium Tablets & Phablets (<= 768px) */
+@media (max-width: 768px) {
+    .contact-hero-wrap {
+        padding: 44px 0 32px;
+    }
+    .contact-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    /* Prevent iOS Safari auto-zoom on input focus by ensuring >= 16px font */
+    .contact-input,
+    .contact-select,
+    .contact-textarea {
+        font-size: 16px !important;
+    }
+    .contact-faq-wrap {
+        padding-top: 40px;
+    }
+    .contact-faq-heading {
+        margin-bottom: 24px;
+    }
+    .contact-faq-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+/* Small Screens & Mobile Phones (<= 600px) */
+@media (max-width: 600px) {
+    .contact-page-wrapper {
+        padding-bottom: 60px;
+    }
+    .contact-sidebar-card {
+        padding: 22px 18px;
+        border-radius: 14px;
+        gap: 18px;
+    }
+    .contact-channel-item {
+        gap: 12px;
+        padding-bottom: 16px;
+    }
+    .channel-icon-box {
+        width: 38px;
+        height: 38px;
+    }
+    .contact-form-card {
+        padding: 24px 18px;
+        border-radius: 14px;
+    }
+    .form-header-row {
+        margin-bottom: 20px;
+    }
+    .quick-help-box {
+        padding: 14px 16px;
+    }
+}
+
+/* Ultra Narrow Phones (<= 420px) */
+@media (max-width: 420px) {
+    .contact-hero-wrap {
+        padding: 32px 0 24px;
+    }
+    .contact-mini-tag {
+        font-size: 10.5px;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+    }
+    .contact-sidebar-card,
+    .contact-form-card {
+        padding: 20px 14px;
+        border-radius: 12px;
+    }
+    .faq-box-item {
+        padding: 16px 14px;
+    }
 }
 </style>
 

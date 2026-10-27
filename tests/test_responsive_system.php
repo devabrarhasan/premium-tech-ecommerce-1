@@ -559,6 +559,78 @@ assertResponsive(
 );
 
 // -----------------------------------------------------------------------------
+// SECTION 12: STATIC PAGES RESPONSIVENESS (ABOUT US & CONTACT US)
+// -----------------------------------------------------------------------------
+echo PHP_EOL . "--- 12. Static Pages Responsiveness (About & Contact) ---" . PHP_EOL;
+
+$aboutView = file_get_contents(ROOT_PATH . '/resources/views/customer/static/about.php');
+$contactView = file_get_contents(ROOT_PATH . '/resources/views/customer/static/contact.php');
+
+assertResponsive(
+    "About page includes multi-tier responsive media queries (860px, 640px, 480px)",
+    str_contains($aboutView, '@media (max-width: 860px)') &&
+    str_contains($aboutView, '@media (max-width: 640px)') &&
+    str_contains($aboutView, '@media (max-width: 480px)'),
+    "Ensures About Us metrics, story narrative, pillars, and CTAs scale across devices"
+);
+
+assertResponsive(
+    "About page enforces touch target ergonomics (min-height: 44px) on interactive buttons",
+    str_contains($aboutView, 'min-height: 44px;'),
+    "Guarantees mobile touch accessibility compliance on CTAs"
+);
+
+assertResponsive(
+    "Contact page includes multi-tier responsive media queries (960px, 768px, 600px, 420px)",
+    str_contains($contactView, '@media (max-width: 960px)') &&
+    str_contains($contactView, '@media (max-width: 768px)') &&
+    str_contains($contactView, '@media (max-width: 600px)') &&
+    str_contains($contactView, '@media (max-width: 420px)'),
+    "Ensures Contact Us form, channels sidebar, and FAQ grid stack cleanly"
+);
+
+assertResponsive(
+    "Contact page prevents iOS Safari input auto-zoom on mobile focus",
+    str_contains($contactView, 'font-size: 16px !important;'),
+    "Eliminates mobile viewport jitter and zoom lock on form inputs"
+);
+
+// Test View Render: About Page
+ob_start();
+$breadcrumbs = [['name' => 'Home', 'url' => '/'], ['name' => 'About Us', 'url' => null]];
+$pageTitle = 'About Us';
+$metaDesc = 'About store';
+require ROOT_PATH . '/resources/views/customer/static/about.php';
+$aboutHtml = ob_get_clean();
+
+assertResponsive(
+    "About Page HTML renders with responsive hero, metrics strip, and philosophy components",
+    str_contains($aboutHtml, 'about-hero-section') &&
+    str_contains($aboutHtml, 'about-metrics-strip') &&
+    str_contains($aboutHtml, 'about-pillars-grid'),
+    "About page template renders successfully across viewport targets"
+);
+
+// Test View Render: Contact Page
+ob_start();
+$breadcrumbs = [['name' => 'Home', 'url' => '/'], ['name' => 'Contact Us', 'url' => null]];
+$pageTitle = 'Contact Us';
+$metaDesc = 'Contact store';
+$success = null;
+$error = null;
+$old = [];
+require ROOT_PATH . '/resources/views/customer/static/contact.php';
+$contactHtml = ob_get_clean();
+
+assertResponsive(
+    "Contact Page HTML renders with responsive hero, direct channels sidebar, and interactive form",
+    str_contains($contactHtml, 'contact-hero-wrap') &&
+    str_contains($contactHtml, 'contact-sidebar-card') &&
+    str_contains($contactHtml, 'id="contact-form"'),
+    "Contact page template renders successfully across viewport targets"
+);
+
+// -----------------------------------------------------------------------------
 // SUMMARY
 // -----------------------------------------------------------------------------
 $totalTests = $passed + $failed;

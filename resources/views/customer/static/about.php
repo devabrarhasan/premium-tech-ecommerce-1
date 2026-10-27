@@ -12,7 +12,7 @@ $storeName = config('app.name', 'ubuyee');
 
 <style>
 /* ==========================================================================
-   ABOUT PAGE — MINIMALIST, REFINED & PROFESSIONAL UI/UX
+   ABOUT PAGE — MINIMALIST, REFINED & PROFESSIONAL RESPONSIVE UI/UX
    ========================================================================== */
 .about-minimal-page {
     position: relative;
@@ -48,11 +48,12 @@ $storeName = config('app.name', 'ubuyee');
     gap: 16px;
 }
 .sk-about-pill { width: 140px; height: 26px; border-radius: 9999px; }
-.sk-about-title-1 { width: clamp(240px, 45%, 460px); height: 42px; border-radius: 10px; }
-.sk-about-title-2 { width: clamp(200px, 35%, 380px); height: 42px; border-radius: 10px; }
-.sk-about-desc { width: clamp(260px, 60%, 620px); height: 20px; border-radius: 6px; }
-.sk-about-actions { display: flex; gap: 12px; margin-top: 8px; }
+.sk-about-title-1 { width: clamp(220px, 45%, 460px); height: 40px; border-radius: 10px; }
+.sk-about-title-2 { width: clamp(180px, 35%, 380px); height: 40px; border-radius: 10px; }
+.sk-about-desc { width: clamp(240px, 60%, 620px); height: 20px; border-radius: 6px; }
+.sk-about-actions { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 .sk-about-btn { width: 150px; height: 44px; border-radius: 10px; }
+
 .sk-about-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -67,9 +68,17 @@ $storeName = config('app.name', 'ubuyee');
 }
 .sk-mission-left { height: 320px; border-radius: 16px; }
 .sk-mission-right { height: 320px; border-radius: 16px; }
+
 @media (max-width: 900px) {
-    .sk-about-metrics-grid { grid-template-columns: repeat(2, 1fr); }
-    .sk-about-mission-grid { grid-template-columns: 1fr; }
+    .sk-about-hero { padding: 48px 16px 36px; }
+    .sk-about-metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .sk-about-mission-grid { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 480px) {
+    .sk-about-hero { padding: 36px 14px 28px; }
+    .sk-about-actions { width: 100%; flex-direction: column; align-items: stretch; }
+    .sk-about-btn { width: 100%; }
+    .sk-about-metrics-grid { grid-template-columns: 1fr; }
 }
 
 /* 1. Hero Section — Clean, Editorial & Spacious */
@@ -88,7 +97,7 @@ $storeName = config('app.name', 'ubuyee');
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 9999px;
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
@@ -97,7 +106,7 @@ $storeName = config('app.name', 'ubuyee');
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 .about-pill-label::before {
     content: '';
@@ -107,22 +116,24 @@ $storeName = config('app.name', 'ubuyee');
     background: #EA580C;
 }
 .about-hero-title {
-    font-size: clamp(32px, 4.5vw, 48px);
+    font-size: clamp(26px, 5.2vw, 48px);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 1.15;
+    line-height: 1.18;
     color: #0F172A;
-    margin: 0 0 18px;
+    margin: 0 0 16px;
+    word-break: break-word;
 }
 .about-hero-title span.accent-orange {
     color: #EA580C;
 }
 .about-hero-desc {
-    font-size: 16px;
+    font-size: clamp(14px, 2.2vw, 16px);
     line-height: 1.7;
     color: #475569;
     max-width: 640px;
     margin: 0 auto 28px;
+    padding: 0 6px;
 }
 .about-hero-actions {
     display: flex;
@@ -134,16 +145,19 @@ $storeName = config('app.name', 'ubuyee');
 .btn-minimal-primary {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     background: #EA580C;
     color: #FFFFFF !important;
     font-size: 14px;
     font-weight: 700;
-    padding: 11px 24px;
+    padding: 12px 24px;
+    min-height: 44px;
     border-radius: 10px;
     text-decoration: none;
     transition: all 0.2s ease;
     box-shadow: 0 1px 3px rgba(234, 88, 12, 0.2);
+    box-sizing: border-box;
 }
 .btn-minimal-primary:hover {
     background: #C2410C;
@@ -153,16 +167,19 @@ $storeName = config('app.name', 'ubuyee');
 .btn-minimal-secondary {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     background: #FFFFFF;
     color: #334155 !important;
     font-size: 14px;
     font-weight: 600;
-    padding: 11px 22px;
+    padding: 12px 22px;
+    min-height: 44px;
     border-radius: 10px;
     border: 1px solid #E2E8F0;
     text-decoration: none;
     transition: all 0.2s ease;
+    box-sizing: border-box;
 }
 .btn-minimal-secondary:hover {
     background: #F8FAFC;
@@ -187,26 +204,21 @@ $storeName = config('app.name', 'ubuyee');
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     overflow: hidden;
 }
-@media (max-width: 860px) {
-    .about-metrics-grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 480px) {
-    .about-metrics-grid { grid-template-columns: 1fr; }
-}
 .about-metric-cell {
     padding: 24px 20px;
     text-align: center;
     border-right: 1px solid #F1F5F9;
+    box-sizing: border-box;
 }
 .about-metric-cell:last-child {
     border-right: none;
 }
 .about-metric-num {
-    font-size: 28px;
+    font-size: clamp(24px, 3.5vw, 30px);
     font-weight: 800;
     color: #EA580C;
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: 1.15;
     margin-bottom: 4px;
 }
 .about-metric-label {
@@ -233,14 +245,8 @@ $storeName = config('app.name', 'ubuyee');
     align-items: start;
     margin-bottom: 72px;
 }
-@media (max-width: 860px) {
-    .about-editorial-grid {
-        grid-template-columns: 1fr;
-        gap: 32px;
-    }
-}
 .about-narrative h2 {
-    font-size: 26px;
+    font-size: clamp(22px, 3vw, 28px);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #0F172A;
@@ -274,6 +280,7 @@ $storeName = config('app.name', 'ubuyee');
 }
 .about-standard-card h3 svg {
     color: #EA580C;
+    flex-shrink: 0;
 }
 .about-standard-sub {
     font-size: 13px;
@@ -303,7 +310,7 @@ $storeName = config('app.name', 'ubuyee');
     color: #EA580C;
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
-    padding: 1px 7px;
+    padding: 2px 7px;
     border-radius: 5px;
     flex-shrink: 0;
     margin-top: 1px;
@@ -316,7 +323,7 @@ $storeName = config('app.name', 'ubuyee');
     margin: 0 auto 36px;
 }
 .about-section-header h2 {
-    font-size: 26px;
+    font-size: clamp(22px, 3vw, 28px);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #0F172A;
@@ -334,15 +341,13 @@ $storeName = config('app.name', 'ubuyee');
     gap: 20px;
     margin-bottom: 72px;
 }
-@media (max-width: 860px) {
-    .about-pillars-grid { grid-template-columns: 1fr; }
-}
 .about-pillar-box {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
     padding: 26px 22px;
     transition: border-color 0.2s ease, transform 0.2s ease;
+    box-sizing: border-box;
 }
 .about-pillar-box:hover {
     border-color: #EA580C;
@@ -358,6 +363,7 @@ $storeName = config('app.name', 'ubuyee');
     align-items: center;
     justify-content: center;
     margin-bottom: 16px;
+    flex-shrink: 0;
 }
 .pillar-title {
     font-size: 16px;
@@ -375,13 +381,13 @@ $storeName = config('app.name', 'ubuyee');
 /* 5. Minimal Quote / Philosophy */
 .about-philosophy-quote {
     background: #F8FAFC;
-    border-left: 3px solid #EA580C;
+    border-left: 4px solid #EA580C;
     padding: 22px 28px;
     border-radius: 0 12px 12px 0;
     margin-bottom: 64px;
 }
 .philosophy-text {
-    font-size: 15px;
+    font-size: clamp(13.5px, 2vw, 15px);
     font-weight: 600;
     color: #1E293B;
     font-style: italic;
@@ -404,7 +410,7 @@ $storeName = config('app.name', 'ubuyee');
     color: #FFFFFF;
 }
 .about-cta-minimal h3 {
-    font-size: 24px;
+    font-size: clamp(20px, 3.2vw, 26px);
     font-weight: 800;
     color: #FFFFFF;
     margin: 0 0 10px;
@@ -416,6 +422,7 @@ $storeName = config('app.name', 'ubuyee');
     max-width: 500px;
     margin: 0 auto 24px;
     line-height: 1.6;
+    padding: 0 8px;
 }
 .about-cta-actions {
     display: flex;
@@ -427,18 +434,184 @@ $storeName = config('app.name', 'ubuyee');
 .btn-whatsapp-minimal {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     background: #25D366;
     color: #FFFFFF !important;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
-    padding: 10px 22px;
+    padding: 12px 24px;
+    min-height: 44px;
     border-radius: 10px;
     text-decoration: none;
     transition: opacity 0.2s ease;
+    box-sizing: border-box;
 }
 .btn-whatsapp-minimal:hover {
     opacity: 0.9;
+}
+
+/* ==========================================================================
+   PRODUCTION RESPONSIVE BREAKPOINTS (Tablets, Phablets, Mobile Screens)
+   ========================================================================== */
+
+/* Tablet Viewports (769px - 1024px) */
+@media (max-width: 1024px) {
+    .about-pillars-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+    .about-pillar-box {
+        padding: 22px 18px;
+    }
+}
+
+/* Medium Tablets & Phablets (<= 860px) */
+@media (max-width: 860px) {
+    .about-hero-section {
+        padding: 56px 0 44px;
+    }
+    .about-metrics-strip {
+        margin: 16px auto 48px;
+        padding: 0 16px;
+    }
+    .about-metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .about-metric-cell {
+        border-right: 1px solid #F1F5F9;
+        border-bottom: 1px solid #F1F5F9;
+        padding: 20px 16px;
+    }
+    .about-metric-cell:nth-child(2n) {
+        border-right: none;
+    }
+    .about-metric-cell:nth-last-child(-n+2) {
+        border-bottom: none;
+    }
+    .about-editorial-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        margin-bottom: 56px;
+    }
+    .about-pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 56px;
+    }
+    .about-pillars-grid .about-pillar-box:last-child {
+        grid-column: span 2;
+    }
+    .about-philosophy-quote {
+        margin-bottom: 48px;
+    }
+}
+
+/* Small Screens & Mobile Phones (<= 640px) */
+@media (max-width: 640px) {
+    .about-minimal-page {
+        padding-bottom: 60px;
+    }
+    .about-hero-section {
+        padding: 44px 0 32px;
+    }
+    .about-hero-inner {
+        padding: 0 16px;
+    }
+    .about-pill-label {
+        font-size: 11px;
+        padding: 4px 11px;
+        margin-bottom: 14px;
+    }
+    .about-hero-desc {
+        font-size: 14.5px;
+        line-height: 1.6;
+        margin-bottom: 22px;
+    }
+    .about-section-container {
+        padding: 0 16px;
+    }
+    .about-section-header {
+        margin-bottom: 24px;
+    }
+    .about-pillars-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 40px;
+    }
+    .about-pillars-grid .about-pillar-box:last-child {
+        grid-column: span 1;
+    }
+    .about-standard-card {
+        padding: 22px 18px;
+        border-radius: 12px;
+    }
+    .about-standard-card h3 {
+        font-size: 16px;
+    }
+    .about-standard-sub {
+        font-size: 12.5px;
+        margin-bottom: 16px;
+    }
+    .about-philosophy-quote {
+        padding: 16px 18px;
+        margin-bottom: 36px;
+        border-radius: 0 10px 10px 0;
+    }
+    .about-cta-minimal {
+        padding: 32px 20px;
+        border-radius: 14px;
+    }
+    .about-cta-minimal p {
+        margin-bottom: 20px;
+    }
+}
+
+/* Ultra Narrow Phones (<= 480px) */
+@media (max-width: 480px) {
+    .about-hero-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    .about-hero-actions .btn-minimal-primary,
+    .about-hero-actions .btn-minimal-secondary {
+        width: 100%;
+        max-width: 100%;
+    }
+    .about-metrics-strip {
+        margin: 12px auto 36px;
+        padding: 0 12px;
+    }
+    .about-metrics-grid {
+        grid-template-columns: 1fr;
+        border-radius: 12px;
+    }
+    .about-metric-cell {
+        border-right: none !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        padding: 16px 14px;
+    }
+    .about-metric-cell:last-child {
+        border-bottom: none !important;
+    }
+    .about-metric-num {
+        font-size: 26px;
+    }
+    .about-metric-label {
+        font-size: 12.5px;
+    }
+    .about-cta-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    .about-cta-actions .btn-minimal-primary,
+    .about-cta-actions .btn-whatsapp-minimal,
+    .about-cta-actions .btn-minimal-secondary {
+        width: 100%;
+        max-width: 100%;
+    }
 }
 </style>
 
