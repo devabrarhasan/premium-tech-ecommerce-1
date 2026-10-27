@@ -163,16 +163,19 @@ $storeName = config('app.name', 'ubuyee');
 
 /* 3. Trust Highlights Strip */
 .privacy-trust-strip {
-    padding: 32px 0 12px;
+    padding: 24px 0 8px;
+    width: 100%;
 }
 .privacy-trust-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
 }
 .privacy-trust-card {
-    background: #FAFAFA;
-    border: 1px solid #F1F5F9;
+    background: #FFFFFF;
+    border: 1.5px solid #F1F5F9;
     border-radius: 14px;
     padding: 16px 18px;
     display: flex;
@@ -181,6 +184,7 @@ $storeName = config('app.name', 'ubuyee');
     transition: all 0.2s ease;
     min-width: 0;
     box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 .privacy-trust-card:hover {
     background: #FFFFFF;
@@ -944,7 +948,7 @@ $storeName = config('app.name', 'ubuyee');
         padding: 8px 0 !important;
     }
     .privacy-trust-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(2, 1fr) !important;
         gap: 12px !important;
     }
     .privacy-card-section {
@@ -959,6 +963,10 @@ $storeName = config('app.name', 'ubuyee');
     }
     .privacy-hero-section {
         padding: 38px 0 26px;
+    }
+    .privacy-trust-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
     }
     .privacy-hero-title {
         font-size: clamp(22px, 6vw, 30px);
@@ -1318,42 +1326,44 @@ $storeName = config('app.name', 'ubuyee');
     </div>
 
     <!-- Trust & Policy Highlights -->
-    <div class="container privacy-trust-strip">
-        <div class="privacy-trust-grid">
-            <div class="privacy-trust-card">
-                <div class="privacy-trust-icon-box">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div class="privacy-trust-strip">
+        <div class="container">
+            <div class="privacy-trust-grid">
+                <div class="privacy-trust-card">
+                    <div class="privacy-trust-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="privacy-trust-card-content">
+                        <h4>256-Bit TLS Security</h4>
+                        <p>All network data transmission fully encrypted</p>
+                    </div>
                 </div>
-                <div class="privacy-trust-card-content">
-                    <h4>256-Bit TLS Security</h4>
-                    <p>All network data transmission fully encrypted</p>
+                <div class="privacy-trust-card">
+                    <div class="privacy-trust-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div class="privacy-trust-card-content">
+                        <h4>Bcrypt Hashed Logins</h4>
+                        <p>Passwords never saved in plain human text</p>
+                    </div>
                 </div>
-            </div>
-            <div class="privacy-trust-card">
-                <div class="privacy-trust-icon-box">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div class="privacy-trust-card">
+                    <div class="privacy-trust-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    </div>
+                    <div class="privacy-trust-card-content">
+                        <h4>No Data Reselling</h4>
+                        <p>We never monetize or trade your personal info</p>
+                    </div>
                 </div>
-                <div class="privacy-trust-card-content">
-                    <h4>Bcrypt Hashed Logins</h4>
-                    <p>Passwords never saved in plain human text</p>
-                </div>
-            </div>
-            <div class="privacy-trust-card">
-                <div class="privacy-trust-icon-box">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-                </div>
-                <div class="privacy-trust-card-content">
-                    <h4>No Data Reselling</h4>
-                    <p>We never monetize or trade your personal info</p>
-                </div>
-            </div>
-            <div class="privacy-trust-card">
-                <div class="privacy-trust-icon-box">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </div>
-                <div class="privacy-trust-card-content">
-                    <h4>Full Data Control</h4>
-                    <p>Right to inspect, export, or purge account</p>
+                <div class="privacy-trust-card">
+                    <div class="privacy-trust-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="privacy-trust-card-content">
+                        <h4>Full Data Control</h4>
+                        <p>Right to inspect, export, or purge account</p>
+                    </div>
                 </div>
             </div>
         </div>
