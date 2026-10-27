@@ -177,7 +177,18 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     width: 100%;
 }
 
-/* Period Tabs */
+/* Revenue Chart Header & Period Tabs */
+.revenue-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.revenue-chart-header-left {
+    min-width: 0;
+}
 .chart-period-tabs {
     display: inline-flex;
     background: #F1F5F9;
@@ -194,14 +205,26 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     font-family: inherit;
     font-size: 12px;
     font-weight: 600;
+    color: #64748B;
+    background: transparent;
     cursor: pointer;
     border-radius: 7px;
-    padding: 6px 13px;
+    padding: 6px 14px;
     min-height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.period-tab-btn:hover:not(.active-tab) {
+    background: #E2E8F0;
+    color: #1E293B;
+}
+.period-tab-btn.active-tab {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);
 }
 
 /* Table Responsive Container */
@@ -254,6 +277,25 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     }
     .admin-dash-card {
         padding: 22px;
+    }
+    .revenue-chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .chart-period-tabs {
+        display: inline-flex;
+        padding: 4px;
+        gap: 4px;
+        border-radius: 10px;
+    }
+    .period-tab-btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 600;
     }
 }
 
@@ -351,23 +393,43 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         padding: 18px 16px;
         border-radius: 14px;
     }
-    .chart-period-tabs {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        display: flex;
-        gap: 4px;
-        padding: 4px;
+    .revenue-chart-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        margin-bottom: 16px !important;
     }
-    .chart-period-tabs::-webkit-scrollbar {
-        display: none;
+    .revenue-chart-header-left {
+        width: 100% !important;
+    }
+    .chart-period-tabs {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 4px !important;
+        padding: 4px !important;
+        box-sizing: border-box !important;
+        background: #F1F5F9 !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 10px !important;
+        overflow: visible !important;
     }
     .period-tab-btn {
-        flex: 1 0 auto;
-        min-height: 36px;
-        padding: 6px 12px;
-        font-size: 11.5px;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 8px 2px !important;
+        min-height: 38px !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
     }
     #chart-viewport {
         min-height: 220px !important;
@@ -408,8 +470,26 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         padding: 16px 14px;
         border-radius: 12px;
     }
+    .chart-period-tabs {
+        gap: 3px !important;
+        padding: 3px !important;
+    }
+    .period-tab-btn {
+        padding: 7px 2px !important;
+        font-size: 11px !important;
+        min-height: 36px !important;
+        letter-spacing: -0.01em !important;
+    }
     .admin-table-clean {
         min-width: 520px;
+    }
+}
+
+@media (max-width: 360px) {
+    .period-tab-btn {
+        font-size: 10px !important;
+        padding: 6px 1px !important;
+        letter-spacing: -0.02em !important;
     }
 }
 </style>
@@ -613,8 +693,8 @@ $isLimitReached = !empty($stats['is_limit_reached']);
         <!-- Left: Revenue Overview Chart -->
         <div class="admin-dash-card">
             
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
-                <div>
+            <div class="revenue-chart-header">
+                <div class="revenue-chart-header-left">
                     <h2 style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.01em; margin-bottom: 3px;">
                         Revenue Overview
                     </h2>
@@ -626,17 +706,17 @@ $isLimitReached = !empty($stats['is_limit_reached']);
                 </div>
 
                 <!-- Period Switcher Controls -->
-                <div class="chart-period-tabs" style="display: inline-flex; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 10px; padding: 3px; gap: 3px;">
-                    <button type="button" class="period-tab-btn" data-period="7d" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                <div class="chart-period-tabs">
+                    <button type="button" class="period-tab-btn" data-period="7d">
                         7 Days
                     </button>
-                    <button type="button" class="period-tab-btn active-tab" data-period="30d" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border: none; color: #FFFFFF; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);">
+                    <button type="button" class="period-tab-btn active-tab" data-period="30d">
                         30 Days
                     </button>
-                    <button type="button" class="period-tab-btn" data-period="3m" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" class="period-tab-btn" data-period="3m">
                         3 Months
                     </button>
-                    <button type="button" class="period-tab-btn" data-period="12m" style="background: transparent; border: none; color: #64748B; padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;">
+                    <button type="button" class="period-tab-btn" data-period="12m">
                         12 Months
                     </button>
                 </div>
