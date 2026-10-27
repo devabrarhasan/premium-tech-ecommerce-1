@@ -719,6 +719,47 @@ assertResponsive(
 );
 
 // -----------------------------------------------------------------------------
+// SECTION 14: MOBILE DRAWER ICONS & FILTER DRAWER VERTICAL SCROLLING
+// -----------------------------------------------------------------------------
+echo PHP_EOL . "--- 14. Mobile Drawer Icons & Filter Drawer Vertical Scrolling ---" . PHP_EOL;
+
+assertResponsive(
+    "Small devices query hides wishlist & cart icons from navbar and activates them in drawer",
+    str_contains($headerPartial, '@media (max-width: 640px)') &&
+    str_contains($headerPartial, '#header-wishlist-link') &&
+    str_contains($headerPartial, '#header-cart-link') &&
+    str_contains($headerPartial, '.ubuyee-drawer-small-only {') &&
+    str_contains($headerPartial, 'display: none !important;'),
+    "Ensures wishlist and cart are removed from top navbar only on small devices (<=640px)"
+);
+
+assertResponsive(
+    "Medium devices query keeps wishlist & cart out of drawer and displayed in navbar",
+    str_contains($headerPartial, '@media (min-width: 641px)') &&
+    str_contains($headerPartial, '.ubuyee-drawer-small-only {') &&
+    str_contains($headerPartial, 'display: none !important;'),
+    "Preserves medium device navbar actions while showing clean 5-page drawer"
+);
+
+assertResponsive(
+    "Hamburger menu drawer links feature admin-style icons and 'Shop' nomenclature",
+    str_contains($headerPartial, 'class="ubuyee-drawer-icon"') &&
+    str_contains($headerPartial, '<span class="ubuyee-drawer-nav-text">Shop</span>') &&
+    str_contains($headerPartial, '<span class="ubuyee-drawer-nav-text">Categories</span>') &&
+    str_contains($headerPartial, '<span class="ubuyee-drawer-nav-text">Home</span>'),
+    "Provides admin-grade icons on the left of drawer items and uses 'Shop' label"
+);
+
+assertResponsive(
+    "Products mobile filter drawer features scrollable body and fixed header/footer",
+    str_contains($shopView, 'class="mobile-filter-drawer-body"') &&
+    str_contains($shopView, 'class="mobile-filter-drawer-header"') &&
+    str_contains($shopView, 'class="mobile-filter-footer-sticky"') &&
+    str_contains($shopView, 'overflow-y: auto !important;'),
+    "Guarantees that left-side mobile filter drawer scrolls smoothly to bottom on touch devices"
+);
+
+// -----------------------------------------------------------------------------
 // SUMMARY
 // -----------------------------------------------------------------------------
 $totalTests = $passed + $failed;

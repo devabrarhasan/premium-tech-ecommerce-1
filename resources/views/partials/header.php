@@ -75,6 +75,8 @@
     $isCategories = str_contains($rawUri, 'category=') || str_starts_with($relativeUri, '/category');
     $isAbout = str_starts_with($relativeUri, '/about');
     $isContact = str_starts_with($relativeUri, '/contact');
+    $isWishlist = str_starts_with($relativeUri, '/wishlist');
+    $isCart = str_starts_with($relativeUri, '/cart');
 ?>
 
 <!-- Sticky Main Header -->
@@ -471,12 +473,25 @@
             
             <!-- 1. Home -->
             <a href="<?= url('/') ?>" class="ubuyee-drawer-nav-item<?= $isHome ? ' active' : '' ?>" onclick="window.MobileNav.close()">
-                <span class="ubuyee-drawer-nav-text">Home</span>
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">Home</span>
+                </span>
             </a>
 
-            <!-- 2. Products -->
+            <!-- 2. Shop (User requested name Shop instead of Products) -->
             <a href="<?= url('/products') ?>" class="ubuyee-drawer-nav-item<?= $isShop ? ' active' : '' ?>" onclick="window.MobileNav.close()">
-                <span class="ubuyee-drawer-nav-text">Products</span>
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">Shop</span>
+                </span>
             </a>
 
             <!-- 3. Categories (Accordion Dropdown matching desktop dropdown) -->
@@ -487,7 +502,15 @@
                         onclick="window.toggleMobileCategories(event)"
                         aria-expanded="false"
                         aria-controls="drawer-cat-dropdown">
-                    <span class="ubuyee-drawer-nav-text">Categories</span>
+                    <span class="ubuyee-drawer-nav-left">
+                        <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                        </svg>
+                        <span class="ubuyee-drawer-nav-text">Categories</span>
+                    </span>
                     <svg class="ubuyee-drawer-cat-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"/>
                     </svg>
@@ -550,14 +573,54 @@
                 </div>
             </div>
 
+            <!-- Wishlist (Small Devices Only: <= 640px) -->
+            <a href="<?= url('/wishlist') ?>" class="ubuyee-drawer-nav-item ubuyee-drawer-small-only<?= $isWishlist ? ' active' : '' ?>" onclick="window.MobileNav.close()">
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">Wishlist</span>
+                </span>
+                <span id="mobile-wishlist-badge" class="ubuyee-drawer-badge header-wishlist-badge" style="display: <?= $wishlistCount > 0 ? 'inline-flex' : 'none' ?>;">
+                    <?= (int) $wishlistCount ?>
+                </span>
+            </a>
+
+            <!-- Cart (Small Devices Only: <= 640px) -->
+            <a href="<?= url('/cart') ?>" class="ubuyee-drawer-nav-item ubuyee-drawer-small-only<?= $isCart ? ' active' : '' ?>" onclick="window.MobileNav.close()">
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="21" r="1"/>
+                        <circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">Cart</span>
+                </span>
+                <span id="mobile-cart-badge" class="ubuyee-drawer-badge cart-badge header-cart-badge">
+                    <?= (int) $cartCount ?>
+                </span>
+            </a>
+
             <!-- 4. About -->
             <a href="<?= url('/about') ?>" class="ubuyee-drawer-nav-item<?= $isAbout ? ' active' : '' ?>" onclick="window.MobileNav.close()">
-                <span class="ubuyee-drawer-nav-text">About</span>
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">About</span>
+                </span>
             </a>
 
             <!-- 5. Contact -->
             <a href="<?= url('/contact') ?>" class="ubuyee-drawer-nav-item<?= $isContact ? ' active' : '' ?>" onclick="window.MobileNav.close()">
-                <span class="ubuyee-drawer-nav-text">Contact</span>
+                <span class="ubuyee-drawer-nav-left">
+                    <svg class="ubuyee-drawer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                    <span class="ubuyee-drawer-nav-text">Contact</span>
+                </span>
             </a>
         </nav>
 
@@ -621,6 +684,23 @@
         .ubuyee-action-btn {
             width: 38px !important;
             height: 38px !important;
+        }
+    }
+    @media (max-width: 640px) {
+        /* Only for small devices: remove wishlist & cart icon from header right side */
+        #header-wishlist-link,
+        #header-cart-link {
+            display: none !important;
+        }
+        /* Show wishlist & cart inside mobile drawer */
+        .ubuyee-drawer-small-only {
+            display: flex !important;
+        }
+    }
+    @media (min-width: 641px) {
+        /* Medium and desktop devices: keep wishlist & cart out of drawer */
+        .ubuyee-drawer-small-only {
+            display: none !important;
         }
     }
 
@@ -976,7 +1056,7 @@
         color: #F8FAFC;
     }
 
-    /* Drawer 5-Page Navigation List */
+    /* Drawer Navigation List & Admin-style Page Items */
     .ubuyee-drawer-nav-list {
         display: flex;
         flex-direction: column;
@@ -987,43 +1067,109 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 11px 14px;
-        border-radius: 12px;
-        color: #1E293B;
+        padding: 10px 14px;
+        border-radius: 10px;
+        color: #334155;
         text-decoration: none;
-        font-size: 15px;
-        font-weight: 600;
+        font-size: 14.5px;
+        font-weight: 500;
         transition: all 0.16s ease;
         background: transparent;
-        border: none;
+        border: 1px solid transparent;
+        border-left: 3.5px solid transparent;
         width: 100%;
         cursor: pointer;
         font-family: inherit;
         text-align: left;
+        box-sizing: border-box;
+    }
+    .ubuyee-drawer-nav-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+    .ubuyee-drawer-icon {
+        color: #64748B;
+        transition: color 0.15s ease, stroke 0.15s ease;
+        flex-shrink: 0;
+        display: inline-flex;
+    }
+    .ubuyee-drawer-nav-text {
+        font-size: 14.5px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
     }
     .ubuyee-drawer-nav-item:hover {
-        background: #F1F5F9;
+        background: #F8FAFC;
         color: #0F172A;
+        border-color: #E2E8F0;
+        border-left-color: #CBD5E1;
+    }
+    .ubuyee-drawer-nav-item:hover .ubuyee-drawer-icon {
+        color: #EA580C;
     }
     .ubuyee-drawer-nav-item.active {
-        background: rgba(255, 106, 0, 0.08);
-        color: #FF6A00;
-        font-weight: 700;
+        background: #FFF7ED !important;
+        color: #EA580C !important;
+        border: 1px solid #FFEDD5 !important;
+        border-left: 3.5px solid #F97316 !important;
+        font-weight: 600 !important;
+        box-shadow: 0 1px 3px rgba(249, 115, 22, 0.08) !important;
     }
+    .ubuyee-drawer-nav-item.active .ubuyee-drawer-icon {
+        color: #EA580C !important;
+        stroke: #EA580C !important;
+    }
+    .ubuyee-drawer-nav-item.active .ubuyee-drawer-nav-text {
+        font-weight: 600;
+    }
+
+    /* Small devices badge in drawer for Wishlist and Cart */
+    .ubuyee-drawer-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 9999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1;
+        background: #FF6A00;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(255, 106, 0, 0.3);
+    }
+    .ubuyee-drawer-badge.header-wishlist-badge {
+        background: #EF4444;
+        box-shadow: 0 1px 3px rgba(239, 68, 68, 0.3);
+    }
+
     [data-theme="dark"] .ubuyee-drawer-nav-item {
-        color: #E2E8F0;
+        color: #CBD5E1;
+    }
+    [data-theme="dark"] .ubuyee-drawer-nav-item .ubuyee-drawer-icon {
+        color: #94A3B8;
     }
     [data-theme="dark"] .ubuyee-drawer-nav-item:hover {
         background: #1E293B;
         color: #FFFFFF;
+        border-color: #334155;
+        border-left-color: #475569;
     }
-    [data-theme="dark"] .ubuyee-drawer-nav-item.active {
-        background: rgba(255, 106, 0, 0.15);
+    [data-theme="dark"] .ubuyee-drawer-nav-item:hover .ubuyee-drawer-icon {
         color: #FF6A00;
     }
-    .ubuyee-drawer-nav-text {
-        font-size: 15px;
-        font-weight: 600;
+    [data-theme="dark"] .ubuyee-drawer-nav-item.active {
+        background: rgba(255, 106, 0, 0.12) !important;
+        color: #FF6A00 !important;
+        border-color: rgba(255, 106, 0, 0.25) !important;
+        border-left-color: #FF6A00 !important;
+    }
+    [data-theme="dark"] .ubuyee-drawer-nav-item.active .ubuyee-drawer-icon {
+        color: #FF6A00 !important;
+        stroke: #FF6A00 !important;
     }
 
     /* Categories Accordion & Caret */

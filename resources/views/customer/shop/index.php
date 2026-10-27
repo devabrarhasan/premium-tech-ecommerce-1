@@ -700,133 +700,136 @@
 </div>
 
 <!-- ==========================================
-     4. MOBILE FILTER DRAWER (Strictly 3 Facets)
+     4. MOBILE FILTER DRAWER
      ========================================== -->
 <div id="mobile-filter-drawer" class="mobile-filter-drawer">
-    <div class="mobile-filter-backdrop" onclick="document.getElementById('mobile-filter-drawer').classList.remove('active')"></div>
+    <div class="mobile-filter-backdrop" onclick="window.closeMobileFilterDrawer ? window.closeMobileFilterDrawer() : document.getElementById('mobile-filter-drawer').classList.remove('active')"></div>
     <div class="mobile-filter-content">
-        <!-- Drawer Header -->
-        <div class="mobile-filter-drawer-header">
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-                <h3 style="font-size: 17px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">Refine Products</h3>
-                <?php if (!empty($activeFilters)): ?>
-                    <span class="filter-count-pill" style="background: #FFF7ED; color: #EA580C; font-weight: 700;"><?= count($activeFilters) ?></span>
-                <?php endif; ?>
-            </div>
-            <button 
-                type="button" 
-                class="mobile-filter-close-btn" 
-                onclick="document.getElementById('mobile-filter-drawer').classList.remove('active')"
-                aria-label="Close Filter Drawer"
-            >
-                ✕
-            </button>
-        </div>
-
-        <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET" style="display: flex; flex-direction: column; flex: 1;">
+        <form action="<?= url($currentCategory ? '/category/' . \App\Core\View::e($currentCategory->slug) : '/products') ?>" method="GET" class="mobile-filter-form">
             <?php if ($search !== ''): ?>
                 <input type="hidden" name="q" value="<?= \App\Core\View::e($search) ?>">
             <?php endif; ?>
             <input type="hidden" name="sort" value="<?= \App\Core\View::e($sort) ?>">
             <input type="hidden" name="view" value="<?= \App\Core\View::e($viewMode) ?>">
 
-            <!-- Mobile Facet 1: Categories -->
-            <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
-                    Categories
+            <!-- 1. Drawer Header (Fixed at Top) -->
+            <div class="mobile-filter-drawer-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <h3 style="font-size: 17px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">Refine Products</h3>
+                    <?php if (!empty($activeFilters)): ?>
+                        <span class="filter-count-pill" style="background: #FFF7ED; color: #EA580C; font-weight: 700;"><?= count($activeFilters) ?></span>
+                    <?php endif; ?>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 4px;">
-                    <a href="<?= url('/products') ?>" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
-                        <span>All Products</span>
-                        <span class="filter-item-count"><?= $totalProducts ?></span>
-                    </a>
-                    <?php foreach ($categoriesTree as $cat): ?>
-                        <?php $isCatActive = ($currentCategory && $currentCategory->id === $cat->id) || ($request->query('category') === $cat->slug); ?>
-                        <a href="<?= url('/category/' . \App\Core\View::e($cat->slug)) ?>" class="category-tree-link <?= $isCatActive ? 'active' : '' ?>">
-                            <span><?= \App\Core\View::e($cat->name) ?></span>
-                            <span class="filter-item-count"><?= (int) ($cat->product_count ?? 0) ?></span>
+                <button 
+                    type="button" 
+                    class="mobile-filter-close-btn" 
+                    onclick="window.closeMobileFilterDrawer ? window.closeMobileFilterDrawer() : document.getElementById('mobile-filter-drawer').classList.remove('active')"
+                    aria-label="Close Filter Drawer"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- 2. Scrollable Body (Smooth full vertical scrolling without nested traps) -->
+            <div class="mobile-filter-drawer-body">
+                <!-- Mobile Facet 1: Categories -->
+                <div style="margin-bottom: 22px;">
+                    <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                        Categories
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <a href="<?= url('/products') ?>" class="category-tree-link <?= empty($currentCategory) && empty($request->query('category')) ? 'active' : '' ?>">
+                            <span>All Products</span>
+                            <span class="filter-item-count"><?= $totalProducts ?></span>
                         </a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <!-- Mobile Facet 2: Price Range -->
-            <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
-                    Price Range (BDT ৳)
-                </div>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <div style="position: relative; flex: 1;">
-                        <input type="number" name="min_price" placeholder="Min ৳" value="<?= $minPrice !== null ? (int) $minPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
-                    </div>
-                    <span style="color: #94A3B8; font-weight: 600;">—</span>
-                    <div style="position: relative; flex: 1;">
-                        <input type="number" name="max_price" placeholder="Max ৳" value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mobile Facet 3: Availability -->
-            <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
-                    Availability
-                </div>
-                <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #1E293B; cursor: pointer; padding: 6px 0;">
-                    <input type="checkbox" name="availability" value="in_stock" <?= $availability === 'in_stock' ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 18px; height: 18px;">
-                    <span style="font-weight: 600;">In Stock Only</span>
-                </label>
-            </div>
-
-            <!-- Mobile Facet 4: Brands -->
-            <div style="margin-bottom: 22px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
-                    Brands
-                </div>
-                <?php if (!empty($allBrands)): ?>
-                    <div style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
-                        <?php foreach ($allBrands as $brandItem): ?>
-                            <?php 
-                                $bSlug = is_array($brandItem) ? ($brandItem['slug'] ?? '') : ($brandItem->slug ?? '');
-                                $bName = is_array($brandItem) ? ($brandItem['name'] ?? '') : ($brandItem->name ?? '');
-                                $isBChecked = in_array($bSlug, (array) ($selectedBrands ?? []), true);
-                            ?>
-                            <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 3px 0;">
-                                <input type="checkbox" name="brands[]" value="<?= \App\Core\View::e($bSlug) ?>" <?= $isBChecked ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 17px; height: 17px;">
-                                <span><?= \App\Core\View::e($bName) ?></span>
-                            </label>
+                        <?php foreach ($categoriesTree as $cat): ?>
+                            <?php $isCatActive = ($currentCategory && $currentCategory->id === $cat->id) || ($request->query('category') === $cat->slug); ?>
+                            <a href="<?= url('/category/' . \App\Core\View::e($cat->slug)) ?>" class="category-tree-link <?= $isCatActive ? 'active' : '' ?>">
+                                <span><?= \App\Core\View::e($cat->name) ?></span>
+                                <span class="filter-item-count"><?= (int) ($cat->product_count ?? 0) ?></span>
+                            </a>
                         <?php endforeach; ?>
                     </div>
-                <?php else: ?>
-                    <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary);">
-                        <input type="checkbox" name="brands[]" value="" style="display:none;">
-                        <span>All Brands</span>
+                </div>
+
+                <!-- Mobile Facet 2: Price Range -->
+                <div style="margin-bottom: 22px;">
+                    <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                        Price Range (BDT ৳)
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <div style="position: relative; flex: 1;">
+                            <input type="number" name="min_price" placeholder="Min ৳" value="<?= $minPrice !== null ? (int) $minPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
+                        </div>
+                        <span style="color: #94A3B8; font-weight: 600;">—</span>
+                        <div style="position: relative; flex: 1;">
+                            <input type="number" name="max_price" placeholder="Max ৳" value="<?= $maxPrice !== null ? (int) $maxPrice : '' ?>" class="form-input" style="width: 100%; height: 42px; border-radius: 10px; font-weight: 600;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Facet 3: Availability -->
+                <div style="margin-bottom: 22px;">
+                    <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                        Availability
+                    </div>
+                    <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #1E293B; cursor: pointer; padding: 6px 0;">
+                        <input type="checkbox" name="availability" value="in_stock" <?= $availability === 'in_stock' ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 18px; height: 18px;">
+                        <span style="font-weight: 600;">In Stock Only</span>
                     </label>
-                <?php endif; ?>
-            </div>
-
-            <!-- Mobile Facet 5: Customer Rating -->
-            <div style="margin-bottom: 26px;">
-                <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
-                    Rating
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                    <?php for ($star = 5; $star >= 3; $star--): ?>
-                        <?php 
-                            $isStarActive = ($rating !== null && (int)$rating === $star);
-                        ?>
-                        <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 4px 0;">
-                            <input type="radio" name="rating" value="<?= $star ?>" <?= $isStarActive ? 'checked' : '' ?> style="accent-color: #FF6B00; width: 16px; height: 16px;">
-                            <span style="display: inline-flex; align-items: center; gap: 4px;">
-                                <span style="color: #F59E0B; letter-spacing: 1px;">★</span>
-                                <span style="font-weight: 600;"><?= $star === 5 ? '5 Star Only' : "{$star} Stars & Up" ?></span>
-                            </span>
+
+                <!-- Mobile Facet 4: Brands -->
+                <div style="margin-bottom: 22px;">
+                    <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                        Brands
+                    </div>
+                    <?php if (!empty($allBrands)): ?>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <?php foreach ($allBrands as $brandItem): ?>
+                                <?php 
+                                    $bSlug = is_array($brandItem) ? ($brandItem['slug'] ?? '') : ($brandItem->slug ?? '');
+                                    $bName = is_array($brandItem) ? ($brandItem['name'] ?? '') : ($brandItem->name ?? '');
+                                    $isBChecked = in_array($bSlug, (array) ($selectedBrands ?? []), true);
+                                ?>
+                                <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 3px 0;">
+                                    <input type="checkbox" name="brands[]" value="<?= \App\Core\View::e($bSlug) ?>" <?= $isBChecked ? 'checked' : '' ?> class="custom-filter-checkbox" style="accent-color: #FF6B00; width: 17px; height: 17px;">
+                                    <span><?= \App\Core\View::e($bName) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary);">
+                            <input type="checkbox" name="brands[]" value="" style="display:none;">
+                            <span>All Brands</span>
                         </label>
-                    <?php endfor; ?>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Mobile Facet 5: Customer Rating -->
+                <div style="margin-bottom: 14px;">
+                    <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0F172A; margin-bottom: 10px;">
+                        Rating
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6px;">
+                        <?php for ($star = 5; $star >= 3; $star--): ?>
+                            <?php 
+                                $isStarActive = ($rating !== null && (int)$rating === $star);
+                            ?>
+                            <label style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #1E293B; cursor: pointer; padding: 4px 0;">
+                                <input type="radio" name="rating" value="<?= $star ?>" <?= $isStarActive ? 'checked' : '' ?> style="accent-color: #FF6B00; width: 16px; height: 16px;">
+                                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <span style="color: #F59E0B; letter-spacing: 1px;">★</span>
+                                    <span style="font-weight: 600;"><?= $star === 5 ? '5 Star Only' : "{$star} Stars & Up" ?></span>
+                                </span>
+                            </label>
+                        <?php endfor; ?>
+                    </div>
                 </div>
             </div>
 
-            <!-- Sticky Bottom Apply & Reset Actions -->
+            <!-- 3. Sticky Bottom Apply & Reset Actions (Fixed at Bottom) -->
             <div class="mobile-filter-footer-sticky">
                 <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; height: 46px; font-weight: 700; border-radius: 12px; background: #FF6B00; border: none; box-shadow: 0 4px 14px rgba(255, 107, 0, 0.3); font-size: 15px;">
                     Apply Filters
@@ -1603,6 +1606,7 @@
     -webkit-backdrop-filter: blur(4px);
     transition: opacity 0.3s ease;
     animation: fadeInBackdrop 0.25s ease forwards;
+    z-index: 1201;
 }
 .mobile-filter-content {
     position: fixed;
@@ -1611,49 +1615,47 @@
     bottom: 0;
     width: 320px;
     max-width: 86vw;
+    height: 100%;
     height: 100vh;
-    max-height: 100vh;
+    height: 100dvh;
     background: #FFFFFF;
     border-right: 1px solid #E2E8F0;
-    border-top: none;
     border-radius: 0 20px 20px 0;
-    padding: 20px 18px 20px 20px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    padding: 0;
+    margin: 0;
     box-shadow: 10px 0 40px rgba(15, 23, 42, 0.22);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    z-index: 1202;
     animation: slideInFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-@keyframes slideInFromLeft {
-    from {
-        transform: translateX(-100%);
-    }
-    to {
-        transform: translateX(0);
-    }
-}
-@keyframes fadeInBackdrop {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+.mobile-filter-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
 }
 .mobile-filter-drawer-header {
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
+    padding: 16px 20px;
     border-bottom: 1px solid #F1F5F9;
-    position: sticky;
-    top: -20px;
     background: #FFFFFF;
     z-index: 5;
-    margin-top: -4px;
+}
+.mobile-filter-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 20px 24px 20px;
 }
 .mobile-filter-close-btn {
     width: 36px;
@@ -1674,16 +1676,31 @@
     color: #0F172A;
 }
 .mobile-filter-footer-sticky {
-    position: sticky;
-    bottom: -20px;
-    margin: 18px -18px -20px -20px;
-    padding: 14px 18px;
+    flex-shrink: 0;
+    padding: 14px 20px;
     background: #FFFFFF;
     border-top: 1px solid #F1F5F9;
     display: flex;
     gap: 10px;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.05);
     z-index: 10;
+}
+[data-theme="dark"] .mobile-filter-content,
+[data-theme="dark"] .mobile-filter-drawer-header,
+[data-theme="dark"] .mobile-filter-footer-sticky {
+    background: #0F172A;
+    border-color: #1E293B;
+}
+[data-theme="dark"] .mobile-filter-drawer-header h3 {
+    color: #F8FAFC !important;
+}
+[data-theme="dark"] .mobile-filter-close-btn {
+    background: #1E293B;
+    color: #94A3B8;
+}
+[data-theme="dark"] .mobile-filter-close-btn:hover {
+    background: #334155;
+    color: #F8FAFC;
 }
 
 /* Tablet & Mobile Layout Adaptations */
@@ -1908,5 +1925,26 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(hideShopSkeletons, 600);
     }
 })();
+
+// Mobile Filter Drawer State & Body Scroll Lock
+window.openMobileFilterDrawer = function() {
+    var drawer = document.getElementById('mobile-filter-drawer');
+    if (drawer) {
+        drawer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+};
+window.closeMobileFilterDrawer = function() {
+    var drawer = document.getElementById('mobile-filter-drawer');
+    if (drawer) {
+        drawer.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+};
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        window.closeMobileFilterDrawer();
+    }
+});
 </script>
 
