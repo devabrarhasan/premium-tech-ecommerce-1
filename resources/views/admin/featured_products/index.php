@@ -605,41 +605,12 @@
 
 .featured-card-inner {
     display: grid;
-    grid-template-columns: 180px 1fr 180px;
+    grid-template-columns: 180px minmax(0, 1fr) 180px;
     gap: 24px;
     padding: 22px 24px;
     align-items: center;
     box-sizing: border-box;
-}
-
-/* Tablet (769px to 1024px) */
-@media (min-width: 769px) and (max-width: 1024px) {
-    .featured-card-inner {
-        grid-template-columns: 170px 1fr !important;
-        gap: 20px !important;
-        padding: 20px !important;
-    }
-    .featured-card-actions {
-        grid-column: 1 / -1 !important;
-        display: grid !important;
-        grid-template-columns: 1.3fr 1fr 1fr !important;
-        gap: 10px !important;
-        margin-top: 6px !important;
-    }
-    .featured-card-actions .btn {
-        height: 42px !important;
-        min-height: 42px !important;
-        max-height: 42px !important;
-    }
-}
-
-/* Mobile & Phablet (<= 768px) */
-@media (max-width: 768px) {
-    .featured-card-inner {
-        grid-template-columns: 1fr !important;
-        gap: 16px !important;
-        padding: 16px 14px !important;
-    }
+    min-width: 0;
 }
 
 /* Media Column */
@@ -688,6 +659,8 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0;
+    width: 100%;
 }
 .featured-brand-cat {
     display: flex;
@@ -824,11 +797,8 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin-top: 4px;
-}
-@media (max-width: 768px) {
-    .features-preview-cards {
-        grid-template-columns: 1fr;
-    }
+    min-width: 0;
+    width: 100%;
 }
 .feature-mini-pill {
     display: flex;
@@ -901,9 +871,8 @@
 }
 .featured-card-actions .btn {
     width: 100% !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
+    height: 38px;
+    min-height: 38px;
     padding: 0 14px !important;
     font-size: 13px !important;
     font-weight: 700 !important;
@@ -1597,6 +1566,68 @@
    RESPONSIVE ARCHITECTURE: TABLET & MOBILE BREAKPOINTS
    ======================================================== */
 
+/* Tablet & Medium Screen Breakpoint (<= 1200px) */
+@media (max-width: 1200px) {
+    .featured-card-inner {
+        display: grid !important;
+        grid-template-columns: 170px minmax(0, 1fr) !important;
+        grid-template-rows: auto auto !important;
+        gap: 20px !important;
+        padding: 20px !important;
+        align-items: start !important;
+    }
+
+    .featured-card-media {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 / 2 !important;
+        width: 170px !important;
+        height: 170px !important;
+        max-width: 170px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .featured-card-content {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 / 2 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .features-preview-cards {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .featured-card-actions {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 / 3 !important;
+        display: grid !important;
+        grid-template-columns: 1.4fr 1fr 1fr !important;
+        gap: 10px !important;
+        width: 100% !important;
+        margin-top: 4px !important;
+        padding-top: 14px !important;
+        border-top: 1px solid #F1F5F9 !important;
+    }
+
+    .featured-card-actions form {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .featured-card-actions .btn {
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: none !important;
+        font-size: 13px !important;
+        justify-content: center !important;
+    }
+}
+
 /* Tablet & Mobile Header & Controls (<= 768px) */
 @media (max-width: 768px) {
     .admin-featured-container {
@@ -1647,7 +1678,15 @@
         font-size: 12.5px !important;
     }
 
-    /* Featured Product Card Media */
+    /* Featured Product Card Mobile Stacking */
+    .featured-card-inner {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        padding: 16px 14px !important;
+        align-items: stretch !important;
+    }
+
     .featured-card-media {
         width: 100% !important;
         max-width: 100% !important;
@@ -1655,18 +1694,34 @@
         margin: 0 auto !important;
     }
 
+    .featured-card-content {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .features-preview-cards {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
     /* Featured Product Actions */
     .featured-card-actions {
+        grid-column: auto !important;
+        grid-row: auto !important;
         display: grid !important;
         grid-template-columns: 1.3fr 1fr 1fr !important;
         gap: 10px !important;
         width: 100% !important;
+        border-top: 1px solid #F1F5F9 !important;
+        padding-top: 12px !important;
+        margin-top: 2px !important;
     }
 
     .featured-card-actions .btn {
         height: 44px !important;
         min-height: 44px !important;
-        max-height: 44px !important;
+        max-height: none !important;
         font-size: 13px !important;
     }
 
