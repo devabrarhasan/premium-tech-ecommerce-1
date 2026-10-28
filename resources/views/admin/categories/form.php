@@ -2,8 +2,11 @@
     <!-- Page Header -->
     <div class="cat-form-header">
         <div class="cat-header-title-wrap">
-            <a href="<?= url('/admin/categories') ?>" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('<?= url('/admin/categories') ?>');" title="Back to Categories">
-                &larr;
+            <a href="<?= url('/admin/categories') ?>" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('<?= url('/admin/categories') ?>');" title="Back to Categories" aria-label="Back to Categories">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
             </a>
             <div class="cat-title-text-group">
                 <div class="cat-title-inline">
@@ -424,6 +427,11 @@
 
 @media (max-width: 768px) {
     .cat-form-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
         padding-bottom: 32px;
     }
     .cat-form-header {
@@ -431,6 +439,16 @@
         align-items: stretch;
         gap: 14px;
         margin-bottom: 18px;
+    }
+    .cat-header-title-wrap {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .cat-form-title {
+        font-size: clamp(18px, 4.5vw, 21px);
+        word-break: break-word;
     }
     .cat-form-header-actions {
         width: 100%;
@@ -449,6 +467,9 @@
     .cat-form-card {
         padding: 20px 16px;
         border-radius: 14px;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
     .cat-form-bottom-actions {
         display: grid;
@@ -464,39 +485,109 @@
 }
 
 @media (max-width: 480px) {
+    .cat-form-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        padding-bottom: 24px;
+    }
+    .btn-back-category {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
     .cat-form-title {
-        font-size: 19px;
+        font-size: 18px !important;
     }
     .cat-form-subtitle {
         font-size: 12px;
     }
+    .cat-dirty-badge {
+        font-size: 10.5px;
+        padding: 2px 7px;
+    }
+    .cat-form-card {
+        padding: 18px 14px !important;
+        border-radius: 12px;
+    }
+    .cat-form-group {
+        margin-bottom: 18px;
+    }
+    .cat-form-label {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
     .cat-form-input {
-        font-size: 16px; /* iOS auto-zoom prevention */
+        font-size: 16px !important; /* iOS auto-zoom prevention */
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 9px;
     }
     .cat-icon-input-row {
-        flex-direction: column;
+        display: flex;
+        flex-direction: row;
         align-items: flex-start;
-        gap: 12px;
+        gap: 10px;
     }
     .cat-icon-preview-box {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        margin-top: 1px;
     }
     .cat-icon-input-wrap {
+        flex: 1;
+        min-width: 0;
         width: 100%;
+    }
+    .cat-input-hint {
+        font-size: 11.5px;
+        line-height: 1.45;
+        margin-top: 6px;
     }
     .cat-featured-toggle-card {
         padding: 14px 14px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+    }
+    .cat-toggle-label {
+        gap: 10px;
+    }
+    .cat-toggle-content {
+        gap: 10px;
+    }
+    .cat-toggle-star {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+        border-radius: 7px;
     }
     .cat-toggle-title {
         font-size: 13.5px;
+        line-height: 1.35;
     }
     .cat-toggle-desc {
-        font-size: 12px;
+        font-size: 11.5px;
+        line-height: 1.4;
+    }
+    .cat-toggle-checkbox {
+        width: 20px;
+        height: 20px;
     }
     .cat-form-header-actions,
     .cat-form-bottom-actions {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .cat-form-header-actions button,
+    .cat-form-bottom-actions button {
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 13px;
     }
 }
 </style>
