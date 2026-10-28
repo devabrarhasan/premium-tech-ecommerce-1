@@ -182,7 +182,170 @@ function getNotificationMeta(array $notif): array {
 ?>
 
 <style>
-/* Scoped High-Contrast Styles for Notifications Page */
+/* ==========================================================================
+   Scoped High-Contrast Styles for Notifications Page
+   ========================================================================== */
+
+/* Container & Main Layout */
+.admin-notifications-page {
+    max-width: 1350px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+}
+
+/* Header Section */
+.notifications-header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.header-title-wrap {
+    min-width: 0;
+}
+.header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+.page-main-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.025em;
+    margin: 0;
+    line-height: 1.25;
+}
+.notif-total-badge {
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2.5px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+.page-subtitle {
+    font-size: 13.5px;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.45;
+}
+.header-actions-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* Header Buttons */
+.btn-mark-all-read-top {
+    background: #EA580C !important;
+    color: #FFFFFF !important;
+    border: 1px solid #EA580C !important;
+    padding: 9.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+.btn-mark-all-read-top,
+.btn-mark-all-read-top span,
+.btn-mark-all-read-top svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+.btn-mark-all-read-top:hover {
+    background: #C2410C !important;
+    border-color: #C2410C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    transform: translateY(-1px);
+}
+.btn-mark-all-read-top:hover span,
+.btn-mark-all-read-top:hover svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+
+.btn-delete-all-top {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA !important;
+    padding: 9.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.08);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.btn-delete-all-top svg {
+    stroke: #DC2626 !important;
+    transition: stroke 0.2s ease;
+}
+.btn-delete-all-top span {
+    color: #DC2626 !important;
+    transition: color 0.2s ease;
+}
+.btn-delete-all-top:hover {
+    background: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    transform: translateY(-1px);
+}
+.btn-delete-all-top:hover span,
+.btn-delete-all-top:hover svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+}
+
+.btn-refresh-top {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 9.5px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+.btn-refresh-top:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+    color: #0F172A;
+    transform: translateY(-1px);
+}
+
+/* KPI Cards Grid */
 .kpi-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -201,6 +364,7 @@ function getNotificationMeta(array $notif): array {
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     user-select: none;
+    min-height: 156px;
 }
 .kpi-premium-card:hover {
     transform: translateY(-4px);
@@ -256,65 +420,38 @@ function getNotificationMeta(array $notif): array {
     white-space: nowrap;
 }
 
-/* Actions Group (Products Page Style) */
-.actions-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-.btn-act {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 7px;
+/* Tabs Bar */
+.notif-tabs-bar {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    color: #475569;
-    cursor: pointer;
-    display: inline-flex;
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 24px;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
-.btn-act svg {
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
+.notif-tabs-scroller {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #E2E8F0 transparent;
 }
-.btn-act:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+.notif-tabs-scroller::-webkit-scrollbar {
+    height: 4px;
 }
-.btn-act:hover svg {
-    transform: scale(1.08);
+.notif-tabs-scroller::-webkit-scrollbar-thumb {
+    background: #E2E8F0;
+    border-radius: 4px;
 }
-
-/* Read Action Button */
-.btn-act-read {
-    color: #059669;
-    border-color: #A7F3D0;
-    background: #ECFDF5;
-}
-.btn-act-read:hover {
-    background: #059669;
-    border-color: #059669;
-    color: #FFFFFF;
-}
-
-/* Delete Action Button */
-.btn-act-del {
-    color: #EF4444;
-    border-color: #FECACA;
-    background: #FEF2F2;
-}
-.btn-act-del:hover {
-    background: #EF4444;
-    border-color: #EF4444;
-    color: #FFFFFF;
-}
-
-/* Navigation Tabs (Matching Orders Page Tab Design) */
 .notif-tab-pill {
     padding: 7px 14px;
     border-radius: 8px;
@@ -329,6 +466,7 @@ function getNotificationMeta(array $notif): array {
     background: transparent;
     color: #475569;
     border: 1px solid transparent;
+    flex-shrink: 0;
 }
 .notif-tab-pill:hover {
     color: #0F172A;
@@ -355,42 +493,13 @@ function getNotificationMeta(array $notif): array {
     color: #FFFFFF !important;
 }
 
-/* Top Right Mark All Read Button (Pure White Text & Icon) */
-.btn-mark-all-read-top {
-    background: #EA580C !important;
-    color: #FFFFFF !important;
-    border: 1px solid #EA580C !important;
-    padding: 8.5px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
+.tab-actions-group {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
     align-items: center;
-    gap: 7px;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
-    transition: all 0.2s ease;
+    flex-wrap: wrap;
 }
-.btn-mark-all-read-top,
-.btn-mark-all-read-top span,
-.btn-mark-all-read-top svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}
-.btn-mark-all-read-top:hover {
-    background: #C2410C !important;
-    border-color: #C2410C !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
-    transform: translateY(-1px);
-}
-.btn-mark-all-read-top:hover span,
-.btn-mark-all-read-top:hover svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}
-
-/* Reset-styled Button for Mark Tab Read (Matching Admin Reset Buttons) */
 .btn-tab-reset-style {
     display: inline-flex;
     align-items: center;
@@ -419,10 +528,10 @@ function getNotificationMeta(array $notif): array {
     transition: color 0.2s ease;
 }
 .btn-tab-reset-style:hover {
-    background: #F97316 !important;
-    border-color: #F97316 !important;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
     color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
     transform: translateY(-1px);
 }
 .btn-tab-reset-style:hover svg {
@@ -432,46 +541,6 @@ function getNotificationMeta(array $notif): array {
     color: #FFFFFF !important;
 }
 
-/* Top Delete All Button (Soft Red Theme with Hover Solid Red) */
-.btn-delete-all-top {
-    background: #FEF2F2 !important;
-    color: #DC2626 !important;
-    border: 1px solid #FECACA !important;
-    padding: 8.5px 18px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.08);
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    text-decoration: none;
-}
-.btn-delete-all-top svg {
-    stroke: #DC2626 !important;
-    transition: stroke 0.2s ease;
-}
-.btn-delete-all-top span {
-    color: #DC2626 !important;
-    transition: color 0.2s ease;
-}
-.btn-delete-all-top:hover {
-    background: #DC2626 !important;
-    border-color: #DC2626 !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
-    transform: translateY(-1px);
-}
-.btn-delete-all-top:hover span,
-.btn-delete-all-top:hover svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-}
-
-/* Delete Tab Button (Soft Red Theme matching Mark Tab Read) */
 .btn-tab-delete-style {
     display: inline-flex;
     align-items: center;
@@ -512,31 +581,544 @@ function getNotificationMeta(array $notif): array {
 .btn-tab-delete-style:hover span {
     color: #FFFFFF !important;
 }
+
+/* Feed Container */
+.notif-feed-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+.feed-card-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.feed-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.feed-card-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.feed-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 250px;
+}
+.feed-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    pointer-events: none;
+}
+.notif-search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 32px 0 36px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #0F172A;
+    background: #F8FAFC;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.notif-search-input:focus {
+    background: #FFFFFF;
+    border-color: #EA580C;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+}
+.notif-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    line-height: 1;
+    display: none;
+}
+.notif-search-clear:hover {
+    color: #0F172A;
+}
+
+/* Feed Items */
+.notif-feed-item {
+    padding: 18px 24px;
+    border-bottom: 1px solid #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: background-color 0.15s ease;
+}
+.notif-feed-item:hover {
+    background-color: #F8FAFC;
+}
+.feed-item-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+}
+.feed-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.feed-item-content {
+    flex: 1;
+    min-width: 0;
+}
+.feed-item-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+.feed-item-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0;
+    line-height: 1.3;
+}
+.feed-item-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.feed-item-message {
+    font-size: 13.5px;
+    color: #475569;
+    margin: 0 0 6px;
+    line-height: 1.45;
+    word-break: break-word;
+}
+.feed-item-meta {
+    font-size: 12px;
+    color: #94A3B8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.feed-meta-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.meta-dot {
+    color: #CBD5E1;
+}
+.feed-meta-link {
+    font-weight: 700;
+    color: #EA580C;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: color 0.15s ease;
+}
+.feed-meta-link:hover {
+    text-decoration: underline;
+    color: #C2410C;
+}
+
+/* Actions Group */
+.actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.btn-act {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-act svg {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.btn-act:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.btn-act:hover svg {
+    transform: scale(1.08);
+}
+.btn-act-read {
+    color: #059669;
+    border-color: #A7F3D0;
+    background: #ECFDF5;
+}
+.btn-act-read:hover {
+    background: #059669;
+    border-color: #059669;
+    color: #FFFFFF;
+}
+.btn-act-del {
+    color: #EF4444;
+    border-color: #FECACA;
+    background: #FEF2F2;
+}
+.btn-act-del:hover {
+    background: #EF4444;
+    border-color: #EF4444;
+    color: #FFFFFF;
+}
+
+/* Pagination Bar */
+.notif-pagination-bar {
+    padding: 16px 24px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FAFAFA;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints - Matching Dashboard, Orders & Reviews Standards
+   ========================================================================== */
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .kpi-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+}
+
+/* Tablet Portrait & Large Mobile (<= 991px) */
+@media (max-width: 991px) {
+    .kpi-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px;
+    }
+    .card-metric-num {
+        font-size: 27px;
+    }
+    .notifications-header-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+    .header-actions-group {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .notif-tabs-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .tab-actions-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 8px;
+    }
+}
+
+/* Standard Mobile & Small Tablet (<= 768px) - Full Parity with Dashboard & Orders */
+@media (max-width: 768px) {
+    /* Top KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+    .kpi-cards-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+        margin-bottom: 18px !important;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+        min-height: auto !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    .kpi-card-header {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        margin-bottom: 14px !important;
+    }
+    .kpi-card-label {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+    }
+    .kpi-icon-bubble {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+    .kpi-icon-bubble svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
+    }
+    .kpi-card-footer {
+        margin-top: 14px !important;
+        padding-top: 12px !important;
+        font-size: 12px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Header Actions Group on Mobile */
+    .header-actions-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .btn-mark-all-read-top {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+    }
+    .btn-delete-all-top {
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+    }
+    .btn-refresh-top {
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+    }
+
+    /* Tabs Bar on Mobile */
+    .notif-tabs-bar {
+        padding: 12px 14px !important;
+        border-radius: 12px !important;
+        margin-bottom: 18px !important;
+    }
+    .notif-tabs-scroller {
+        width: 100% !important;
+        padding-bottom: 4px !important;
+    }
+    .notif-tab-pill {
+        padding: 8px 12px !important;
+        font-size: 12.5px !important;
+    }
+    .tab-actions-group {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+        width: 100% !important;
+        gap: 8px !important;
+    }
+    .btn-tab-reset-style,
+    .btn-tab-delete-style {
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+        border-radius: 8px !important;
+    }
+
+    /* Feed Card & Controls on Mobile */
+    .feed-card-header {
+        padding: 14px 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .feed-card-title-group {
+        justify-content: space-between !important;
+    }
+    .feed-card-controls {
+        width: 100% !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+    }
+    .feed-search-wrap {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .notif-search-input {
+        width: 100% !important;
+        height: 40px !important;
+        font-size: 16px !important; /* iOS auto-zoom prevention */
+    }
+
+    /* Feed Items on Mobile */
+    .notif-feed-item {
+        padding: 14px 16px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .feed-item-left {
+        gap: 12px !important;
+        width: 100% !important;
+    }
+    .feed-icon-circle {
+        width: 38px !important;
+        height: 38px !important;
+        margin-top: 0 !important;
+    }
+    .feed-icon-circle svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    .feed-item-title {
+        font-size: 14px !important;
+    }
+    .feed-item-message {
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+    }
+    .feed-actions-group {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+        padding-top: 10px !important;
+        border-top: 1px dashed #F1F5F9 !important;
+    }
+    .feed-actions-group .btn-act {
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+    }
+    .feed-actions-group .btn-act svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .kpi-cards-grid {
+        gap: 12px !important;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+    }
+    .page-main-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+    }
+    .notif-pagination-bar {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 12px 14px !important;
+        text-align: center !important;
+    }
+    .pagination-buttons {
+        width: 100% !important;
+        display: flex !important;
+        gap: 8px !important;
+    }
+    .pagination-buttons a {
+        flex: 1 !important;
+        text-align: center !important;
+        padding: 8px 12px !important;
+    }
+}
+
+/* Ultra-compact Devices (<= 340px) */
+@media (max-width: 340px) {
+    .header-actions-group {
+        grid-template-columns: 1fr !important;
+    }
+    .tab-actions-group {
+        grid-template-columns: 1fr !important;
+    }
+    .feed-item-meta {
+        font-size: 11px !important;
+        gap: 4px !important;
+    }
+}
 </style>
 
-<div style="max-width: 1350px; margin: 0 auto; padding-bottom: 60px;">
+<div class="admin-notifications-page" style="max-width: 1350px; margin: 0 auto; padding-bottom: 60px;">
 
     <!-- 1. Header Section -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-        <div>
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
-                <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
+    <div class="notifications-header-card">
+        <div class="header-title-wrap">
+            <div class="header-title-row">
+                <h1 class="page-main-title">
                     Notifications Center
                 </h1>
-                <span id="badge-total-live" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                <span id="badge-total-live" class="notif-total-badge">
                     <?= number_format($stats['total'] ?? $total) ?> Total
                 </span>
             </div>
-            <p style="font-size: 13.5px; color: #64748B; margin: 0;">
+            <p class="page-subtitle">
                 Live feed of user activity, customer registrations, commerce orders, status updates, reviews, and stock alerts.
             </p>
         </div>
 
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div class="header-actions-group">
             <!-- Global Mark All Read Button (Orangish Theme with Pure White Text & Icon) -->
             <button type="button" id="btn-global-mark-all-read" class="btn-mark-all-read-top">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span style="color: #FFFFFF !important;">Mark All Read</span>
+                <span>Mark All Read</span>
             </button>
 
             <!-- Global Delete All Button (Deletes all notifications across all categories/tabs) -->
@@ -546,7 +1128,7 @@ function getNotificationMeta(array $notif): array {
             </button>
 
             <!-- Refresh Button -->
-            <a href="<?= url('/admin/notifications?tab=' . urlencode($tab)) ?>" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); transition: all 0.15s ease;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <a href="<?= url('/admin/notifications?tab=' . urlencode($tab)) ?>" class="btn-refresh-top">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 <span>Refresh</span>
             </a>
@@ -667,10 +1249,10 @@ function getNotificationMeta(array $notif): array {
     </div>
 
     <!-- 3. Navigation Tabs Bar (Requirement 4: 9 Tabs) -->
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 18px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
+    <div class="notif-tabs-bar">
         
         <!-- Tabs List -->
-        <div style="display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px;" class="notif-tabs-scroller">
+        <div class="notif-tabs-scroller">
             <?php
             $tabDefinitions = [
                 'all' => ['label' => 'All notifications', 'count' => $counts['all'] ?? 0],
@@ -699,7 +1281,7 @@ function getNotificationMeta(array $notif): array {
         </div>
 
         <!-- Action Buttons for Tab -->
-        <div style="flex-shrink: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div class="tab-actions-group">
             <?php if ($tab !== 'marked'): ?>
                 <button type="button" id="btn-mark-tab-read" class="btn-tab-reset-style" data-tab="<?= View::e($tab) ?>">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -716,23 +1298,47 @@ function getNotificationMeta(array $notif): array {
     </div>
 
     <!-- 4. Activity Feed & Live Alerts (Matching 1st Screenshot) -->
-    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); overflow: hidden;">
+    <div class="notif-feed-card">
         
         <!-- Feed Card Header -->
-        <div style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF;">
-            <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="feed-card-header">
+            <div class="feed-card-title-group">
                 <span style="font-size: 18px; line-height: 1;">🔔</span>
                 <h2 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
                     Activity Feed &amp; Live Alerts (<span id="feed-items-count"><?= count($notifications) ?></span>)
                 </h2>
             </div>
-            <div style="font-size: 12px; font-weight: 600; color: #64748B;">
-                Tab: <strong style="color: #0F172A;"><?= ucfirst(str_replace('_', ' ', $tab)) ?></strong>
+            <div class="feed-card-controls">
+                <!-- Live Search Box inside Feed Header -->
+                <div class="feed-search-wrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="notif-live-search" placeholder="Filter alerts by title, order, message..." class="notif-search-input" autocomplete="off">
+                    <button type="button" id="notif-search-clear" class="notif-search-clear" title="Clear search">✕</button>
+                </div>
+                <div style="font-size: 12px; font-weight: 600; color: #64748B; white-space: nowrap;">
+                    Tab: <strong style="color: #0F172A;"><?= ucfirst(str_replace('_', ' ', $tab)) ?></strong>
+                </div>
             </div>
         </div>
 
         <!-- Feed List Items -->
         <div id="notif-feed-container">
+            <!-- No Search Matches Notice (Hidden by default) -->
+            <div id="notif-no-search-results" style="display: none; padding: 48px 24px; text-align: center;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: #F1F5F9; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; color: #94A3B8;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                <h3 style="font-size: 15px; font-weight: 700; color: #1E293B; margin: 0 0 4px;">
+                    No notifications match your search
+                </h3>
+                <p style="font-size: 13px; color: #64748B; margin: 0 0 14px;">
+                    Try searching with a different keyword or reset the filter.
+                </p>
+                <button type="button" id="btn-reset-search-state" class="btn-tab-reset-style" style="margin: 0 auto;">
+                    Reset Search
+                </button>
+            </div>
+
             <?php if (empty($notifications)): ?>
                 <!-- Empty State -->
                 <div style="padding: 60px 24px; text-align: center;">
@@ -757,40 +1363,40 @@ function getNotificationMeta(array $notif): array {
                             $dateStr = date('d M Y, h:i A', strtotime((string) $n['created_at']));
                             $isRead = (int) ($n['is_read'] ?? 0);
                         ?>
-                        <div class="notif-feed-item" id="notif-row-<?= $nId ?>" style="padding: 18px 24px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: background-color 0.15s ease;" onmouseover="this.style.backgroundColor='#F8FAFC';" onmouseout="this.style.backgroundColor='#FFFFFF';">
+                        <div class="notif-feed-item" id="notif-row-<?= $nId ?>">
                             
                             <!-- Left: Icon & Content -->
-                            <div style="display: flex; align-items: flex-start; gap: 16px; flex: 1; min-width: 0;">
+                            <div class="feed-item-left">
                                 <!-- Icon Circle -->
-                                <div style="width: 44px; height: 44px; border-radius: 50%; background: <?= $meta['icon_bg'] ?>; color: <?= $meta['icon_color'] ?>; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
+                                <div class="feed-icon-circle" style="background: <?= $meta['icon_bg'] ?>; color: <?= $meta['icon_color'] ?>;">
                                     <?= $meta['icon_svg'] ?>
                                 </div>
 
                                 <!-- Text Details -->
-                                <div style="flex: 1; min-width: 0;">
-                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
-                                        <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.3;">
+                                <div class="feed-item-content">
+                                    <div class="feed-item-heading">
+                                        <h4 class="feed-item-title">
                                             <?= View::e($n['title']) ?>
                                         </h4>
-                                        <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: <?= $meta['badge_bg'] ?>; color: <?= $meta['badge_color'] ?>;">
+                                        <span class="feed-item-badge" style="background: <?= $meta['badge_bg'] ?>; color: <?= $meta['badge_color'] ?>;">
                                             <?= View::e($meta['badge']) ?>
                                         </span>
                                     </div>
 
-                                    <p style="font-size: 13.5px; color: #475569; margin: 0 0 6px; line-height: 1.45; word-break: break-word;">
+                                    <p class="feed-item-message">
                                         <?= View::e($n['message']) ?>
                                     </p>
 
                                     <!-- Bottom Meta Line: Time & View Link -->
-                                    <div style="font-size: 12px; color: #94A3B8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <span style="display: inline-flex; align-items: center; gap: 4px;">
+                                    <div class="feed-item-meta">
+                                        <span class="feed-meta-time">
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                             <?= $timeStr ?>
                                         </span>
-                                        <span>•</span>
-                                        <span><?= $dateStr ?></span>
-                                        <span>•</span>
-                                        <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #EA580C; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+                                        <span class="meta-dot">•</span>
+                                        <span class="feed-meta-date"><?= $dateStr ?></span>
+                                        <span class="meta-dot">•</span>
+                                        <a href="<?= View::e($targetUrl) ?>" class="feed-meta-link">
                                             <span>View</span>
                                             <span>→</span>
                                         </a>
@@ -799,7 +1405,7 @@ function getNotificationMeta(array $notif): array {
                             </div>
 
                             <!-- Right: Action Buttons (Tick & Delete - Products Page Style) -->
-                            <div class="actions-group">
+                            <div class="actions-group feed-actions-group">
                                 <?php if ($tab !== 'marked'): ?>
                                     <!-- Tick Button: Marks as Read / Moves to Marked tab -->
                                     <button type="button" class="btn-act btn-act-read btn-action-read" data-id="<?= $nId ?>" title="Mark as read (Move to Marked tab)" aria-label="Mark as read">
@@ -826,11 +1432,11 @@ function getNotificationMeta(array $notif): array {
 
         <!-- Pagination Bar if needed -->
         <?php if ($totalPages > 1): ?>
-            <div style="padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #FAFAFA;">
-                <span style="font-size: 13px; color: #64748B;">
+            <div class="notif-pagination-bar">
+                <span class="pagination-info" style="font-size: 13px; color: #64748B;">
                     Showing page <strong><?= $currentPage ?></strong> of <strong><?= $totalPages ?></strong>
                 </span>
-                <div style="display: flex; gap: 8px;">
+                <div class="pagination-buttons" style="display: flex; gap: 8px;">
                     <?php if ($currentPage > 1): ?>
                         <a href="<?= url('/admin/notifications?tab=' . urlencode($tab) . '&page=' . ($currentPage - 1)) ?>" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; font-size: 12.5px; text-decoration: none; font-weight: 600; transition: all 0.15s ease;" onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';">Previous</a>
                     <?php endif; ?>
@@ -1257,6 +1863,78 @@ document.addEventListener('DOMContentLoaded', function () {
                 deleteTabBtn.disabled = false;
             }
         });
+    }
+
+    // 7. Live Search Filter for feed items
+    const liveSearchInput = document.getElementById('notif-live-search');
+    const searchClearBtn = document.getElementById('notif-search-clear');
+    const noResultsEl = document.getElementById('notif-no-search-results');
+    const resetSearchBtn = document.getElementById('btn-reset-search-state');
+    const feedCountEl = document.getElementById('feed-items-count');
+
+    function filterFeed(term) {
+        term = (term || '').trim().toLowerCase();
+        if (searchClearBtn) {
+            searchClearBtn.style.display = term ? 'block' : 'none';
+        }
+
+        const items = document.querySelectorAll('.notif-feed-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+            if (!term) {
+                item.style.display = '';
+                visibleCount++;
+            } else {
+                const text = item.innerText.toLowerCase();
+                if (text.includes(term)) {
+                    item.style.display = '';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            }
+        });
+
+        if (feedCountEl) {
+            feedCountEl.textContent = visibleCount;
+        }
+
+        if (noResultsEl) {
+            noResultsEl.style.display = (visibleCount === 0 && items.length > 0) ? 'block' : 'none';
+        }
+    }
+
+    if (liveSearchInput) {
+        liveSearchInput.addEventListener('input', function () {
+            filterFeed(this.value);
+        });
+    }
+
+    if (searchClearBtn) {
+        searchClearBtn.addEventListener('click', function () {
+            if (liveSearchInput) {
+                liveSearchInput.value = '';
+                filterFeed('');
+                liveSearchInput.focus();
+            }
+        });
+    }
+
+    if (resetSearchBtn) {
+        resetSearchBtn.addEventListener('click', function () {
+            if (liveSearchInput) {
+                liveSearchInput.value = '';
+                filterFeed('');
+                liveSearchInput.focus();
+            }
+        });
+    }
+
+    // 8. Auto-scroll active tab into view horizontally on mobile
+    const activeTabPill = document.querySelector('.notif-tab-pill.active');
+    if (activeTabPill) {
+        activeTabPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 });
 </script>
