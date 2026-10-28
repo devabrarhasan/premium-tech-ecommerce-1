@@ -73,7 +73,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
 
-            <select name="change_type" id="log-type-select" class="filter-select select-narrow">
+            <select name="change_type" id="log-type-select" class="filter-select select-narrow <?= !empty($filters['change_type']) ? 'filter-active' : '' ?>">
                 <option value="">All Change Types</option>
                 <option value="restock" <?= ($filters['change_type'] ?? '') === 'restock' ? 'selected' : '' ?>>Restock (Inbound)</option>
                 <option value="adjustment" <?= ($filters['change_type'] ?? '') === 'adjustment' ? 'selected' : '' ?>>Adjustment (Manual)</option>
@@ -82,7 +82,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
                 <option value="refund" <?= ($filters['change_type'] ?? '') === 'refund' ? 'selected' : '' ?>>Refund Restock</option>
             </select>
 
-            <a href="<?= url('/admin/inventory/logs') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+            <a href="<?= url('/admin/inventory/logs') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-flex;' : 'display:none;' ?>">
                 Reset
             </a>
         </form>
@@ -90,6 +90,17 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
 
     <!-- 3. Logs Data Table Card -->
     <div class="table-card" id="logs-table-container">
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>স্ক্রোল করে পুরো অডিট ট্রেইল দেখুন &bull; Swipe horizontally to view full audit logs</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <div class="table-wrap">
             <table class="logs-table">
                 <thead>
@@ -377,17 +388,25 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
 }
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    height: 40px;
+    padding: 0 36px 0 34px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
+    font-weight: 500;
+    color: #1E293B;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-search-box input:hover {
+    border-color: #94A3B8;
 }
 .filter-search-box input:focus {
     border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
 }
 .search-clear-btn {
     position: absolute;
@@ -424,31 +443,94 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
 @keyframes liveSpin {
     to { transform: rotate(360deg); }
 }
+
+/* Premium Filter Dropdowns */
 .filter-select {
     flex: 1;
-    min-width: 150px;
-    padding: 7.5px 10px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    min-width: 155px;
+    height: 40px;
+    padding: 0 32px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select:focus {
     border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
+}
+
 .btn-reset {
-    font-size: 12.5px;
-    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    padding: 6px 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
 }
 .btn-reset:hover {
+    background: #F8FAFC;
     color: #0F172A;
-    text-decoration: underline;
+    border-color: #94A3B8;
 }
 
 /* Data Table */
@@ -708,6 +790,175 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
     color: #94A3B8;
     font-size: 12px;
 }
+
+/* ==========================================================================
+   Mobile Table Scroll Hint & Full Responsive Engine
+   ========================================================================== */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+/* Standard Mobile & Tablet (<= 768px) */
+@media (max-width: 768px) {
+    .inventory-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding: 2px 0 28px !important;
+    }
+    .inventory-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .title-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .page-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+    .header-buttons {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+    }
+    .header-buttons .btn-secondary {
+        flex: 1;
+        justify-content: center;
+        height: 38px;
+        font-size: 12.5px;
+        padding: 6px 10px;
+    }
+
+    /* Filter Card on Mobile */
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .filter-search-box {
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .btn-reset {
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+
+    /* Table Container & Isolated Touch Horizontal Scrolling */
+    .table-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 10px;
+    }
+    .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .logs-table {
+        min-width: 780px !important;
+    }
+    .logs-table th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .logs-table td {
+        padding: 10px 10px;
+        font-size: 12.5px;
+    }
+
+    /* Pagination */
+    .pagination-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        text-align: center;
+    }
+    .pagination-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .pg-link, .pg-num {
+        padding: 6px 12px;
+        min-height: 38px;
+        min-width: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        border-radius: 6px;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 18px !important;
+    }
+    /* iOS input auto-zoom prevention */
+    .filter-search-box input,
+    .filter-select {
+        font-size: 16px !important;
+    }
+    .logs-table {
+        min-width: 760px !important;
+    }
+}
 </style>
 
 <script>
@@ -821,6 +1072,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
 
     if (typeSelect) {
         typeSelect.addEventListener('change', function() {
+            typeSelect.classList.toggle('filter-active', Boolean(typeSelect.value));
             performLiveFilter();
         });
     }
@@ -841,7 +1093,10 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
             e.preventDefault();
             form.reset();
             if (input) input.value = '';
-            if (typeSelect) typeSelect.selectedIndex = 0;
+            if (typeSelect) {
+                typeSelect.selectedIndex = 0;
+                typeSelect.classList.remove('filter-active');
+            }
             updateClearButton();
             performLiveFilter(window.location.pathname);
         });

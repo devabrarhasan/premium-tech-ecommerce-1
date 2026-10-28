@@ -213,7 +213,7 @@ $hasActiveFilters = !empty($filters['search'])
             </div>
 
             <!-- Status Filter -->
-            <select name="status" id="inv-status-select" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="status" id="inv-status-select" class="filter-select select-narrow <?= !empty($filters['status']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Statuses</option>
                 <option value="in_stock" <?= ($filters['status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
                 <option value="low_stock" <?= ($filters['status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock</option>
@@ -221,7 +221,7 @@ $hasActiveFilters = !empty($filters['search'])
             </select>
 
             <!-- Category Filter -->
-            <select name="category_id" id="inv-category-select" class="filter-select" data-no-auto-submit="true">
+            <select name="category_id" id="inv-category-select" class="filter-select <?= !empty($filters['category_id']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
@@ -231,7 +231,7 @@ $hasActiveFilters = !empty($filters['search'])
             </select>
 
             <!-- Sort Filter -->
-            <select name="sort" id="inv-sort-select" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="sort" id="inv-sort-select" class="filter-select select-narrow <?= (!empty($filters['sort']) && $filters['sort'] !== 'priority') ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="priority" <?= ($filters['sort'] ?? '') === 'priority' ? 'selected' : '' ?>>Urgency (Low first)</option>
                 <option value="stock_asc" <?= ($filters['sort'] ?? '') === 'stock_asc' ? 'selected' : '' ?>>Stock: Low to High</option>
                 <option value="stock_desc" <?= ($filters['sort'] ?? '') === 'stock_desc' ? 'selected' : '' ?>>Stock: High to Low</option>
@@ -239,7 +239,7 @@ $hasActiveFilters = !empty($filters['search'])
                 <option value="updated_desc" <?= ($filters['sort'] ?? '') === 'updated_desc' ? 'selected' : '' ?>>Recently Updated</option>
             </select>
 
-            <a href="<?= url('/admin/inventory') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+            <a href="<?= url('/admin/inventory') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-flex;' : 'display:none;' ?>">
                 Reset
             </a>
         </form>
@@ -247,6 +247,17 @@ $hasActiveFilters = !empty($filters['search'])
 
     <!-- 5. Inventory Data Table Card -->
     <div class="table-card" id="inventory-table-container">
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>স্ক্রোল করে ইনভেন্টরি স্টক বিবরণ দেখুন &bull; Swipe horizontally to view full stock info</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <div class="table-wrap">
             <table class="inventory-table">
                 <thead>
@@ -800,17 +811,25 @@ $hasActiveFilters = !empty($filters['search'])
 }
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    height: 40px;
+    padding: 0 36px 0 34px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
+    font-weight: 500;
+    color: #1E293B;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-search-box input:hover {
+    border-color: #94A3B8;
 }
 .filter-search-box input:focus {
     border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
 }
 .search-clear-btn {
     position: absolute;
@@ -847,51 +866,99 @@ $hasActiveFilters = !empty($filters['search'])
 @keyframes liveSpin {
     to { transform: rotate(360deg); }
 }
+
+/* Premium Filter Dropdowns (Matching Products, Categories & Orders) */
 .filter-select {
     flex: 1;
-    min-width: 130px;
-    padding: 7.5px 10px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    min-width: 135px;
+    height: 40px;
+    padding: 0 32px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select:focus {
     border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Active Highlight when filter is selected */
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""]):not([value="priority"])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""]):not([value="priority"])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
 }
 .select-narrow {
-    min-width: 120px;
+    min-width: 130px;
 }
+
 .btn-reset {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 7.5px 14px;
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
-    height: 36px;
     box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #F97316;
-    border-color: #F97316;
-    color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-    transform: translateY(-1px);
-    text-decoration: none;
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
 }
 
 /* Data Table */
@@ -1467,6 +1534,362 @@ $hasActiveFilters = !empty($filters['search'])
     background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
     box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
 }
+
+/* ==========================================================================
+   Mobile Table Scroll Hint & Full Responsive Engine
+   ========================================================================== */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+}
+
+/* Tablet Portrait & Large Mobile (<= 991px) */
+@media (max-width: 991px) {
+    .inventory-page {
+        padding: 4px 0 32px;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px;
+    }
+    .card-metric-num {
+        font-size: 27px;
+    }
+}
+
+/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Products & Orders */
+@media (max-width: 768px) {
+    .inventory-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding: 2px 0 28px !important;
+    }
+    .inventory-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .title-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .page-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+    .header-buttons {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+    }
+    .header-buttons .btn-secondary {
+        flex: 1;
+        justify-content: center;
+        height: 38px;
+        font-size: 12.5px;
+        padding: 6px 10px;
+    }
+
+    /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .kpi-card-header {
+        margin-bottom: 14px !important;
+    }
+    .kpi-card-label {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+    }
+    .kpi-icon-bubble {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+    .kpi-icon-bubble svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
+    }
+    .kpi-card-footer {
+        margin-top: 14px !important;
+        padding-top: 12px !important;
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Filter Card on Mobile */
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .filter-search-box {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .select-narrow {
+        min-width: 0;
+    }
+    .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+
+    /* Table Container & Isolated Touch Horizontal Scrolling */
+    .table-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 10px;
+    }
+    .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .inventory-table {
+        min-width: 780px !important;
+    }
+    .inventory-table th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .inventory-table td {
+        padding: 10px 10px;
+        font-size: 12.5px;
+    }
+
+    /* Pagination */
+    .pagination-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        text-align: center;
+    }
+    .pagination-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .pg-link, .pg-num {
+        padding: 6px 12px;
+        min-height: 38px;
+        min-width: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        border-radius: 6px;
+    }
+
+    /* Stock Adjustment Modal & Threshold Modal Responsive */
+    .modal-backdrop {
+        padding: 12px !important;
+    }
+    .modal-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 94vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border-radius: 14px !important;
+        margin: auto !important;
+    }
+    .modal-dialog-sm {
+        max-width: 100% !important;
+    }
+    .modal-dialog form {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: calc(94vh - 60px) !important;
+        overflow: hidden !important;
+    }
+    .modal-body {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 16px 14px !important;
+    }
+    .modal-header {
+        padding: 14px 16px !important;
+    }
+    .modal-title {
+        font-size: 15px !important;
+    }
+    .modal-product-strip {
+        padding: 10px 12px !important;
+        margin-bottom: 12px !important;
+    }
+    .op-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+    }
+    .op-content {
+        padding: 8px 4px !important;
+    }
+    .op-title {
+        font-size: 11px !important;
+    }
+    .op-desc {
+        font-size: 9px !important;
+    }
+    .modal-footer {
+        padding: 12px 14px !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+    .btn-modal-cancel, .btn-modal-submit {
+        flex: 1 1 calc(50% - 6px) !important;
+        height: 42px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+        min-width: 110px !important;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 18px !important;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+    }
+    .kpi-card-footer {
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        padding: 2px 7px !important;
+    }
+
+    /* iOS input auto-zoom prevention */
+    .filter-search-box input,
+    .filter-select,
+    .modal-input,
+    .modal-select {
+        font-size: 16px !important;
+    }
+    .filter-form {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .inventory-table {
+        min-width: 760px !important;
+    }
+
+    /* Op grid 1-column on ultra-narrow for readability */
+    .op-grid {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+    .op-content {
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        padding: 10px 14px !important;
+        text-align: left !important;
+    }
+    .op-desc {
+        font-size: 11px !important;
+    }
+    .btn-modal-cancel, .btn-modal-submit {
+        flex: 1 1 100% !important;
+    }
+}
+
+/* Ultra Small / Foldable (<= 340px) */
+@media (max-width: 340px) {
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
 </style>
 
 <script>
@@ -1894,6 +2317,11 @@ document.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            if (sel.name === 'sort') {
+                sel.classList.toggle('filter-active', Boolean(sel.value && sel.value !== 'priority'));
+            } else {
+                sel.classList.toggle('filter-active', Boolean(sel.value));
+            }
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -1929,7 +2357,10 @@ document.addEventListener('click', function(e) {
             e.stopPropagation();
             form.reset();
             if (input) input.value = '';
-            selects.forEach(function(s) { s.selectedIndex = 0; });
+            selects.forEach(function(s) {
+                s.selectedIndex = 0;
+                s.classList.remove('filter-active');
+            });
             updateClearButton();
             updateResetButtonVisibility();
             performLiveFilter(window.location.pathname);
@@ -1946,7 +2377,10 @@ document.addEventListener('click', function(e) {
                 if (link.id === 'btn-clear-filters-empty') {
                     form.reset();
                     if (input) input.value = '';
-                    selects.forEach(function(s) { s.selectedIndex = 0; });
+                    selects.forEach(function(s) {
+                        s.selectedIndex = 0;
+                        s.classList.remove('filter-active');
+                    });
                     updateClearButton();
                     updateResetButtonVisibility();
                     performLiveFilter(window.location.pathname);
