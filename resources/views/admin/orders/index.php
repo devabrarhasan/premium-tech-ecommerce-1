@@ -2077,10 +2077,10 @@ $tabs = [
         gap: 12px;
     }
     .kpi-premium-card {
-        padding: 16px 18px;
+        padding: 22px 24px;
     }
     .card-metric-num {
-        font-size: 24px;
+        font-size: 27px;
     }
 }
 
@@ -2112,39 +2112,48 @@ $tabs = [
         line-height: 1.45;
     }
 
-    /* KPI Cards on Mobile - Single Column Layout (Matching Dashboard & Products) */
+    /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard cards */
     .top-cards-grid {
         grid-template-columns: 1fr !important;
-        gap: 12px;
-        margin-bottom: 16px;
+        gap: 14px;
+        margin-bottom: 18px;
     }
     .kpi-premium-card {
-        padding: 14px 14px;
-        border-radius: 12px;
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
     }
     .kpi-card-header {
-        margin-bottom: 10px;
+        margin-bottom: 14px !important;
     }
     .kpi-card-label {
-        font-size: 10.5px;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
     }
     .kpi-icon-bubble {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
     }
     .kpi-icon-bubble svg {
-        width: 17px;
-        height: 17px;
+        width: 20px !important;
+        height: 20px !important;
     }
     .card-metric-num {
-        font-size: 22px;
-        margin-bottom: 2px;
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
     }
     .kpi-card-footer {
-        margin-top: 10px;
-        padding-top: 8px;
-        font-size: 11px;
+        margin-top: 14px !important;
+        padding-top: 12px !important;
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
     }
 
     /* Tabs Bar on Mobile */
@@ -2329,21 +2338,21 @@ $tabs = [
     }
     .top-cards-grid {
         grid-template-columns: 1fr !important;
-        gap: 10px;
+        gap: 12px;
     }
     .kpi-premium-card {
-        padding: 12px 10px;
-        border-radius: 10px;
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
     }
     .card-metric-num {
-        font-size: 19px;
+        font-size: 27px !important;
     }
     .kpi-card-footer {
-        font-size: 10px;
+        font-size: 12px !important;
     }
     .kpi-status-badge {
-        font-size: 9.5px;
-        padding: 1px 5px;
+        font-size: 11.5px !important;
+        padding: 2px 7px !important;
     }
     /* iOS input auto-zoom prevention */
     .filter-search-box input,
