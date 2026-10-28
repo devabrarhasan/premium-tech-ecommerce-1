@@ -93,7 +93,20 @@
                 </div>
             </div>
         <?php else: ?>
-            <!-- A. Desktop & Tablet Table View (Visible > 768px) -->
+            <!-- Mobile Horizontal Touch Scroll Hint -->
+            <div class="mobile-table-scroll-hint">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <span>Touch &amp; swipe table horizontally to view full info &amp; actions</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </div>
+
+            <!-- Categories Table View -->
             <div class="cat-table-responsive">
                 <table class="cat-table">
                     <thead>
@@ -190,79 +203,6 @@
                 </table>
             </div>
 
-            <!-- B. Mobile Card List (Visible <= 768px) -->
-            <div class="cat-mobile-cards">
-                <?php foreach ($categories as $cat): ?>
-                    <div class="cat-mobile-card">
-                        <!-- Top Header: Icon + Name + Actions -->
-                        <div class="cat-card-header">
-                            <div class="cat-card-left">
-                                <div class="cat-icon-box">
-                                    <?php if (!empty($cat->image)): ?>
-                                        <img src="<?= htmlspecialchars(asset($cat->image)) ?>" 
-                                             alt="<?= \App\Core\View::e($cat->name) ?>" 
-                                             class="cat-icon-img"
-                                             loading="lazy"
-                                             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">
-                                        <span class="cat-icon-fallback" style="display: none;">📁</span>
-                                    <?php else: ?>
-                                        <span class="cat-icon-fallback">📁</span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="cat-card-title-col">
-                                    <div class="cat-card-title"><?= \App\Core\View::e($cat->name) ?></div>
-                                    <span class="slug-pill">/<?= \App\Core\View::e($cat->slug) ?></span>
-                                </div>
-                            </div>
-                            <div class="actions-group">
-                                <a href="<?= url('/admin/categories/' . $cat->id . '/edit') ?>" class="btn-act btn-act-edit" data-tooltip="Edit Category" aria-label="Edit Category">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                    </svg>
-                                </a>
-                                <form action="<?= url('/admin/categories/' . $cat->id . '/delete') ?>" method="POST" style="display: inline-block; margin: 0;" data-confirm="Are you sure you want to permanently delete category '<?= \App\Core\View::e(addslashes($cat->name)) ?>'? All associated relations will be updated." data-confirm-title="Delete Category">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="btn-act btn-act-del" data-tooltip="Delete Category" aria-label="Delete Category">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                            <line x1="10" y1="11" x2="10" y2="17"></line>
-                                            <line x1="14" y1="11" x2="14" y2="17"></line>
-                                        </svg>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <!-- Description (if present) -->
-                        <?php if (!empty($cat->description)): ?>
-                            <div class="cat-card-desc">
-                                <?= \App\Core\View::e($cat->description) ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Card Footer Meta (Products count + Homepage status) -->
-                        <div class="cat-card-meta">
-                            <span class="cat-meta-products">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                                <strong><?= (int) ($cat->product_count ?? 0) ?></strong> <?= ((int) ($cat->product_count ?? 0) === 1) ? 'Product' : 'Products' ?>
-                            </span>
-
-                            <?php if ($cat->isFeatured()): ?>
-                                <span class="status-pill status-featured">
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                                    <span>Added to Homepage</span>
-                                </span>
-                            <?php else: ?>
-                                <span class="status-pill status-unfeatured">
-                                    <span>Not on Homepage</span>
-                                </span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
         <?php endif; ?>
     </div>
 </div>
@@ -272,11 +212,12 @@
    ADMIN CATEGORIES STYLES: CLEAN MODERN ARCHITECTURE
    ======================================================== */
 .cat-page-container {
+    width: 100%;
     max-width: 1400px;
+    min-width: 0;
     margin: 0 auto;
     padding-bottom: 60px;
     box-sizing: border-box;
-    width: 100%;
 }
 
 /* Page Header */
@@ -562,24 +503,63 @@
 .cat-data-container {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     transition: opacity 0.15s ease;
 }
 
-/* Desktop & Tablet Table */
+/* Mobile Table Scroll Hint */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #EA580C;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    padding: 8px 12px;
+    text-align: center;
+    line-height: 1.3;
+}
+
+/* Desktop & Touch-Scrollable Table */
 .cat-table-responsive {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    box-sizing: border-box;
+}
+.cat-table-responsive::-webkit-scrollbar {
+    height: 6px;
+}
+.cat-table-responsive::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+.cat-table-responsive::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+.cat-table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
 }
 .cat-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
     font-size: 13px;
-    min-width: 680px;
+    min-width: 720px;
 }
 .cat-table thead tr {
     background: #F8FAFC;
@@ -987,20 +967,47 @@
         justify-content: center;
     }
 
-    /* Switch from table view to sleek mobile card view */
-    .cat-table-responsive {
-        display: none !important;
-    }
-    .cat-mobile-cards {
-        display: flex !important;
-        flex-direction: column;
-        gap: 12px;
-        padding: 12px;
+    .cat-page-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding-bottom: 32px;
     }
     .cat-data-container {
-        background: transparent;
-        border: none;
-        box-shadow: none;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 12px !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+    }
+    .cat-table-responsive {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex !important;
+    }
+    .cat-table {
+        min-width: 720px !important;
+    }
+    .cat-table th,
+    .cat-table td {
+        padding: 11px 12px !important;
+    }
+    .cat-desc-text {
+        max-width: 170px !important;
     }
     .empty-state-card {
         background: #FFFFFF;
@@ -1012,6 +1019,13 @@
 
 /* Small Smartphone Screen Breakpoint (<= 480px) */
 @media (max-width: 480px) {
+    .cat-page-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        padding-bottom: 24px;
+    }
     .cat-page-title {
         font-size: 19px;
     }
@@ -1022,23 +1036,14 @@
         font-size: 11px;
         padding: 2px 8px;
     }
-    .cat-card-header {
-        align-items: flex-start;
+    .cat-data-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        border-radius: 10px !important;
     }
-    .cat-card-title {
-        font-size: 14.5px;
-    }
-    .slug-pill {
-        font-size: 11px;
-    }
-    .cat-card-meta {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-    }
-    .status-pill {
-        font-size: 11px;
-        padding: 3.5px 10px;
+    .cat-table {
+        min-width: 680px !important;
     }
     .btn-act {
         width: 36px;
