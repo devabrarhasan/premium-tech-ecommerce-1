@@ -38,8 +38,8 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     flex-direction: column;
     gap: 24px;
     padding-bottom: 40px;
-    box-sizing: border-box;
-    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
 }
 
 /* Page Header */
@@ -76,7 +76,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     color: #FFFFFF !important;
     border: 1px solid #EA580C;
     padding: 9.5px 18px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
     display: inline-flex;
@@ -86,6 +86,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
+    box-sizing: border-box;
 }
 .engine-btn-view-templates:hover {
     background: #C2410C;
@@ -99,7 +100,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     color: #EA580C;
     border: 1px solid #FFEDD5;
     padding: 9.5px 18px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
     display: inline-flex;
@@ -108,6 +109,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
+    box-sizing: border-box;
 }
 .engine-btn-view-logs:hover {
     background: #EA580C;
@@ -344,35 +346,57 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     flex-wrap: wrap;
     width: 100%;
 }
+
+/* Touch-scrollable category pills */
 .template-category-pills {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    min-width: 0;
+    display: flex !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-behavior: smooth !important;
+    touch-action: pan-x !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    padding: 3px 2px 6px 2px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    cursor: grab;
+}
+.template-category-pills::-webkit-scrollbar {
+    display: none !important;
+}
+.template-category-pills:active {
+    cursor: grabbing;
 }
 .template-cat-pill {
-    padding: 6px 13px;
-    border-radius: 9999px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #64748B;
-    transition: all 0.15s ease;
-    user-select: none;
-    white-space: nowrap;
+    flex-shrink: 0 !important;
+    padding: 7px 15px !important;
+    border-radius: 9999px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
+    color: #64748B !important;
+    transition: all 0.15s ease !important;
+    user-select: none !important;
+    white-space: nowrap !important;
+    touch-action: pan-x !important;
 }
 .template-cat-pill:hover {
-    background: #FFF7ED;
-    color: #EA580C;
-    border-color: #FFEDD5;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border-color: #FFEDD5 !important;
 }
 .template-cat-pill.active {
-    background: #EA580C;
+    background: #EA580C !important;
     color: #FFFFFF !important;
-    border-color: #EA580C;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    border-color: #EA580C !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25) !important;
 }
 
 .template-quick-search-box {
@@ -402,7 +426,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     pointer-events: none;
 }
 
-/* Templates Grid: 100% Fluid with minmax(0, 1fr) so content NEVER forces blowout */
+/* Templates Grid: 100% Fluid with minmax(0, 1fr) */
 .engine-templates-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -413,7 +437,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     min-width: 0 !important;
 }
 
-/* Individual Template Card: Zero horizontal overflow guarantee */
+/* Individual Template Card */
 .template-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -576,14 +600,17 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     color: #EA580C;
 }
 
-/* Logs Section */
+/* ── 6. LOGS SECTION & FULL ISOLATED HORIZONTAL SCROLL ── */
 .engine-logs-section {
     background: var(--admin-surface, #FFFFFF);
     border: 1px solid var(--admin-border, #E2E8F0);
     border-radius: 14px;
-    overflow: hidden;
+    overflow: hidden !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
 }
 .engine-logs-header {
     padding: 22px 24px 16px;
@@ -615,24 +642,33 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     gap: 8px;
 }
 
-/* Isolated Horizontal Scrolling Table Container */
+/* Isolated Horizontal Scrolling Table Container (NO page scroll) */
 .table-responsive-container {
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
     -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
     box-sizing: border-box !important;
+    display: block !important;
+    position: relative !important;
+    cursor: grab;
+}
+.table-responsive-container:active {
+    cursor: grabbing;
 }
 .engine-logs-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     text-align: left;
-    min-width: 700px;
+    min-width: 760px !important;
 }
 .engine-logs-table th {
     padding: 12px 18px;
-    white-space: nowrap;
+    white-space: nowrap !important;
     background: #F8FAFC;
     border-bottom: 1px solid #E2E8F0;
     color: #64748B;
@@ -644,7 +680,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
 .engine-logs-table td {
     padding: 13px 18px;
     border-bottom: 1px solid #F1F5F9;
-    white-space: nowrap;
+    white-space: nowrap !important;
 }
 
 .status-pill {
@@ -727,7 +763,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     }
 }
 
-/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Inventory & Orders */
+/* Tablet & Mobile Screens (<= 768px) */
 @media (max-width: 768px) {
     .email-engine-page {
         gap: 18px !important;
@@ -748,21 +784,27 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         font-size: 12.5px !important;
         line-height: 1.45 !important;
     }
+
+    /* Header Actions: 2-column side by side */
     .engine-header-actions {
         width: 100% !important;
-        display: flex !important;
-        gap: 8px !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
     }
     .engine-btn-view-templates,
     .engine-btn-view-logs {
-        flex: 1 1 50% !important;
+        width: 100% !important;
+        height: 42px !important;
         justify-content: center !important;
-        height: 40px !important;
         font-size: 13px !important;
-        padding: 0 12px !important;
+        padding: 0 10px !important;
+        border-radius: 9px !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
     }
 
-    /* KPI Cards on Mobile: Single Column Layout with identical height to Dashboard & Orders cards */
+    /* KPI Cards on Mobile: Single Column Layout */
     .stats-grid {
         grid-template-columns: 1fr !important;
         gap: 14px !important;
@@ -842,16 +884,6 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         align-items: stretch !important;
         gap: 10px !important;
         margin-bottom: 16px !important;
-    }
-    .template-category-pills {
-        overflow-x: auto !important;
-        flex-wrap: nowrap !important;
-        -webkit-overflow-scrolling: touch !important;
-        padding-bottom: 4px !important;
-        width: 100% !important;
-    }
-    .template-cat-pill {
-        flex-shrink: 0 !important;
     }
     .template-quick-search-box {
         width: 100% !important;
@@ -949,14 +981,6 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     .engine-header-title h1 {
         font-size: 18px !important;
     }
-    .engine-header-actions {
-        flex-direction: column !important;
-        gap: 8px !important;
-    }
-    .engine-btn-view-templates,
-    .engine-btn-view-logs {
-        width: 100% !important;
-    }
 
     .engine-smtp-card,
     .engine-test-card {
@@ -980,9 +1004,15 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 360px) {
     .engine-header-title h1 {
         font-size: 16px !important;
+    }
+    .engine-btn-view-templates,
+    .engine-btn-view-logs {
+        font-size: 11.5px !important;
+        padding: 0 6px !important;
+        gap: 5px !important;
     }
     #previewModal {
         padding: 6px !important;
@@ -1150,8 +1180,8 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
                     </div>
                 </div>
 
-                <!-- Enable SMTP Delivery Toggle -->
-                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+                <!-- Enable SMTP Delivery Toggle (Pixel-Perfect Flex Toggle) -->
+                <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
                     <div>
                         <div style="font-size:13px;font-weight:700;color:#0F172A;display:flex;align-items:center;gap:7px;">
                             <span>Enable SMTP Delivery</span>
@@ -1159,12 +1189,10 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
                         </div>
                         <div style="font-size:12px;color:#64748B;">Emails dispatch directly via authenticated socket handshake.</div>
                     </div>
-                    <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:not-allowed;" title="Delivery setting locked in read-only mode">
+                    <div class="smtp-toggle-switch" style="width: 44px; height: 24px; border-radius: 9999px; background: <?= $deliveryOn ? '#EA580C' : '#CBD5E1' ?>; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: <?= $deliveryOn ? 'flex-end' : 'flex-start' ?>; transition: all 0.2s ease; cursor: not-allowed; flex-shrink: 0;" title="Delivery setting locked in read-only mode">
                         <input type="hidden" name="smtp_delivery_enabled" value="<?= $deliveryOn ? '1' : '0' ?>">
-                        <input type="checkbox" disabled <?= $deliveryOn ? 'checked' : '' ?> style="opacity:0;width:0;height:0;">
-                        <span style="position:absolute;top:0;left:0;right:0;bottom:0;background-color:<?= $deliveryOn ? '#EA580C' : '#CBD5E1' ?>;transition:.2s;border-radius:24px;box-shadow:inset 0 1px 2px rgba(0,0,0,0.1);opacity:0.85;"></span>
-                        <span style="position:absolute;content:'';height:18px;width:18px;left:<?= $deliveryOn ? '21px' : '3px' ?>;bottom:3px;background-color:white;transition:.2s;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>
-                    </label>
+                        <div style="width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25);"></div>
+                    </div>
                 </div>
 
                 <!-- Inputs Grid: Host & Port -->
@@ -1362,9 +1390,9 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
             </div>
         </div>
 
-        <!-- Interactive Template Category Filter & Search -->
+        <!-- Interactive Template Category Filter & Search (Touch & Drag Scrollable) -->
         <div class="template-search-filter-bar">
-            <div class="template-category-pills">
+            <div class="template-category-pills" id="templateCategoryPills">
                 <button type="button" class="template-cat-pill active" onclick="filterTemplatesByCategory('all', this)">All (16)</button>
                 <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('customer', this)">Customer (6)</button>
                 <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('order', this)">Orders (5)</button>
@@ -1494,7 +1522,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         </div>
 
         <!-- Isolated Horizontal Scrollable Logs Table -->
-        <div class="table-responsive-container">
+        <div class="table-responsive-container" id="engineLogsTableContainer">
             <table class="engine-logs-table">
                 <thead>
                     <tr>
@@ -1684,6 +1712,34 @@ function applyTemplateFilters() {
         }
     });
 }
+
+// Enable touch & drag scrolling on horizontal containers
+function attachDragScroll(element) {
+    if (!element) return;
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    element.addEventListener('mousedown', function(e) {
+        isDown = true;
+        startX = e.pageX - element.offsetLeft;
+        scrollLeft = element.scrollLeft;
+    });
+    element.addEventListener('mouseleave', function() { isDown = false; });
+    element.addEventListener('mouseup', function() { isDown = false; });
+    element.addEventListener('mousemove', function(e) {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - element.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        element.scrollLeft = scrollLeft - walk;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    attachDragScroll(document.getElementById('templateCategoryPills'));
+    attachDragScroll(document.getElementById('engineLogsTableContainer'));
+});
 
 function dispatchLiveTest() {
     const btn = document.getElementById('btnDispatchTest');
