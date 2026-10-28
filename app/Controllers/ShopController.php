@@ -134,9 +134,9 @@ class ShopController extends Controller
             }
         }
 
-        // Sidebar filter data
-        $categoriesTree = $this->categoryRepository->getTree();
-        $allBrands = $this->brandRepository->getAllWithProductCounts();
+        // Sidebar filter data (cached to accelerate catalog browsing and reduce DB pressure)
+        $categoriesTree = \App\Core\Cache::remember('catalog_categories_tree_v1', 300, fn() => $this->categoryRepository->getTree());
+        $allBrands = \App\Core\Cache::remember('catalog_brands_with_counts_v1', 300, fn() => $this->brandRepository->getAllWithProductCounts());
         $priceRange = $this->productRepository->getPriceRange($currentCategory ? (int) $currentCategory->id : null, $categorySlug);
         $filterableSpecs = $this->productRepository->getFilterableSpecs($currentCategory ? (int) $currentCategory->id : null, $categorySlug);
 

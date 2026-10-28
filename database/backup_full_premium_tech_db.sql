@@ -187,7 +187,7 @@ CREATE TABLE `cart_items` (
   CONSTRAINT `fk_cart_items_cart` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_cart_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_cart_items_variant` FOREIGN KEY (`variant_id`) REFERENCES `product_variants` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=265 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=272 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -218,7 +218,7 @@ CREATE TABLE `carts` (
   KEY `idx_carts_user` (`user_id`),
   KEY `idx_carts_session` (`session_id`),
   CONSTRAINT `fk_carts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=160 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=165 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -227,7 +227,7 @@ CREATE TABLE `carts` (
 
 LOCK TABLES `carts` WRITE;
 /*!40000 ALTER TABLE `carts` DISABLE KEYS */;
-INSERT INTO `carts` VALUES (125,NULL,'sddl4h6ue4ivjntilqompnf8i9',NULL,0.00,'2026-10-16 05:23:16','2026-10-16 05:23:16'),(126,NULL,'lcgejcsg4kfa8cl6q9h15fd2m0',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(127,NULL,'va4mkm3uh7pb28d44l64393h98',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(128,NULL,'9r9vg5lpoahob2ta00kubfefl6',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(130,NULL,'guest_sess_6ad65c2bbeff8',NULL,0.00,'2026-10-19 18:06:35','2026-10-19 18:06:35'),(133,NULL,'guest_sess_6ad65da3d97c4',NULL,0.00,'2026-10-19 18:12:51','2026-10-19 18:12:51'),(136,NULL,'07d4nci10dglu0ve7lndb075v0',NULL,0.00,'2026-10-19 18:13:41','2026-10-19 18:13:41'),(137,NULL,'guest_sess_6ad65deae2cec',NULL,0.00,'2026-10-19 18:14:02','2026-10-19 18:14:02'),(140,NULL,'guest_sess_6ad660100eff3',NULL,0.00,'2026-10-19 18:23:12','2026-10-19 18:23:12'),(143,NULL,'dpd4dscldadsl4mpg3d3u06h36',NULL,0.00,'2026-10-19 18:23:18','2026-10-19 18:23:18'),(144,NULL,'guest_sess_6ad6605a32c86',NULL,0.00,'2026-10-19 18:24:26','2026-10-19 18:24:26'),(147,NULL,'test_session_edge_case_1792504571',NULL,0.00,'2026-10-20 13:56:11','2026-10-20 13:56:11'),(148,NULL,'test_session_edge_case_1792504699',NULL,0.00,'2026-10-20 13:58:19','2026-10-20 13:58:19'),(149,NULL,'test_session_edge_case_1792504789',NULL,0.00,'2026-10-20 13:59:49','2026-10-20 13:59:49'),(150,NULL,'7tj4ns3f0muk5dlhvn4kgt5mug',NULL,0.00,'2026-10-21 06:31:02','2026-10-21 06:31:02'),(151,NULL,'cp4jnhj40hg13s3rhq3h4qb7r6',NULL,0.00,'2026-10-25 16:24:00','2026-10-25 16:24:00'),(152,NULL,'8t553gd22agsl93s2g5tn6kv8o',NULL,0.00,'2026-10-25 16:31:41','2026-10-25 16:31:41'),(153,NULL,'av70v1om8maglssk3v341u9ild',NULL,0.00,'2026-10-25 16:31:54','2026-10-25 16:31:54'),(154,NULL,'otb9av1tob4mmpungpdc8qc6mt',NULL,0.00,'2026-10-25 16:43:00','2026-10-25 16:43:00'),(155,NULL,'urnofk0nui3hbm459oublmf8ne',NULL,0.00,'2026-10-25 16:54:05','2026-10-25 16:54:05'),(156,NULL,'a5bnlvojhbap6mmkggdkq0in1h',NULL,0.00,'2026-10-25 16:58:33','2026-10-25 16:58:33'),(157,NULL,'jhhd1d40plsfi0sjdt1vre9sl1',NULL,0.00,'2026-10-25 17:10:56','2026-10-25 17:10:56'),(159,NULL,'idjmc0hkm5u4s7mg2bo4838592',NULL,0.00,'2026-10-28 07:33:05','2026-10-28 07:33:05');
+INSERT INTO `carts` VALUES (125,NULL,'sddl4h6ue4ivjntilqompnf8i9',NULL,0.00,'2026-10-16 05:23:16','2026-10-16 05:23:16'),(126,NULL,'lcgejcsg4kfa8cl6q9h15fd2m0',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(127,NULL,'va4mkm3uh7pb28d44l64393h98',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(128,NULL,'9r9vg5lpoahob2ta00kubfefl6',NULL,0.00,'2026-10-16 12:11:32','2026-10-16 12:11:32'),(130,NULL,'guest_sess_6ad65c2bbeff8',NULL,0.00,'2026-10-19 18:06:35','2026-10-19 18:06:35'),(133,NULL,'guest_sess_6ad65da3d97c4',NULL,0.00,'2026-10-19 18:12:51','2026-10-19 18:12:51'),(136,NULL,'07d4nci10dglu0ve7lndb075v0',NULL,0.00,'2026-10-19 18:13:41','2026-10-19 18:13:41'),(137,NULL,'guest_sess_6ad65deae2cec',NULL,0.00,'2026-10-19 18:14:02','2026-10-19 18:14:02'),(140,NULL,'guest_sess_6ad660100eff3',NULL,0.00,'2026-10-19 18:23:12','2026-10-19 18:23:12'),(143,NULL,'dpd4dscldadsl4mpg3d3u06h36',NULL,0.00,'2026-10-19 18:23:18','2026-10-19 18:23:18'),(144,NULL,'guest_sess_6ad6605a32c86',NULL,0.00,'2026-10-19 18:24:26','2026-10-19 18:24:26'),(147,NULL,'test_session_edge_case_1792504571',NULL,0.00,'2026-10-20 13:56:11','2026-10-20 13:56:11'),(148,NULL,'test_session_edge_case_1792504699',NULL,0.00,'2026-10-20 13:58:19','2026-10-20 13:58:19'),(149,NULL,'test_session_edge_case_1792504789',NULL,0.00,'2026-10-20 13:59:49','2026-10-20 13:59:49'),(150,NULL,'7tj4ns3f0muk5dlhvn4kgt5mug',NULL,0.00,'2026-10-21 06:31:02','2026-10-21 06:31:02'),(151,NULL,'cp4jnhj40hg13s3rhq3h4qb7r6',NULL,0.00,'2026-10-25 16:24:00','2026-10-25 16:24:00'),(152,NULL,'8t553gd22agsl93s2g5tn6kv8o',NULL,0.00,'2026-10-25 16:31:41','2026-10-25 16:31:41'),(153,NULL,'av70v1om8maglssk3v341u9ild',NULL,0.00,'2026-10-25 16:31:54','2026-10-25 16:31:54'),(154,NULL,'otb9av1tob4mmpungpdc8qc6mt',NULL,0.00,'2026-10-25 16:43:00','2026-10-25 16:43:00'),(155,NULL,'urnofk0nui3hbm459oublmf8ne',NULL,0.00,'2026-10-25 16:54:05','2026-10-25 16:54:05'),(156,NULL,'a5bnlvojhbap6mmkggdkq0in1h',NULL,0.00,'2026-10-25 16:58:33','2026-10-25 16:58:33'),(157,NULL,'jhhd1d40plsfi0sjdt1vre9sl1',NULL,0.00,'2026-10-25 17:10:56','2026-10-25 17:10:56'),(159,NULL,'idjmc0hkm5u4s7mg2bo4838592',NULL,0.00,'2026-10-28 07:33:05','2026-10-28 07:33:05'),(160,NULL,'ffs40kvo3hddc3pud039qvauqv',NULL,0.00,'2026-10-28 14:18:43','2026-10-28 14:18:43'),(161,NULL,'a3sok5giockqk4lhvc5rj1ojpb',NULL,0.00,'2026-10-28 14:18:56','2026-10-28 14:18:56'),(162,NULL,'guest_sess_6ae2047d35ccb',NULL,0.00,'2026-10-28 14:19:41','2026-10-28 14:19:41');
 /*!40000 ALTER TABLE `carts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -366,7 +366,7 @@ CREATE TABLE `coupons` (
   UNIQUE KEY `code` (`code`),
   KEY `idx_coupons_code` (`code`),
   KEY `idx_coupons_status_dates` (`status`,`start_date`,`end_date`)
-) ENGINE=InnoDB AUTO_INCREMENT=166 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=167 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -375,6 +375,7 @@ CREATE TABLE `coupons` (
 
 LOCK TABLES `coupons` WRITE;
 /*!40000 ALTER TABLE `coupons` DISABLE KEYS */;
+INSERT INTO `coupons` VALUES (166,'JOURNEY10','percentage',10.00,100.00,5000.00,100,5,0,'2026-10-28 14:18:43','2026-11-27 15:18:43','active','2026-10-28 14:18:43','2026-10-28 14:18:43');
 /*!40000 ALTER TABLE `coupons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -438,7 +439,7 @@ CREATE TABLE `email_logs` (
   KEY `idx_email_logs_template` (`template`),
   KEY `idx_email_logs_status` (`status`),
   KEY `idx_email_logs_created` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=655 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=656 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -447,7 +448,7 @@ CREATE TABLE `email_logs` (
 
 LOCK TABLES `email_logs` WRITE;
 /*!40000 ALTER TABLE `email_logs` DISABLE KEYS */;
-INSERT INTO `email_logs` VALUES (654,'qa_customer_1793033957@techstore.com','QA Customer','Welcome to Ubuyee — Official Tech Flagships','customer/welcome','{\"name\":\"QA Customer\",\"email\":\"qa_customer_1793033957@techstore.com\"}','sent',NULL,'2026-10-26 11:59:17','2026-10-26 16:59:17');
+INSERT INTO `email_logs` VALUES (654,'qa_customer_1793033957@techstore.com','QA Customer','Welcome to Ubuyee — Official Tech Flagships','customer/welcome','{\"name\":\"QA Customer\",\"email\":\"qa_customer_1793033957@techstore.com\"}','sent',NULL,'2026-10-26 11:59:17','2026-10-26 16:59:17'),(655,'testuser_1f73b084@example.com','Valued VIP Member','💌 Welcome to Ubuyee VIP Lounge — Your Exclusive Privileges Await!','customer/vip_welcome','{\"name\":\"Valued VIP Member\"}','sent',NULL,'2026-10-28 09:18:34','2026-10-28 14:18:34');
 /*!40000 ALTER TABLE `email_logs` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -684,7 +685,7 @@ CREATE TABLE `newsletter_subscribers` (
   UNIQUE KEY `email` (`email`),
   KEY `idx_newsletter_email` (`email`),
   KEY `idx_newsletter_status` (`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -693,7 +694,7 @@ CREATE TABLE `newsletter_subscribers` (
 
 LOCK TABLES `newsletter_subscribers` WRITE;
 /*!40000 ALTER TABLE `newsletter_subscribers` DISABLE KEYS */;
-INSERT INTO `newsletter_subscribers` VALUES (7,'testuser_e50f8ae5@example.com','subscribed','b90de03b61b99bb934f20c9a952ec5fb','2026-10-17 12:54:30',NULL),(8,'testuser_61d5b880@example.com','subscribed','13f647479ddc14e39ae364e789ba119b','2026-10-17 14:50:30',NULL);
+INSERT INTO `newsletter_subscribers` VALUES (7,'testuser_e50f8ae5@example.com','subscribed','b90de03b61b99bb934f20c9a952ec5fb','2026-10-17 12:54:30',NULL),(8,'testuser_61d5b880@example.com','subscribed','13f647479ddc14e39ae364e789ba119b','2026-10-17 14:50:30',NULL),(9,'testuser_1f73b084@example.com','subscribed','23fdc74de2338231128fa755db816c7e','2026-10-28 14:18:34',NULL);
 /*!40000 ALTER TABLE `newsletter_subscribers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1139,7 +1140,7 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES (384,13,34,'MacBook Air M3','macbook-air-m3','TECH-029254AD','lkejr2 ierhiu 4aiercy','sdfrhguw4jr yawgheru3uyr xdfhgjhdh srkvjgtgvfhtg4 fg u4htvy vb xzevu','[{\"name\":\"Color 1\",\"hex\":\"#2563EB\",\"rgb\":\"rgb(37, 99, 235)\"}]',NULL,190000.00,180000.00,100,5,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgt8QZ6jQ6T8Ei7ymTK5DBEosbp55A56B26llrshmNjC5PDTiLFkEQw6o&s=10',NULL,'published',1,0,0,0.00,0,24,0,NULL,NULL,NULL,'2026-10-17 15:36:47','2026-10-27 16:42:41'),(390,14,34,'Iphone 18 Pro Max','iphone-18-pro-max','TECH-00DA2799','kzeriu r ffhi4uwr5huhw4c e erfihec','dkhrfgwy54c  ufih heecvht yr4iuc gyhdiuyti vwhr5tuiwcv','[{\"name\":\"Color 1\",\"hex\":\"#FA7000\",\"rgb\":\"rgb(250, 112, 0)\"},{\"name\":\"Color 2\",\"hex\":\"#C15106\",\"rgb\":\"rgb(193, 81, 6)\"}]','[{\"section_name\":\"Display\",\"specs\":[{\"name\":\"Size\",\"value\":\"6.9-inch (~90.7% screen-to-body ratio)\"},{\"name\":\"Type\",\"value\":\"LTPO Super Retina XDR OLED\"}]},{\"section_name\":\"Performance & Processor\",\"specs\":[{\"name\":\"Chipset\",\"value\":\"A20 Pro (2 nm)\"},{\"name\":\"CPU Speed\",\"value\":\"2x GHz + 4x GHz\"}]},{\"section_name\":\"Memory & Storage\",\"specs\":[{\"name\":\"RAM\",\"value\":\"12GB\"},{\"name\":\"Internal Storage\",\"value\":\"256GB, 512GB, 1TB, 2TB NVMe\"}]},{\"section_name\":\"Rear Camera\",\"specs\":[{\"name\":\"Resolution\",\"value\":\"48 MP, f\\/1.6-4.0, 24mm (wide), 1\\/1.28\\\", 1.22┬╡m, dual pixel PDAF, sensor-shift OIS 48 MP, f\\/2.8, 100mm (periscope telephoto), 1\\/2.55\\\", 0.7┬╡m, PDAF, 3D sensorΓÇæshift OIS, 4x optical zoom 48 MP, f\\/2.2, 13mm, 120╦Ü (ultrawide), 1\\/2.55\\\", 0.7┬╡m, PDAF TOF 3D LiDAR scanner (depth)\"},{\"name\":\"Features\",\"value\":\"Dual-LED dual-tone flash, HDR (photo\\/panorama)\"}]},{\"section_name\":\"Front Camera\",\"specs\":[{\"name\":\"Resolution\",\"value\":\"18 MP multi-aspect, f\\/1.9, 20mm (ultrawide), PDAF SL 3D, (depth\\/biometrics sensor)\"},{\"name\":\"Features\",\"value\":\"HDR, Dolby Vision HDR, 3D (spatial) audio, stereo sound rec., ProRes RAW, Apple Log 2\"}]}]',299999.00,NULL,50,5,'https://www.mobiledokan.com/media/apple-iphone-18-pro-max-burgundy-official-color-image.webp',NULL,'published',1,1,1,0.00,0,84,0,NULL,NULL,NULL,'2026-10-18 13:52:02','2026-10-28 07:56:56');
+INSERT INTO `products` VALUES (384,13,34,'MacBook Air M3','macbook-air-m3','TECH-029254AD','lkejr2 ierhiu 4aiercy','sdfrhguw4jr yawgheru3uyr xdfhgjhdh srkvjgtgvfhtg4 fg u4htvy vb xzevu','[{\"name\":\"Color 1\",\"hex\":\"#2563EB\",\"rgb\":\"rgb(37, 99, 235)\"}]',NULL,190000.00,180000.00,100,5,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgt8QZ6jQ6T8Ei7ymTK5DBEosbp55A56B26llrshmNjC5PDTiLFkEQw6o&s=10',NULL,'published',1,0,0,0.00,0,24,0,NULL,NULL,NULL,'2026-10-17 15:36:47','2026-10-27 16:42:41'),(390,14,34,'Iphone 18 Pro Max','iphone-18-pro-max','TECH-00DA2799','kzeriu r ffhi4uwr5huhw4c e erfihec','dkhrfgwy54c  ufih heecvht yr4iuc gyhdiuyti vwhr5tuiwcv','[{\"name\":\"Color 1\",\"hex\":\"#FA7000\",\"rgb\":\"rgb(250, 112, 0)\"},{\"name\":\"Color 2\",\"hex\":\"#C15106\",\"rgb\":\"rgb(193, 81, 6)\"}]','[{\"section_name\":\"Display\",\"specs\":[{\"name\":\"Size\",\"value\":\"6.9-inch (~90.7% screen-to-body ratio)\"},{\"name\":\"Type\",\"value\":\"LTPO Super Retina XDR OLED\"}]},{\"section_name\":\"Performance & Processor\",\"specs\":[{\"name\":\"Chipset\",\"value\":\"A20 Pro (2 nm)\"},{\"name\":\"CPU Speed\",\"value\":\"2x GHz + 4x GHz\"}]},{\"section_name\":\"Memory & Storage\",\"specs\":[{\"name\":\"RAM\",\"value\":\"12GB\"},{\"name\":\"Internal Storage\",\"value\":\"256GB, 512GB, 1TB, 2TB NVMe\"}]},{\"section_name\":\"Rear Camera\",\"specs\":[{\"name\":\"Resolution\",\"value\":\"48 MP, f\\/1.6-4.0, 24mm (wide), 1\\/1.28\\\", 1.22┬╡m, dual pixel PDAF, sensor-shift OIS 48 MP, f\\/2.8, 100mm (periscope telephoto), 1\\/2.55\\\", 0.7┬╡m, PDAF, 3D sensorΓÇæshift OIS, 4x optical zoom 48 MP, f\\/2.2, 13mm, 120╦Ü (ultrawide), 1\\/2.55\\\", 0.7┬╡m, PDAF TOF 3D LiDAR scanner (depth)\"},{\"name\":\"Features\",\"value\":\"Dual-LED dual-tone flash, HDR (photo\\/panorama)\"}]},{\"section_name\":\"Front Camera\",\"specs\":[{\"name\":\"Resolution\",\"value\":\"18 MP multi-aspect, f\\/1.9, 20mm (ultrawide), PDAF SL 3D, (depth\\/biometrics sensor)\"},{\"name\":\"Features\",\"value\":\"HDR, Dolby Vision HDR, 3D (spatial) audio, stereo sound rec., ProRes RAW, Apple Log 2\"}]}]',299999.00,NULL,50,5,'https://www.mobiledokan.com/media/apple-iphone-18-pro-max-burgundy-official-color-image.webp',NULL,'published',1,1,1,0.00,0,86,0,NULL,NULL,NULL,'2026-10-18 13:52:02','2026-10-28 14:18:56');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1628,7 +1629,7 @@ CREATE TABLE `users` (
   KEY `idx_users_facebook_id` (`facebook_id`),
   KEY `idx_users_auth_provider` (`auth_provider`),
   KEY `idx_users_reset_token` (`reset_token`)
-) ENGINE=InnoDB AUTO_INCREMENT=235 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=236 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1714,4 +1715,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-28 19:44:43
+-- Dump completed on 2026-10-28 20:20:41

@@ -42,6 +42,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800;900&display=swap">
 
     <!-- Global Design System Stylesheet -->
     <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>?v=<?= file_exists(ROOT_PATH . '/public/assets/css/main.css') ? filemtime(ROOT_PATH . '/public/assets/css/main.css') : '1.0' ?>">

@@ -41,13 +41,7 @@ class ProductController extends Controller
         $productId = (int) $product->id;
 
         // Increment views count passively
-        try {
-            $this->productRepository->update($productId, [
-                'views_count' => (int) ($product->views_count ?? 0) + 1,
-            ]);
-        } catch (\Throwable $e) {
-            // Non-blocking
-        }
+        $this->productRepository->incrementViews($productId);
 
         // Fetch related products (strictly from the same category per requirement) - up to 8
         $relatedProducts = [];

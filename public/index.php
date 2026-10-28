@@ -10,12 +10,12 @@ declare(strict_types=1);
 define('APP_START', microtime(true));
 define('ROOT_PATH', dirname(__DIR__));
 
-// Register PSR-4 Autoloader
+// Register PSR-4 Autoloader with fast file resolution
 spl_autoload_register(function (string $class) {
     $prefix = 'App\\';
     $baseDir = ROOT_PATH . '/app/';
 
-    $len = strlen($prefix);
+    $len = 4; // strlen('App\\')
     if (strncmp($prefix, $class, $len) !== 0) {
         return;
     }
@@ -23,7 +23,7 @@ spl_autoload_register(function (string $class) {
     $relativeClass = substr($class, $len);
     $file = $baseDir . str_replace('\\', '/', $relativeClass) . '.php';
 
-    if (file_exists($file)) {
+    if (is_file($file)) {
         require $file;
     }
 });
@@ -51,6 +51,15 @@ if ($debug) {
 }
 
 date_default_timezone_set(config('app.timezone', 'Asia/Dhaka'));
+
+// High-speed compression buffer fallback for hosting environments without Apache mod_deflate
+if (!ob_get_level()) {
+    if (extension_loaded('zlib') && !ini_get('zlib.output_compression') && !headers_sent()) {
+        @ob_start('ob_gzhandler');
+    } else {
+        @ob_start();
+    }
+}
 
 // Launch Application
 $app = new \App\Core\App();

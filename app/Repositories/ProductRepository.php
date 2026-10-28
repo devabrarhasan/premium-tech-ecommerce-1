@@ -1048,6 +1048,19 @@ class ProductRepository extends BaseRepository
 
         return array_map(fn($r) => new Product($r), $rows);
     }
+
+    /**
+     * Atomically increment product views count without locking the entire row.
+     */
+    public function incrementViews(int $id): void
+    {
+        try {
+            $stmt = $this->getConnection()->prepare("UPDATE `{$this->table}` SET `views_count` = `views_count` + 1 WHERE `id` = :id");
+            $stmt->execute([':id' => $id]);
+        } catch (\Throwable $e) {
+            // Non-blocking passive metric update
+        }
+    }
 }
 
 
