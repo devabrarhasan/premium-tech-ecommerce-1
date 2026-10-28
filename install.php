@@ -433,7 +433,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['action']) 
 }
 
 // ── 8. System Environment Health Checks ──
-$phpVersionOk = version_compare(PHP_VERSION, '8.2.0', '>=');
+$phpVersionOk = version_compare(PHP_VERSION, '8.1.0', '>=');
 $extPdo       = extension_loaded('pdo');
 $extPdoMysql  = extension_loaded('pdo_mysql');
 $extMbstring  = extension_loaded('mbstring');
@@ -619,9 +619,26 @@ try {
             gap: 14px;
         }
         @media (max-width: 640px) {
+            body { padding: 16px 12px; }
             .form-grid { grid-template-columns: 1fr; }
-            .installer-card { padding: 24px 20px; border-radius: 20px; }
-            .logo-text { font-size: 24px; }
+            .installer-card { padding: 24px 16px; border-radius: 18px; }
+            .logo-text { font-size: 22px; }
+            .logo-icon { width: 38px; height: 38px; font-size: 19px; border-radius: 10px; }
+            .form-input { font-size: 16px !important; }
+            .section-box { padding: 18px 14px; }
+            .check-item { gap: 8px; flex-wrap: wrap; }
+            .check-item span:first-child { flex: 1; min-width: 140px; }
+            .code-box { font-size: 12.5px; }
+            .btn { font-size: 14.5px; padding: 12px 18px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 12px 6px; }
+            .installer-card { padding: 20px 12px; border-radius: 16px; }
+            .header h2 { font-size: 18px !important; }
+            .subtitle { font-size: 13px; }
+            .stats-grid { grid-template-columns: 1fr !important; }
+            .btn { font-size: 14px; padding: 12px 14px; }
+            .code-box { font-size: 12px; padding: 12px 14px; }
         }
         .form-group {
             display: flex;
@@ -665,6 +682,8 @@ try {
             flex-direction: column;
             gap: 8px;
             line-height: 1.6;
+            word-break: break-all;
+            overflow-wrap: anywhere;
         }
         .btn {
             display: inline-flex;
@@ -934,7 +953,7 @@ try {
                 <span><?= $allSystemChecksPass ? '<span class="badge badge-success"><span class="pulse-dot pulse-green"></span> প্রস্তুত</span>' : '<span class="badge badge-danger"><span class="pulse-dot pulse-red"></span> সমস্যা পাওয়া গেছে</span>' ?></span>
             </div>
             <div class="check-item">
-                <span>PHP ভার্সন (&ge; 8.2)</span>
+                <span>PHP ভার্সন (&ge; 8.1)</span>
                 <span class="badge <?= $phpVersionOk ? 'badge-success' : 'badge-danger' ?>"><?= PHP_VERSION ?></span>
             </div>
             <div class="check-item">
