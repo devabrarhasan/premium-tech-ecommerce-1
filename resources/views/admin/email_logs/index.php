@@ -16,53 +16,206 @@ $passValue     = $smtpSettings['smtp_password'] ?: 'Ethen5264';
 $senderEmail   = $smtpSettings['email_sender_address'] ?: 'contact@abrarhasan.dev';
 $senderName    = $smtpSettings['email_sender_name'] ?: config('app.name', 'ubuyee');
 $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
+
+$totalDispatched = (int)($stats['total'] ?? 0);
+$totalSent       = (int)($stats['sent'] ?? 0);
+$totalFailed     = (int)($stats['failed'] ?? 0);
+$totalSimulated  = (int)($stats['simulated'] ?? 0);
 ?>
 
 <style>
-/* ── SMTP & EMAIL ENGINE BASE & RESPONSIVE STYLES ── */
+/* ── SMTP & EMAIL ENGINE EXECUTIVE DESIGN SYSTEM ── */
 .email-engine-page {
-    max-width: 1440px;
+    width: 100% !important;
+    max-width: 1440px !important;
+    min-width: 0 !important;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
     padding-bottom: 40px;
+    box-sizing: border-box;
+    overflow-x: hidden !important;
 }
 
+/* Page Header */
 .engine-header-wrap {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
     gap: 16px;
 }
-
+.engine-header-title h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--admin-text, #0F172A);
+    letter-spacing: -0.025em;
+    margin: 0 0 4px;
+    line-height: 1.25;
+}
+.engine-header-title p {
+    font-size: 13.5px;
+    color: var(--admin-muted, #64748B);
+    margin: 0;
+    line-height: 1.45;
+}
 .engine-header-actions {
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
+}
+.engine-btn-view-templates {
+    background: #EA580C;
+    color: #FFFFFF !important;
+    border: 1px solid #EA580C;
+    padding: 9.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+.engine-btn-view-templates:hover {
+    background: #C2410C;
+    border-color: #C2410C;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+    transform: translateY(-1px);
+}
+.engine-btn-view-logs {
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
+    padding: 9.5px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+.engine-btn-view-logs:hover {
+    background: #EA580C;
+    color: #FFFFFF;
+    border-color: #EA580C;
+    transform: translateY(-1px);
 }
 
-.engine-metric-summary {
-    background: var(--admin-surface, #FFFFFF);
-    border: 1px solid var(--admin-border, #E2E8F0);
-    border-radius: 12px;
-    padding: 14px 20px;
+/* Flash Alerts */
+.engine-alert {
+    padding: 13px 18px;
+    border-radius: 10px;
+    font-size: 13px;
     display: flex;
     align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.engine-alert-success {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+}
+.engine-alert-error {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
 }
 
+/* ── 4 KPI SUMMARY CARDS (Matching Dashboard, Inventory & Coupons Performance UI) ── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-bottom: 4px;
+}
+.kpi-premium-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3.5px solid #EA580C;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    user-select: none;
+}
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
+}
+.kpi-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.card-metric-num {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+.kpi-card-footer {
+    font-size: 12px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+/* Top Section: Credentials + Live Test + Diagnostic */
 .engine-top-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1.15fr);
     gap: 22px;
     align-items: start;
 }
-
 .engine-smtp-card {
     background: var(--admin-surface, #FFFFFF);
     border: 1px solid var(--admin-border, #E2E8F0);
@@ -70,25 +223,21 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     padding: 26px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
-
 .engine-form-row-2col {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
 }
-
 .engine-form-row-host-port {
     display: grid;
     grid-template-columns: 1.5fr 1fr;
     gap: 14px;
 }
-
 .engine-right-col {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
-
 .engine-test-card {
     background: var(--admin-surface, #FFFFFF);
     border: 1px solid var(--admin-border, #E2E8F0);
@@ -96,7 +245,6 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     padding: 24px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
-
 .engine-diag-card {
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
@@ -104,133 +252,15 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     padding: 20px;
 }
 
-.engine-templates-section {
-    background: var(--admin-surface, #FFFFFF);
-    border: 1px solid var(--admin-border, #E2E8F0);
-    border-radius: 14px;
-    padding: 26px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-
-.engine-templates-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    border-bottom: 1px solid var(--admin-border, #E2E8F0);
-    padding-bottom: 16px;
-    margin-bottom: 22px;
-}
-
-.engine-templates-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 16px;
-}
-
-.engine-logs-section {
-    background: var(--admin-surface, #FFFFFF);
-    border: 1px solid var(--admin-border, #E2E8F0);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-
-.engine-logs-header {
-    padding: 22px 24px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    border-bottom: 1px solid var(--admin-border, #E2E8F0);
-}
-
-.engine-logs-filter-bar {
-    padding: 14px 24px;
-    background: #F8FAFC;
-    border-bottom: 1px solid var(--admin-border, #E2E8F0);
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.engine-logs-status-tabs {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.engine-logs-search-form {
-    margin-left: auto;
-    display: flex;
-    gap: 8px;
-}
-
-.engine-logs-table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-.engine-logs-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    text-align: left;
-    min-width: 680px;
-}
-
-.engine-logs-pagination {
-    padding: 14px 24px;
-    border-top: 1px solid #E2E8F0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #F8FAFC;
-}
-
-/* Modal Dialog */
-.preview-modal-dialog {
-    background: #FFFFFF;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 880px;
-    max-height: 92vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-}
-
-.preview-modal-header {
-    padding: 16px 22px;
-    border-bottom: 1px solid #E2E8F0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #F8FAFC;
-    flex-shrink: 0;
-}
-
-.preview-modal-body {
-    flex: 1;
-    background: #F1F5F9;
-    display: flex;
-    justify-content: center;
-    overflow: hidden;
-    padding: 24px;
-}
-
+/* Form Inputs */
 .engine-input {
     width: 100%;
     background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #CBD5E1;
     color: #0F172A;
     padding: 10px 14px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.5px;
     outline: none;
     box-sizing: border-box;
     transition: all 0.15s ease;
@@ -267,6 +297,29 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     border: 1px solid #A7F3D0;
 }
 
+/* Templates Section */
+.engine-templates-section {
+    background: var(--admin-surface, #FFFFFF);
+    border: 1px solid var(--admin-border, #E2E8F0);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+.engine-templates-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--admin-border, #E2E8F0);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+}
+.engine-templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+}
 .template-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -281,7 +334,6 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     box-shadow: 0 8px 20px rgba(234, 88, 12, 0.08);
     border-color: #FED7AA;
 }
-
 .template-tag {
     font-size: 10px;
     font-weight: 800;
@@ -290,7 +342,6 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
-
 .tag-pink        { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 .tag-cyan        { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
 .tag-amber       { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
@@ -308,6 +359,75 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
 .tag-red-dark    { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
 .tag-fuchsia     { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 
+/* Logs Section */
+.engine-logs-section {
+    background: var(--admin-surface, #FFFFFF);
+    border: 1px solid var(--admin-border, #E2E8F0);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+.engine-logs-header {
+    padding: 22px 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--admin-border, #E2E8F0);
+}
+.engine-logs-filter-bar {
+    padding: 14px 24px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--admin-border, #E2E8F0);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.engine-logs-status-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.engine-logs-search-form {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+/* Isolated Horizontal Scrolling Table Container */
+.table-responsive-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+}
+.engine-logs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+    min-width: 700px;
+}
+.engine-logs-table th {
+    padding: 12px 18px;
+    white-space: nowrap;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.engine-logs-table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid #F1F5F9;
+    white-space: nowrap;
+}
+
 .status-pill {
     font-size: 10px;
     font-weight: 800;
@@ -321,11 +441,60 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
 .status-failed    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
 .status-simulated { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 
-/* ── RESPONSIVE MEDIA QUERIES ── */
+.engine-logs-pagination {
+    padding: 14px 24px;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+}
+
+/* Modal Dialog */
+.preview-modal-dialog {
+    background: #FFFFFF;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 880px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+.preview-modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+    flex-shrink: 0;
+}
+.preview-modal-body {
+    flex: 1;
+    background: #F1F5F9;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    padding: 24px;
+}
+
+/* =========================================================================
+   RESPONSIVE BREAKPOINTS (<= 1200px, <= 991px, <= 768px, <= 480px, <= 340px)
+   ========================================================================= */
+
 @media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
     .engine-top-grid {
         grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
         gap: 18px;
+    }
+    .engine-templates-grid {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
@@ -334,43 +503,89 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         grid-template-columns: 1fr !important;
         gap: 20px !important;
     }
+    .engine-templates-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
 }
 
+/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Inventory & Orders */
 @media (max-width: 768px) {
     .email-engine-page {
-        gap: 20px !important;
+        gap: 18px !important;
         padding-bottom: 30px !important;
     }
+
+    /* Stack header */
     .engine-header-wrap {
         flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 14px !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        margin-bottom: 8px !important;
+    }
+    .engine-header-title h1 {
+        font-size: 20px !important;
+    }
+    .engine-header-title p {
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
     }
     .engine-header-actions {
         width: 100% !important;
+        display: flex !important;
+        gap: 8px !important;
     }
-    .engine-header-actions a {
-        flex: 1 !important;
+    .engine-btn-view-templates,
+    .engine-btn-view-logs {
+        flex: 1 1 50% !important;
         justify-content: center !important;
-        min-height: 40px !important;
+        height: 40px !important;
+        font-size: 13px !important;
+        padding: 0 12px !important;
     }
 
-    /* Metric Summary 2x2 grid */
-    .engine-metric-summary {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 12px 16px !important;
-        padding: 14px 16px !important;
+    /* KPI Cards on Mobile: Single Column Layout with identical height to Dashboard & Orders cards */
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+        margin-bottom: 16px !important;
     }
-    .engine-metric-summary .metric-dot {
-        display: none !important;
+    .kpi-premium-card {
+        padding: 18px 20px !important;
+        border-radius: 14px !important;
+    }
+    .kpi-card-header {
+        margin-bottom: 10px !important;
+    }
+    .kpi-card-label {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+    }
+    .kpi-icon-bubble {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 10px !important;
+    }
+    .kpi-icon-bubble svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    .card-metric-num {
+        font-size: 25px !important;
+        font-weight: 800 !important;
+        margin-bottom: 4px !important;
+        line-height: 1.2 !important;
+    }
+    .kpi-card-footer {
+        margin-top: 10px !important;
+        padding-top: 10px !important;
+        font-size: 11.5px !important;
     }
 
     /* Top Grid & Cards */
     .engine-smtp-card,
     .engine-test-card,
     .engine-templates-section {
-        padding: 18px 16px !important;
+        padding: 20px 16px !important;
         border-radius: 12px !important;
     }
     .engine-diag-card {
@@ -384,7 +599,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         gap: 12px !important;
     }
 
-    /* iOS auto-zoom prevention */
+    /* Prevent iOS auto-zoom */
     .email-engine-page input,
     .email-engine-page select,
     .email-engine-page textarea,
@@ -392,7 +607,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         font-size: 16px !important;
     }
 
-    /* Templates Grid */
+    /* Templates Grid on Mobile: 1-Column */
     .engine-templates-grid {
         grid-template-columns: 1fr !important;
         gap: 12px !important;
@@ -415,14 +630,25 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
     .engine-logs-status-tabs a {
         flex-shrink: 0 !important;
         white-space: nowrap !important;
+        font-size: 12px !important;
+        padding: 6px 12px !important;
     }
     .engine-logs-search-form {
         margin-left: 0 !important;
         width: 100% !important;
+        display: flex !important;
+        gap: 8px !important;
     }
     .engine-logs-search-form input {
         flex: 1 !important;
         min-width: 0 !important;
+        height: 40px !important;
+        box-sizing: border-box !important;
+    }
+    .engine-logs-search-form button {
+        height: 40px !important;
+        padding: 0 16px !important;
+        flex-shrink: 0 !important;
     }
 
     .engine-logs-header {
@@ -438,7 +664,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         align-items: center !important;
     }
 
-    /* Preview Modal */
+    /* Preview Modal Mobile Adjustments */
     #previewModal {
         padding: 10px !important;
     }
@@ -458,20 +684,18 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
 }
 
 @media (max-width: 480px) {
-    .email-engine-page h1 {
-        font-size: 19px !important;
+    .engine-header-title h1 {
+        font-size: 18px !important;
     }
     .engine-header-actions {
         flex-direction: column !important;
         gap: 8px !important;
     }
-    .engine-header-actions a {
+    .engine-btn-view-templates,
+    .engine-btn-view-logs {
         width: 100% !important;
     }
-    .engine-metric-summary {
-        grid-template-columns: 1fr !important;
-        gap: 8px !important;
-    }
+
     .engine-smtp-card,
     .engine-test-card,
     .engine-templates-section {
@@ -493,8 +717,8 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
 }
 
 @media (max-width: 340px) {
-    .email-engine-page h1 {
-        font-size: 17px !important;
+    .engine-header-title h1 {
+        font-size: 16px !important;
     }
     #previewModal {
         padding: 6px !important;
@@ -504,61 +728,142 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
 
 <div class="email-engine-page">
 
-    <!-- ── PAGE HEADER & QUICK ACTIONS ── -->
+    <!-- ── 1. PAGE HEADER & QUICK ACTIONS ── -->
     <div class="engine-header-wrap">
-        <div>
-            <h1 style="font-size:23px;font-weight:800;color:var(--admin-text,#0F172A);letter-spacing:-0.02em;margin:0 0 4px;">
-                SMTP &amp; Email Engine Configuration
-            </h1>
-            <p style="font-size:13px;color:var(--admin-muted,#64748B);margin:0;">
+        <div class="engine-header-title">
+            <h1>SMTP &amp; Email Engine Configuration</h1>
+            <p>
                 Outgoing SMTP server credentials, live mail dispatcher, and responsive HTML email templates. &bull; <span style="color:#94A3B8;">Email Notifications &amp; Logs Engine</span>
             </p>
         </div>
         <div class="engine-header-actions">
-            <a href="#templates-suite" onclick="document.getElementById('templates-suite').scrollIntoView({behavior:'smooth'}); return false;"
-               class="btn-orange-primary"
-               style="background:#EA580C;color:#FFFFFF !important;border:none;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none;box-shadow:0 2px 8px rgba(234,88,12,0.25);transition:all 0.15s ease;"
-               onmouseover="this.style.background='#C2410C'; this.style.boxShadow='0 4px 14px rgba(234,88,12,0.35)';"
-               onmouseout="this.style.background='#EA580C'; this.style.boxShadow='0 2px 8px rgba(234,88,12,0.25)';">
+            <a href="#templates-suite" onclick="document.getElementById('templates-suite').scrollIntoView({behavior:'smooth'}); return false;" class="engine-btn-view-templates">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
                 <span style="color:#FFFFFF !important;">View Templates</span>
             </a>
-            <a href="#recent-logs" onclick="document.getElementById('recent-logs').scrollIntoView({behavior:'smooth'}); return false;"
-               style="background:#FFF7ED;color:#EA580C;border:1px solid #FFEDD5;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:all 0.15s ease;"
-               onmouseover="this.style.background='#EA580C'; this.style.color='#FFFFFF'; this.style.borderColor='#EA580C';"
-               onmouseout="this.style.background='#FFF7ED'; this.style.color='#EA580C'; this.style.borderColor='#FFEDD5';">
+            <a href="#recent-logs" onclick="document.getElementById('recent-logs').scrollIntoView({behavior:'smooth'}); return false;" class="engine-btn-view-logs">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 <span>Verification Logs</span>
             </a>
         </div>
     </div>
 
-    <!-- ── FLASH NOTIFICATIONS ── -->
+    <!-- ── 2. FLASH NOTIFICATIONS ── -->
     <?php if ($flashSuccess = \App\Core\Session::getFlash('success')): ?>
-        <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:13px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(16,185,129,0.08);">
+        <div class="engine-alert engine-alert-success">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
             <span><?= \App\Core\View::e($flashSuccess) ?></span>
         </div>
     <?php endif; ?>
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;padding:13px 18px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(239,68,68,0.08);">
+        <div class="engine-alert engine-alert-error">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span><?= \App\Core\View::e($flashError) ?></span>
         </div>
     <?php endif; ?>
 
-    <!-- ── SYSTEM DISPATCH METRIC SUMMARY ── -->
-    <div class="engine-metric-summary">
-        <div style="color:#64748B;">Total Dispatched: <strong style="color:#0F172A;font-weight:700;"><?= (int)($stats['total'] ?? 0) ?></strong></div>
-        <div class="metric-dot" style="color:#CBD5E1;">&bull;</div>
-        <div style="color:#64748B;">Delivered / Sent: <strong style="color:#059669;font-weight:700;"><?= (int)($stats['sent'] ?? 0) ?></strong></div>
-        <div class="metric-dot" style="color:#CBD5E1;">&bull;</div>
-        <div style="color:#64748B;">Failed / Errors: <strong style="color:#DC2626;font-weight:700;"><?= (int)($stats['failed'] ?? 0) ?></strong></div>
-        <div class="metric-dot" style="color:#CBD5E1;">&bull;</div>
-        <div style="color:#64748B;">Simulated: <strong style="color:#EA580C;font-weight:700;"><?= (int)($stats['simulated'] ?? 0) ?></strong></div>
+    <!-- ── 3. KPI SUMMARY CARDS (Matching Dashboard, Inventory & Coupons Performance UI) ── -->
+    <div class="stats-grid">
+        <!-- Card 1: Total Dispatched (Orange Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #EA580C;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Dispatched</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num">
+                    <?= number_format($totalDispatched) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Outgoing volume:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    <?= number_format($totalDispatched) ?> logged
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 2: Delivered / Sent (Green Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #10B981;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Delivered / Sent</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #059669;">
+                    <?= number_format($totalSent) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Delivery status:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Verified Sent
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 3: Failed / Errors (Red Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #DC2626; <?= $totalFailed > 0 ? 'border-color: #FECACA;' : '' ?>">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= $totalFailed > 0 ? '#DC2626' : '#64748B' ?>;">Failed / Errors</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF2F2; color: #DC2626; border-color: #FECACA; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= $totalFailed > 0 ? '#DC2626' : '#0F172A' ?>;">
+                    <?= number_format($totalFailed) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Handshake errors:</span>
+                <span class="kpi-status-badge" style="color: <?= $totalFailed > 0 ? '#DC2626' : '#64748B' ?>; background: <?= $totalFailed > 0 ? '#FEF2F2' : '#F8FAFC' ?>; border-color: <?= $totalFailed > 0 ? '#FECACA' : '#E2E8F0' ?>;">
+                    <?= $totalFailed > 0 ? 'Action required' : 'Zero failures' ?>
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 4: Simulated Logs (Blue Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #2563EB;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Simulated</span>
+                    <div class="kpi-icon-bubble" style="background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #2563EB;">
+                    <?= number_format($totalSimulated) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Dry-run events:</span>
+                <span class="kpi-status-badge" style="color: #2563EB; background: #EFF6FF; border-color: #BFDBFE;">
+                    Simulated
+                </span>
+            </div>
+        </div>
     </div>
 
-    <!-- ── TOP SECTION: SMTP CREDENTIALS + LIVE DISPATCHER + SERVER CONFIG ── -->
+    <!-- ── 4. TOP SECTION: SMTP CREDENTIALS + LIVE DISPATCHER + SERVER CONFIG ── -->
     <div class="engine-top-grid">
 
         <!-- 1. LEFT CARD: SMTP SERVER CREDENTIALS -->
@@ -598,7 +903,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                     </label>
                 </div>
 
-                <!-- Inputs Grid -->
+                <!-- Inputs Grid: Host & Port -->
                 <div class="engine-form-row-host-port">
                     <!-- SMTP Host -->
                     <div style="display:flex;flex-direction:column;gap:5px;">
@@ -771,7 +1076,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         </div>
     </div>
 
-    <!-- ── MIDDLE SECTION: EMAIL TEMPLATES SUITE (16 OFFICIAL TEMPLATES) ── -->
+    <!-- ── 5. MIDDLE SECTION: EMAIL TEMPLATES SUITE (16 OFFICIAL TEMPLATES) ── -->
     <div id="templates-suite" class="engine-templates-section">
         <!-- Section Header -->
         <div class="engine-templates-header">
@@ -793,7 +1098,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
             </div>
         </div>
 
-        <!-- 16 Templates Grid (4 columns × 4 rows) -->
+        <!-- 16 Templates Grid -->
         <div class="engine-templates-grid">
             <?php foreach ($templates as $t): ?>
                 <div class="template-card">
@@ -823,13 +1128,13 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                     <!-- Action Button -->
                     <div style="margin-top:auto;padding-top:10px;border-top:1px dashed #E2E8F0;display:flex;align-items:center;justify-content:center;gap:8px;">
                         <button type="button" onclick="openLivePreview(<?= (int)$t['id'] ?>, '<?= htmlspecialchars(addslashes($t['title']), ENT_QUOTES, 'UTF-8') ?>')"
-                                style="background:#FFF7ED;border:1px solid #FFEDD5;cursor:pointer;color:#EA580C;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;transition:all 0.15s ease;"
+                                style="background:#FFF7ED;border:1px solid #FFEDD5;cursor:pointer;color:#EA580C;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;transition:all 0.15s ease;flex:1;justify-content:center;"
                                 onmouseover="this.style.background='#EA580C'; this.style.borderColor='#EA580C'; this.style.color='#FFFFFF';"
                                 onmouseout="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';">
                             <span>👁 Preview Live HTML</span>
                         </button>
                         <a href="<?= url('/admin/email-engine/preview?id=' . (int)$t['id']) ?>" target="_blank" title="Open preview in new tab"
-                           style="background:#F8FAFC;border:1px solid #E2E8F0;color:#64748B;font-size:12px;font-weight:700;padding:7px 11px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center;transition:all 0.15s ease;"
+                           style="background:#F8FAFC;border:1px solid #E2E8F0;color:#64748B;font-size:12px;font-weight:700;padding:7px 11px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s ease;width:34px;flex-shrink:0;"
                            onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';"
                            onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#E2E8F0'; this.style.color='#64748B';">
                             ↗
@@ -840,7 +1145,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
         </div>
     </div>
 
-    <!-- ── BOTTOM SECTION: RECENT EMAIL DISPATCH LOGS ── -->
+    <!-- ── 6. BOTTOM SECTION: RECENT EMAIL DISPATCH LOGS ── -->
     <div id="recent-logs" class="engine-logs-section">
         <!-- Header -->
         <div class="engine-logs-header">
@@ -869,10 +1174,10 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
             <div class="engine-logs-status-tabs">
                 <?php
                 $statusTabs = [
-                    'all'       => 'All (' . (int)($stats['total'] ?? 0) . ')',
-                    'sent'      => 'Sent (' . (int)($stats['sent'] ?? 0) . ')',
-                    'failed'    => 'Failed (' . (int)($stats['failed'] ?? 0) . ')',
-                    'simulated' => 'Simulated (' . (int)($stats['simulated'] ?? 0) . ')',
+                    'all'       => 'All (' . $totalDispatched . ')',
+                    'sent'      => 'Sent (' . $totalSent . ')',
+                    'failed'    => 'Failed (' . $totalFailed . ')',
+                    'simulated' => 'Simulated (' . $totalSimulated . ')',
                 ];
                 foreach ($statusTabs as $k => $lbl):
                     $act = ($currStatus === $k);
@@ -908,11 +1213,11 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
             </form>
         </div>
 
-        <!-- Real Logs Table (Matching screenshot layout) -->
-        <div class="engine-logs-table-wrap">
+        <!-- Isolated Horizontal Scrollable Logs Table -->
+        <div class="table-responsive-container">
             <table class="engine-logs-table">
                 <thead>
-                    <tr style="background:#F8FAFC;border-bottom:1px solid #E2E8F0;color:#64748B;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap;">
+                    <tr>
                         <th style="padding:12px 20px;">ID</th>
                         <th style="padding:12px 16px;">Recipient</th>
                         <th style="padding:12px 16px;">Mail Type</th>
@@ -943,17 +1248,17 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                         ?>
                             <tr style="border-bottom:1px solid #F1F5F9;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC';" onmouseout="this.style.background='transparent';">
                                 <!-- ID -->
-                                <td style="padding:13px 20px;font-weight:600;color:#64748B;font-family:monospace;white-space:nowrap;">
+                                <td style="padding:13px 20px;font-weight:600;color:#64748B;font-family:monospace;">
                                     #<?= (int) $log->id ?>
                                 </td>
 
                                 <!-- Recipient -->
-                                <td style="padding:13px 16px;font-weight:600;color:#0F172A;white-space:nowrap;">
+                                <td style="padding:13px 16px;font-weight:600;color:#0F172A;">
                                     <?= \App\Core\View::e($log->recipient_email) ?>
                                 </td>
 
                                 <!-- Mail Type -->
-                                <td style="padding:13px 16px;white-space:nowrap;">
+                                <td style="padding:13px 16px;">
                                     <span style="background:#FFF7ED;color:#C2410C;border:1px solid #FFEDD5;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;font-family:monospace;">
                                         <?= \App\Core\View::e(str_replace('customer/', '', $log->template)) ?>
                                     </span>
@@ -965,7 +1270,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                                 </td>
 
                                 <!-- Code -->
-                                <td style="padding:13px 16px;text-align:center;white-space:nowrap;">
+                                <td style="padding:13px 16px;text-align:center;">
                                     <?php if ($code !== '-'): ?>
                                         <span style="background:#FFF7ED;color:#EA580C;border:1px solid #FFEDD5;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:700;font-family:monospace;">
                                             <?= \App\Core\View::e($code) ?>
@@ -976,7 +1281,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                                 </td>
 
                                 <!-- Status -->
-                                <td style="padding:13px 16px;text-align:center;white-space:nowrap;">
+                                <td style="padding:13px 16px;text-align:center;">
                                     <?php if ($status === 'sent'): ?>
                                         <span class="status-pill status-sent">SENT</span>
                                     <?php elseif ($status === 'verified'): ?>
@@ -989,7 +1294,7 @@ $deliveryOn    = ($smtpSettings['smtp_delivery_enabled'] ?? '1') === '1';
                                 </td>
 
                                 <!-- Time -->
-                                <td style="padding:13px 20px;text-align:right;color:#64748B;font-size:11.5px;white-space:nowrap;">
+                                <td style="padding:13px 20px;text-align:right;color:#64748B;font-size:11.5px;">
                                     <?= date('d M, h:i A', strtotime((string)($log->sent_at ?: $log->created_at))) ?>
                                 </td>
                             </tr>
