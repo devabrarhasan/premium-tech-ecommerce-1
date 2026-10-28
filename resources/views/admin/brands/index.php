@@ -174,7 +174,7 @@ $csrfToken = csrf_token();
                     </div>
 
                     <div class="brand-status-select-wrap">
-                        <select name="status" id="brandStatusSelect" class="filter-select-custom" data-no-auto-submit="true">
+                        <select name="status" id="brandStatusSelect" class="filter-select-custom <?= !empty($filters['status']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                             <option value="">All Status</option>
                             <option value="active" <?= ($filters['status'] ?? '') === 'active' ? 'selected' : '' ?>>Shown on Home</option>
                             <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Catalog Only</option>
@@ -1120,24 +1120,69 @@ $csrfToken = csrf_token();
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
 .brand-status-select-wrap {
-    min-width: 145px;
+    min-width: 155px;
 }
+/* Premium Filter Dropdown (Matching Products & Categories) */
 .filter-select-custom {
     width: 100%;
-    padding: 7.5px 12px;
-    background-color: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    height: 40px;
+    padding: 0 32px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     cursor: pointer;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select-custom:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select-custom:focus {
     border-color: #F97316;
-    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+/* Active Highlight when filter is selected */
+.filter-select-custom.filter-active,
+.filter-select-custom:has(option:checked:not([value=""])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select-custom.filter-active:hover,
+.filter-select-custom:has(option:checked:not([value=""])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select-custom option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select-custom option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
 }
 .btn-reset, .btn-reset-custom {
     display: inline-flex;
@@ -2021,6 +2066,7 @@ function showToast(message, type) {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            statusSelect.classList.toggle('filter-active', Boolean(statusSelect.value));
             if (searchTimer) clearTimeout(searchTimer);
             performBrandFilter();
         });
@@ -2045,7 +2091,10 @@ function showToast(message, type) {
             e.stopPropagation();
             searchForm.reset();
             if (searchInput) searchInput.value = '';
-            if (statusSelect) statusSelect.selectedIndex = 0;
+            if (statusSelect) {
+                statusSelect.selectedIndex = 0;
+                statusSelect.classList.remove('filter-active');
+            }
             updateClearBtn();
             performBrandFilter(window.location.pathname);
         });

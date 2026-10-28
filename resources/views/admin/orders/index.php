@@ -248,14 +248,14 @@ $tabs = [
             </div>
 
             <!-- Payment Method -->
-            <select name="payment_method" class="filter-select" data-no-auto-submit="true">
+            <select name="payment_method" class="filter-select <?= (!empty($filters['payment_method']) && $filters['payment_method'] !== 'all') ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="all" <?= ($filters['payment_method'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Methods</option>
                 <option value="zinipay" <?= ($filters['payment_method'] ?? '') === 'zinipay' ? 'selected' : '' ?>>Online Payment</option>
                 <option value="cod" <?= ($filters['payment_method'] ?? '') === 'cod' ? 'selected' : '' ?>>Cash on Delivery</option>
             </select>
 
             <!-- Payment Status -->
-            <select name="payment_status" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="payment_status" class="filter-select select-narrow <?= (!empty($filters['payment_status']) && $filters['payment_status'] !== 'all') ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="all" <?= ($filters['payment_status'] ?? 'all') === 'all' ? 'selected' : '' ?>>All Pay Status</option>
                 <option value="completed" <?= ($filters['payment_status'] ?? '') === 'completed' ? 'selected' : '' ?>>Paid / Completed</option>
                 <option value="pending" <?= ($filters['payment_status'] ?? '') === 'pending' ? 'selected' : '' ?>>Unpaid / Pending</option>
@@ -265,9 +265,9 @@ $tabs = [
 
             <!-- Date range -->
             <div class="filter-date-group">
-                <input type="date" name="date_from" value="<?= View::e($filters['date_from'] ?? '') ?>" class="filter-date" title="Start Date" data-no-auto-submit="true">
+                <input type="date" name="date_from" value="<?= View::e($filters['date_from'] ?? '') ?>" class="filter-date <?= !empty($filters['date_from']) ? 'filter-active' : '' ?>" title="Start Date" data-no-auto-submit="true">
                 <span class="date-sep">&ndash;</span>
-                <input type="date" name="date_to" value="<?= View::e($filters['date_to'] ?? '') ?>" class="filter-date" title="End Date" data-no-auto-submit="true">
+                <input type="date" name="date_to" value="<?= View::e($filters['date_to'] ?? '') ?>" class="filter-date <?= !empty($filters['date_to']) ? 'filter-active' : '' ?>" title="End Date" data-no-auto-submit="true">
             </div>
 
             <?php
@@ -1190,17 +1190,25 @@ $tabs = [
 }
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    height: 40px;
+    padding: 0 36px 0 34px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
+    font-weight: 500;
+    color: #1E293B;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-search-box input:hover {
+    border-color: #94A3B8;
 }
 .filter-search-box input:focus {
     border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
 }
 .search-clear-btn {
     position: absolute;
@@ -1238,42 +1246,116 @@ $tabs = [
 @keyframes liveSearchSpin {
     to { transform: rotate(360deg); }
 }
+
+/* Premium Filter Dropdowns (Matching Products & Categories) */
 .filter-select {
     flex: 1;
-    min-width: 125px;
-    padding: 7.5px 10px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    min-width: 135px;
+    height: 40px;
+    padding: 0 32px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select:focus {
     border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Active Highlight when filter is selected */
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""]):not([value="all"])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""]):not([value="all"])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
 }
 .select-narrow {
-    min-width: 110px;
+    min-width: 130px;
 }
+
 .filter-date-group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 .filter-date {
-    padding: 6.5px 10px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
-    font-size: 12.5px;
-    color: #0F172A;
+    height: 40px;
+    padding: 0 11px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 550;
+    color: #1E293B;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-date:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-date:focus {
     border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+}
+.filter-date.filter-active {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-date.filter-active:hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
 }
 .date-sep {
     color: #94A3B8;
@@ -1282,8 +1364,8 @@ $tabs = [
 .btn-filter {
     padding: 7.5px 16px;
     background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 6px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     color: #334155;
@@ -1299,28 +1381,26 @@ $tabs = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 7.5px 14px;
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
-    height: 36px;
     box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #F97316;
-    border-color: #F97316;
-    color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-    transform: translateY(-1px);
-    text-decoration: none;
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
 }
 
 /* Table Container */
@@ -2032,10 +2112,10 @@ $tabs = [
         line-height: 1.45;
     }
 
-    /* KPI Cards on Mobile */
+    /* KPI Cards on Mobile - Single Column Layout (Matching Dashboard & Products) */
     .top-cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        grid-template-columns: 1fr !important;
+        gap: 12px;
         margin-bottom: 16px;
     }
     .kpi-premium-card {
@@ -2248,8 +2328,8 @@ $tabs = [
         font-size: 18px !important;
     }
     .top-cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
+        grid-template-columns: 1fr !important;
+        gap: 10px;
     }
     .kpi-premium-card {
         padding: 12px 10px;
@@ -3254,6 +3334,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            if (elem.tagName === 'SELECT') {
+                elem.classList.toggle('filter-active', Boolean(elem.value && elem.value !== 'all'));
+            } else if (elem.type === 'date') {
+                elem.classList.toggle('filter-active', Boolean(elem.value));
+            }
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -3267,8 +3352,14 @@ document.addEventListener('DOMContentLoaded', function () {
             e.stopPropagation();
             filterForm.reset();
             if (searchInput) searchInput.value = '';
-            filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
-            filterForm.querySelectorAll('input[type="date"]').forEach(d => d.value = '');
+            filterForm.querySelectorAll('select').forEach(s => {
+                s.selectedIndex = 0;
+                s.classList.remove('filter-active');
+            });
+            filterForm.querySelectorAll('input[type="date"]').forEach(d => {
+                d.value = '';
+                d.classList.remove('filter-active');
+            });
             updateClearButton();
             updateResetButtonVisibility();
             performLiveFilter(this.getAttribute('href') || window.location.pathname);
