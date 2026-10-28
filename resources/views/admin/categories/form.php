@@ -1,28 +1,28 @@
-<div style="max-width: 1100px; margin: 0 auto; padding-bottom: 60px; width: 100%;">
+<div class="cat-form-container">
     <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="<?= url('/admin/categories') ?>" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('<?= url('/admin/categories') ?>');" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 15px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" onmouseover="this.style.background='#F1F5F9'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';" title="Back to Categories">
+    <div class="cat-form-header">
+        <div class="cat-header-title-wrap">
+            <a href="<?= url('/admin/categories') ?>" class="btn-back-category" onclick="event.preventDefault(); handleCategoryFormLeave('<?= url('/admin/categories') ?>');" title="Back to Categories">
                 &larr;
             </a>
-            <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 3px;">
-                    <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 0;">
+            <div class="cat-title-text-group">
+                <div class="cat-title-inline">
+                    <h1 class="cat-form-title">
                         <?= $mode === 'create' ? 'Add New Category' : 'Edit Category: ' . \App\Core\View::e($category->name) ?>
                     </h1>
-                    <span id="top-dirty-status-badge" style="display: none; padding: 3px 10px; border-radius: 9999px; background: #FFFBEB; color: #D97706; font-size: 11.5px; font-weight: 700; border: 1px solid #FDE68A; align-items: center; gap: 5px;">
-                        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B;"></span>
+                    <span id="top-dirty-status-badge" class="cat-dirty-badge" style="display: none;">
+                        <span class="cat-dirty-dot"></span>
                         Unsaved Changes
                     </span>
                 </div>
-                <p style="font-size: 13px; color: #64748B; margin: 0;">Configure category name, online icon, and homepage featured status</p>
+                <p class="cat-form-subtitle">Configure category name, online icon, and homepage featured status</p>
             </div>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+        <div class="cat-form-header-actions">
+            <button type="button" class="btn-cancel-category cat-btn-cancel" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')">
                 Close / Cancel
             </button>
-            <button type="submit" form="category-form" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 9px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
+            <button type="submit" form="category-form" class="cat-btn-submit">
                 <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
             </button>
         </div>
@@ -30,7 +30,7 @@
 
     <!-- Flash Alerts -->
     <?php if ($flashError = \App\Core\Session::getFlash('error')): ?>
-        <div style="background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; font-weight: 600;">
+        <div class="cat-alert cat-alert-error" style="margin-bottom: 24px;">
             <span>⚠️</span> <?= \App\Core\View::e($flashError) ?>
         </div>
     <?php endif; ?>
@@ -40,11 +40,11 @@
         <input type="hidden" name="status" value="<?= \App\Core\View::e($category->status ?? 'active') ?>">
         <input type="hidden" name="sort_order" value="<?= (int) ($category->sort_order ?? 0) ?>">
 
-        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 36px 36px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+        <div class="cat-form-card">
             
             <!-- 1. Category Name -->
-            <div style="margin-bottom: 26px;">
-                <label for="name" style="display: block; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
+            <div class="cat-form-group">
+                <label for="name" class="cat-form-label">
                     Category Name <span style="color: #EF4444;">*</span>
                 </label>
                 <input 
@@ -55,39 +55,35 @@
                     placeholder="e.g. Laptops, Smartphones, Smart Watches" 
                     required 
                     autofocus
-                    style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 14.5px; outline: none; transition: all 0.2s;"
-                    onfocus="this.style.borderColor='#F97316'; this.style.boxShadow='0 0 0 3px rgba(249, 115, 22, 0.15)';"
-                    onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                    class="cat-form-input"
                 >
             </div>
 
             <!-- 2. Category Icon (Online URL) with Live Preview -->
-            <div style="margin-bottom: 28px;">
-                <label for="image" style="display: block; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 8px;">
+            <div class="cat-form-group">
+                <label for="image" class="cat-form-label">
                     Category Icon (Online Image URL)
                 </label>
-                <div style="display: flex; gap: 14px; align-items: center;">
+                <div class="cat-icon-input-row">
                     <!-- Live Icon Preview Box -->
-                    <div id="icon-preview-box" style="width: 54px; height: 54px; border-radius: 12px; background: #F8FAFC; border: 1.5px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; position: relative;">
+                    <div id="icon-preview-box" class="cat-icon-preview-box">
                         <img id="icon-preview-img" src="<?= \App\Core\View::e($category->image ?? '') ?>" alt="" style="width: 100%; height: 100%; object-fit: contain; padding: 6px; <?= empty($category->image) ? 'display: none;' : '' ?>">
                         <span id="icon-preview-empty" style="font-size: 22px; color: #94A3B8; <?= !empty($category->image) ? 'display: none;' : '' ?>">📁</span>
                     </div>
 
-                    <div style="flex: 1;">
+                    <div class="cat-icon-input-wrap">
                         <input 
                             type="text" 
                             id="image" 
                             name="image" 
                             value="<?= \App\Core\View::e($category->image ?? '') ?>" 
                             placeholder="Paste icon image address (e.g. https://cdn-icons-png.flaticon.com/... or /assets/...)" 
-                            style="width: 100%; padding: 12px 16px; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.2s;"
-                            onfocus="this.style.borderColor='#F97316'; this.style.boxShadow='0 0 0 3px rgba(249, 115, 22, 0.15)';"
-                            onblur="this.style.borderColor='#CBD5E1'; this.style.boxShadow='none';"
+                            class="cat-form-input"
                         >
                         <div id="url-convert-notice" style="display: none; margin-top: 6px; font-size: 12px; color: #16A34A; font-weight: 600;">
                             ✓ Flaticon URL automatically converted to direct image link!
                         </div>
-                        <span style="font-size: 12px; color: #64748B; margin-top: 6px; display: block; line-height: 1.5;">
+                        <span class="cat-input-hint">
                             💡 <strong>Tip:</strong> Right-click on any online icon (such as Flaticon) &rarr; <strong>"Copy image address"</strong> and paste here. Pasting a standard Flaticon page link will also automatically convert into a direct image link.
                         </span>
                     </div>
@@ -95,38 +91,38 @@
             </div>
 
             <!-- 3. Show on Homepage Featured Categories Section (Toggle Card) -->
-            <div style="background: #F8FAFC !important; border: 1.5px solid #CBD5E1 !important; border-radius: 14px; padding: 18px 22px; margin-bottom: 28px; transition: all 0.2s;" onmouseover="this.style.borderColor='#FDBA74'; this.style.background='#FFF7ED';" onmouseout="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
-                <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 16px; user-select: none;">
-                    <div style="display: flex; align-items: flex-start; gap: 12px;">
-                        <span style="width: 32px; height: 32px; border-radius: 8px; background: #FEF3C7; color: #D97706; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;">⭐</span>
+            <div class="cat-featured-toggle-card">
+                <label class="cat-toggle-label">
+                    <div class="cat-toggle-content">
+                        <span class="cat-toggle-star">⭐</span>
                         <div>
-                            <div style="font-size: 14.5px; font-weight: 700; color: #0F172A !important; margin-bottom: 3px;">
+                            <div class="cat-toggle-title">
                                 Show on Homepage "Shop by Category" Section
                             </div>
-                            <p style="font-size: 12.5px; color: #475569 !important; margin: 0; line-height: 1.45;">
+                            <p class="cat-toggle-desc">
                                 When enabled, this category and its icon will appear directly in the Shop by Category showcase on the website's homepage.
                             </p>
                         </div>
                     </div>
-                    <div style="position: relative; flex-shrink: 0;">
+                    <div class="cat-toggle-check-wrap">
                         <input 
                             type="checkbox" 
                             id="is_featured"
                             name="is_featured" 
                             value="1" 
                             <?= (!empty($category->is_featured)) ? 'checked' : '' ?>
-                            style="width: 22px; height: 22px; cursor: pointer; accent-color: #EA580C; border-radius: 6px;"
+                            class="cat-toggle-checkbox"
                         >
                     </div>
                 </label>
             </div>
 
             <!-- Bottom Action Buttons -->
-            <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #F1F5F9; padding-top: 20px;">
-                <button type="button" class="btn-cancel-category" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')" style="background: #FFFFFF; border: 1px solid #CBD5E1; color: #334155; padding: 10px 22px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;" onmouseover="this.style.background='#F8FAFC'; this.style.borderColor='#94A3B8';" onmouseout="this.style.background='#FFFFFF'; this.style.borderColor='#CBD5E1';">
+            <div class="cat-form-bottom-actions">
+                <button type="button" class="btn-cancel-category cat-btn-cancel" onclick="handleCategoryFormLeave('<?= url('/admin/categories') ?>')">
                     Cancel
                 </button>
-                <button type="submit" style="background: #F97316; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #FFFFFF; border: none; padding: 10px 24px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.35)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.25)';">
+                <button type="submit" class="cat-btn-submit">
                     <?= $mode === 'create' ? 'Save Category' : 'Update Category' ?>
                 </button>
             </div>
@@ -134,6 +130,376 @@
         </div>
     </form>
 </div>
+
+<style>
+/* ========================================================
+   CATEGORY FORM STYLES & RESPONSIVE ARCHITECTURE
+   ======================================================== */
+.cat-form-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cat-form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.cat-header-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.btn-back-category {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 15px;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    flex-shrink: 0;
+}
+.btn-back-category:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+}
+.cat-title-text-group {
+    min-width: 0;
+}
+.cat-title-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+}
+.cat-form-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin: 0;
+    line-height: 1.25;
+}
+.cat-dirty-badge {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #FFFBEB;
+    color: #D97706;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #FDE68A;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.2;
+}
+.cat-dirty-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F59E0B;
+}
+.cat-form-subtitle {
+    font-size: 13px;
+    color: #64748B;
+    margin: 0;
+    line-height: 1.45;
+}
+
+.cat-form-header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.cat-btn-cancel {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+}
+.cat-btn-cancel:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+}
+.cat-btn-submit {
+    background: #F97316;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+}
+.cat-btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+}
+
+.cat-form-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 36px 36px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+}
+.cat-form-group {
+    margin-bottom: 26px;
+}
+.cat-form-label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 8px;
+}
+.cat-form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    color: #0F172A;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.cat-form-input:focus {
+    border-color: #F97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+
+.cat-icon-input-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.cat-icon-preview-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1.5px dashed #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    box-sizing: border-box;
+}
+.cat-icon-input-wrap {
+    flex: 1;
+    min-width: 0;
+}
+.cat-input-hint {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 6px;
+    display: block;
+    line-height: 1.5;
+}
+
+.cat-featured-toggle-card {
+    background: #F8FAFC !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.cat-featured-toggle-card:hover {
+    border-color: #FDBA74 !important;
+    background: #FFF7ED !important;
+}
+.cat-toggle-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    gap: 16px;
+    user-select: none;
+    width: 100%;
+}
+.cat-toggle-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+.cat-toggle-star {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #FEF3C7;
+    color: #D97706;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.cat-toggle-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0F172A !important;
+    margin-bottom: 3px;
+    line-height: 1.35;
+}
+.cat-toggle-desc {
+    font-size: 12.5px;
+    color: #475569 !important;
+    margin: 0;
+    line-height: 1.45;
+}
+.cat-toggle-check-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.cat-toggle-checkbox {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: #EA580C;
+    border-radius: 6px;
+}
+
+.cat-form-bottom-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 20px;
+}
+
+/* ========================================================
+   RESPONSIVE FORM BREAKPOINTS
+   ======================================================== */
+@media (max-width: 1024px) {
+    .cat-form-container {
+        padding-bottom: 40px;
+    }
+    .cat-form-card {
+        padding: 28px 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .cat-form-container {
+        padding-bottom: 32px;
+    }
+    .cat-form-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .cat-form-header-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .cat-form-header-actions button,
+    .cat-form-header-actions a {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 13.5px;
+        border-radius: 9px;
+    }
+    .cat-form-card {
+        padding: 20px 16px;
+        border-radius: 14px;
+    }
+    .cat-form-bottom-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .cat-form-bottom-actions button {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 13.5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cat-form-title {
+        font-size: 19px;
+    }
+    .cat-form-subtitle {
+        font-size: 12px;
+    }
+    .cat-form-input {
+        font-size: 16px; /* iOS auto-zoom prevention */
+    }
+    .cat-icon-input-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .cat-icon-preview-box {
+        width: 48px;
+        height: 48px;
+    }
+    .cat-icon-input-wrap {
+        width: 100%;
+    }
+    .cat-featured-toggle-card {
+        padding: 14px 14px;
+    }
+    .cat-toggle-title {
+        font-size: 13.5px;
+    }
+    .cat-toggle-desc {
+        font-size: 12px;
+    }
+    .cat-form-header-actions,
+    .cat-form-bottom-actions {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 
 <script>
     // Live Icon Preview & Smart URL Normalizer
@@ -145,8 +511,6 @@
     function normalizeFlaticonUrl(raw) {
         let url = (raw || '').trim();
         if (!url) return '';
-        // Match: https://www.flaticon.com/free-icon/air-conditioner_1530297?term=ac...
-        // or https://www.flaticon.com/premium-icon/..._12345
         const match = url.match(/flaticon\.com\/(?:[a-z-]+\/)?(?:free-icon|premium-icon)\/[a-zA-Z0-9_-]+_(\d+)/i);
         if (match && match[1]) {
             const iconId = match[1];
