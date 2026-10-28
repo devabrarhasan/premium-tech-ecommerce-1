@@ -188,6 +188,19 @@ $csrfToken = csrf_token();
                 </form>
             </div>
 
+            <!-- Mobile Horizontal Touch Scroll Hint -->
+            <div class="mobile-table-scroll-hint">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+                <span>Touch &amp; swipe table horizontally to view full info &amp; actions</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </div>
+
             <!-- Brands Table -->
             <div class="table-responsive">
                 <table class="brands-table">
@@ -548,8 +561,283 @@ $csrfToken = csrf_token();
     align-items: flex-start;
 }
 @media (max-width: 1024px) {
+    .brands-mgmt-container {
+        padding: 16px 16px 60px 16px;
+    }
     .brands-workspace-grid {
         grid-template-columns: 1fr;
+        gap: 22px;
+    }
+    .add-brand-card {
+        position: static !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .brands-mgmt-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        padding: 4px 0 32px 0 !important;
+        box-sizing: border-box !important;
+    }
+    .brands-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .page-title {
+        font-size: 22px;
+    }
+    .header-title-row {
+        gap: 8px;
+    }
+    .badge-marquee-mode {
+        font-size: 11px;
+        padding: 3px 8px;
+        word-break: break-word;
+    }
+    .header-subtitle {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    .header-actions {
+        width: 100%;
+    }
+    .btn-preview-storefront {
+        width: 100%;
+        justify-content: center;
+        min-height: 42px;
+        font-size: 13.5px;
+        border-radius: 9px;
+    }
+
+    /* Workspace Grid */
+    .brands-workspace-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* 1. Add Brand Card (Mobile) */
+    .add-brand-card {
+        position: static !important;
+        padding: 18px 16px;
+        border-radius: 14px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .card-head {
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        gap: 10px;
+    }
+    .card-icon-wrap {
+        width: 36px;
+        height: 36px;
+    }
+    .card-title {
+        font-size: 16px;
+    }
+    .card-subtitle {
+        font-size: 12px;
+    }
+    .brand-form {
+        gap: 14px;
+    }
+    .form-input-custom {
+        font-size: 16px !important; /* Prevents iOS auto-zoom */
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 9px;
+    }
+    .logo-upload-dropzone {
+        padding: 10px 12px;
+        gap: 12px;
+    }
+    .logo-preview-box {
+        width: 48px;
+        height: 48px;
+    }
+    .btn-create-brand {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    /* 2. Brands List Card & Table (Mobile) */
+    .brands-list-card {
+        border-radius: 14px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+    .list-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px 14px;
+    }
+    .list-head-title {
+        justify-content: space-between;
+        width: 100%;
+    }
+    .search-filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .search-input-wrap-custom {
+        grid-column: 1 / -1;
+        width: 100% !important;
+    }
+    .filter-input-custom {
+        height: 42px !important;
+        font-size: 14px !important;
+    }
+    .brand-status-select-wrap {
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-select-custom {
+        height: 42px;
+        font-size: 13.5px;
+        border-radius: 8px;
+    }
+    .btn-reset, .btn-reset-custom {
+        height: 42px !important;
+        font-size: 13px !important;
+        justify-content: center !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex !important;
+    }
+    .table-responsive {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .brands-table {
+        min-width: 680px !important;
+    }
+    .brands-table th,
+    .brands-table td {
+        padding: 12px 12px;
+    }
+    .table-brand-logo-box {
+        width: 42px;
+        height: 42px;
+    }
+    .actions-group .btn-act {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    /* 3. Edit Brand Modal (Mobile) */
+    .modal-backdrop-custom {
+        padding: 12px;
+        z-index: 999999;
+        align-items: center;
+    }
+    .modal-card-custom {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: calc(100vh - 24px);
+        display: flex;
+        flex-direction: column;
+        border-radius: 16px;
+        margin: 0 auto;
+    }
+    .modal-card-custom form {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .modal-head-custom {
+        padding: 14px 16px;
+        flex-shrink: 0;
+    }
+    .modal-title-custom {
+        font-size: 16px;
+    }
+    .modal-body-custom {
+        padding: 16px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 14px;
+        flex: 1;
+    }
+    .modal-foot-custom {
+        padding: 12px 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    .modal-foot-custom button {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+        font-size: 13.5px;
+        border-radius: 9px;
+    }
+    .btn-cancel {
+        background: #F1F5F9;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-save-all {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 20px;
+    }
+    .header-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .search-filter-form {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+    .brands-table {
+        min-width: 640px !important;
+    }
+    .filter-input-custom {
+        font-size: 16px !important; /* Prevents auto-zoom on iOS */
+    }
+    .add-brand-card {
+        padding: 16px 12px;
+        border-radius: 12px;
+    }
+    .brands-list-card {
+        border-radius: 12px;
     }
 }
 
@@ -899,14 +1187,53 @@ $csrfToken = csrf_token();
 }
 
 /* Table */
-.table-responsive {
-    overflow-x: auto;
+/* Mobile Table Scroll Hint */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #EA580C;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    padding: 8px 12px;
+    text-align: center;
+    line-height: 1.3;
 }
+
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    box-sizing: border-box;
+}
+.table-responsive::-webkit-scrollbar {
+    height: 6px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background: #F1F5F9;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
 .brands-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 13.5px;
     text-align: left;
+    min-width: 680px;
 }
 .brands-table th {
     background: #F8FAFC;
