@@ -103,14 +103,14 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 @media (max-width: 991px) {
     .sk-pdp-hero-grid { grid-template-columns: 1fr; gap: 24px; margin-bottom: 32px; }
-    .sk-pdp-gallery-wrap { flex-direction: column-reverse; gap: 12px; }
-    .sk-pdp-thumbs { flex-direction: row; gap: 8px; overflow-x: auto; }
+    .sk-pdp-gallery-wrap { flex-direction: column-reverse; gap: 12px; width: 100% !important; }
+    .sk-pdp-thumbs { flex-direction: row; gap: 8px; overflow-x: auto; width: 100% !important; }
     .sk-pdp-thumb-box { width: 56px; height: 56px; }
-    .sk-pdp-main-img { height: 340px; border-radius: 14px; }
+    .sk-pdp-main-img { width: 100% !important; aspect-ratio: 1 / 1 !important; height: auto !important; border-radius: 16px; }
     .sk-pdp-trust-row { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 480px) {
-    .sk-pdp-main-img { height: 280px; }
+    .sk-pdp-main-img { width: 100% !important; aspect-ratio: 1 / 1 !important; height: auto !important; border-radius: 14px; }
     .sk-pdp-cta-row { flex-direction: column; }
     .sk-pdp-qty { width: 100%; }
 }
@@ -1770,17 +1770,28 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 }
 
 @media (max-width: 991px) {
+    .product-gallery-column {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
     .product-gallery-sticky {
         position: static !important;
         top: auto !important;
+        width: 100% !important;
     }
     .product-gallery-layout {
         flex-direction: column-reverse;
         gap: 14px;
+        width: 100% !important;
+    }
+    .gallery-main-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
     }
     .gallery-thumbnails-vertical {
         flex-direction: row;
-        width: 100%;
+        width: 100% !important;
         max-height: none;
         overflow-x: auto;
         overflow-y: hidden;
@@ -1789,9 +1800,23 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
         gap: 10px;
     }
     .gallery-viewport {
-        min-height: auto;
-        max-height: 480px;
-        aspect-ratio: 1 / 1;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        max-height: none !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+    #gallery-main-image {
+        max-width: 92%;
+        max-height: 92%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
     }
     .gallery-zoom-lens,
     .gallery-zoom-window {
@@ -1801,40 +1826,57 @@ $mainImage = !empty($images[0]->image_path) ? $images[0]->image_path : ($product
 @media (max-width: 640px) {
     .product-gallery-layout {
         gap: 10px;
+        width: 100% !important;
+    }
+    .gallery-main-container {
+        width: 100% !important;
     }
     .gallery-viewport {
-        max-height: 380px;
-        border-radius: 14px;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        border-radius: 16px;
+        box-sizing: border-box;
     }
     .gallery-thumbnails-vertical {
         gap: 8px;
         scrollbar-width: none;
+        width: 100% !important;
     }
     .gallery-thumbnails-vertical::-webkit-scrollbar {
         display: none;
     }
     .gallery-thumbnails-vertical .gallery-thumb,
     .gallery-thumb {
-        width: 60px;
-        height: 60px;
+        width: 62px;
+        height: 62px;
         border-radius: 10px;
     }
     .gallery-wishlist-btn {
-        width: 38px;
-        height: 38px;
-        top: 10px;
-        right: 10px;
+        width: 40px;
+        height: 40px;
+        top: 12px;
+        right: 12px;
     }
 }
 @media (max-width: 480px) {
     .gallery-viewport {
-        max-height: 320px;
-        border-radius: 12px;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        border-radius: 14px;
+        box-sizing: border-box;
     }
     .gallery-thumbnails-vertical .gallery-thumb,
     .gallery-thumb {
-        width: 52px;
-        height: 52px;
+        width: 54px;
+        height: 54px;
         border-radius: 8px;
         padding: 2px;
     }
