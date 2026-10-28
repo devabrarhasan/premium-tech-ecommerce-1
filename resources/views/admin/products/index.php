@@ -138,7 +138,7 @@ $hasActiveFilters = !empty($filters['search'])
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
 
-            <select name="category_id" class="filter-select" data-no-auto-submit="true">
+            <select name="category_id" class="filter-select <?= !empty($filters['category_id']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= $cat->id ?>" <?= ($filters['category_id'] ?? '') == $cat->id ? 'selected' : '' ?>>
@@ -147,7 +147,7 @@ $hasActiveFilters = !empty($filters['search'])
                 <?php endforeach; ?>
             </select>
 
-            <select name="brand_id" class="filter-select" data-no-auto-submit="true">
+            <select name="brand_id" class="filter-select <?= !empty($filters['brand_id']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Brands</option>
                 <?php foreach ($brands as $brand): ?>
                     <option value="<?= $brand->id ?>" <?= ($filters['brand_id'] ?? '') == $brand->id ? 'selected' : '' ?>>
@@ -156,13 +156,13 @@ $hasActiveFilters = !empty($filters['search'])
                 <?php endforeach; ?>
             </select>
 
-            <select name="status" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="status" class="filter-select select-narrow <?= !empty($filters['status']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Status</option>
                 <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Published</option>
                 <option value="draft" <?= ($filters['status'] ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
             </select>
 
-            <select name="stock_status" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="stock_status" class="filter-select select-narrow <?= !empty($filters['stock_status']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Stock</option>
                 <option value="in_stock" <?= ($filters['stock_status'] ?? '') === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
                 <option value="low_stock" <?= ($filters['stock_status'] ?? '') === 'low_stock' ? 'selected' : '' ?>>Low Stock (&le; 5)</option>
@@ -628,9 +628,10 @@ $hasActiveFilters = !empty($filters['search'])
 .filter-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 12px 16px;
-    margin-bottom: 18px;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 .filter-form {
     display: flex;
@@ -640,28 +641,32 @@ $hasActiveFilters = !empty($filters['search'])
 }
 .filter-search-box {
     flex: 2;
-    min-width: 200px;
+    min-width: 220px;
     position: relative;
     display: flex;
     align-items: center;
 }
 .filter-search-box svg {
     position: absolute;
-    left: 10px;
+    left: 12px;
+    pointer-events: none;
 }
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
-    font-size: 13px;
+    height: 40px;
+    padding: 0 36px 0 36px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13.5px;
     color: #0F172A;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
 }
 .filter-search-box input:focus {
     border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.15);
 }
 .search-clear-btn {
     position: absolute;
@@ -701,24 +706,78 @@ $hasActiveFilters = !empty($filters['search'])
 #products-table-container {
     transition: opacity 0.15s ease;
 }
+
+/* Premium Filter Dropdowns */
 .filter-select {
     flex: 1;
-    min-width: 125px;
-    padding: 7.5px 10px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    min-width: 130px;
+    height: 40px;
+    padding: 0 32px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
+
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+}
+
 .filter-select:focus {
     border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
+
+/* Active Highlight when filter is selected */
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
+}
+
 .select-narrow {
-    min-width: 110px;
+    min-width: 115px;
 }
 .btn-filter {
     padding: 7.5px 16px;
@@ -740,28 +799,27 @@ $hasActiveFilters = !empty($filters['search'])
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 7.5px 14px;
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
-    height: 36px;
     box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #F97316;
-    border-color: #F97316;
-    color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-    transform: translateY(-1px);
-    text-decoration: none;
+    background: #F8FAFC;
+    border-color: #94A3B8;
+    color: #0F172A;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
 }
 
 /* Products Table */
@@ -1345,17 +1403,18 @@ $hasActiveFilters = !empty($filters['search'])
     .filter-select {
         width: 100%;
         min-width: 0;
-        height: 40px;
-        font-size: 13px;
-        border-radius: 8px;
+        height: 42px;
+        font-size: 13.5px;
+        border-radius: 9px;
         box-sizing: border-box;
+        padding: 0 32px 0 12px;
     }
     .btn-reset {
         grid-column: 1 / -1;
         width: 100%;
-        height: 38px;
-        border-radius: 8px;
-        font-size: 13px;
+        height: 40px;
+        border-radius: 9px;
+        font-size: 13.5px;
         font-weight: 600;
         justify-content: center;
     }
@@ -1607,6 +1666,7 @@ $hasActiveFilters = !empty($filters['search'])
                 e.preventDefault();
                 e.stopPropagation();
             }
+            sel.classList.toggle('filter-active', Boolean(sel.value));
             if (searchTimer) clearTimeout(searchTimer);
             performLiveFilter();
         });
@@ -1633,7 +1693,10 @@ $hasActiveFilters = !empty($filters['search'])
             e.stopPropagation();
             filterForm.reset();
             if (searchInput) searchInput.value = '';
-            selects.forEach(function(s) { s.selectedIndex = 0; });
+            selects.forEach(function(s) { 
+                s.selectedIndex = 0; 
+                s.classList.remove('filter-active');
+            });
             updateClearButton();
             performLiveFilter(window.location.pathname);
         });

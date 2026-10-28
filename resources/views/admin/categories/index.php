@@ -57,12 +57,11 @@
                 <span id="category-search-spinner" class="cat-search-spinner" style="display:none;"></span>
             </div>
             <div class="cat-select-box">
-                <select name="is_featured" id="category-featured-select" data-no-auto-submit="true" class="cat-filter-select">
+                <select name="is_featured" id="category-featured-select" data-no-auto-submit="true" class="cat-filter-select <?= ($filters['is_featured'] ?? '') !== '' && isset($filters['is_featured']) && $filters['is_featured'] !== null ? 'filter-active' : '' ?>">
                     <option value="">All Categories</option>
                     <option value="1" <?= ($filters['is_featured'] ?? '') === '1' ? 'selected' : '' ?>>Added to Homepage</option>
                     <option value="0" <?= ($filters['is_featured'] ?? '') === '0' ? 'selected' : '' ?>>Not on Homepage</option>
                 </select>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cat-select-arrow"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
             <?php 
                 $hasActiveCatFilters = !empty($filters['search']) || (isset($filters['is_featured']) && $filters['is_featured'] !== null && $filters['is_featured'] !== '');
@@ -471,27 +470,68 @@
 .cat-filter-select {
     width: 100%;
     height: 40px;
-    padding: 0 30px 0 12px;
-    background: #FFFFFF;
+    padding: 0 34px 0 13px;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 13px 13px;
     border: 1.5px solid #CBD5E1;
     border-radius: 9px;
-    color: #0F172A;
+    color: #1E293B;
     font-size: 13px;
+    font-weight: 550;
     outline: none;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
-    transition: border-color 0.15s ease;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
+
+.cat-filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+}
+
 .cat-filter-select:focus {
     border-color: #F97316;
-    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
-.cat-select-arrow {
-    position: absolute;
-    right: 12px;
-    pointer-events: none;
+
+/* Active Filtering State */
+.cat-filter-select.filter-active,
+.cat-filter-select:has(option:checked:not([value=""])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+
+.cat-filter-select.filter-active:hover,
+.cat-filter-select:has(option:checked:not([value=""])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+
+.cat-filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.cat-filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
 }
 .cat-btn-reset {
     height: 40px;
@@ -1120,6 +1160,7 @@
                 e.preventDefault();
                 e.stopPropagation();
             }
+            select.classList.toggle('filter-active', Boolean(select.value));
             if (timer) clearTimeout(timer);
             performLiveFilter();
         });
@@ -1144,7 +1185,10 @@
             e.stopPropagation();
             form.reset();
             if (input) input.value = '';
-            if (select) select.selectedIndex = 0;
+            if (select) {
+                select.selectedIndex = 0;
+                select.classList.remove('filter-active');
+            }
             updateClearBtn();
             performLiveFilter(window.location.pathname);
         });
