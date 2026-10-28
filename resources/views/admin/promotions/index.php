@@ -187,7 +187,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
             </div>
 
             <!-- Status Filter Dropdown -->
-            <select name="status" id="promo-status-select" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="status" id="promo-status-select" class="filter-select select-narrow <?= $currStatus !== 'all' ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="all" <?= $currStatus === 'all' ? 'selected' : '' ?>>All Statuses</option>
                 <option value="active" <?= $currStatus === 'active' ? 'selected' : '' ?>>Active Now (<?= (int) ($stats['active_promotions'] ?? 0) ?>)</option>
                 <option value="scheduled" <?= $currStatus === 'scheduled' ? 'selected' : '' ?>>Scheduled (<?= (int) ($stats['scheduled_promotions'] ?? 0) ?>)</option>
@@ -198,7 +198,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
 
             <!-- Discount Type Filter -->
             <?php $currType = strtolower($filters['discount_type'] ?? ''); ?>
-            <select name="discount_type" id="promo-type-select" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="discount_type" id="promo-type-select" class="filter-select select-narrow <?= !empty($currType) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Discount Types</option>
                 <option value="percentage" <?= $currType === 'percentage' ? 'selected' : '' ?>>Percentage (%)</option>
                 <option value="fixed" <?= $currType === 'fixed' ? 'selected' : '' ?>>Fixed Amount ($)</option>
@@ -206,7 +206,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
 
             <!-- Sort Dropdown -->
             <?php $currSort = strtolower($filters['sort'] ?? 'newest'); ?>
-            <select name="sort" id="promo-sort-select" class="filter-select select-narrow" data-no-auto-submit="true">
+            <select name="sort" id="promo-sort-select" class="filter-select select-narrow <?= ($currSort !== 'newest') ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="newest" <?= $currSort === 'newest' ? 'selected' : '' ?>>Recently Created</option>
                 <option value="ending_soon" <?= $currSort === 'ending_soon' ? 'selected' : '' ?>>Ending Soonest</option>
                 <option value="starting_soon" <?= $currSort === 'starting_soon' ? 'selected' : '' ?>>Starting Soonest</option>
@@ -215,7 +215,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
                 <option value="oldest" <?= $currSort === 'oldest' ? 'selected' : '' ?>>Oldest Created</option>
             </select>
 
-            <a href="<?= url('/admin/promotions') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-block;' : 'display:none;' ?>">
+            <a href="<?= url('/admin/promotions') ?>" id="btn-reset-filters" class="btn-reset" style="<?= $hasActiveFilters ? 'display:inline-flex;' : 'display:none;' ?>">
                 Reset
             </a>
         </form>
@@ -223,6 +223,17 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
 
     <!-- 5. Minimal Promotions Table Card -->
     <div class="table-card" id="promotions-table-container">
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Swipe horizontally to view full promotion details</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <div class="table-wrap">
             <table class="promo-table">
                 <thead>
@@ -607,18 +618,25 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
 }
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    height: 40px;
+    padding: 0 36px 0 34px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
+    font-weight: 500;
+    color: #1E293B;
     background: #FFFFFF;
     outline: none;
-    transition: border-color 0.15s;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-search-box input:hover {
+    border-color: #94A3B8;
 }
 .filter-search-box input:focus {
-    border-color: #EA580C;
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+    border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
 }
 .search-clear-btn {
     position: absolute;
@@ -636,6 +654,10 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
     cursor: pointer;
     line-height: 1;
 }
+.search-clear-btn:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+}
 .search-live-indicator {
     position: absolute;
     right: 32px;
@@ -649,50 +671,99 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+/* Premium Filter Dropdowns (Matching Products, Categories, Orders, Inventory & Coupons) */
 .filter-select {
-    padding: 7.5px 12px;
-    border: 1px solid #E2E8F0;
-    border-radius: 6px;
+    flex: 1;
+    min-width: 140px;
+    height: 40px;
+    padding: 0 34px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
-    color: #0F172A;
-    background: #FFFFFF;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
     outline: none;
     cursor: pointer;
-    transition: all 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select:focus {
-    border-color: #EA580C;
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+    border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Active Highlight when filter is selected */
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""]):not([value="all"]):not([value="newest"])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""]):not([value="all"]):not([value="newest"])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
 }
 .select-narrow {
-    min-width: 180px;
+    min-width: 140px;
 }
+
 .btn-reset {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 7.5px 14px;
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
-    height: 36px;
     box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #F97316;
-    border-color: #F97316;
-    color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-    transform: translateY(-1px);
-    text-decoration: none;
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
 }
 
 /* Table Card */
@@ -1057,6 +1128,256 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(249, 115, 22, 0.38);
 }
+
+/* ==========================================================================
+   Mobile Table Scroll Hint & Full Responsive Engine
+   ========================================================================== */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+}
+
+/* Tablet Portrait & Large Mobile (<= 991px) */
+@media (max-width: 991px) {
+    .promotions-page {
+        padding: 4px 0 32px;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px;
+    }
+    .card-metric-num {
+        font-size: 27px;
+    }
+}
+
+/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Dashboard, Products, Orders, Inventory & Coupons */
+@media (max-width: 768px) {
+    .promotions-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding: 2px 0 28px !important;
+    }
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .title-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .page-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+    .header-actions {
+        width: 100%;
+    }
+    .header-actions .btn-primary {
+        width: 100%;
+        justify-content: center;
+        height: 40px;
+        font-size: 13px;
+    }
+
+    /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .kpi-card-header {
+        margin-bottom: 14px !important;
+    }
+    .kpi-card-label {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+    }
+    .kpi-icon-bubble {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+    .kpi-icon-bubble svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
+    }
+    .kpi-card-footer {
+        margin-top: 14px !important;
+        padding-top: 12px !important;
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Filter Card on Mobile */
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .filter-search-box {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .select-narrow {
+        min-width: 0;
+    }
+    .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+
+    /* Table Container & Isolated Touch Horizontal Scrolling */
+    .table-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 10px;
+    }
+    .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .promo-table {
+        min-width: 820px !important;
+    }
+    .promo-table th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .promo-table td {
+        padding: 10px 10px;
+        font-size: 12.5px;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 18px !important;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+    }
+    .kpi-card-footer {
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        padding: 2px 7px !important;
+    }
+
+    /* iOS input auto-zoom prevention */
+    .filter-search-box input,
+    .filter-select {
+        font-size: 16px !important;
+    }
+    .filter-form {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .promo-table {
+        min-width: 800px !important;
+    }
+}
+
+/* Ultra Small Devices (<= 340px) */
+@media (max-width: 340px) {
+    .page-header {
+        gap: 10px;
+    }
+    .btn-primary {
+        font-size: 12.5px;
+    }
+}
 </style>
 
 <script>
@@ -1182,6 +1503,20 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
         });
     }
 
+    function syncFilterActiveClasses() {
+        selects.forEach(function(sel) {
+            var val = sel.value ? sel.value.trim() : '';
+            var isDefault = (sel.id === 'promo-status-select' && val === 'all') ||
+                            (sel.id === 'promo-sort-select' && (val === 'newest' || val === '')) ||
+                            (sel.id === 'promo-type-select' && val === '');
+            if (val && !isDefault) {
+                sel.classList.add('filter-active');
+            } else {
+                sel.classList.remove('filter-active');
+            }
+        });
+    }
+
     // Dropdown filters (Status, Discount Type, Sort)
     var selects = form.querySelectorAll('select');
     selects.forEach(function(sel) {
@@ -1190,6 +1525,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
                 e.preventDefault();
                 e.stopPropagation();
             }
+            syncFilterActiveClasses();
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -1224,6 +1560,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
             form.reset();
             if (input) input.value = '';
             selects.forEach(function(s) { s.selectedIndex = 0; });
+            syncFilterActiveClasses();
             updateClearButton();
             updateResetButtonVisibility();
             performLiveFilter(window.location.pathname);
@@ -1241,6 +1578,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
                 form.reset();
                 if (input) input.value = '';
                 selects.forEach(function(s) { s.selectedIndex = 0; });
+                syncFilterActiveClasses();
                 updateClearButton();
                 updateResetButtonVisibility();
                 performLiveFilter(window.location.pathname);
@@ -1251,5 +1589,7 @@ $hasActiveFilters = !empty($filters['search']) || $currStatus !== 'all';
             }
         });
     }
+
+    syncFilterActiveClasses();
 })();
 </script>

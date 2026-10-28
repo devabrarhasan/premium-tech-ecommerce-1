@@ -774,6 +774,87 @@ $selectedSet = array_flip($selectedProductIds ?? []);
     background: #F8FAFC;
     color: #0F172A;
 }
+
+/* ==========================================================================
+   Responsive Promotion Form Engine
+   ========================================================================== */
+@media (max-width: 768px) {
+    .promo-form-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 4px 0 28px !important;
+    }
+    .form-header > div {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+    .page-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+    .form-header .btn-cancel {
+        width: 100% !important;
+        height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+    .promo-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .card-head {
+        padding: 14px 16px !important;
+    }
+    .card-body {
+        padding: 16px 14px !important;
+    }
+    .form-row-2 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .form-input, .form-select {
+        height: 42px !important;
+        box-sizing: border-box !important;
+    }
+    .products-checklist-grid {
+        grid-template-columns: 1fr !important;
+        max-height: 320px !important;
+    }
+    .product-check-card {
+        min-height: 48px !important;
+        padding: 10px !important;
+    }
+    .submit-card {
+        gap: 10px !important;
+    }
+    .btn-submit, .submit-card .btn-cancel {
+        height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 18px !important;
+    }
+    .card-body {
+        padding: 14px 12px !important;
+    }
+    /* iOS input auto-zoom prevention */
+    .form-input, .form-select, .form-textarea, .filter-input {
+        font-size: 16px !important;
+    }
+}
 </style>
 
 <script>
