@@ -95,7 +95,7 @@ $hasActiveFilters = !empty($filters['search']) || !empty($filters['change_type']
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
-            <span>স্ক্রোল করে পুরো অডিট ট্রেইল দেখুন &bull; Swipe horizontally to view full audit logs</span>
+            <span>Swipe horizontally to view full audit logs</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
