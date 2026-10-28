@@ -460,7 +460,7 @@ try {
 
 ?>
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -824,14 +824,14 @@ try {
             <div class="logo-text">Ubuy<span>ee</span></div>
         </div>
         <h2 style="font-size: 22px; font-weight: 800; color: #FFFFFF; margin-bottom: 6px;">Live Database Installer &amp; Setup Wizard</h2>
-        <p class="subtitle">আপনার লাইভ ডোমেইনে সম্পূর্ণ ডেটাবেজ এক ক্লিকে ইনস্টল ও আপডেট করুন</p>
+        <p class="subtitle">Complete one-click production database installer &amp; configuration wizard for live hosting.</p>
     </div>
 
     <?php if (!empty($installError)): ?>
         <div class="alert alert-danger">
             <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
             <div>
-                <strong>ইমপোর্ট ত্রুটি (Import Failed):</strong><br>
+                <strong>Import Failed:</strong><br>
                 <?= htmlspecialchars($installError) ?>
             </div>
         </div>
@@ -841,7 +841,7 @@ try {
         <div class="alert alert-danger">
             <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
             <div>
-                <strong>ফাইল মুছতে ব্যর্থ (Deletion Failed):</strong><br>
+                <strong>Deletion Failed:</strong><br>
                 <?= htmlspecialchars($deleteError) ?>
             </div>
         </div>
@@ -852,8 +852,8 @@ try {
         <div class="alert alert-success">
             <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
             <div>
-                <strong style="font-size: 15px;">অভিনন্দন! ডেটাবেজ সফলভাবে ইনস্টল হয়েছে (Installation Complete)</strong><br>
-                সম্পূর্ণ ডেটাবেজ স্কিমা, ক্যাটাগরি, প্রোডাক্টস, নোটিফিকেশন এবং সিস্টেম সেটিংস সক্রিয় করা হয়েছে।
+                <strong style="font-size: 15px;">Congratulations! Database Successfully Installed &amp; Configured</strong><br>
+                Full database schema, categories, catalog products, notifications, and system settings have been restored.
             </div>
         </div>
 
@@ -861,35 +861,35 @@ try {
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-value"><?= (int)($stats['tables'] ?? 0) ?></div>
-                <div class="stat-label">রিস্টোরকৃত টেবিল</div>
+                <div class="stat-label">Restored Tables</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value"><?= (int)($stats['products'] ?? 0) ?></div>
-                <div class="stat-label">ক্যাটালগ প্রোডাক্টস</div>
+                <div class="stat-label">Catalog Products</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value"><?= (int)($stats['categories'] ?? 0) ?></div>
-                <div class="stat-label">ক্যাটাগরি সমূহ</div>
+                <div class="stat-label">Categories</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value"><?= (int)($stats['brands'] ?? 0) ?></div>
-                <div class="stat-label">অফিসিয়াল ব্র্যান্ড</div>
+                <div class="stat-label">Official Brands</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value"><?= (int)($stats['queries'] ?? 0) ?></div>
-                <div class="stat-label">এক্সিকিউটেড কোয়েরি</div>
+                <div class="stat-label">Executed Queries</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" style="font-size: 16px; font-weight: 700; color: #10B981; line-height: 29px;"><?= htmlspecialchars((string)($stats['db_name'] ?? 'Ready')) ?></div>
-                <div class="stat-label">ডেটাবেজ স্ট্যাটাস</div>
+                <div class="stat-label">Database Status</div>
             </div>
         </div>
 
         <!-- Super Administrator Credentials Box -->
         <div class="section-box" style="border-color: rgba(16, 185, 129, 0.4);">
             <div class="section-title" style="color: #6EE7B7;">
-                <span>অফিসিয়াল অ্যাডমিন লগইন ক্রেডেনশিয়াল</span>
-                <span class="badge badge-success">সক্রিয় (Active)</span>
+                <span>Official Administrator Credentials</span>
+                <span class="badge badge-success">Active</span>
             </div>
             <div class="code-box">
                 <div><strong>Admin Login URL:</strong> <a href="<?= htmlspecialchars($appBaseUrl) ?>/admin/login" target="_blank" style="color: #6EE7B7; text-decoration: underline;"><?= htmlspecialchars($appBaseUrl) ?>/admin/login</a></div>
@@ -901,19 +901,19 @@ try {
 
         <div style="display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
             <a href="<?= htmlspecialchars($appBaseUrl) ?>/admin/login" class="btn btn-primary" style="flex: 1; min-width: 220px;">
-                <span>অ্যাডমিন ড্যাশবোর্ডে প্রবেশ করুন &rarr;</span>
+                <span>Go to Admin Dashboard &rarr;</span>
             </a>
             <a href="<?= htmlspecialchars($appBaseUrl) ?>/" class="btn btn-secondary" style="flex: 1; min-width: 220px; margin-top: 0;">
-                <span>ওয়েবসাইটের হোমপেজে যান &rarr;</span>
+                <span>Visit Storefront Homepage &rarr;</span>
             </a>
         </div>
 
         <!-- Self-delete button for security -->
         <form method="POST" style="margin-top: 16px;">
             <input type="hidden" name="action" value="delete_installer">
-            <button type="submit" class="btn btn-danger" onclick="return confirm('নিশ্চিত তো? ওয়েবসাইটের সুরক্ষার জন্য install.php ফাইলটি মুছে ফেলা হবে।');">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure? install.php will be permanently deleted for server security.');">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                <span>নিরাপত্তার স্বার্থে install.php ডিলিট করুন (Recommended)</span>
+                <span>Delete install.php for Security (Recommended)</span>
             </button>
         </form>
 
@@ -922,24 +922,24 @@ try {
         <div class="alert alert-warning">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <div>
-                <strong>ইনস্টলেশন ইতিমধ্যেই সম্পন্ন হয়েছে (Site Locked)</strong><br>
-                সাইটের নিরাপত্তার স্বার্থে ইনস্টলারটি লক করা আছে (<code>storage/installed.lock</code> বিদ্যমান)। আপনি যদি লাইভ সার্ভারে ডেটাবেজ পুনরায় আপলোড করতে চান, নিচের বাটনে চাপ দিন।
+                <strong>Installation Already Completed (Site Locked)</strong><br>
+                For server security, the installer is locked (<code>storage/installed.lock</code> exists). If you wish to re-install or re-upload the database, unlock it below.
             </div>
         </div>
 
         <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
             <a href="<?= htmlspecialchars($appBaseUrl) ?>/admin/login" class="btn btn-primary" style="flex: 1; min-width: 200px;">
-                <span>অ্যাডমিন প্যানেলে যান &rarr;</span>
+                <span>Go to Admin Panel &rarr;</span>
             </a>
             <a href="<?= htmlspecialchars($appBaseUrl) ?>/" class="btn btn-secondary" style="flex: 1; min-width: 200px; margin-top: 0;">
-                <span>হোমপেজে যান &rarr;</span>
+                <span>Go to Homepage &rarr;</span>
             </a>
         </div>
 
         <form method="POST">
             <input type="hidden" name="action" value="unlock_installer">
             <button type="submit" class="btn btn-secondary" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #FCD34D;">
-                <span>🔓 ইনস্টলার আনলক করুন (Unlock to Re-install)</span>
+                <span>🔓 Unlock Installer to Re-install</span>
             </button>
         </form>
 
@@ -949,33 +949,33 @@ try {
         <!-- 1. Server Environment Health Checklist -->
         <div class="section-box">
             <div class="section-title">
-                <span>১. সার্ভার এনভায়রনমেন্ট চেক</span>
-                <span><?= $allSystemChecksPass ? '<span class="badge badge-success"><span class="pulse-dot pulse-green"></span> প্রস্তুত</span>' : '<span class="badge badge-danger"><span class="pulse-dot pulse-red"></span> সমস্যা পাওয়া গেছে</span>' ?></span>
+                <span>1. Server Environment Health Checks</span>
+                <span><?= $allSystemChecksPass ? '<span class="badge badge-success"><span class="pulse-dot pulse-green"></span> Ready</span>' : '<span class="badge badge-danger"><span class="pulse-dot pulse-red"></span> Issues Detected</span>' ?></span>
             </div>
             <div class="check-item">
-                <span>PHP ভার্সন (&ge; 8.1)</span>
+                <span>PHP Version (&ge; 8.1)</span>
                 <span class="badge <?= $phpVersionOk ? 'badge-success' : 'badge-danger' ?>"><?= PHP_VERSION ?></span>
             </div>
             <div class="check-item">
-                <span>PDO &amp; MySQL এক্সটেনশন</span>
-                <span class="badge <?= ($extPdo && $extPdoMysql) ? 'badge-success' : 'badge-danger' ?>"><?= ($extPdo && $extPdoMysql) ? 'সক্রিয় (Active)' : 'অনুপস্থিত' ?></span>
+                <span>PDO &amp; MySQL Extensions</span>
+                <span class="badge <?= ($extPdo && $extPdoMysql) ? 'badge-success' : 'badge-danger' ?>"><?= ($extPdo && $extPdoMysql) ? 'Active' : 'Missing' ?></span>
             </div>
             <div class="check-item">
-                <span>প্রয়োজনীয় এক্সটেনশন (mbstring, openssl, json, curl)</span>
-                <span class="badge <?= ($extMbstring && $extOpenssl && $extJson && $extCurl) ? 'badge-success' : 'badge-danger' ?>"><?= ($extMbstring && $extOpenssl && $extJson && $extCurl) ? 'সক্রিয় (Active)' : 'অনুপস্থিত' ?></span>
+                <span>Required Extensions (mbstring, openssl, json, curl)</span>
+                <span class="badge <?= ($extMbstring && $extOpenssl && $extJson && $extCurl) ? 'badge-success' : 'badge-danger' ?>"><?= ($extMbstring && $extOpenssl && $extJson && $extCurl) ? 'Active' : 'Missing' ?></span>
             </div>
             <div class="check-item">
-                <span>স্টোরেজ ডিরেক্টরি পারমিশন (storage/)</span>
-                <span class="badge <?= $storageWritable ? 'badge-success' : 'badge-danger' ?>"><?= $storageWritable ? 'রাইটেবল (Writable)' : 'নট রাইটেবল' ?></span>
+                <span>Storage Directory Permissions (storage/)</span>
+                <span class="badge <?= $storageWritable ? 'badge-success' : 'badge-danger' ?>"><?= $storageWritable ? 'Writable' : 'Not Writable' ?></span>
             </div>
             <div class="check-item">
-                <span>SQL ব্যাকআপ ডাম্প ফাইল</span>
+                <span>SQL Backup Dump File</span>
                 <span class="badge <?= $sqlFileOk ? 'badge-success' : 'badge-danger' ?>">
-                    <?= $sqlFileOk ? 'পাওয়া গেছে (' . round(filesize($sqlFile) / 1024, 1) . ' KB)' : 'পাওয়া যায়নি' ?>
+                    <?= $sqlFileOk ? 'Found (' . round(filesize($sqlFile) / 1024, 1) . ' KB)' : 'Not Found' ?>
                 </span>
             </div>
             <div class="check-item">
-                <span>ডিটেক্টেড অ্যাপ URL (Base URL)</span>
+                <span>Detected Application URL (Base URL)</span>
                 <span class="badge badge-success" style="font-family: monospace; font-size: 11px;"><?= htmlspecialchars($appBaseUrl) ?></span>
             </div>
         </div>
@@ -986,11 +986,11 @@ try {
 
             <div class="section-box">
                 <div class="section-title">
-                    <span>২. ডেটাবেজ কনফিগারেশন</span>
+                    <span>2. Database Configuration</span>
                     <span>
                         <?= $dbConnected 
-                            ? '<span class="badge badge-success"><span class="pulse-dot pulse-green"></span> সার্ভার কানেক্টেড</span>' 
-                            : '<span class="badge badge-danger"><span class="pulse-dot pulse-red"></span> ডিসকানেক্টেড</span>' 
+                            ? '<span class="badge badge-success"><span class="pulse-dot pulse-green"></span> Server Connected</span>' 
+                            : '<span class="badge badge-danger"><span class="pulse-dot pulse-red"></span> Disconnected</span>' 
                         ?>
                     </span>
                 </div>
@@ -1024,7 +1024,7 @@ try {
 
                 <?php if (!$dbConnected && !empty($dbConnectMsg)): ?>
                     <div style="margin-top: 14px; font-size: 12.5px; color: #FCA5A5; line-height: 1.4;">
-                        <strong>কানেকশন সতর্কবার্তা:</strong> <?= htmlspecialchars($dbConnectMsg) ?>
+                        <strong>Connection Notice:</strong> <?= htmlspecialchars($dbConnectMsg) ?>
                     </div>
                 <?php endif; ?>
             </div>
@@ -1032,7 +1032,7 @@ try {
             <!-- 3. One-Click Installation Action Button -->
             <button type="submit" id="submitBtn" class="btn btn-primary" <?= (!$allSystemChecksPass) ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : '' ?>>
                 <span class="loader-spinner" id="btnSpinner"></span>
-                <span id="btnText">🚀 ডেটাবেজ ইনস্টল ও ইমপোর্ট করুন (One-Click Install)</span>
+                <span id="btnText">🚀 Install &amp; Import Database (One-Click Setup)</span>
             </button>
         </form>
 
@@ -1053,7 +1053,7 @@ function handleFormSubmit(form) {
         btn.style.opacity = '0.8';
         btn.style.cursor = 'wait';
         spinner.style.display = 'inline-block';
-        text.innerText = 'ডেটাবেজ ইমপোর্ট হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+        text.innerText = 'Importing database, please wait...';
     }
 }
 </script>
