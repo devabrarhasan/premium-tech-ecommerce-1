@@ -127,6 +127,113 @@ $initials = $initials ?: 'U';
 /* Wishlist Table */
 .wish-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid #E2E8F0; }
 .wish-thumb-placeholder { width: 40px; height: 40px; border-radius: 6px; background: #F1F5F9; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+/* ==========================================================================
+   Responsive Customer Details Profile Engine
+   ========================================================================== */
+@media (max-width: 768px) {
+    .admin-customer-details {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding-bottom: 36px !important;
+    }
+    .customer-profile-hero {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 16px !important;
+        padding: 18px 16px !important;
+    }
+    .customer-hero-left {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 12px !important;
+    }
+    .hero-info {
+        align-items: center !important;
+    }
+    .hero-name-row {
+        justify-content: center !important;
+    }
+    .hero-customer-name {
+        font-size: 19px !important;
+    }
+    .hero-contacts {
+        justify-content: center !important;
+        font-size: 12.5px !important;
+        gap: 10px !important;
+    }
+    .hero-actions-right {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    .status-change-form {
+        width: 100% !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+        height: 42px !important;
+    }
+    .admin-kpi-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        margin-bottom: 18px !important;
+    }
+    .admin-kpi-card {
+        padding: 16px 18px !important;
+    }
+    .admin-tabs-nav {
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        gap: 4px !important;
+        margin-bottom: 18px !important;
+    }
+    .admin-tab-item {
+        padding: 8px 14px !important;
+        font-size: 13px !important;
+    }
+    .card-header {
+        padding: 14px 16px !important;
+    }
+    .card-body {
+        padding: 16px 14px !important;
+    }
+    .profile-details-grid,
+    .addresses-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+    .table-responsive {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+    }
+    .admin-table {
+        min-width: 680px !important;
+    }
+    .admin-table th,
+    .admin-table td {
+        padding: 10px 12px !important;
+        font-size: 12.5px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-customer-name {
+        font-size: 17px !important;
+    }
+    .review-item-card {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        padding: 14px !important;
+    }
+    .admin-btn {
+        height: 40px !important;
+    }
+}
 </style>
 
 <div class="admin-customer-details">
