@@ -1166,6 +1166,24 @@
         }
 
         @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+            }
+            .main-wrapper {
+                max-width: 100vw !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                overflow-x: hidden !important;
+            }
+            .content {
+                max-width: 100vw !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                overflow-x: hidden !important;
+                box-sizing: border-box !important;
+            }
             .topbar-search {
                 display: none;
             }

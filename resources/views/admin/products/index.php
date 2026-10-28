@@ -436,11 +436,14 @@ $hasActiveFilters = !empty($filters['search'])
 <!-- CSS (Minimal, Clean, Professional) -->
 <style>
 .catalog-page {
+    width: 100%;
     max-width: 1380px;
+    min-width: 0;
     margin: 0 auto;
     padding: 4px 0 32px;
     font-family: inherit;
     color: #0F172A;
+    box-sizing: border-box;
 }
 
 /* Header */
@@ -828,10 +831,21 @@ $hasActiveFilters = !empty($filters['search'])
     border: 1px solid #E2E8F0;
     border-radius: 10px;
     overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 .table-wrap {
     overflow-x: auto;
+    overflow-y: hidden;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    box-sizing: border-box;
 }
 .product-table {
     width: 100%;
@@ -1235,14 +1249,15 @@ $hasActiveFilters = !empty($filters['search'])
     display: none;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     font-size: 11.5px;
     font-weight: 600;
-    color: #64748B;
-    background: #F8FAFC;
-    border-bottom: 1px solid #E2E8F0;
-    padding: 7px 12px;
+    color: #EA580C;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    padding: 8px 12px;
     text-align: center;
+    line-height: 1.3;
 }
 
 /* Custom Sleek Scrollbar for Touch Devices */
@@ -1322,6 +1337,31 @@ $hasActiveFilters = !empty($filters['search'])
    MOBILE PHABLET & STANDARD MOBILE (<= 768px)
    ========================================================================== */
 @media (max-width: 768px) {
+    .catalog-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+    .table-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+    .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
     .catalog-header {
         flex-direction: column;
         align-items: stretch;
@@ -1498,6 +1538,12 @@ $hasActiveFilters = !empty($filters['search'])
 @media (max-width: 480px) {
     .catalog-page {
         padding: 2px 0 24px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+    .table-card {
+        border-radius: 8px;
     }
     .page-title {
         font-size: 18px !important;

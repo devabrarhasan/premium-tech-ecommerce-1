@@ -541,12 +541,12 @@ $isLimitReached = !empty($stats['is_limit_reached']);
     <!-- Top Greeting & Action Header -->
     <div class="admin-dash-header-card">
         <div class="admin-dash-header-left">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #EA580C; background: #FFF7ED; padding: 2px 8px; border-radius: 6px; border: 1px solid #FFEDD5;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;">
+                <span style="white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #EA580C; background: #FFF7ED; padding: 3px 8px; border-radius: 6px; border: 1px solid #FFEDD5; line-height: 1.2;">
                     Console Overview
                 </span>
                 <span style="font-size: 12px; color: #94A3B8;">•</span>
-                <span style="font-size: 12.5px; color: #64748B; font-weight: 500;">
+                <span style="font-size: 12.5px; color: #64748B; font-weight: 500; white-space: nowrap;">
                     <?= date('l, d F Y') ?>
                 </span>
             </div>
