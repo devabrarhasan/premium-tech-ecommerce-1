@@ -83,7 +83,7 @@ if (!function_exists('settingsField')) {
         flex-wrap: wrap;
     }
 
-    /* Tab Navigation */
+    /* Tab Navigation — Universally Touch & Drag Scrollable for Mobile & Tablet */
     .settings-tab-nav {
         background: var(--admin-surface);
         border: 1px solid var(--admin-border);
@@ -91,9 +91,28 @@ if (!function_exists('settingsField')) {
         padding: 6px;
         display: flex;
         gap: 6px;
-        flex-wrap: wrap;
-        width: 100%;
-        box-sizing: border-box;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        cursor: grab;
+        scroll-behavior: smooth !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+    }
+    .settings-tab-nav::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+    .settings-tab-nav:active {
+        cursor: grabbing;
     }
     .settings-tab-link {
         display: inline-flex;
@@ -104,11 +123,13 @@ if (!function_exists('settingsField')) {
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
-        white-space: nowrap;
+        white-space: nowrap !important;
         user-select: none;
-        flex-shrink: 0;
+        -webkit-user-select: none;
+        flex-shrink: 0 !important;
         transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
         box-sizing: border-box;
+        touch-action: pan-x !important;
     }
     .settings-tab-link.active {
         background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
@@ -1203,25 +1224,83 @@ function attachDragScroll(element) {
     let isDown = false;
     let startX = 0;
     let scrollLeft = 0;
+    let hasMoved = false;
 
+    // Mouse drag support
     element.addEventListener('mousedown', function(e) {
         isDown = true;
+        hasMoved = false;
         startX = e.pageX - element.offsetLeft;
         scrollLeft = element.scrollLeft;
+        element.style.cursor = 'grabbing';
     });
-    element.addEventListener('mouseleave', function() { isDown = false; });
-    element.addEventListener('mouseup', function() { isDown = false; });
+    element.addEventListener('mouseleave', function() {
+        isDown = false;
+        element.style.cursor = 'grab';
+    });
+    element.addEventListener('mouseup', function() {
+        isDown = false;
+        element.style.cursor = 'grab';
+    });
     element.addEventListener('mousemove', function(e) {
         if (!isDown) return;
-        e.preventDefault();
         const x = e.pageX - element.offsetLeft;
         const walk = (x - startX) * 1.5;
+        if (Math.abs(walk) > 4) {
+            hasMoved = true;
+        }
         element.scrollLeft = scrollLeft - walk;
     });
+
+    // Touch support for tablets and mobile devices
+    let touchStartX = 0;
+    let touchScrollLeft = 0;
+    let touchMoving = false;
+
+    element.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) return;
+        hasMoved = false;
+        touchStartX = e.touches[0].pageX - element.offsetLeft;
+        touchScrollLeft = element.scrollLeft;
+        touchMoving = true;
+    }, { passive: true });
+
+    element.addEventListener('touchmove', function(e) {
+        if (!touchMoving || e.touches.length !== 1) return;
+        const x = e.touches[0].pageX - element.offsetLeft;
+        const walk = (x - touchStartX) * 1.2;
+        if (Math.abs(walk) > 5) {
+            hasMoved = true;
+        }
+        element.scrollLeft = touchScrollLeft - walk;
+    }, { passive: true });
+
+    element.addEventListener('touchend', function() {
+        touchMoving = false;
+    }, { passive: true });
+
+    // Block accidental tab navigation click when swiping/dragging
+    element.addEventListener('click', function(e) {
+        if (hasMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+            hasMoved = false;
+            return false;
+        }
+    }, true);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    attachDragScroll(document.getElementById('settingsTabNav'));
+    var tabNav = document.getElementById('settingsTabNav');
+    attachDragScroll(tabNav);
+
+    // Automatically scroll the active tab into view on mobile/tablet view
+    try {
+        var activeTab = document.querySelector('.settings-tab-link.active');
+        if (activeTab && activeTab.scrollIntoView) {
+            activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    } catch(e) {}
 
     setTimeout(function() {
         initialSettingsSnapshot = serializeSettingsState();

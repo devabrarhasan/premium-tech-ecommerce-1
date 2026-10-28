@@ -97,3 +97,4 @@ assertCheck(strpos($bodySocial, 'admin-social-2col-grid') !== false, "Social: 2-
 echo "\n=======================================================\n";
 echo " All Settings Page Validations PASSED!\n";
 echo "=======================================================\n";
+
