@@ -138,37 +138,49 @@ $slideCount = count($heroSlides);
                             <div class="slide-row-item">
                                 <!-- Order & Thumbnail -->
                                 <div class="slide-left-group">
-                                    <span class="slide-index-pill">
-                                        <?= sprintf('%02d', $idx + 1) ?>
-                                    </span>
-
-                                    <!-- Desktop Thumbnail -->
-                                    <div class="slide-thumbnail-box" data-tooltip="Desktop Artwork (1920x700px)">
-                                        <img src="<?= View::e(asset($sImg)) ?>" alt="Banner <?= $idx + 1 ?> Desktop" loading="lazy">
-                                        <span class="thumb-device-tag">Desktop</span>
+                                    <div class="slide-heading-row">
+                                        <span class="slide-index-pill">
+                                            <?= sprintf('%02d', $idx + 1) ?>
+                                        </span>
+                                        <div class="slide-label-mobile">
+                                            <span class="slide-title-text"><?= View::e($sTitle) ?></span>
+                                            <?php if ($isActive): ?>
+                                                <span class="status-live-dot" data-tooltip="Live on Homepage"></span>
+                                            <?php else: ?>
+                                                <span class="status-inactive-badge">Inactive</span>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
 
-                                    <!-- Mobile Thumbnail -->
-                                    <?php 
-                                        $sMob = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
-                                    ?>
-                                    <?php if (!empty($sMob)): ?>
-                                        <div class="mobile-phone-thumb-box" data-tooltip="Mobile Artwork (828x1200px)">
-                                            <img src="<?= View::e(asset($sMob)) ?>" alt="Banner <?= $idx + 1 ?> Mobile" loading="lazy">
-                                            <span class="thumb-device-tag mob">Mobile</span>
+                                    <div class="slide-thumbs-container">
+                                        <!-- Desktop Thumbnail -->
+                                        <div class="slide-thumbnail-box" data-tooltip="Desktop Artwork (1920x700px)">
+                                            <img src="<?= View::e(asset($sImg)) ?>" alt="Banner <?= $idx + 1 ?> Desktop" loading="lazy">
+                                            <span class="thumb-device-tag">Desktop</span>
                                         </div>
-                                    <?php else: ?>
-                                        <div class="mobile-phone-thumb-box is-fallback" data-tooltip="No dedicated mobile image uploaded yet (auto-adapts from desktop)">
-                                            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #94A3B8; font-size: 10px; text-align: center; padding: 4px;">
-                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                                                <span style="font-size: 8.5px; margin-top: 2px; color: #EA580C; font-weight: 600;">+ Mobile</span>
+
+                                        <!-- Mobile Thumbnail -->
+                                        <?php 
+                                            $sMob = !empty($slide['mobile_image']) ? $slide['mobile_image'] : '';
+                                        ?>
+                                        <?php if (!empty($sMob)): ?>
+                                            <div class="mobile-phone-thumb-box" data-tooltip="Mobile Artwork (828x1200px)">
+                                                <img src="<?= View::e(asset($sMob)) ?>" alt="Banner <?= $idx + 1 ?> Mobile" loading="lazy">
+                                                <span class="thumb-device-tag mob">Mobile</span>
                                             </div>
-                                        </div>
-                                    <?php endif; ?>
+                                        <?php else: ?>
+                                            <div class="mobile-phone-thumb-box is-fallback" data-tooltip="No dedicated mobile image uploaded yet (auto-adapts from desktop)">
+                                                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #94A3B8; font-size: 10px; text-align: center; padding: 4px;">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                                    <span style="font-size: 8.5px; margin-top: 2px; color: #EA580C; font-weight: 600;">+ Mobile</span>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
 
                                     <div class="slide-meta">
-                                        <div class="slide-label">
-                                            <span><?= View::e($sTitle) ?></span>
+                                        <div class="slide-label slide-label-desktop">
+                                            <span class="slide-title-text"><?= View::e($sTitle) ?></span>
                                             <?php if ($isActive): ?>
                                                 <span class="status-live-dot" data-tooltip="Live on Homepage"></span>
                                             <?php else: ?>
@@ -178,7 +190,7 @@ $slideCount = count($heroSlides);
                                         <div class="slide-destination">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                                             <span>Destination: <code><?= View::e($sLink) ?></code></span>
-                                            <span style="margin: 0 4px; color: #CBD5E1;">&bull;</span>
+                                            <span class="dest-dot" style="margin: 0 4px; color: #CBD5E1;">&bull;</span>
                                             <span style="font-size: 11px; color: <?= !empty($sMob) ? '#10B981' : '#F59E0B' ?>; font-weight: 600;">
                                                 <?= !empty($sMob) ? '✓ Mobile Artwork Ready' : '⚡ Using Desktop on Mobile' ?>
                                             </span>
@@ -1527,6 +1539,304 @@ $slideCount = count($heroSlides);
 }
 .btn-modal-submit.submit-purple:hover {
     background: #6D28D9;
+}
+
+/* Base Styles for Responsive Slide Rows */
+.slide-heading-row {
+    display: contents;
+}
+.slide-label-mobile {
+    display: none;
+}
+.slide-thumbs-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+.slide-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* ==========================================================================
+   Comprehensive Responsive Breakpoints for Hero BG Images
+   ========================================================================== */
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .banner-mgmt-container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+/* Tablet Portrait (<= 991px) */
+@media (max-width: 991px) {
+    .banner-page-header {
+        gap: 16px;
+    }
+    .header-left {
+        max-width: 100%;
+    }
+    .header-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+/* Standard Mobile & Small Tablet (<= 768px) */
+@media (max-width: 768px) {
+    .banner-mgmt-container {
+        padding-bottom: 50px;
+    }
+    .banner-page-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        margin-bottom: 18px !important;
+    }
+    .header-left {
+        width: 100% !important;
+    }
+    .page-title {
+        font-size: 21px !important;
+    }
+    .header-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        width: 100% !important;
+        gap: 8px !important;
+    }
+    .btn-storefront, .btn-create-banner, .btn-create-mobile-banner {
+        width: 100% !important;
+        height: 40px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+    }
+
+    /* Card Header */
+    .card-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 14px 16px !important;
+        gap: 12px !important;
+    }
+    .card-header-main {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .card-title {
+        font-size: 15px !important;
+    }
+    .card-specs {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
+        font-size: 12px !important;
+    }
+    .spec-dot {
+        display: none !important;
+    }
+    .card-header-actions {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        padding-top: 10px !important;
+        border-top: 1px dashed #F1F5F9 !important;
+    }
+    .btn-add-slide-mini {
+        height: 36px !important;
+        padding: 0 12px !important;
+    }
+
+    /* Slides Container & List */
+    .slides-container {
+        padding: 14px 14px 20px !important;
+    }
+    .slides-list {
+        gap: 10px !important;
+    }
+    .slide-row-item {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 14px !important;
+        gap: 12px !important;
+    }
+    .slide-left-group {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .slide-heading-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+    .slide-label-mobile {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex: 1 !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+    }
+    .slide-label-desktop {
+        display: none !important;
+    }
+    .slide-thumbs-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+    .slide-thumbnail-box {
+        flex: 1 !important;
+        max-width: 220px !important;
+        height: 75px !important;
+    }
+    .mobile-phone-thumb-box {
+        width: 58px !important;
+        height: 75px !important;
+    }
+    .slide-meta {
+        width: 100% !important;
+        gap: 4px !important;
+    }
+    .slide-destination {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        font-size: 11.5px !important;
+    }
+    .dest-dot {
+        display: none !important;
+    }
+    .slide-actions-group {
+        display: flex !important;
+        justify-content: flex-end !important;
+        width: 100% !important;
+        padding-top: 10px !important;
+        border-top: 1px dashed #E2E8F0 !important;
+        gap: 8px !important;
+    }
+    .btn-act-replace {
+        flex: 1 !important;
+        height: 38px !important;
+        justify-content: center !important;
+        font-size: 13px !important;
+        border-radius: 8px !important;
+    }
+    .delete-slide-form {
+        display: flex !important;
+    }
+    .btn-act-del {
+        width: 38px !important;
+        height: 38px !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+    }
+
+    /* Dropzone on Mobile */
+    .add-slide-dropzone {
+        padding: 14px !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        text-align: center !important;
+    }
+    .dropzone-text {
+        font-size: 12px !important;
+        text-align: center !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Modal Dialog on Mobile */
+    .modal-backdrop {
+        padding: 10px !important;
+        align-items: flex-end !important;
+    }
+    .modal-dialog {
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 16px 16px 0 0 !important;
+        max-height: 92vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+    }
+    .modal-header {
+        padding: 14px 16px !important;
+        flex-shrink: 0 !important;
+    }
+    .modal-form-body {
+        padding: 14px 16px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        flex: 1 !important;
+        max-height: calc(92vh - 65px) !important;
+    }
+    .text-input-control {
+        height: 42px !important;
+        font-size: 16px !important; /* iOS zoom prevention */
+    }
+    .modal-footer-actions {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .btn-modal-cancel, .btn-modal-submit {
+        width: 100% !important;
+        height: 42px !important;
+        justify-content: center !important;
+        font-size: 13.5px !important;
+        border-radius: 8px !important;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 19px !important;
+    }
+    .badge-showcase {
+        font-size: 10px !important;
+        padding: 2px 8px !important;
+    }
+    .header-actions {
+        grid-template-columns: 1fr !important;
+    }
+    .slide-thumbnail-box {
+        max-width: 160px !important;
+        height: 70px !important;
+    }
+    .mobile-phone-thumb-box {
+        width: 52px !important;
+        height: 70px !important;
+    }
+}
+
+/* Ultra Small Devices (<= 340px) */
+@media (max-width: 340px) {
+    .slide-thumbs-container {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+    .slide-thumbnail-box {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .modal-footer-actions {
+        grid-template-columns: 1fr !important;
+    }
 }
 </style>
 

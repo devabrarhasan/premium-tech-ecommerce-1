@@ -41,7 +41,38 @@ $heading = $isEdit
     : ("Upload Hero BG Image (BG Image #" . $slideNum . " of 3)");
 ?>
 
-<div style="max-width: 1100px; margin: 0 auto; padding-bottom: 60px;">
+<style>
+/* Responsive Styles for Hero BG Image Form */
+@media (max-width: 991px) {
+    .banner-form-main-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+}
+@media (max-width: 768px) {
+    .banner-form-page-container {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-bottom: 40px !important;
+    }
+    input[type="text"], input[type="number"], input[type="datetime-local"], select, textarea {
+        font-size: 16px !important; /* iOS zoom prevention */
+    }
+    .banner-form-cta-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+}
+@media (max-width: 480px) {
+    #slotCalloutBox {
+        flex-direction: column !important;
+        gap: 8px !important;
+        padding: 14px !important;
+    }
+}
+</style>
+
+<div class="banner-form-page-container" style="max-width: 1100px; margin: 0 auto; padding-bottom: 60px;">
     
     <!-- Top Breadcrumb & Header -->
     <div style="margin-bottom: 24px;">
@@ -119,7 +150,7 @@ $heading = $isEdit
             <input type="hidden" name="sort_order_fallback" id="sort_order" value="<?= $slideNum ?>">
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+        <div class="banner-form-main-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
             
             <!-- Left Column: Content & Visual Media -->
             <div style="display: flex; flex-direction: column; gap: 22px;">
@@ -161,7 +192,7 @@ $heading = $isEdit
                     </div>
 
                     <!-- CTA Text & Link -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="banner-form-cta-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                         <div>
                             <label for="cta_text" style="display: block; font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 6px;">
                                 Button CTA Text
