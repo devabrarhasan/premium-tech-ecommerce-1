@@ -9,6 +9,20 @@
  */
 use App\Core\View;
 use App\Core\Session;
+
+$totalCouponsCount = count($coupons);
+$activeCouponsCount = 0;
+$totalRedemptionsCount = 0;
+$expiredCouponsCount = 0;
+
+foreach ($coupons as $c) {
+    $totalRedemptionsCount += (int) ($c['used_count'] ?? 0);
+    if (!empty($c['is_expired']) || $c['status'] === 'inactive') {
+        $expiredCouponsCount++;
+    } elseif ($c['status'] === 'active' && empty($c['not_started']) && empty($c['is_exhausted'])) {
+        $activeCouponsCount++;
+    }
+}
 ?>
 
 <div class="coupons-page">
@@ -42,6 +56,105 @@ use App\Core\Session;
         </div>
     <?php endif; ?>
 
+    <!-- 3. KPI Summary Cards (Matching Dashboard & Inventory Live Performance UI) -->
+    <div class="stats-grid">
+        <!-- Card 1: Total Coupons (Orange Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #EA580C;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Coupons</span>
+                    <div class="kpi-icon-bubble" style="background: #FFF7ED; color: #EA580C; border-color: #FFEDD5; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                            <line x1="7" y1="7" x2="7.01" y2="7"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num">
+                    <?= number_format($totalCouponsCount) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Voucher portfolio:</span>
+                <span class="kpi-status-badge" style="color: #EA580C; background: #FFF7ED; border-color: #FFEDD5;">
+                    <?= number_format($totalCouponsCount) ?> created
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 2: Active & Redeemable (Green Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #10B981;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Active & Redeemable</span>
+                    <div class="kpi-icon-bubble" style="background: #ECFDF5; color: #059669; border-color: #A7F3D0; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #059669;">
+                    <?= number_format($activeCouponsCount) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Live status:</span>
+                <span class="kpi-status-badge" style="color: #059669; background: #ECFDF5; border-color: #A7F3D0;">
+                    Ready at checkout
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 3: Total Redemptions (Blue Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #2563EB;">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label">Total Redemptions</span>
+                    <div class="kpi-icon-bubble" style="background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: #2563EB;">
+                    <?= number_format($totalRedemptionsCount) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Total usage count:</span>
+                <span class="kpi-status-badge" style="color: #2563EB; background: #EFF6FF; border-color: #BFDBFE;">
+                    <?= number_format($totalRedemptionsCount) ?> used
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 4: Inactive / Expired (Red Theme) -->
+        <div class="kpi-premium-card" style="border-top-color: #DC2626; <?= $expiredCouponsCount > 0 ? 'border-color: #FECACA;' : '' ?>">
+            <div>
+                <div class="kpi-card-header">
+                    <span class="kpi-card-label" style="color: <?= $expiredCouponsCount > 0 ? '#DC2626' : '#64748B' ?>;">Inactive / Expired</span>
+                    <div class="kpi-icon-bubble" style="background: #FEF2F2; color: #DC2626; border-color: #FECACA; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.12);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-metric-num" style="color: <?= $expiredCouponsCount > 0 ? '#DC2626' : '#0F172A' ?>;">
+                    <?= number_format($expiredCouponsCount) ?>
+                </div>
+            </div>
+            <div class="kpi-card-footer">
+                <span>Campaign condition:</span>
+                <span class="kpi-status-badge" style="color: #DC2626; background: #FEF2F2; border-color: #FECACA;">
+                    <?= $expiredCouponsCount > 0 ? 'Review or reactivate' : 'All clear' ?>
+                </span>
+            </div>
+        </div>
+    </div>
+
     <!-- Filter Bar -->
     <div class="filter-card">
         <form method="GET" action="<?= url('/admin/coupons') ?>" class="filter-form" id="coupons-filter-form" data-no-auto-submit="true">
@@ -61,19 +174,30 @@ use App\Core\Session;
                 </button>
                 <span id="search-live-indicator" class="search-live-indicator" style="display:none;"></span>
             </div>
-            <select name="status" id="coupon-status-select" class="filter-select" data-no-auto-submit="true">
+            <select name="status" id="coupon-status-select" class="filter-select <?= !empty($filters['status']) ? 'filter-active' : '' ?>" data-no-auto-submit="true">
                 <option value="">All Statuses</option>
                 <option value="active"   <?= ($filters['status'] ?? '') === 'active'   ? 'selected' : '' ?>>Active</option>
                 <option value="inactive" <?= ($filters['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
                 <option value="expired"  <?= ($filters['status'] ?? '') === 'expired'  ? 'selected' : '' ?>>Expired</option>
             </select>
             <?php $hasFilterActive = !empty($filters['search']) || !empty($filters['status']); ?>
-            <a href="<?= url('/admin/coupons') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasFilterActive ? '' : 'display:none;' ?>">Reset</a>
+            <a href="<?= url('/admin/coupons') ?>" class="btn-reset" id="btn-reset-filters" style="<?= $hasFilterActive ? 'display:inline-flex;' : 'display:none;' ?>">Reset</a>
         </form>
     </div>
 
     <!-- Coupons Table -->
     <div class="table-card" id="coupons-table-container">
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>স্ক্রোল করে কুপনের বিবরণ দেখুন &bull; Swipe horizontally to view full coupon info</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <div class="table-wrap">
             <table class="coupons-table">
                 <thead>
@@ -312,24 +436,127 @@ use App\Core\Session;
 .alert-success { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
 .alert-danger  { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
 
-/* Filter */
-.filter-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; }
-.filter-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.filter-search-box {
-    flex: 2; min-width: 240px;
-    position: relative; display: flex; align-items: center;
+/* KPI Summary Cards (Matching Dashboard, Orders & Inventory UI & Live Heights) */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
 }
-.filter-search-box svg { position: absolute; left: 10px; }
+.kpi-premium-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3.5px solid #EA580C;
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    user-select: none;
+}
+.kpi-premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.12);
+}
+.kpi-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.kpi-card-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+}
+.kpi-icon-bubble {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.card-metric-num {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+.kpi-card-footer {
+    font-size: 12px;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 12px;
+}
+.kpi-status-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+/* Filter Card */
+.filter-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+}
+.filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.filter-search-box {
+    flex: 2;
+    min-width: 240px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.filter-search-box svg {
+    position: absolute;
+    left: 10px;
+}
 .filter-search-box input {
     width: 100%;
-    padding: 7.5px 36px 7.5px 32px;
-    border: 1px solid #E2E8F0; border-radius: 6px;
-    font-size: 13px; color: #0F172A; background: #FFFFFF;
-    outline: none; transition: border-color 0.15s;
+    height: 40px;
+    padding: 0 36px 0 34px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1E293B;
+    background: #FFFFFF;
+    outline: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-search-box input:hover {
+    border-color: #94A3B8;
 }
 .filter-search-box input:focus {
-    border-color: #EA580C;
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+    border-color: #F97316;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
 }
 .search-clear-btn {
     position: absolute;
@@ -367,43 +594,95 @@ use App\Core\Session;
 @keyframes liveSearchSpin {
     to { transform: rotate(360deg); }
 }
+
+/* Premium Filter Dropdowns (Matching Products, Categories, Orders & Inventory) */
 .filter-select {
-    min-width: 140px;
-    padding: 7.5px 10px;
-    border: 1px solid #E2E8F0; border-radius: 6px;
-    font-size: 13px; color: #0F172A; background: #FFFFFF;
-    outline: none; cursor: pointer; transition: border-color 0.15s;
+    min-width: 160px;
+    height: 40px;
+    padding: 0 34px 0 13px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 550;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 13px 13px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.filter-select:hover {
+    border-color: #94A3B8;
+    background-color: #F8FAFC;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
 .filter-select:focus {
-    border-color: #EA580C;
-    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.08);
+    border-color: #F97316;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
+
+/* Active Highlight when filter is selected */
+.filter-select.filter-active,
+.filter-select:has(option:checked:not([value=""])) {
+    border-color: #FDBA74 !important;
+    background-color: #FFF7ED !important;
+    color: #C2410C !important;
+    font-weight: 700 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+}
+.filter-select.filter-active:hover,
+.filter-select:has(option:checked:not([value=""])):hover {
+    border-color: #FB923C !important;
+    background-color: #FFEDD5 !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+}
+.filter-select option {
+    font-weight: 500;
+    color: #0F172A;
+    background-color: #FFFFFF;
+    padding: 8px 12px;
+}
+.filter-select option:checked {
+    font-weight: 700;
+    color: #EA580C;
+    background-color: #FFF7ED;
+}
+
 .btn-reset {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 7.5px 14px;
-    background: #F1F5F9;
-    color: #0F172A;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
-    height: 36px;
     box-sizing: border-box;
 }
 .btn-reset:hover {
-    background: #F97316;
-    border-color: #F97316;
-    color: #FFFFFF !important;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-    transform: translateY(-1px);
-    text-decoration: none;
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
 }
 
 /* Table */
@@ -578,6 +857,244 @@ use App\Core\Session;
 }
 .empty-title   { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
 .empty-subtitle { font-size: 12.5px; color: #64748B; line-height: 1.4; margin-bottom: 14px; }
+
+/* ==========================================================================
+   Mobile Table Scroll Hint & Full Responsive Engine
+   ========================================================================== */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+}
+
+/* Tablet Portrait & Large Mobile (<= 991px) */
+@media (max-width: 991px) {
+    .coupons-page {
+        padding: 4px 0 32px;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px;
+    }
+    .card-metric-num {
+        font-size: 27px;
+    }
+}
+
+/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Products & Orders */
+@media (max-width: 768px) {
+    .coupons-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding: 2px 0 28px !important;
+    }
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .title-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .page-title {
+        font-size: 20px !important;
+    }
+    .page-subtitle {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+    .btn-primary {
+        width: 100%;
+        justify-content: center;
+        height: 40px;
+        font-size: 13px;
+    }
+
+    /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .kpi-card-header {
+        margin-bottom: 14px !important;
+    }
+    .kpi-card-label {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+    }
+    .kpi-icon-bubble {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+    }
+    .kpi-icon-bubble svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
+    }
+    .kpi-card-footer {
+        margin-top: 14px !important;
+        padding-top: 12px !important;
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 7px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Filter Card on Mobile */
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .filter-search-box {
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .btn-reset {
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+
+    /* Table Container & Isolated Touch Horizontal Scrolling */
+    .table-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 10px;
+    }
+    .table-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .coupons-table {
+        min-width: 820px !important;
+    }
+    .coupons-table th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .coupons-table td {
+        padding: 10px 10px;
+        font-size: 12.5px;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 18px !important;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 22px 24px !important;
+        border-radius: 16px !important;
+    }
+    .card-metric-num {
+        font-size: 27px !important;
+    }
+    .kpi-card-footer {
+        font-size: 12px !important;
+    }
+    .kpi-status-badge {
+        font-size: 11.5px !important;
+        padding: 2px 7px !important;
+    }
+
+    /* iOS input auto-zoom prevention */
+    .filter-search-box input,
+    .filter-select {
+        font-size: 16px !important;
+    }
+    .coupons-table {
+        min-width: 800px !important;
+    }
+}
+
+/* Ultra Small Devices (<= 340px) */
+@media (max-width: 340px) {
+    .page-header {
+        gap: 10px;
+    }
+    .btn-primary {
+        font-size: 12.5px;
+    }
+}
 </style>
 
 <script>
@@ -715,6 +1232,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function syncFilterActiveClasses() {
+        filterForm?.querySelectorAll('select').forEach(sel => {
+            if (sel.value && sel.value.trim() !== '') {
+                sel.classList.add('filter-active');
+            } else {
+                sel.classList.remove('filter-active');
+            }
+        });
+    }
+
     // Dropdown filters -> Auto filter on option change
     filterForm?.querySelectorAll('select').forEach(sel => {
         sel.addEventListener('change', function (e) {
@@ -722,6 +1249,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            syncFilterActiveClasses();
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -735,6 +1263,7 @@ document.addEventListener('DOMContentLoaded', function () {
             filterForm.reset();
             if (searchInput) searchInput.value = '';
             filterForm.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+            syncFilterActiveClasses();
             updateClearButton();
             updateResetButtonVisibility();
             performLiveFilter(this.getAttribute('href') || window.location.pathname);
@@ -761,6 +1290,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    syncFilterActiveClasses();
     updateClearButton();
 });
 </script>

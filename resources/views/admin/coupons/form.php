@@ -304,8 +304,92 @@ $statusVal        = $coupon ? $coupon->status : 'active';
 .cf-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
 .cf-grid-2   { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .cf-grid-3   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* Responsive Form Engine */
 @media (max-width: 768px) {
     .cf-grid-2-1, .cf-grid-2, .cf-grid-3 { grid-template-columns: 1fr; }
+
+    .coupon-form-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 4px 0 28px !important;
+    }
+    .cf-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        margin-bottom: 18px !important;
+    }
+    .cf-header-left {
+        width: 100% !important;
+        align-items: flex-start !important;
+    }
+    .cf-title {
+        font-size: 20px !important;
+    }
+    .cf-subtitle {
+        font-size: 12.5px !important;
+    }
+    .cf-header-right {
+        width: 100% !important;
+        display: flex !important;
+        gap: 8px !important;
+    }
+    .cf-header-right .btn-cancel,
+    .cf-header-right .btn-submit {
+        flex: 1 !important;
+        justify-content: center !important;
+        height: 42px !important;
+        font-size: 13px !important;
+        box-sizing: border-box !important;
+    }
+    .cf-section {
+        padding: 18px 16px !important;
+    }
+    .cf-form-actions {
+        padding: 16px !important;
+        flex-direction: column-reverse !important;
+        gap: 10px !important;
+    }
+    .cf-form-actions .btn-cancel,
+    .cf-form-actions .btn-submit {
+        width: 100% !important;
+        justify-content: center !important;
+        height: 42px !important;
+        box-sizing: border-box !important;
+    }
+    .btn-generate {
+        height: 42px !important;
+        padding: 0 14px !important;
+    }
+    .cf-input, .cf-select {
+        height: 42px !important;
+        box-sizing: border-box !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cf-title {
+        font-size: 18px !important;
+    }
+    .cf-section {
+        padding: 16px 12px !important;
+    }
+    .code-input-row {
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+    .code-input-row .btn-generate {
+        width: 100% !important;
+        justify-content: center !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    /* iOS input auto-zoom prevention */
+    .cf-input, .cf-select {
+        font-size: 16px !important;
+    }
 }
 
 /* Form groups */
