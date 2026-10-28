@@ -296,19 +296,26 @@ $search = $filters['search'] ?? '';
     }
     .filter-search-box input {
         width: 100%;
-        padding: 8px 36px 8px 34px;
-        border: 1px solid #CBD5E1;
-        border-radius: 8px;
+        height: 40px;
+        padding: 0 36px 0 34px;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 9px;
         font-size: 13px;
-        color: #0F172A;
+        font-weight: 500;
+        color: #1E293B;
         background: #FFFFFF;
         outline: none;
-        transition: all 0.15s ease;
+        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        box-sizing: border-box;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .filter-search-box input:hover {
+        border-color: #94A3B8;
     }
     .filter-search-box input:focus {
-        border-color: #EA580C;
+        border-color: #F97316;
         background: #FFFFFF;
-        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+        box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
     }
     .filter-search-box input::placeholder {
         color: #94A3B8;
@@ -365,28 +372,166 @@ $search = $filters['search'] ?? '';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 7.5px 14px;
-        background: #F1F5F9;
-        color: #0F172A;
-        border: 1px solid #CBD5E1;
-        border-radius: 8px;
+        gap: 6px;
+        height: 40px;
+        padding: 0 16px;
+        background: #FFFFFF;
+        color: #334155;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 9px;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         white-space: nowrap;
-        height: 36px;
         box-sizing: border-box;
     }
     .btn-reset:hover {
-        background: #F97316;
-        border-color: #F97316;
-        color: #FFFFFF !important;
-        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-        transform: translateY(-1px);
-        text-decoration: none;
+        background: #F8FAFC;
+        color: #0F172A;
+        border-color: #94A3B8;
+    }
+
+    /* ==========================================================================
+       Mobile Responsive Engine (Asked Questions)
+       ========================================================================== */
+    /* Tablet Landscape & Laptops (<= 1200px) */
+    @media (max-width: 1200px) {
+        .kpi-cards-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+    }
+
+    /* Tablet Portrait & Large Mobile (<= 991px) */
+    @media (max-width: 991px) {
+        .kpi-cards-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px;
+        }
+        .card-metric-num {
+            font-size: 27px;
+        }
+    }
+
+    /* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Dashboard & Orders */
+    @media (max-width: 768px) {
+        /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+        .kpi-cards-grid {
+            grid-template-columns: 1fr !important;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px !important;
+            border-radius: 16px !important;
+        }
+        .kpi-card-header {
+            margin-bottom: 14px !important;
+        }
+        .kpi-card-label {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+        }
+        .kpi-icon-bubble {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 12px !important;
+        }
+        .kpi-icon-bubble svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .card-metric-num {
+            font-size: 27px !important;
+            font-weight: 800 !important;
+            margin-bottom: 6px !important;
+            line-height: 1.2 !important;
+        }
+        .kpi-card-footer {
+            margin-top: 14px !important;
+            padding-top: 12px !important;
+            font-size: 12px !important;
+        }
+        .kpi-status-badge {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            padding: 2px 7px !important;
+            border-radius: 5px !important;
+        }
+
+        /* Filter & Search Bar */
+        #questions-tabs-container {
+            width: 100% !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            flex-wrap: nowrap !important;
+            padding-bottom: 6px !important;
+            scrollbar-width: none !important;
+        }
+        #questions-filter-form {
+            width: 100% !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        .filter-search-box {
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .filter-search-box input {
+            height: 42px !important;
+            font-size: 14px !important;
+            padding-left: 34px !important;
+            border-radius: 8px !important;
+        }
+        .btn-reset {
+            width: 100% !important;
+            height: 40px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            justify-content: center !important;
+        }
+
+        /* Question Admin Cards */
+        .question-admin-card {
+            padding: 16px 14px !important;
+            border-radius: 12px !important;
+        }
+    }
+
+    /* Compact Mobile (<= 480px) */
+    @media (max-width: 480px) {
+        .kpi-cards-grid {
+            grid-template-columns: 1fr !important;
+            gap: 12px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px !important;
+            border-radius: 16px !important;
+        }
+        .card-metric-num {
+            font-size: 27px !important;
+        }
+        .kpi-card-footer {
+            font-size: 12px !important;
+        }
+        .kpi-status-badge {
+            font-size: 11.5px !important;
+            padding: 2px 7px !important;
+        }
+
+        /* iOS input auto-zoom prevention */
+        .filter-search-box input,
+        textarea[id^="q-textarea-"] {
+            font-size: 16px !important;
+        }
     }
     </style>
 

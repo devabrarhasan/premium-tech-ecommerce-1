@@ -366,22 +366,91 @@ $currentSort = $filters['sort'] ?? 'newest';
     }
     .filter-search-box input {
         width: 100%;
-        padding: 9px 36px 9px 34px;
-        border: 1px solid #CBD5E1;
-        border-radius: 8px;
-        font-size: 13.5px;
-        color: #0F172A;
+        height: 40px;
+        padding: 0 36px 0 34px;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #1E293B;
         background: #FFFFFF;
         outline: none;
-        transition: all 0.15s ease;
+        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        box-sizing: border-box;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .filter-search-box input:hover {
+        border-color: #94A3B8;
     }
     .filter-search-box input:focus {
-        border-color: #EA580C;
+        border-color: #F97316;
         background: #FFFFFF;
-        box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+        box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
     }
     .filter-search-box input::placeholder {
         color: #94A3B8;
+    }
+
+    /* Premium Filter Dropdowns */
+    .filter-select {
+        width: 100%;
+        height: 40px;
+        padding: 0 34px 0 13px;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 550;
+        color: #1E293B;
+        background-color: #FFFFFF;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 11px center;
+        background-size: 13px 13px;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        box-sizing: border-box;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .filter-select:hover {
+        border-color: #94A3B8;
+        background-color: #F8FAFC;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
+    }
+    .filter-select:focus {
+        border-color: #F97316;
+        background-color: #FFFFFF;
+        box-shadow: 0 0 0 3.5px rgba(249, 115, 22, 0.16);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    .filter-select.filter-active,
+    .filter-select:has(option:checked:not([value=""]):not([value="all"]):not([value="newest"])) {
+        border-color: #FDBA74 !important;
+        background-color: #FFF7ED !important;
+        color: #C2410C !important;
+        font-weight: 700 !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12) !important;
+    }
+    .filter-select.filter-active:hover,
+    .filter-select:has(option:checked:not([value=""]):not([value="all"]):not([value="newest"])):hover {
+        border-color: #FB923C !important;
+        background-color: #FFEDD5 !important;
+        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.18) !important;
+    }
+    .filter-select option {
+        font-weight: 500;
+        color: #0F172A;
+        background-color: #FFFFFF;
+        padding: 8px 12px;
+    }
+    .filter-select option:checked {
+        font-weight: 700;
+        color: #EA580C;
+        background-color: #FFF7ED;
     }
 
     /* Search clear & live spinner */
@@ -435,28 +504,220 @@ $currentSort = $filters['sort'] ?? 'newest';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 7.5px 14px;
-        background: #F1F5F9;
-        color: #0F172A;
-        border: 1px solid #CBD5E1;
-        border-radius: 8px;
+        gap: 6px;
+        height: 40px;
+        padding: 0 16px;
+        background: #FFFFFF;
+        color: #334155;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 9px;
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         white-space: nowrap;
-        height: 38px;
         box-sizing: border-box;
     }
     .btn-reset:hover {
-        background: #F97316;
-        border-color: #F97316;
-        color: #FFFFFF !important;
-        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.28);
-        transform: translateY(-1px);
-        text-decoration: none;
+        background: #F8FAFC;
+        color: #0F172A;
+        border-color: #94A3B8;
+    }
+
+    /* ==========================================================================
+       Mobile Table Scroll Hint & Full Responsive Engine
+       ========================================================================== */
+    .mobile-table-scroll-hint {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #FFF7ED;
+        border-bottom: 1px solid #FFEDD5;
+        color: #EA580C;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    /* Tablet Landscape & Laptops (<= 1200px) */
+    @media (max-width: 1200px) {
+        .kpi-cards-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+    }
+
+    /* Tablet Portrait & Large Mobile (<= 991px) */
+    @media (max-width: 991px) {
+        .kpi-cards-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px;
+        }
+        .card-metric-num {
+            font-size: 27px;
+        }
+    }
+
+    /* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Dashboard & Orders */
+    @media (max-width: 768px) {
+        /* KPI Cards on Mobile - Single Column Layout with identical height to Dashboard & Orders cards */
+        .kpi-cards-grid {
+            grid-template-columns: 1fr !important;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px !important;
+            border-radius: 16px !important;
+        }
+        .kpi-card-header {
+            margin-bottom: 14px !important;
+        }
+        .kpi-card-label {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+        }
+        .kpi-icon-bubble {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 12px !important;
+        }
+        .kpi-icon-bubble svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .card-metric-num {
+            font-size: 27px !important;
+            font-weight: 800 !important;
+            margin-bottom: 6px !important;
+            line-height: 1.2 !important;
+        }
+        .kpi-card-footer {
+            margin-top: 14px !important;
+            padding-top: 12px !important;
+            font-size: 12px !important;
+        }
+        .kpi-status-badge {
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            padding: 2px 7px !important;
+            border-radius: 5px !important;
+        }
+
+        /* Filter Form on Mobile */
+        #reviews-filter-form {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 10px !important;
+            width: 100% !important;
+        }
+        #reviews-filter-form > div:first-child {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .filter-search-box input {
+            height: 42px !important;
+            font-size: 14px !important;
+            padding-left: 34px !important;
+            border-radius: 8px !important;
+        }
+        .filter-select {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 42px !important;
+            font-size: 13px !important;
+            border-radius: 8px !important;
+            box-sizing: border-box !important;
+        }
+        #reviews-filter-form > div:last-child {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+        }
+        .btn-reset {
+            width: 100% !important;
+            height: 40px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            justify-content: center !important;
+        }
+
+        /* Table Container & Isolated Touch Horizontal Scrolling */
+        #reviews-table-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+            border-radius: 12px !important;
+        }
+        .table-wrap {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-x pan-y !important;
+            overscroll-behavior-x: contain !important;
+            display: block !important;
+        }
+        .mobile-table-scroll-hint {
+            display: flex !important;
+        }
+        .reviews-table {
+            min-width: 900px !important;
+        }
+        .reviews-table th {
+            padding: 10px 12px !important;
+            font-size: 10.5px !important;
+        }
+        .reviews-table td {
+            padding: 10px 12px !important;
+            font-size: 12.5px !important;
+        }
+    }
+
+    /* Compact Mobile (<= 480px) */
+    @media (max-width: 480px) {
+        .kpi-cards-grid {
+            grid-template-columns: 1fr !important;
+            gap: 12px;
+        }
+        .kpi-premium-card {
+            padding: 22px 24px !important;
+            border-radius: 16px !important;
+        }
+        .card-metric-num {
+            font-size: 27px !important;
+        }
+        .kpi-card-footer {
+            font-size: 12px !important;
+        }
+        .kpi-status-badge {
+            font-size: 11.5px !important;
+            padding: 2px 7px !important;
+        }
+
+        /* iOS input auto-zoom prevention */
+        .filter-search-box input,
+        .filter-select {
+            font-size: 16px !important;
+        }
+        #reviews-filter-form {
+            grid-template-columns: 1fr !important;
+            gap: 8px !important;
+        }
+        .reviews-table {
+            min-width: 860px !important;
+        }
     }
     </style>
 
@@ -613,11 +874,11 @@ $currentSort = $filters['sort'] ?? 'newest';
             </div>
 
             <!-- Star Rating Filter -->
-            <div style="min-width: 170px;">
+            <div style="flex: 1; min-width: 170px;">
                 <label for="ratingSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
                     Star Rating
                 </label>
-                <select id="ratingSelect" name="rating" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                <select id="ratingSelect" name="rating" data-no-auto-submit="true" class="filter-select select-narrow <?= ($currentRating !== 'all') ? 'filter-active' : '' ?>">
                     <option value="all" <?= $currentRating === 'all' ? 'selected' : '' ?>>All Ratings (1–5 ★)</option>
                     <option value="5" <?= $currentRating === '5' ? 'selected' : '' ?>>5 Stars (★★★★★)</option>
                     <option value="4" <?= $currentRating === '4' ? 'selected' : '' ?>>4 Stars (★★★★☆)</option>
@@ -628,11 +889,11 @@ $currentSort = $filters['sort'] ?? 'newest';
             </div>
 
             <!-- Sort By -->
-            <div style="min-width: 170px;">
+            <div style="flex: 1; min-width: 170px;">
                 <label for="sortSelect" style="display: block; font-size: 11.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
                     Sort Order
                 </label>
-                <select id="sortSelect" name="sort" data-no-auto-submit="true" style="width: 100%; padding: 10px 14px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 13.5px; outline: none; transition: all 0.15s ease; cursor: pointer;" onfocus="this.style.borderColor='#EA580C'; this.style.background='#FFFFFF';" onblur="this.style.borderColor='#CBD5E1'; this.style.background='#F8FAFC';">
+                <select id="sortSelect" name="sort" data-no-auto-submit="true" class="filter-select select-narrow <?= ($currentSort !== 'newest') ? 'filter-active' : '' ?>">
                     <option value="newest" <?= $currentSort === 'newest' ? 'selected' : '' ?>>Newest First</option>
                     <option value="oldest" <?= $currentSort === 'oldest' ? 'selected' : '' ?>>Oldest First</option>
                     <option value="rating_desc" <?= $currentSort === 'rating_desc' ? 'selected' : '' ?>>Highest Rating</option>
@@ -667,9 +928,20 @@ $currentSort = $filters['sort'] ?? 'newest';
             </div>
         </div>
 
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Swipe horizontally to view full review details</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <!-- Table Responsive Container -->
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+        <div class="table-wrap" style="overflow-x: auto;">
+            <table class="reviews-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
                 <thead>
                     <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0;">
                         <th style="padding: 14px 18px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em; min-width: 220px;">Product</th>
@@ -1424,6 +1696,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function syncFilterActiveClasses() {
+        if (ratingSelect) {
+            ratingSelect.classList.toggle('filter-active', ratingSelect.value && ratingSelect.value !== 'all');
+        }
+        if (sortSelect) {
+            sortSelect.classList.toggle('filter-active', sortSelect.value && sortSelect.value !== 'newest');
+        }
+    }
+
     // Dropdown filters
     if (ratingSelect) {
         ratingSelect.addEventListener('change', function (e) {
@@ -1431,6 +1712,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            syncFilterActiveClasses();
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -1442,6 +1724,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            syncFilterActiveClasses();
             updateResetButtonVisibility();
             performLiveFilter();
         });
@@ -1482,6 +1765,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const href = t.getAttribute('href') || '';
                 t.classList.toggle('active', href.indexOf('status=all') !== -1 || href === '/admin/reviews');
             });
+            syncFilterActiveClasses();
             updateClearButton();
             updateResetButtonVisibility();
             performLiveFilter('<?= url('/admin/reviews?status=all') ?>');
@@ -1508,6 +1792,7 @@ document.addEventListener('DOMContentLoaded', function () {
         performLiveFilter();
     });
 
+    syncFilterActiveClasses();
     updateClearButton();
     updateResetButtonVisibility();
     bindTableEvents();
