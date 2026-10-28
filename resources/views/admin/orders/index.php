@@ -285,6 +285,17 @@ $tabs = [
 
     <!-- 6. Orders Table (Tab-Specific Headers & Columns) -->
     <div class="table-container-card" id="orders-table-container">
+        <!-- Touch scroll hint for mobile -->
+        <div class="mobile-table-scroll-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>স্ক্রোল করে পুরো অর্ডারের তথ্য দেখুন &bull; Swipe horizontally to view full order info</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </div>
+
         <div class="table-responsive-box">
             <table class="orders-master-table" id="orders-data-table">
                 <thead>
@@ -1950,6 +1961,332 @@ $tabs = [
     opacity: 0;
     transform: translateX(20px);
     transition: all 0.25s ease-out;
+}
+
+/* ==========================================================================
+   Mobile Table Scroll Hint & Responsive Engine (Matching Admin Products Page)
+   ========================================================================== */
+.mobile-table-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #FFF7ED;
+    border-bottom: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+/* Tablet Landscape & Laptops (<= 1200px) */
+@media (max-width: 1200px) {
+    .top-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+}
+
+/* Tablet Portrait & Large Mobile (<= 991px) */
+@media (max-width: 991px) {
+    .orders-revamp-page {
+        padding: 4px 0 32px;
+    }
+    .top-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+    .kpi-premium-card {
+        padding: 16px 18px;
+    }
+    .card-metric-num {
+        font-size: 24px;
+    }
+}
+
+/* Standard Mobile & Tablet (<= 768px) - Full Isolation Matching Products Page */
+@media (max-width: 768px) {
+    .orders-revamp-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+        padding: 2px 0 28px !important;
+    }
+    .page-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+    .title-with-pill {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .main-page-title {
+        font-size: 20px !important;
+    }
+    .main-page-desc {
+        font-size: 12.5px !important;
+        line-height: 1.45;
+    }
+
+    /* KPI Cards on Mobile */
+    .top-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .kpi-premium-card {
+        padding: 14px 14px;
+        border-radius: 12px;
+    }
+    .kpi-card-header {
+        margin-bottom: 10px;
+    }
+    .kpi-card-label {
+        font-size: 10.5px;
+    }
+    .kpi-icon-bubble {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+    }
+    .kpi-icon-bubble svg {
+        width: 17px;
+        height: 17px;
+    }
+    .card-metric-num {
+        font-size: 22px;
+        margin-bottom: 2px;
+    }
+    .kpi-card-footer {
+        margin-top: 10px;
+        padding-top: 8px;
+        font-size: 11px;
+    }
+
+    /* Tabs Bar on Mobile */
+    .tabs-scroll-wrapper {
+        margin-bottom: 14px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+    .status-tab-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+        border-radius: 7px;
+    }
+    .tab-btn-badge {
+        font-size: 10px;
+        padding: 1px 6px;
+    }
+
+    /* Filter Card on Mobile */
+    .filter-card {
+        padding: 12px 12px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+    }
+    .filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+    .filter-search-box {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+    .filter-search-box input {
+        height: 42px;
+        font-size: 14px;
+        padding-left: 34px;
+        border-radius: 8px;
+    }
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .select-narrow {
+        min-width: 0;
+    }
+    .filter-date-group {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+    .filter-date {
+        width: 100%;
+        height: 42px;
+        font-size: 13px;
+        box-sizing: border-box;
+        border-radius: 8px;
+    }
+    .btn-reset {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        justify-content: center;
+    }
+
+    /* Table Container & Isolated Touch Horizontal Scrolling */
+    .table-container-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        border-radius: 10px;
+    }
+    .table-responsive-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+        overscroll-behavior-x: contain !important;
+        display: block !important;
+    }
+    .mobile-table-scroll-hint {
+        display: flex;
+    }
+    .orders-master-table {
+        min-width: 820px;
+    }
+    .orders-master-table thead th {
+        padding: 10px 10px;
+        font-size: 10.5px;
+    }
+    .orders-master-table td {
+        padding: 10px 10px;
+        font-size: 12px;
+    }
+    .actions-icon-group {
+        gap: 5px;
+    }
+    .action-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+    }
+    .action-icon-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* Pagination */
+    .orders-pagination-bar {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        text-align: center;
+    }
+    .pg-controls-box {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .pg-btn {
+        padding: 6px 12px;
+        min-height: 38px;
+        min-width: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
+        border-radius: 6px;
+    }
+
+    /* Modals Responsive */
+    .modal-backdrop-layer {
+        padding: 12px;
+    }
+    .modal-dialog-box {
+        max-height: 94vh;
+        border-radius: 12px;
+    }
+    .modal-dialog-head {
+        padding: 14px 16px;
+    }
+    .modal-dialog-body {
+        padding: 16px 14px;
+    }
+    .modal-dialog-footer {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .btn-modal-primary,
+    .btn-modal-secondary,
+    .btn-modal-danger {
+        flex: 1;
+        min-width: 110px;
+        justify-content: center;
+        height: 42px;
+        font-size: 13.5px;
+    }
+}
+
+/* Compact Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .page-title, .main-page-title {
+        font-size: 18px !important;
+    }
+    .top-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .kpi-premium-card {
+        padding: 12px 10px;
+        border-radius: 10px;
+    }
+    .card-metric-num {
+        font-size: 19px;
+    }
+    .kpi-card-footer {
+        font-size: 10px;
+    }
+    .kpi-status-badge {
+        font-size: 9.5px;
+        padding: 1px 5px;
+    }
+    /* iOS input auto-zoom prevention */
+    .filter-search-box input,
+    .filter-select,
+    .filter-date,
+    .form-text-input,
+    .status-lifecycle-dropdown {
+        font-size: 16px !important;
+    }
+    .filter-form {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .orders-master-table {
+        min-width: 800px;
+    }
+}
+
+/* Ultra Small / Foldable (<= 340px) */
+@media (max-width: 340px) {
+    .top-cards-grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 
