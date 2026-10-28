@@ -25,6 +25,10 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
 
 <style>
 /* ── SMTP & EMAIL ENGINE EXECUTIVE DESIGN SYSTEM ── */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 .email-engine-page {
     width: 100% !important;
     max-width: 1440px !important;
@@ -45,6 +49,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
+    width: 100%;
 }
 .engine-header-title h1 {
     font-size: 24px;
@@ -80,7 +85,6 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     text-decoration: none;
     box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-sizing: border-box;
     white-space: nowrap;
 }
 .engine-btn-view-templates:hover {
@@ -103,7 +107,6 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     gap: 7px;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-sizing: border-box;
     white-space: nowrap;
 }
 .engine-btn-view-logs:hover {
@@ -140,6 +143,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 18px;
     margin-bottom: 4px;
+    width: 100%;
 }
 .kpi-premium-card {
     background: #FFFFFF;
@@ -154,6 +158,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     user-select: none;
+    min-width: 0;
 }
 .kpi-premium-card:hover {
     transform: translateY(-4px);
@@ -215,6 +220,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1.15fr);
     gap: 22px;
     align-items: start;
+    width: 100%;
 }
 .engine-smtp-card {
     background: var(--admin-surface, #FFFFFF);
@@ -222,21 +228,25 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     border-radius: 14px;
     padding: 26px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    min-width: 0;
 }
 .engine-form-row-2col {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
+    min-width: 0;
 }
 .engine-form-row-host-port {
     display: grid;
     grid-template-columns: 1.5fr 1fr;
     gap: 14px;
+    min-width: 0;
 }
 .engine-right-col {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
 }
 .engine-test-card {
     background: var(--admin-surface, #FFFFFF);
@@ -244,12 +254,14 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     border-radius: 14px;
     padding: 24px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    min-width: 0;
 }
 .engine-diag-card {
     background: #FFF7ED;
     border: 1px solid #FFEDD5;
     border-radius: 14px;
     padding: 20px;
+    min-width: 0;
 }
 
 /* Form Inputs */
@@ -297,13 +309,18 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     border: 1px solid #A7F3D0;
 }
 
-/* Templates Section */
+/* ── 5. TEMPLATES SECTION (STRICT FULL-WIDTH ISOLATION & NO-OVERFLOW) ── */
 .engine-templates-section {
     background: var(--admin-surface, #FFFFFF);
     border: 1px solid var(--admin-border, #E2E8F0);
     border-radius: 14px;
     padding: 26px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    min-width: 0 !important;
 }
 .engine-templates-header {
     display: flex;
@@ -313,13 +330,90 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     gap: 12px;
     border-bottom: 1px solid var(--admin-border, #E2E8F0);
     padding-bottom: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
+    width: 100%;
 }
+
+/* Template Filters / Search Bar */
+.template-search-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+.template-category-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.template-cat-pill {
+    padding: 6px 13px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #64748B;
+    transition: all 0.15s ease;
+    user-select: none;
+    white-space: nowrap;
+}
+.template-cat-pill:hover {
+    background: #FFF7ED;
+    color: #EA580C;
+    border-color: #FFEDD5;
+}
+.template-cat-pill.active {
+    background: #EA580C;
+    color: #FFFFFF !important;
+    border-color: #EA580C;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+}
+
+.template-quick-search-box {
+    display: flex;
+    align-items: center;
+    position: relative;
+    min-width: 240px;
+}
+.template-quick-search-box input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    background: #FFFFFF;
+}
+.template-quick-search-box input:focus {
+    border-color: #EA580C;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+}
+.template-quick-search-box svg {
+    position: absolute;
+    left: 10px;
+    color: #94A3B8;
+    pointer-events: none;
+}
+
+/* Templates Grid: 100% Fluid with minmax(0, 1fr) so content NEVER forces blowout */
 .engine-templates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
 }
+
+/* Individual Template Card: Zero horizontal overflow guarantee */
 .template-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -327,12 +421,28 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     padding: 18px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    position: relative;
 }
 .template-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(234, 88, 12, 0.08);
     border-color: #FED7AA;
+}
+
+.template-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+    min-width: 0;
 }
 .template-tag {
     font-size: 10px;
@@ -341,7 +451,12 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     border-radius: 5px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
+
 .tag-pink        { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 .tag-cyan        { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
 .tag-amber       { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
@@ -359,6 +474,108 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
 .tag-red-dark    { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
 .tag-fuchsia     { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 
+.template-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0;
+}
+
+.template-card-trigger {
+    font-size: 11.5px;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0;
+}
+
+.template-card-subject {
+    font-size: 11px;
+    color: #475569;
+    background: #F8FAFC;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    margin-bottom: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.template-card-actions {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+}
+
+.template-btn-preview {
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    cursor: pointer;
+    color: #EA580C;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    transition: all 0.15s ease;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+.template-btn-preview:hover {
+    background: #EA580C;
+    border-color: #EA580C;
+    color: #FFFFFF !important;
+}
+
+.template-btn-tab {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 700;
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+.template-btn-tab:hover {
+    background: #FFF7ED;
+    border-color: #FFEDD5;
+    color: #EA580C;
+}
+
 /* Logs Section */
 .engine-logs-section {
     background: var(--admin-surface, #FFFFFF);
@@ -366,6 +583,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    width: 100%;
 }
 .engine-logs-header {
     padding: 22px 24px 16px;
@@ -389,6 +607,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
+    min-width: 0;
 }
 .engine-logs-search-form {
     margin-left: auto;
@@ -494,7 +713,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         gap: 18px;
     }
     .engine-templates-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     }
 }
 
@@ -504,7 +723,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         gap: 20px !important;
     }
     .engine-templates-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
     }
 }
 
@@ -583,8 +802,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
 
     /* Top Grid & Cards */
     .engine-smtp-card,
-    .engine-test-card,
-    .engine-templates-section {
+    .engine-test-card {
         padding: 20px 16px !important;
         border-radius: 12px !important;
     }
@@ -607,10 +825,55 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
         font-size: 16px !important;
     }
 
-    /* Templates Grid on Mobile: 1-Column */
+    /* ── TEMPLATES SECTION MOBILE FIXES ── */
+    .engine-templates-section {
+        padding: 16px 14px !important;
+        border-radius: 14px !important;
+    }
+    .engine-templates-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding-bottom: 14px !important;
+        margin-bottom: 16px !important;
+    }
+    .template-search-filter-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        margin-bottom: 16px !important;
+    }
+    .template-category-pills {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 4px !important;
+        width: 100% !important;
+    }
+    .template-cat-pill {
+        flex-shrink: 0 !important;
+    }
+    .template-quick-search-box {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .template-quick-search-box input {
+        height: 38px !important;
+        font-size: 14px !important;
+    }
+
+    /* Templates Grid on Mobile: Strict 1-Column with 100% fluid fit (NO blowout) */
     .engine-templates-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 12px !important;
+        width: 100% !important;
+    }
+    .template-card {
+        padding: 16px !important;
+        border-radius: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     /* Logs Filter Bar */
@@ -648,7 +911,6 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     .engine-logs-search-form button {
         height: 40px !important;
         padding: 0 16px !important;
-        flex-shrink: 0 !important;
     }
 
     .engine-logs-header {
@@ -697,12 +959,14 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     }
 
     .engine-smtp-card,
-    .engine-test-card,
-    .engine-templates-section {
+    .engine-test-card {
         padding: 16px 12px !important;
     }
+    .engine-templates-section {
+        padding: 14px 10px !important;
+    }
     .template-card {
-        padding: 14px !important;
+        padding: 14px 12px !important;
     }
     #btnDispatchTest {
         min-height: 44px !important;
@@ -1080,11 +1344,11 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     <div id="templates-suite" class="engine-templates-section">
         <!-- Section Header -->
         <div class="engine-templates-header">
-            <div style="display:flex;align-items:center;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
                 <div style="width:38px;height:38px;border-radius:10px;background:#FFF7ED;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;color:#EA580C;flex-shrink:0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <h2 style="font-size:16px;font-weight:800;color:var(--admin-text,#0F172A);margin:0 0 2px;">
                         Email Templates Suite (16 Official Templates)
                     </h2>
@@ -1093,50 +1357,66 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
                     </p>
                 </div>
             </div>
-            <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;">
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#059669;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;">
                 16 / 16 Active &amp; Ready
             </div>
         </div>
 
-        <!-- 16 Templates Grid -->
-        <div class="engine-templates-grid">
-            <?php foreach ($templates as $t): ?>
-                <div class="template-card">
+        <!-- Interactive Template Category Filter & Search -->
+        <div class="template-search-filter-bar">
+            <div class="template-category-pills">
+                <button type="button" class="template-cat-pill active" onclick="filterTemplatesByCategory('all', this)">All (16)</button>
+                <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('customer', this)">Customer (6)</button>
+                <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('order', this)">Orders (5)</button>
+                <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('return', this)">Returns &amp; Refunds (2)</button>
+                <button type="button" class="template-cat-pill" onclick="filterTemplatesByCategory('vip', this)">VIP &amp; Alert (3)</button>
+            </div>
+            <div class="template-quick-search-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="templateQuickSearch" placeholder="Filter 16 templates..." oninput="searchTemplatesLive(this.value)">
+            </div>
+        </div>
+
+        <!-- 16 Templates Grid (Strict minmax(0, 1fr) fluid container) -->
+        <div class="engine-templates-grid" id="templatesGridContainer">
+            <?php foreach ($templates as $t):
+                $tId = (int)$t['id'];
+                // Categorize for instant filtering
+                $cat = 'customer';
+                if ($tId >= 7 && $tId <= 11) $cat = 'order';
+                elseif ($tId === 12 || $tId === 13) $cat = 'return';
+                elseif ($tId >= 14) $cat = 'vip';
+            ?>
+                <div class="template-card" data-category="<?= $cat ?>" data-search-text="<?= htmlspecialchars(strtolower($t['title'] . ' ' . $t['tag'] . ' ' . $t['subject']), ENT_QUOTES, 'UTF-8') ?>">
                     <!-- Top Tag & Icon -->
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <div class="template-card-header">
                         <span class="template-tag <?= \App\Core\View::e($t['badge_class']) ?>">
                             <?= \App\Core\View::e($t['tag']) ?>
                         </span>
-                        <span style="color:#EA580C;font-size:13px;">🔒</span>
+                        <span style="color:#EA580C;font-size:13px;flex-shrink:0;">🔒</span>
                     </div>
 
                     <!-- Title -->
-                    <div style="font-size:13.5px;font-weight:700;color:#0F172A;line-height:1.35;margin-bottom:6px;">
+                    <div class="template-card-title">
                         <?= \App\Core\View::e($t['title']) ?>
                     </div>
 
                     <!-- Trigger -->
-                    <div style="font-size:11.5px;color:#64748B;line-height:1.45;margin-bottom:8px;min-height:34px;">
+                    <div class="template-card-trigger">
                         <?= \App\Core\View::e($t['trigger']) ?>
                     </div>
 
                     <!-- Subject Snippet -->
-                    <div style="font-size:11px;color:#475569;background:#F8FAFC;padding:6px 10px;border-radius:6px;border:1px solid #E2E8F0;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    <div class="template-card-subject" title="<?= \App\Core\View::e($t['subject']) ?>">
                         <strong>Subject:</strong> <?= \App\Core\View::e($t['subject']) ?>
                     </div>
 
-                    <!-- Action Button -->
-                    <div style="margin-top:auto;padding-top:10px;border-top:1px dashed #E2E8F0;display:flex;align-items:center;justify-content:center;gap:8px;">
-                        <button type="button" onclick="openLivePreview(<?= (int)$t['id'] ?>, '<?= htmlspecialchars(addslashes($t['title']), ENT_QUOTES, 'UTF-8') ?>')"
-                                style="background:#FFF7ED;border:1px solid #FFEDD5;cursor:pointer;color:#EA580C;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;transition:all 0.15s ease;flex:1;justify-content:center;"
-                                onmouseover="this.style.background='#EA580C'; this.style.borderColor='#EA580C'; this.style.color='#FFFFFF';"
-                                onmouseout="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';">
+                    <!-- Action Buttons -->
+                    <div class="template-card-actions">
+                        <button type="button" class="template-btn-preview" onclick="openLivePreview(<?= $tId ?>, '<?= htmlspecialchars(addslashes($t['title']), ENT_QUOTES, 'UTF-8') ?>')">
                             <span>👁 Preview Live HTML</span>
                         </button>
-                        <a href="<?= url('/admin/email-engine/preview?id=' . (int)$t['id']) ?>" target="_blank" title="Open preview in new tab"
-                           style="background:#F8FAFC;border:1px solid #E2E8F0;color:#64748B;font-size:12px;font-weight:700;padding:7px 11px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s ease;width:34px;flex-shrink:0;"
-                           onmouseover="this.style.background='#FFF7ED'; this.style.borderColor='#FFEDD5'; this.style.color='#EA580C';"
-                           onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#E2E8F0'; this.style.color='#64748B';">
+                        <a href="<?= url('/admin/email-engine/preview?id=' . $tId) ?>" target="_blank" title="Open preview in new tab" class="template-btn-tab">
                             ↗
                         </a>
                     </div>
@@ -1149,11 +1429,11 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
     <div id="recent-logs" class="engine-logs-section">
         <!-- Header -->
         <div class="engine-logs-header">
-            <div style="display:flex;align-items:center;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
                 <div style="width:38px;height:38px;border-radius:10px;background:#FFF7ED;border:1px solid #FFEDD5;display:flex;align-items:center;justify-content:center;color:#EA580C;flex-shrink:0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <h2 style="font-size:16px;font-weight:800;color:var(--admin-text,#0F172A);margin:0 0 2px;">
                         Recent Email Dispatch Logs
                     </h2>
@@ -1163,7 +1443,7 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
                 </div>
             </div>
             <div>
-                <a href="<?= url('/admin/email-logs?status=all') ?>" style="font-size:13px;font-weight:700;color:#EA580C;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:color 0.15s;" onmouseover="this.style.color='#C2410C';" onmouseout="this.style.color='#EA580C';">
+                <a href="<?= url('/admin/email-logs?status=all') ?>" style="font-size:13px;font-weight:700;color:#EA580C;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:color 0.15s;white-space:nowrap;" onmouseover="this.style.color='#C2410C';" onmouseout="this.style.color='#EA580C';">
                     View All Verification Logs &rarr;
                 </a>
             </div>
@@ -1369,6 +1649,42 @@ $totalSimulated  = (int)($stats['simulated'] ?? 0);
 </div>
 
 <script>
+// Live filtering for the 16 templates by category & search
+var currentTemplateCategory = 'all';
+
+function filterTemplatesByCategory(cat, btn) {
+    currentTemplateCategory = cat;
+    document.querySelectorAll('.template-cat-pill').forEach(function(p) {
+        p.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+    applyTemplateFilters();
+}
+
+function searchTemplatesLive(query) {
+    applyTemplateFilters();
+}
+
+function applyTemplateFilters() {
+    var searchInput = document.getElementById('templateQuickSearch');
+    var query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    var cards = document.querySelectorAll('#templatesGridContainer .template-card');
+
+    cards.forEach(function(card) {
+        var cardCat = card.dataset.category || '';
+        var cardSearchText = card.dataset.searchText || '';
+
+        var matchCategory = (currentTemplateCategory === 'all' || cardCat === currentTemplateCategory);
+        var matchQuery = (query === '' || cardSearchText.indexOf(query) !== -1);
+
+        if (matchCategory && matchQuery) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
 function dispatchLiveTest() {
     const btn = document.getElementById('btnDispatchTest');
     const alertBox = document.getElementById('testAlertBox');
