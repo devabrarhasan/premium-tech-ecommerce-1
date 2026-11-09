@@ -316,14 +316,22 @@
 
                     <!-- Notification Popover -->
                     <div class="header-dropdown-popover notif-popover" id="header-notif-dropdown" style="display: none;">
-                        <div class="dropdown-popover-header">
-                            <span class="popover-title">Notifications</span>
-                            <a href="<?= url('/account/notifications') ?>" class="notif-all-btn">
-                                <span>All</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
+                        <div class="notif-head">
+                            <span style="font-size: 13.5px; font-weight: 700; color: #0F172A;">Notifications</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <a href="<?= url('/account/notifications') ?>" class="notif-all-btn" title="View All Notifications">
+                                    <span>All</span>
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                                </a>
+                                <button type="button" class="notif-close-btn" onclick="TechHeaderDropdown.close('header-notif-dropdown')" aria-label="Close notifications" title="Close">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-                        <div class="notif-popover-body">
+                        <div class="notif-popover-body" id="header-notif-list">
                             <?php if (!empty($headerRecentNotifs)): ?>
                                 <?php foreach ($headerRecentNotifs as $notif): 
                                     $nTitle = (string) ($notif['title'] ?? 'Notification');
@@ -332,28 +340,31 @@
                                     $nType = strtolower((string) ($notif['type'] ?? 'system'));
                                     $nTime = !empty($notif['time_ago']) ? $notif['time_ago'] : (!empty($notif['created_at']) ? date('d M, h:i A', strtotime($notif['created_at'])) : 'Just now');
                                     $iconSvg = match($nType) {
-                                        'order' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
-                                        'payment' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
-                                        'stock' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-                                        'review' => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-                                        default => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+                                        'order' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+                                        'payment' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+                                        'stock' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                                        'review' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+                                        default => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
                                     };
                                 ?>
                                     <a href="<?= url($nLink) ?>" class="notif-item">
-                                        <div class="notif-item-icon">
+                                        <div class="notif-item-icon type-<?= htmlspecialchars($nType) ?>">
                                             <?= $iconSvg ?>
                                         </div>
-                                        <div class="notif-item-content">
+                                        <div class="notif-item-body">
                                             <div class="notif-item-title"><?= \App\Core\View::e($nTitle) ?></div>
                                             <?php if ($nMsg): ?>
-                                                <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><?= \App\Core\View::e($nMsg) ?></div>
+                                                <div class="notif-item-msg"><?= \App\Core\View::e($nMsg) ?></div>
                                             <?php endif; ?>
                                             <div class="notif-item-time"><?= htmlspecialchars($nTime) ?></div>
                                         </div>
                                     </a>
                                 <?php endforeach; ?>
                             <?php else: ?>
-                                <div class="notif-popover-empty">You're all caught up!</div>
+                                <div class="notif-empty">
+                                    <span style="font-size:24px;">🔔</span>
+                                    <span>No notifications yet</span>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -1556,6 +1567,55 @@
         background: #10B981;
         border: 2px solid #FFFFFF;
     }
+    .header-notif-badge {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+        color: #FFFFFF !important;
+        font-size: 10px;
+        font-weight: 700;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 4px;
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 2px 5px rgba(234, 88, 12, 0.35);
+        line-height: 1;
+        z-index: 2;
+    }
+    .notif-popover {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: 360px !important;
+        min-width: 340px !important;
+        max-width: 92vw !important;
+        background: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        z-index: 10000;
+        overflow: hidden !important;
+        padding: 0 !important;
+        animation: notifFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        text-align: left;
+    }
+    @keyframes notifFadeIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .notif-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #F8FAFC;
+        border-bottom: 1px solid #E2E8F0;
+    }
     .notif-all-btn {
         font-size: 12px;
         font-weight: 700;
@@ -1574,6 +1634,122 @@
         background: #EA580C;
         color: #FFFFFF !important;
         border-color: #EA580C;
+    }
+    .notif-close-btn {
+        background: transparent;
+        border: 1px solid #E2E8F0;
+        color: #64748B;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.15s ease;
+    }
+    .notif-close-btn:hover {
+        background: #FEE2E2;
+        border-color: #FCA5A5;
+        color: #EF4444;
+    }
+    .notif-popover-body {
+        max-height: 340px;
+        overflow-y: auto;
+    }
+    .notif-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 16px;
+        border-bottom: 1px solid #F1F5F9;
+        text-decoration: none;
+        color: inherit;
+        position: relative;
+        background: #FFFFFF;
+        transition: background 0.15s ease;
+    }
+    .notif-item:hover {
+        background: #F8FAFC;
+    }
+    .notif-item.unread {
+        background: #FFFBF7;
+    }
+    .notif-item.unread:hover {
+        background: #FFF7ED;
+    }
+    .notif-item-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+        background: #FFF7ED;
+        border: 1px solid #FFEDD5;
+        color: #EA580C;
+    }
+    .notif-item-icon.type-order {
+        background: #EFF6FF;
+        border-color: #DBEAFE;
+        color: #2563EB;
+    }
+    .notif-item-icon.type-payment {
+        background: #ECFDF5;
+        border-color: #D1FAE5;
+        color: #059669;
+    }
+    .notif-item-icon.type-stock {
+        background: #FEF2F2;
+        border-color: #FEE2E2;
+        color: #DC2626;
+    }
+    .notif-item-icon.type-review {
+        background: #FAF5FF;
+        border-color: #F3E8FF;
+        color: #7C3AED;
+    }
+    .notif-item-body {
+        flex: 1;
+        min-width: 0;
+    }
+    .notif-item-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 3px;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .notif-item-msg {
+        font-size: 11.5px;
+        color: #64748B;
+        margin-bottom: 4px;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .notif-item-time {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #94A3B8;
+    }
+    .notif-empty {
+        padding: 32px 20px;
+        text-align: center;
+        color: #94A3B8;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
     }
 </style>
 
@@ -1744,41 +1920,42 @@
             type = (type || 'system').toLowerCase();
             switch (type) {
                 case 'order':
-                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
                 case 'payment':
-                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
                 case 'stock':
-                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
                 case 'review':
-                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
                 default:
-                    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
             }
         },
         render: function(items) {
-            var body = document.querySelector('.notif-popover-body');
+            var body = document.getElementById('header-notif-list') || document.querySelector('.notif-popover-body');
             if (!body) return;
 
             if (!items || items.length === 0) {
-                body.innerHTML = '<div class="notif-popover-empty">You\'re all caught up!</div>';
+                body.innerHTML = '<div class="notif-empty"><span style="font-size:24px;">🔔</span><span>No notifications yet</span></div>';
                 return;
             }
 
             var self = this;
             var html = '';
             items.slice(0, 3).forEach(function(n) {
+                var type = (n.type || 'system').toLowerCase();
                 var timeAgo = n.time_ago || 'Just now';
                 var link = n.link || '/account/notifications';
                 var title = n.title || 'Notification';
                 var msg = n.message || '';
-                var icon = self.getIconSvg(n.type);
+                var icon = self.getIconSvg(type);
 
                 html += '<a href="' + link + '" class="notif-item">';
-                html += '  <div class="notif-item-icon">' + icon + '</div>';
-                html += '  <div class="notif-item-content">';
+                html += '  <div class="notif-item-icon type-' + type + '">' + icon + '</div>';
+                html += '  <div class="notif-item-body">';
                 html += '    <div class="notif-item-title">' + self.escapeHtml(title) + '</div>';
                 if (msg) {
-                    html += '    <div class="notif-item-msg" style="font-size:11.5px;color:var(--text-muted,#64748B);line-height:1.35;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + self.escapeHtml(msg) + '</div>';
+                    html += '    <div class="notif-item-msg">' + self.escapeHtml(msg) + '</div>';
                 }
                 html += '    <div class="notif-item-time">' + self.escapeHtml(timeAgo) + '</div>';
                 html += '  </div>';
