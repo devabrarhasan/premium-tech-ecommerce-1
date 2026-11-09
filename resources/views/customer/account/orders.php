@@ -622,15 +622,15 @@
     text-decoration: none;
 }
 .order-filter-pill:hover {
-    color: #0F172A;
-    background: #F8FAFC;
-    border-color: #E2E8F0;
+    color: #EA580C;
+    background: #FFF7ED;
+    border-color: #FED7AA;
 }
 .order-filter-pill.active {
-    background: #0F172A;
-    color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
-    border-color: #0F172A;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    border-color: #EA580C !important;
 }
 .pill-count {
     font-size: 11px;
@@ -892,6 +892,52 @@
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
+
+/* Pagination Styling */
+.account-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.pagination-info {
+    font-size: 13px;
+    color: #64748B;
+}
+.pagination-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.pagination-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.pagination-page-btn:hover {
+    background: #FFF7ED;
+    border-color: #FED7AA;
+    color: #EA580C;
+}
+.pagination-page-btn.active {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.3) !important;
+}
+
 </style>
 
 <script>
