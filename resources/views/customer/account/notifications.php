@@ -321,10 +321,10 @@ if (!function_exists('getCustomerNotificationMeta')) {
                 </div>
 
                 <!-- 3. Navigation Tabs Bar with Pill Badges -->
-                <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 18px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);">
+                <div class="coupon-tabs-container notif-tabs-bar" style="background: transparent; border: none; padding: 0; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: none;">
                     
                     <!-- Tabs List -->
-                    <div style="display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px;" class="notif-tabs-scroller">
+                    <div class="coupon-filter-nav notif-tabs-scroller" style="display: flex; gap: 10px; align-items: center; overflow-x: auto; padding: 2px 2px 8px 2px;">
                         <?php
                         $tabDefinitions = [
                             'all' => ['label' => 'All notifications', 'count' => $counts['all'] ?? 0],

@@ -353,9 +353,12 @@
 
 /* Tabs Bar */
 .coupon-tabs-container {
-    margin-bottom: 24px;
-    border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 12px;
+    margin-bottom: 24px !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
 }
 .coupon-filter-nav {
     display: flex;

@@ -653,15 +653,12 @@
 /* 5 Workflow Tabs Bar Styling (Coupons Unified) */
 .orders-filter-bar,
 .coupon-tabs-container {
-    margin-bottom: 24px;
-    border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 12px;
-    background: transparent;
-    border-radius: 0;
-    padding-left: 0;
-    padding-right: 0;
-    padding-top: 0;
-    box-shadow: none;
+    margin-bottom: 24px !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
 }
 .order-filter-tabs,
 .coupon-filter-nav {

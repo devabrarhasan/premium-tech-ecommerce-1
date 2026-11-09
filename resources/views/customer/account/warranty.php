@@ -50,16 +50,22 @@
                     </div>
                 </div>
 
-                <!-- Tabs: Purchased Hardware Products vs Service Requests History -->
-                <div class="account-tabs-bar" style="margin-bottom: 24px;">
-                    <div class="order-filter-tabs">
-                        <button type="button" class="order-filter-pill active" onclick="switchWarrantyTab('products', this)">
-                            <span>Covered Products</span>
-                            <span class="pill-count"><?= count($warrantyProducts) ?></span>
+                <!-- Tabs: Purchased Hardware Products vs Service Requests History (Coupons Structure) -->
+                <div class="coupon-tabs-container account-tabs-bar" style="margin-bottom: 24px; background: transparent; border: none; padding: 0;">
+                    <div class="coupon-filter-nav order-filter-tabs">
+                        <button type="button" class="coupon-tab-btn order-filter-pill active" onclick="switchWarrantyTab('products', this)">
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span>Covered Products</span>
+                                <span class="tab-count-badge pill-count"><?= count($warrantyProducts) ?></span>
+                            </div>
                         </button>
-                        <button type="button" class="order-filter-pill" onclick="switchWarrantyTab('requests', this)">
-                            <span>Service Requests</span>
-                            <span class="pill-count"><?= count($serviceRequests) ?></span>
+                        <button type="button" class="coupon-tab-btn order-filter-pill" onclick="switchWarrantyTab('requests', this)">
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                                <span>Service Requests</span>
+                                <span class="tab-count-badge pill-count"><?= count($serviceRequests) ?></span>
+                            </div>
                         </button>
                     </div>
                 </div>
