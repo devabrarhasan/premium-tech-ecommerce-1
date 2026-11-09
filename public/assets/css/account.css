@@ -2403,28 +2403,64 @@ button.btn-logout-action:hover,
 }
 
 /* ==========================================================================
-   ORDER FILTER TABS & HIGH CONTRAST PILL BADGES
+   UNIFIED ACCOUNT TABS & HIGH CONTRAST PILL BADGES (COUPONS PATTERN)
    ========================================================================== */
-.orders-filter-bar {
+.orders-filter-bar,
+.coupon-tabs-container,
+.account-tabs-bar {
     margin-bottom: 24px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 12px;
+}
+
+.order-filter-tabs,
+.coupon-filter-nav,
+.account-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding: 2px 2px 8px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
     -webkit-overflow-scrolling: touch;
 }
 
-.order-filter-tabs {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
+.order-filter-tabs::-webkit-scrollbar,
+.coupon-filter-nav::-webkit-scrollbar,
+.account-filter-tabs::-webkit-scrollbar {
+    height: 6px;
 }
 
-.order-filter-pill {
+.order-filter-tabs::-webkit-scrollbar-track,
+.coupon-filter-nav::-webkit-scrollbar-track,
+.account-filter-tabs::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+
+.order-filter-tabs::-webkit-scrollbar-thumb,
+.coupon-filter-nav::-webkit-scrollbar-thumb,
+.account-filter-tabs::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+
+.order-filter-tabs::-webkit-scrollbar-thumb:hover,
+.coupon-filter-nav::-webkit-scrollbar-thumb:hover,
+.account-filter-tabs::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
+}
+
+.order-filter-pill,
+.coupon-tab-btn {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    padding: 8px 18px !important;
-    border-radius: 9999px !important;
+    padding: 9px 18px !important;
+    border-radius: 10px !important;
     background: #F8FAFC !important;
     border: 1px solid #E2E8F0 !important;
     color: #475569 !important;
@@ -2432,18 +2468,45 @@ button.btn-logout-action:hover,
     font-weight: 600 !important;
     text-decoration: none !important;
     white-space: nowrap !important;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
-.order-filter-pill:hover {
-    background: #F1F5F9 !important;
-    border-color: #CBD5E1 !important;
-    color: #0F172A !important;
+.order-filter-pill:hover,
+.coupon-tab-btn:hover {
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    color: #EA580C !important;
     transform: translateY(-1px) !important;
 }
 
-.order-filter-pill .pill-count {
+.order-filter-pill.active,
+.coupon-tab-btn.active {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    transform: translateY(-1px) !important;
+}
+
+.tab-btn-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tab-btn-content svg,
+.order-filter-pill svg,
+.coupon-tab-btn svg {
+    flex-shrink: 0;
+}
+
+.order-filter-pill .pill-count,
+.order-filter-pill .tab-count-badge,
+.coupon-tab-btn .tab-count-badge,
+.tab-count-badge,
+.pill-count {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2452,27 +2515,23 @@ button.btn-logout-action:hover,
     padding: 0 7px !important;
     border-radius: 9999px !important;
     background: #E2E8F0 !important;
-    color: #1E293B !important;
+    color: #475569 !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
     transition: all 0.2s ease !important;
 }
 
-.order-filter-pill:hover .pill-count {
-    background: #CBD5E1 !important;
-    color: #0F172A !important;
+.order-filter-pill:hover .pill-count,
+.order-filter-pill:hover .tab-count-badge,
+.coupon-tab-btn:not(.active):hover .tab-count-badge {
+    background: #FED7AA !important;
+    color: #C2410C !important;
 }
 
-.order-filter-pill.active {
-    background: #EA580C !important;
-    border-color: #EA580C !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3) !important;
-    transform: translateY(-1px) !important;
-}
-
-.order-filter-pill.active .pill-count {
+.order-filter-pill.active .pill-count,
+.order-filter-pill.active .tab-count-badge,
+.coupon-tab-btn.active .tab-count-badge {
     background: rgba(255, 255, 255, 0.25) !important;
     color: #FFFFFF !important;
 }

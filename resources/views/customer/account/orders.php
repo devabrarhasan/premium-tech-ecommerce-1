@@ -85,19 +85,40 @@
                     </div>
                 </div>
 
-                <!-- 9 Status Filter Tabs -->
-                <div class="orders-filter-bar" aria-label="Filter Orders by Status">
-                    <div class="order-filter-tabs">
+                <!-- 9 Status Filter Tabs (Coupons Structure) -->
+                <div class="coupon-tabs-container orders-filter-bar" aria-label="Filter Orders by Status">
+                    <div class="coupon-filter-nav order-filter-tabs">
                         <?php foreach ($tabs as $key => $label): ?>
                             <?php 
                                 $isActive = ($filter === $key);
                                 $count = (int) ($statusCounts[$key] ?? 0);
                             ?>
                             <a href="<?= url('/account/orders' . ($key !== 'all' ? '?status=' . $key : '')) ?>" 
-                               class="order-filter-pill <?= $isActive ? 'active' : '' ?>"
+                               class="coupon-tab-btn order-filter-pill <?= $isActive ? 'active' : '' ?>"
                                data-status="<?= View::e($key) ?>">
-                                <span><?= View::e($label) ?></span>
-                                <span class="pill-count"><?= $count ?></span>
+                                <div class="tab-btn-content">
+                                    <?php if ($key === 'all'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                    <?php elseif ($key === 'pending'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <?php elseif ($key === 'processing'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                    <?php elseif ($key === 'shipped'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                    <?php elseif ($key === 'delivered'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                    <?php elseif ($key === 'cancelled'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                    <?php elseif ($key === 'returned'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                    <?php elseif ($key === 'refunded'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    <?php elseif ($key === 'failed'): ?>
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <?php endif; ?>
+                                    <span><?= View::e($label) ?></span>
+                                    <span class="tab-count-badge pill-count"><?= $count ?></span>
+                                </div>
                             </a>
                         <?php endforeach; ?>
                     </div>
@@ -589,61 +610,107 @@
 </div>
 
 <style>
-/* 9 Workflow Tabs Bar Styling */
-.orders-filter-bar {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 6px;
+/* 9 Workflow Tabs Bar Styling (Coupons Unified) */
+.orders-filter-bar,
+.coupon-tabs-container {
     margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-}
-.order-filter-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding: 2px;
-}
-.order-filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: 1px solid transparent;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 12px;
     background: transparent;
-    color: #64748B;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    white-space: nowrap;
-    text-decoration: none;
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    box-shadow: none;
 }
-.order-filter-pill:hover {
-    color: #EA580C;
-    background: #FFF7ED;
-    border-color: #FED7AA;
+.order-filter-tabs,
+.coupon-filter-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 2px 2px 8px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
+    -webkit-overflow-scrolling: touch;
 }
-.order-filter-pill.active {
+.order-filter-tabs::-webkit-scrollbar,
+.coupon-filter-nav::-webkit-scrollbar {
+    height: 6px;
+}
+.order-filter-tabs::-webkit-scrollbar-track,
+.coupon-filter-nav::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb,
+.coupon-filter-nav::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb:hover,
+.coupon-filter-nav::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
+}
+.order-filter-pill,
+.coupon-tab-btn {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+.order-filter-pill:hover,
+.coupon-tab-btn:hover {
+    color: #EA580C !important;
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    transform: translateY(-1px) !important;
+}
+.order-filter-pill.active,
+.coupon-tab-btn.active {
     background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
     border-color: #EA580C !important;
+    transform: translateY(-1px) !important;
 }
+.tab-btn-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.tab-count-badge,
 .pill-count {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 9999px;
-    font-weight: 700;
-    line-height: 1;
-    background: #F1F5F9;
-    color: #475569;
+    font-size: 11px !important;
+    padding: 1px 7px !important;
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    background: #E2E8F0 !important;
+    color: #475569 !important;
+    transition: all 0.2s ease !important;
 }
-.order-filter-pill.active .pill-count {
-    background: rgba(255, 255, 255, 0.2);
-    color: #FFFFFF;
+.order-filter-pill:hover .pill-count,
+.order-filter-pill:hover .tab-count-badge {
+    background: #FED7AA !important;
+    color: #C2410C !important;
+}
+.order-filter-pill.active .pill-count,
+.order-filter-pill.active .tab-count-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
 }
 
 /* Modern User Orders Styling */
@@ -964,6 +1031,22 @@ function openCancelOrderModal(orderNumber) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Horizontal wheel scroll & auto-scroll active tab into view
+    const orderTabsBar = document.querySelector('.order-filter-tabs, .coupon-filter-nav');
+    if (orderTabsBar) {
+        orderTabsBar.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                orderTabsBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+        const activeTab = orderTabsBar.querySelector('.order-filter-pill.active, .coupon-tab-btn.active');
+        if (activeTab) {
+            setTimeout(function() {
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }, 100);
+        }
+    }
     // Backdrop click dismiss
     document.querySelectorAll('.account-modal-overlay').forEach(layer => {
         layer.addEventListener('click', function (e) {

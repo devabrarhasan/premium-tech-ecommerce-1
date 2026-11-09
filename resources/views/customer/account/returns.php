@@ -94,43 +94,73 @@
                     </div>
                 <?php endif; ?>
 
-                <!-- 5 Workflow Tabs -->
-                <div class="orders-filter-bar" style="margin-bottom: 24px;">
-                    <div class="order-filter-tabs">
+                <!-- 5 Workflow Tabs (Coupons Structure) -->
+                <div class="coupon-tabs-container orders-filter-bar" style="margin-bottom: 24px;">
+                    <div class="coupon-filter-nav order-filter-tabs">
                         <button type="button" 
                                 id="tab-btn-returnable"
-                                class="order-filter-pill <?= $selectedTab === 'returnable' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $selectedTab === 'returnable' ? 'active' : '' ?>" 
                                 onclick="switch5Tab('returnable', this)">
-                            <span>Returnable Products</span>
-                            <span class="pill-count"><?= $cReturnable ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="1 4 1 10 7 10"/>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                                </svg>
+                                <span>Returnable Products</span>
+                                <span class="tab-count-badge pill-count"><?= $cReturnable ?></span>
+                            </div>
                         </button>
                         <button type="button" 
                                 id="tab-btn-active_return"
-                                class="order-filter-pill <?= $selectedTab === 'active_return' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $selectedTab === 'active_return' ? 'active' : '' ?>" 
                                 onclick="switch5Tab('active_return', this)">
-                            <span>Active Return Requests</span>
-                            <span class="pill-count"><?= $cActiveReturn ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 14 14"/>
+                                </svg>
+                                <span>Active Return Requests</span>
+                                <span class="tab-count-badge pill-count"><?= $cActiveReturn ?></span>
+                            </div>
                         </button>
                         <button type="button" 
                                 id="tab-btn-refundable"
-                                class="order-filter-pill <?= $selectedTab === 'refundable' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $selectedTab === 'refundable' ? 'active' : '' ?>" 
                                 onclick="switch5Tab('refundable', this)">
-                            <span>Refundable Products</span>
-                            <span class="pill-count"><?= $cRefundable ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                                <span>Refundable Products</span>
+                                <span class="tab-count-badge pill-count"><?= $cRefundable ?></span>
+                            </div>
                         </button>
                         <button type="button" 
                                 id="tab-btn-active_refund"
-                                class="order-filter-pill <?= $selectedTab === 'active_refund' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $selectedTab === 'active_refund' ? 'active' : '' ?>" 
                                 onclick="switch5Tab('active_refund', this)">
-                            <span>Active Refund Requests</span>
-                            <span class="pill-count"><?= $cActiveRefund ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span>Active Refund Requests</span>
+                                <span class="tab-count-badge pill-count"><?= $cActiveRefund ?></span>
+                            </div>
                         </button>
                         <button type="button" 
                                 id="tab-btn-refunded"
-                                class="order-filter-pill <?= $selectedTab === 'refunded' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $selectedTab === 'refunded' ? 'active' : '' ?>" 
                                 onclick="switch5Tab('refunded', this)">
-                            <span>Refunded Products</span>
-                            <span class="pill-count"><?= $cRefunded ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                <span>Refunded Products</span>
+                                <span class="tab-count-badge pill-count"><?= $cRefunded ?></span>
+                            </div>
                         </button>
                     </div>
                 </div>
@@ -620,51 +650,63 @@
 </div>
 
 <style>
-/* 5 Workflow Tabs Bar Styling */
-.orders-filter-bar {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 6px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+/* 5 Workflow Tabs Bar Styling (Coupons Unified) */
+.orders-filter-bar,
+.coupon-tabs-container {
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 12px;
+    background: transparent;
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    box-shadow: none;
 }
-.order-filter-tabs {
+.order-filter-tabs,
+.coupon-filter-nav {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
     overflow-x: auto;
-    padding: 4px 4px 8px 4px;
+    flex-wrap: nowrap;
+    padding: 2px 2px 8px 2px;
     scrollbar-width: thin;
     scrollbar-color: #FED7AA #F8FAFC;
     -webkit-overflow-scrolling: touch;
 }
-.order-filter-tabs::-webkit-scrollbar {
+.order-filter-tabs::-webkit-scrollbar,
+.coupon-filter-nav::-webkit-scrollbar {
     height: 6px;
 }
-.order-filter-tabs::-webkit-scrollbar-track {
+.order-filter-tabs::-webkit-scrollbar-track,
+.coupon-filter-nav::-webkit-scrollbar-track {
     background: #F8FAFC;
     border-radius: 9999px;
 }
-.order-filter-tabs::-webkit-scrollbar-thumb {
+.order-filter-tabs::-webkit-scrollbar-thumb,
+.coupon-filter-nav::-webkit-scrollbar-thumb {
     background: #FED7AA;
     border-radius: 9999px;
     transition: background 0.2s ease;
 }
-.order-filter-tabs::-webkit-scrollbar-thumb:hover {
+.order-filter-tabs::-webkit-scrollbar-thumb:hover,
+.coupon-filter-nav::-webkit-scrollbar-thumb:hover {
     background: #EA580C;
 }
-.order-filter-pill {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 8px 18px !important;
-    border-radius: 9999px !important;
+.order-filter-pill,
+.coupon-tab-btn {
     background: #F8FAFC !important;
     border: 1px solid #E2E8F0 !important;
-    color: #475569 !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
     font-size: 13.5px !important;
     font-weight: 600 !important;
+    color: #475569 !important;
     cursor: pointer !important;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
     white-space: nowrap !important;
     text-decoration: none !important;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;

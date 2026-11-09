@@ -128,22 +128,34 @@
                     </div>
                 <?php endif; ?>
 
-                <!-- 2 Exactly Required Review Tabs -->
-                <div class="orders-filter-bar" style="margin-bottom: 24px;">
-                    <div class="order-filter-tabs">
+                <!-- 2 Exactly Required Review Tabs (Coupons Structure) -->
+                <div class="coupon-tabs-container orders-filter-bar" style="margin-bottom: 24px;">
+                    <div class="coupon-filter-nav order-filter-tabs">
                         <button type="button" 
-                                class="order-filter-pill <?= $currentSubTab === 'pending' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $currentSubTab === 'pending' ? 'active' : '' ?>" 
                                 id="tab-btn-pending"
                                 onclick="switchReviewTab('pending', this)">
-                            <span class="tab-label-text">Pending Review</span>
-                            <span class="pill-count pill-amber" id="count-pending"><?= $cPending ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 14 14"/>
+                                </svg>
+                                <span class="tab-label-text">Pending Review</span>
+                                <span class="tab-count-badge pill-count" id="count-pending"><?= $cPending ?></span>
+                            </div>
                         </button>
                         <button type="button" 
-                                class="order-filter-pill <?= $currentSubTab === 'approved' ? 'active' : '' ?>" 
+                                class="coupon-tab-btn order-filter-pill <?= $currentSubTab === 'approved' ? 'active' : '' ?>" 
                                 id="tab-btn-approved"
                                 onclick="switchReviewTab('approved', this)">
-                            <span class="tab-label-text">Approved Review</span>
-                            <span class="pill-count pill-green" id="count-approved"><?= $cApproved ?></span>
+                            <div class="tab-btn-content">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                <span class="tab-label-text">Approved Review</span>
+                                <span class="tab-count-badge pill-count" id="count-approved"><?= $cApproved ?></span>
+                            </div>
                         </button>
                     </div>
                 </div>
@@ -443,65 +455,109 @@
     border: 1px solid #FED7AA;
 }
 
-/* Tabs Bar */
-.orders-filter-bar {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 6px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-}
-.order-filter-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-}
-.order-filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 18px;
-    border-radius: 8px;
-    border: 1px solid transparent;
+/* Tabs Bar (Coupons Unified) */
+.orders-filter-bar,
+.coupon-tabs-container {
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 12px;
     background: transparent;
-    color: #64748B;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    white-space: nowrap;
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    box-shadow: none;
 }
-.order-filter-pill:hover {
-    color: #EA580C;
-    background: #FFF7ED;
+.order-filter-tabs,
+.coupon-filter-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 2px 2px 8px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
+    -webkit-overflow-scrolling: touch;
 }
-.order-filter-pill.active {
+.order-filter-tabs::-webkit-scrollbar,
+.coupon-filter-nav::-webkit-scrollbar {
+    height: 6px;
+}
+.order-filter-tabs::-webkit-scrollbar-track,
+.coupon-filter-nav::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb,
+.coupon-filter-nav::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb:hover,
+.coupon-filter-nav::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
+}
+.order-filter-pill,
+.coupon-tab-btn {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+.order-filter-pill:hover,
+.coupon-tab-btn:hover {
+    color: #EA580C !important;
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    transform: translateY(-1px) !important;
+}
+.order-filter-pill.active,
+.coupon-tab-btn.active {
     background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     border-color: #EA580C !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    transform: translateY(-1px) !important;
 }
+.tab-btn-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.tab-count-badge,
 .pill-count {
-    font-size: 11px;
-    padding: 1px 7px;
-    border-radius: 9999px;
-    font-weight: 700;
+    font-size: 11px !important;
+    padding: 1px 7px !important;
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    background: #E2E8F0 !important;
+    color: #475569 !important;
+    transition: all 0.2s ease !important;
 }
-.order-filter-pill .pill-amber {
-    background: #FEF3C7;
-    color: #B45309;
+.order-filter-pill:hover .pill-count,
+.order-filter-pill:hover .tab-count-badge,
+.coupon-tab-btn:hover .tab-count-badge {
+    background: #FED7AA !important;
+    color: #C2410C !important;
 }
-.order-filter-pill.active .pill-amber {
-    background: rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
-}
-.order-filter-pill .pill-green {
-    background: #DCFCE7;
-    color: #15803D;
-}
-.order-filter-pill.active .pill-green {
-    background: rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
+.order-filter-pill.active .pill-count,
+.order-filter-pill.active .tab-count-badge,
+.coupon-tab-btn.active .tab-count-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
 }
 .browse-catalog-btn:hover {
     color: #EA580C !important;
@@ -833,4 +889,22 @@ function switchReviewTab(tabName, btnElement) {
         // Fallback
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const reviewTabsBar = document.querySelector('.order-filter-tabs, .coupon-filter-nav');
+    if (reviewTabsBar) {
+        reviewTabsBar.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                reviewTabsBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+        const activeTab = reviewTabsBar.querySelector('.order-filter-pill.active, .coupon-tab-btn.active');
+        if (activeTab) {
+            setTimeout(function() {
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }, 100);
+        }
+    }
+});
 </script>

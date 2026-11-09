@@ -359,8 +359,29 @@
 }
 .coupon-filter-nav {
     display: flex;
+    align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 2px 8px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
+    -webkit-overflow-scrolling: touch;
+}
+.coupon-filter-nav::-webkit-scrollbar {
+    height: 6px;
+}
+.coupon-filter-nav::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+.coupon-filter-nav::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.coupon-filter-nav::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
 }
 .coupon-tab-btn {
     background: #F8FAFC;
@@ -744,4 +765,22 @@ function showCopiedFeedback(btnEl) {
         btnEl.innerHTML = origHtml;
     }, 2000);
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const couponNav = document.querySelector('.coupon-filter-nav');
+    if (couponNav) {
+        couponNav.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                couponNav.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+        const activeTab = couponNav.querySelector('.coupon-tab-btn.active');
+        if (activeTab) {
+            setTimeout(function() {
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }, 100);
+        }
+    }
+});
 </script>
