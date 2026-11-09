@@ -42,9 +42,9 @@
             <main class="account-main-content">
 
                 <!-- Support Hero Banner -->
-                <section class="support-hero-banner">
+                <section class="support-hero-banner" style="border-top: 3.5px solid #EA580C; box-shadow: 0 10px 30px -5px rgba(234, 88, 12, 0.15);">
                     <div class="support-hero-text">
-                        <span class="support-hero-subtitle">
+                        <span class="support-hero-subtitle" style="color: #FB923C;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             Dedicated Customer Care &amp; Support Desk
                         </span>
@@ -52,8 +52,8 @@
                         <p class="support-hero-desc">Connect directly with our dedicated technical support engineers and customer care concierge. We are here to assist with your orders, shipments, returns, and product questions.</p>
                     </div>
                     <div class="support-hero-cta">
-                        <div class="support-status-badge">
-                            <span class="pulse-dot"></span>
+                        <div class="support-status-badge" style="background: rgba(234, 88, 12, 0.15); border: 1px solid rgba(234, 88, 12, 0.35); color: #FB923C;">
+                            <span class="pulse-dot" style="background: #EA580C; box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.25);"></span>
                             <span>Support Team Online</span>
                         </div>
                     </div>
@@ -74,9 +74,9 @@
                         $dynEmail = function_exists('setting') ? setting('store_email', 'contact@abrarhasan.dev') : 'contact@abrarhasan.dev';
                     ?>
                     <!-- Channel 1: Phone Hotline -->
-                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $dynPhone) ?>" class="support-channel-card">
+                    <a href="tel:<?= preg_replace('/[^0-9+]/', '', $dynPhone) ?>" class="support-channel-card" style="border-top: 3.5px solid #EA580C;">
                         <div>
-                            <div class="support-channel-icon-wrap icon-blue-gradient">
+                            <div class="support-channel-icon-wrap icon-orange-gradient icon-blue-gradient">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             </div>
                             <h3 class="channel-title">Phone Hotline</h3>
@@ -90,25 +90,25 @@
                     </a>
 
                     <!-- Channel 2: WhatsApp Live Concierge -->
-                    <a href="https://wa.me/8801700112233" target="_blank" rel="noopener noreferrer" class="support-channel-card">
+                    <a href="https://wa.me/8801700112233" target="_blank" rel="noopener noreferrer" class="support-channel-card" style="border-top: 3.5px solid #10B981;">
                         <div>
                             <div class="support-channel-icon-wrap icon-green-gradient">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                             </div>
                             <h3 class="channel-title">WhatsApp Concierge</h3>
-                            <p class="channel-main-contact">+880 1700-112233</p>
+                            <p class="channel-main-contact" style="color: #059669;">+880 1700-112233</p>
                             <p class="channel-desc">Instant replies for product specs, stock inquiries, and live delivery updates.</p>
                         </div>
-                        <div class="channel-action-row">
+                        <div class="channel-action-row" style="color: #059669;">
                             <span>Chat on WhatsApp</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </div>
                     </a>
 
                     <!-- Channel 3: Official Support Email -->
-                    <a href="mailto:<?= View::e($dynEmail) ?>" class="support-channel-card">
+                    <a href="mailto:<?= View::e($dynEmail) ?>" class="support-channel-card" style="border-top: 3.5px solid #EA580C;">
                         <div>
-                            <div class="support-channel-icon-wrap icon-purple-gradient">
+                            <div class="support-channel-icon-wrap icon-orange-gradient icon-blue-gradient">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                             </div>
                             <h3 class="channel-title">Priority Email</h3>
@@ -142,9 +142,9 @@
                             ?>
                             <div
                                 class="store-card"
-                                style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15,23,42,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease;"
-                                onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(15,23,42,0.08)';"
-                                onmouseout="this.style.transform='none'; this.style.boxShadow='0 1px 3px rgba(15,23,42,0.04)';"
+                                style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15,23,42,0.04); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;"
+                                onmouseover="this.style.transform='translateY(-3px)'; this.style.borderColor='#FED7AA'; this.style.boxShadow='0 10px 24px -4px rgba(234,88,12,0.12)';"
+                                onmouseout="this.style.transform='none'; this.style.borderColor='#E2E8F0'; this.style.boxShadow='0 1px 3px rgba(15,23,42,0.04)';"
                             >
                                 <div>
                                     <!-- Store Name -->

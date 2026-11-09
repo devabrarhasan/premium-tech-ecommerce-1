@@ -85,7 +85,7 @@
                 </div>
 
                 <!-- 1. PERSONAL INFORMATION CARD -->
-                <section id="personal-info" class="account-card settings-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
+                <section id="personal-info" class="account-card settings-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
                     <div class="settings-card-header" style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
                         <div class="settings-card-icon" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -101,7 +101,7 @@
 
                         <!-- Avatar Row -->
                         <div class="profile-avatar-row" style="display: flex; align-items: center; gap: 20px; padding: 18px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; margin-bottom: 24px;">
-                            <div class="profile-current-avatar" style="width: 76px; height: 76px; border-radius: 50%; border: 3px solid #FFFFFF; box-shadow: 0 2px 8px rgba(15,23,42,0.12); overflow: hidden; background: #1E293B; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div class="profile-current-avatar" style="width: 76px; height: 76px; border-radius: 50%; border: 3px solid #FED7AA; box-shadow: 0 4px 12px rgba(234,88,12,0.18); overflow: hidden; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <?php if (!empty($userAvatar)): ?>
                                     <img src="<?= url($userAvatar) ?>" alt="<?= View::e($userName) ?>" class="avatar-img-circle" style="width: 100%; height: 100%; object-fit: cover;" />
                                 <?php else: ?>
@@ -182,9 +182,9 @@
                 </section>
 
                 <!-- 2. PASSWORD & SECURITY CARD -->
-                <section id="password-security" class="account-card settings-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
+                <section id="password-security" class="account-card settings-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
                     <div class="settings-card-header" style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
-                        <div class="settings-card-icon" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <div class="settings-card-icon" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </div>
                         <div>
@@ -495,8 +495,8 @@
 }
 
 .btn-toggle-eye:hover {
-    color: #0F172A !important;
-    background-color: #F1F5F9 !important;
+    color: #EA580C !important;
+    background-color: #FFF7ED !important;
 }
 
 .btn-toggle-eye:focus {
@@ -508,22 +508,22 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    background: #EA580C !important;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     color: #FFFFFF !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     font-size: 14px !important;
     padding: 11px 24px !important;
-    border-radius: 9px !important;
+    border-radius: 10px !important;
     border: none !important;
     cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(234, 88, 12,0.25) !important;
-    transition: all 0.15s ease !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .btn-primary-settings:hover {
-    background: #C2410C !important;
-    box-shadow: 0 4px 12px rgba(234, 88, 12,0.35) !important;
-    transform: translateY(-1px) !important;
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%) !important;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45) !important;
+    transform: translateY(-2px) !important;
 }
 
 .btn-avatar-upload:hover {
@@ -544,7 +544,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 16px;
+    padding: 8px 18px;
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 999px;
@@ -555,18 +555,20 @@
     transition: all 0.15s ease;
 }
 
-.settings-pill-link:hover,
-.settings-pill-link.active {
-    background: #FFF7ED;
-    border-color: #FED7AA;
-    color: #EA580C;
+.settings-pill-link:hover:not(.text-danger),
+.settings-pill-link.active:not(.text-danger) {
+    background: #FFF7ED !important;
+    border: 1.5px solid #FED7AA !important;
+    color: #EA580C !important;
+    font-weight: 700 !important;
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.1) !important;
 }
 
 .settings-pill-link.text-danger:hover,
 .settings-pill-link.text-danger.active {
-    background: #FEF2F2;
-    border-color: #FECACA;
-    color: #DC2626;
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+    color: #DC2626 !important;
 }
 </style>
 
