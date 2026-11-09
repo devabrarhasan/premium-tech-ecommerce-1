@@ -613,6 +613,9 @@ button.btn-logout-action:hover,
 .card-stat-wishlist:hover { border-color: rgba(244, 63, 94, 0.4); box-shadow: 0 12px 28px -4px rgba(244, 63, 94, 0.12), 0 4px 10px -2px rgba(244, 63, 94, 0.06); }
 .card-stat-wishlist:hover::before { background-color: #F43F5E; }
 
+.card-stat-spend:hover { border-color: rgba(139, 92, 246, 0.4); box-shadow: 0 12px 28px -4px rgba(139, 92, 246, 0.12), 0 4px 10px -2px rgba(139, 92, 246, 0.06); }
+.card-stat-spend:hover::before { background-color: #8B5CF6; }
+
 .stat-card-header {
     display: flex;
     align-items: center;
@@ -781,10 +784,12 @@ button.btn-logout-action:hover,
 }
 
 .account-empty-state .btn-primary,
-.account-empty-card .btn-primary {
-    background: #0F172A;
-    color: #FFFFFF;
-    border: none;
+.account-empty-card .btn-primary,
+.dash-empty-box .btn-primary,
+.account-page-container .btn-primary {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid #EA580C !important;
     padding: 11px 24px;
     border-radius: 12px;
     font-size: 14px;
@@ -793,15 +798,18 @@ button.btn-logout-action:hover,
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
     transition: all 0.2s ease;
 }
 
 .account-empty-state .btn-primary:hover,
-.account-empty-card .btn-primary:hover {
-    background: #EA580C;
+.account-empty-card .btn-primary:hover,
+.dash-empty-box .btn-primary:hover,
+.account-page-container .btn-primary:hover {
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%) !important;
+    color: #FFFFFF !important;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.28);
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45) !important;
 }
 
 /* ==========================================================================

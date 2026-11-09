@@ -175,7 +175,7 @@
                 <section class="account-stats-grid-4" aria-label="Account Summary">
                     
                     <!-- Card 1: Total Orders -->
-                    <a href="<?= url('/account/orders') ?>" class="account-stat-card card-stat-orders" id="stat-total-orders">
+                    <a href="<?= url('/account/orders') ?>" class="account-stat-card card-stat-orders" id="stat-total-orders" title="View all orders">
                         <div class="stat-card-header">
                             <span class="stat-label">Total Orders</span>
                             <div class="stat-icon-wrap stat-icon-blue">
@@ -190,14 +190,10 @@
                             <span class="stat-number"><?= $totalOrders ?></span>
                             <span class="stat-desc">Lifetime orders placed</span>
                         </div>
-                        <div class="stat-card-footer">
-                            <span>View all orders</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
                     </a>
 
                     <!-- Card 2: Delivered Orders -->
-                    <a href="<?= url('/account/orders?status=delivered') ?>" class="account-stat-card card-stat-delivered" id="stat-delivered-orders">
+                    <a href="<?= url('/account/orders?status=delivered') ?>" class="account-stat-card card-stat-delivered" id="stat-delivered-orders" title="View delivered history">
                         <div class="stat-card-header">
                             <span class="stat-label">Delivered</span>
                             <div class="stat-icon-wrap stat-icon-emerald">
@@ -211,14 +207,10 @@
                             <span class="stat-number"><?= $deliveredOrders ?></span>
                             <span class="stat-desc">Completed deliveries</span>
                         </div>
-                        <div class="stat-card-footer">
-                            <span>Delivered history</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
                     </a>
 
                     <!-- Card 3: Wishlist Items -->
-                    <a href="<?= url('/wishlist') ?>" class="account-stat-card card-stat-wishlist" id="stat-wishlist-count">
+                    <a href="<?= url('/wishlist') ?>" class="account-stat-card card-stat-wishlist" id="stat-wishlist-count" title="Go to wishlist">
                         <div class="stat-card-header">
                             <span class="stat-label">Wishlist</span>
                             <div class="stat-icon-wrap stat-icon-rose">
@@ -231,14 +223,10 @@
                             <span class="stat-number"><?= $wlCount ?></span>
                             <span class="stat-desc">Saved items</span>
                         </div>
-                        <div class="stat-card-footer">
-                            <span>Go to wishlist</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
                     </a>
 
                     <!-- Card 4: Total Spent -->
-                    <div class="account-stat-card card-stat-spend" id="stat-total-spent">
+                    <a href="<?= url('/account/orders') ?>" class="account-stat-card card-stat-spend" id="stat-total-spent" title="View lifetime order spend">
                         <div class="stat-card-header">
                             <span class="stat-label">Total Spent</span>
                             <div class="stat-icon-wrap stat-icon-purple">
@@ -252,11 +240,7 @@
                             <span class="stat-number font-mono" style="font-size: 21px;">৳<?= number_format($totalSpent, 0) ?></span>
                             <span class="stat-desc">Verified store purchases</span>
                         </div>
-                        <div class="stat-card-footer">
-                            <span>Account volume</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                    </div>
+                    </a>
 
                     <!-- Hidden test hook for Step 28 test compatibility -->
                     <div id="stat-pending-orders" style="display: none;" aria-hidden="true">
@@ -1071,6 +1055,36 @@
 .card-stat-spend .stat-icon-purple {
     background: #F5F3FF;
     color: #8B5CF6;
+}
+.card-stat-spend:hover {
+    border-color: rgba(139, 92, 246, 0.4) !important;
+    box-shadow: 0 12px 28px -4px rgba(139, 92, 246, 0.12), 0 4px 10px -2px rgba(139, 92, 246, 0.06) !important;
+}
+.card-stat-spend:hover::before {
+    background-color: #8B5CF6 !important;
+}
+
+/* Ensure Start Shopping & All Primary Buttons in Dashboard are Brand Orange */
+.btn-primary,
+.account-main-content .btn-primary,
+.dash-empty-box .btn-primary,
+.account-empty-state .btn-primary,
+.account-empty-card .btn-primary {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+}
+.btn-primary:hover,
+.account-main-content .btn-primary:hover,
+.dash-empty-box .btn-primary:hover,
+.account-empty-state .btn-primary:hover,
+.account-empty-card .btn-primary:hover {
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45) !important;
 }
 
 /* Live Shipment In Progress Card */
