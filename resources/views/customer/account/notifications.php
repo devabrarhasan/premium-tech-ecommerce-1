@@ -104,20 +104,20 @@ if (!function_exists('getCustomerNotificationMeta')) {
             case 'order':
                 return [
                     'badge' => 'Order',
-                    'badge_bg' => '#EEF2FF',
-                    'badge_color' => '#4338CA',
-                    'icon_bg' => '#E0E7FF',
-                    'icon_color' => '#4F46E5',
+                    'badge_bg' => '#FFF7ED',
+                    'badge_color' => '#EA580C',
+                    'icon_bg' => '#FFEDD5',
+                    'icon_color' => '#C2410C',
                     'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
                 ];
             case 'order_status':
             case 'delivery':
                 return [
                     'badge' => 'Delivery',
-                    'badge_bg' => '#ECFEFF',
-                    'badge_color' => '#0E7490',
-                    'icon_bg' => '#CFFAFE',
-                    'icon_color' => '#0891B2',
+                    'badge_bg' => '#FFFBEB',
+                    'badge_color' => '#D97706',
+                    'icon_bg' => '#FEF3C7',
+                    'icon_color' => '#B45309',
                     'icon_svg' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>'
                 ];
             case 'payment':
@@ -277,9 +277,9 @@ if (!function_exists('getCustomerNotificationMeta')) {
                     </div>
 
                     <!-- Card 3: Order Notifications -->
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #6366F1; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EEF2FF; border: 1.5px solid #C7D2FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #FFF7ED; border: 1.5px solid #FED7AA; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
                                 <line x1="3" y1="6" x2="21" y2="6"></line>
                                 <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -292,7 +292,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
                             <div id="stat-orders" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
                                 <?= number_format($stats['order_alerts'] ?? 0) ?>
                             </div>
-                            <div style="font-size: 11.5px; color: #4F46E5; margin-top: 3px; font-weight: 600;">
+                            <div style="font-size: 11.5px; color: #EA580C; margin-top: 3px; font-weight: 600;">
                                 Orders &amp; status milestones
                             </div>
                         </div>
@@ -327,27 +327,55 @@ if (!function_exists('getCustomerNotificationMeta')) {
                     <div class="coupon-filter-nav notif-tabs-scroller" style="display: flex; gap: 10px; align-items: center; overflow-x: auto; padding: 2px 2px 8px 2px;">
                         <?php
                         $tabDefinitions = [
-                            'all' => ['label' => 'All notifications', 'count' => $counts['all'] ?? 0],
-                            'marked' => ['label' => 'Marked', 'count' => $counts['marked'] ?? 0],
-                            'order' => ['label' => 'Order', 'count' => $counts['order'] ?? 0],
-                            'payment' => ['label' => 'Payment', 'count' => $counts['payment'] ?? 0],
-                            'review' => ['label' => 'Review', 'count' => $counts['review'] ?? 0],
-                            'promotions' => ['label' => 'Promotions', 'count' => $counts['promotions'] ?? 0],
-                            'system' => ['label' => 'System', 'count' => $counts['system'] ?? 0],
+                            'all' => [
+                                'label' => 'All notifications', 
+                                'count' => $counts['all'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+                            ],
+                            'marked' => [
+                                'label' => 'Marked', 
+                                'count' => $counts['marked'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
+                            ],
+                            'order' => [
+                                'label' => 'Order', 
+                                'count' => $counts['order'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+                            ],
+                            'payment' => [
+                                'label' => 'Payment', 
+                                'count' => $counts['payment'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+                            ],
+                            'review' => [
+                                'label' => 'Review', 
+                                'count' => $counts['review'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+                            ],
+                            'promotions' => [
+                                'label' => 'Promotions', 
+                                'count' => $counts['promotions'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5"/></svg>'
+                            ],
+                            'system' => [
+                                'label' => 'System', 
+                                'count' => $counts['system'] ?? 0,
+                                'icon' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+                            ],
                         ];
                         ?>
 
                         <?php foreach ($tabDefinitions as $tKey => $tMeta): ?>
                             <?php $isActive = ($tab === $tKey); ?>
                             <a href="/account/notifications?tab=<?= $tKey ?>" 
-                               class="notif-tab-pill <?= $isActive ? 'active' : '' ?>"
-                               style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#EA580C' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#EA580C' : 'transparent' ?>;"
-                               onmouseover="if (!this.classList.contains('active')) { this.style.background='#F1F5F9'; this.style.color='#0F172A'; }"
-                               onmouseout="if (!this.classList.contains('active')) { this.style.background='transparent'; this.style.color='#475569'; }">
-                                <span><?= View::e($tMeta['label']) ?></span>
-                                <span id="badge-tab-<?= $tKey ?>" style="font-size: 11px; padding: 1px 7px; border-radius: 9999px; font-weight: 700; background: <?= $isActive ? 'rgba(255,255,255,0.25)' : '#E2E8F0' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>;">
-                                    <?= (int) $tMeta['count'] ?>
-                                </span>
+                               class="coupon-tab-btn notif-tab-pill <?= $isActive ? 'active' : '' ?>">
+                                <div class="tab-btn-content">
+                                    <?= $tMeta['icon'] ?>
+                                    <span><?= View::e($tMeta['label']) ?></span>
+                                    <span id="badge-tab-<?= $tKey ?>" class="tab-count-badge pill-count">
+                                        <?= (int) $tMeta['count'] ?>
+                                    </span>
+                                </div>
                             </a>
                         <?php endforeach; ?>
                     </div>
@@ -502,19 +530,58 @@ if (!function_exists('getCustomerNotificationMeta')) {
 
 <style>
 .notif-tabs-scroller {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 2px 8px 2px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
+    -webkit-overflow-scrolling: touch;
 }
 .notif-tabs-scroller::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
+    height: 6px;
+}
+.notif-tabs-scroller::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+.notif-tabs-scroller::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.notif-tabs-scroller::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
+}
+#btn-mark-tab-read:hover {
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    color: #EA580C !important;
 }
 </style>
 
 <!-- Customer Notification Center AJAX Script -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Horizontal wheel scroll & auto-scroll active tab into view
+    const notifScroller = document.querySelector('.notif-tabs-scroller');
+    if (notifScroller) {
+        notifScroller.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                notifScroller.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+        const activeTabEl = notifScroller.querySelector('.notif-tab-pill.active, .coupon-tab-btn.active');
+        if (activeTabEl) {
+            setTimeout(function() {
+                activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }, 100);
+        }
+    }
+
     const csrfToken = document.getElementById('csrf-token-val')?.value || '';
     const currentTab = '<?= View::e($tab) ?>';
 
