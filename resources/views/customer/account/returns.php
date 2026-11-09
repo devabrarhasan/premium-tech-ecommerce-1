@@ -181,7 +181,7 @@
 
                                     <div class="card-details-area">
                                         <div class="card-top-id-row">
-                                            <span class="font-mono font-bold" style="color: #2563EB;">Order #<?= View::e($orderNum) ?></span>
+                                            <span class="font-mono font-bold" style="color: #EA580C;">Order #<?= View::e($orderNum) ?></span>
                                             <span class="card-status-badge badge-delivered">Delivered</span>
                                         </div>
 
@@ -266,7 +266,7 @@
 
                                     <div class="card-details-area">
                                         <div class="card-top-id-row">
-                                            <span class="font-mono font-bold" style="color: #2563EB;">Order #<?= View::e($orderNum) ?></span>
+                                            <span class="font-mono font-bold" style="color: #EA580C;">Order #<?= View::e($orderNum) ?></span>
                                             <span class="card-status-badge badge-processing">Return Processing</span>
                                         </div>
 
@@ -342,7 +342,7 @@
 
                                     <div class="card-details-area">
                                         <div class="card-top-id-row">
-                                            <span class="font-mono font-bold" style="color: #2563EB;">Order #<?= View::e($orderNum) ?></span>
+                                            <span class="font-mono font-bold" style="color: #EA580C;">Order #<?= View::e($orderNum) ?></span>
                                             <span class="card-status-badge badge-<?= $status ?>"><?= ucfirst($status) ?></span>
                                         </div>
 
@@ -420,7 +420,7 @@
 
                                     <div class="card-details-area">
                                         <div class="card-top-id-row">
-                                            <span class="font-mono font-bold" style="color: #2563EB;">Order #<?= View::e($orderNum) ?></span>
+                                            <span class="font-mono font-bold" style="color: #EA580C;">Order #<?= View::e($orderNum) ?></span>
                                             <span class="card-status-badge badge-processing">Processing Settlement</span>
                                         </div>
 
@@ -436,7 +436,7 @@
                                         </div>
 
                                         <div class="card-action-bar">
-                                            <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity: 0.9; background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; cursor: default;">
+                                            <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity: 0.9; background: #FFF7ED; color: #C2410C; border-color: #FED7AA; cursor: default;">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                                 <span>Submitted Refund Request</span>
                                             </button>
@@ -489,7 +489,7 @@
 
                                     <div class="card-details-area">
                                         <div class="card-top-id-row">
-                                            <span class="font-mono font-bold" style="color: #2563EB;">Order #<?= View::e($orderNum) ?></span>
+                                            <span class="font-mono font-bold" style="color: #EA580C;">Order #<?= View::e($orderNum) ?></span>
                                             <span class="card-status-badge badge-refunded">Refunded</span>
                                         </div>
 
@@ -669,10 +669,10 @@
     transform: translateY(-1px) !important;
 }
 .order-filter-pill.active {
-    background: #2563EB !important;
+    background: #EA580C !important;
     color: #FFFFFF !important;
-    border-color: #2563EB !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
+    border-color: #EA580C !important;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3) !important;
     transform: translateY(-1px) !important;
 }
 .order-filter-pill .pill-count {

@@ -13,9 +13,9 @@
     --ac-text: #1E293B;
     --ac-text-muted: #64748B;
     --ac-text-subtle: #94A3B8;
-    --ac-blue: #2563EB;
-    --ac-blue-hover: #1D4ED8;
-    --ac-blue-subtle: #EFF6FF;
+    --ac-blue: #F97316;
+    --ac-blue-hover: #EA580C;
+    --ac-blue-subtle: #FFF7ED;
     --ac-emerald: #10B981;
     --ac-emerald-subtle: #ECFDF5;
     --ac-amber: #F59E0B;
@@ -130,12 +130,12 @@
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    background: var(--ac-navy);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     border: 2px solid #FFFFFF;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
 }
 
 .account-avatar-img {
@@ -244,22 +244,22 @@
 }
 
 .account-nav-link:hover svg {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 /* Active State on Link or parent Item */
 .account-nav-link.active,
 .account-nav-item.active > .account-nav-link {
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    border-color: #BFDBFE !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border-color: #FED7AA !important;
     font-weight: 600;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+    box-shadow: 0 1px 3px rgba(234, 88, 12, 0.08);
 }
 
 .account-nav-link.active svg,
 .account-nav-item.active > .account-nav-link svg {
-    color: #2563EB !important;
+    color: #EA580C !important;
 }
 
 .account-nav-pill,
@@ -270,8 +270,8 @@
     font-size: 11px;
     font-weight: 700;
     line-height: 1.3;
-    background: #DBEAFE;
-    color: #1D4ED8;
+    background: #FFEDD5;
+    color: #C2410C;
     flex-shrink: 0;
 }
 
@@ -281,7 +281,7 @@
 }
 
 .badge-blue {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
 }
 
@@ -435,7 +435,7 @@ button.btn-logout-action:hover,
     right: -70px;
     width: 260px;
     height: 260px;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.08) 50%, transparent 70%);
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.18) 0%, rgba(234, 88, 12, 0.08) 50%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -466,7 +466,7 @@ button.btn-logout-action:hover,
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #38BDF8;
+    color: #FB923C;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -499,7 +499,7 @@ button.btn-logout-action:hover,
 }
 
 .welcome-banner-cta .btn {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.15);
     padding: 10px 20px;
@@ -510,14 +510,14 @@ button.btn-logout-action:hover,
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
     transition: all 0.2s ease;
 }
 
 .welcome-banner-cta .btn:hover {
-    background: #1D4ED8;
+    background: #C2410C;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
 }
 
 .hero-customer-badge {
@@ -539,7 +539,7 @@ button.btn-logout-action:hover,
 .hero-badge-val {
     font-size: 14px;
     font-weight: 700;
-    color: #38BDF8;
+    color: #FB923C;
 }
 
 /* Metric Cards Grid */
@@ -601,8 +601,8 @@ button.btn-logout-action:hover,
     box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -4px rgba(15, 23, 42, 0.04);
 }
 
-.card-stat-orders:hover { border-color: rgba(37, 99, 235, 0.4); box-shadow: 0 12px 28px -4px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(37, 99, 235, 0.06); }
-.card-stat-orders:hover::before { background-color: #2563EB; }
+.card-stat-orders:hover { border-color: rgba(234, 88, 12, 0.4); box-shadow: 0 12px 28px -4px rgba(234, 88, 12, 0.12), 0 4px 10px -2px rgba(234, 88, 12, 0.06); }
+.card-stat-orders:hover::before { background-color: #EA580C; }
 
 .card-stat-pending:hover { border-color: rgba(245, 158, 11, 0.4); box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.12), 0 4px 10px -2px rgba(245, 158, 11, 0.06); }
 .card-stat-pending:hover::before { background-color: #F59E0B; }
@@ -642,7 +642,7 @@ button.btn-logout-action:hover,
     transform: scale(1.08);
 }
 
-.stat-icon-blue, .icon-blue { background: #EFF6FF; color: #2563EB; border: 1px solid #DBEAFE; }
+.stat-icon-blue, .icon-blue { background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; }
 .stat-icon-amber, .icon-amber { background: #FFFBEB; color: #D97706; border: 1px solid #FEF3C7; }
 .stat-icon-emerald, .icon-emerald { background: #ECFDF5; color: #059669; border: 1px solid #D1FAE5; }
 .stat-icon-rose, .icon-rose { background: #FFF1F2; color: #E11D48; border: 1px solid #FFE4E6; }
@@ -680,7 +680,7 @@ button.btn-logout-action:hover,
     border-top: 1px solid #F1F5F9;
     font-size: 12.5px;
     font-weight: 600;
-    color: #2563EB;
+    color: #EA580C;
     transition: color 0.15s ease;
 }
 
@@ -739,7 +739,7 @@ button.btn-logout-action:hover,
 
 .shortcut-pill:hover svg,
 .shortcut-chip:hover svg {
-    color: #38BDF8;
+    color: #FB923C;
 }
 
 /* Empty State Styling (Dashboard & Orders) */
@@ -799,9 +799,9 @@ button.btn-logout-action:hover,
 
 .account-empty-state .btn-primary:hover,
 .account-empty-card .btn-primary:hover {
-    background: #2563EB;
+    background: #EA580C;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 6px 20px rgba(234, 88, 12, 0.28);
 }
 
 /* ==========================================================================
@@ -904,7 +904,7 @@ button.btn-logout-action:hover,
 }
 
 .badge-delivered, .status-delivered, .status-completed, .badge-success { background: #ECFDF5; color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); }
-.badge-processing, .status-processing, .badge-warning { background: #EFF6FF; color: #2563EB; border: 1px solid rgba(37, 99, 235, 0.25); }
+.badge-processing, .status-processing, .badge-warning { background: #FFF7ED; color: #EA580C; border: 1px solid rgba(234, 88, 12, 0.25); }
 .badge-pending, .status-pending, .badge-info { background: #FFFBEB; color: #D97706; border: 1px solid rgba(245, 158, 11, 0.25); }
 .badge-shipped, .status-shipped { background: #F5F3FF; color: #7C3AED; border: 1px solid rgba(124, 58, 237, 0.25); }
 .badge-cancelled, .status-cancelled, .badge-danger { background: #FEF2F2; color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.25); }
@@ -1054,14 +1054,14 @@ button.btn-logout-action:hover,
     background: var(--ac-blue);
     border-color: var(--ac-blue);
     color: #FFFFFF;
-    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.2);
     animation: markerPulse 2s infinite;
 }
 
 @keyframes markerPulse {
-    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(234, 88, 12, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
 }
 
 .step-name {
@@ -1141,7 +1141,7 @@ button.btn-logout-action:hover,
 
 .coupon-ticket-left {
     width: 110px;
-    background: linear-gradient(135deg, var(--ac-blue) 0%, #1D4ED8 100%);
+    background: linear-gradient(135deg, var(--ac-blue) 0%, #EA580C 100%);
     color: #FFFFFF;
     display: flex;
     flex-direction: column;
@@ -1383,7 +1383,7 @@ button.btn-logout-action:hover,
 
 .avatar-staff {
     background: var(--ac-navy);
-    color: #38BDF8;
+    color: #FB923C;
 }
 
 .avatar-cust {
@@ -1406,8 +1406,8 @@ button.btn-logout-action:hover,
 
 .item-customer .msg-bubble-container {
     border-top-right-radius: 2px;
-    background: #EFF6FF;
-    border-color: #BFDBFE;
+    background: #FFF7ED;
+    border-color: #FED7AA;
 }
 
 .msg-header {
@@ -1425,7 +1425,7 @@ button.btn-logout-action:hover,
 
 .verified-staff-badge {
     background: var(--ac-navy);
-    color: #38BDF8;
+    color: #FB923C;
     padding: 1px 6px;
     border-radius: 4px;
     font-size: 10px;
@@ -1678,7 +1678,7 @@ button.btn-logout-action:hover,
 }
 
 .notif-popover-item.unread {
-    background: #EFF6FF;
+    background: #FFF7ED;
 }
 
 .notif-item-title {
@@ -1732,8 +1732,8 @@ button.btn-logout-action:hover,
 
 .header-user-btn:hover {
     background: var(--ac-blue-subtle);
-    border-color: #BFDBFE;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+    border-color: #FED7AA;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.12);
 }
 
 .header-avatar-small {
@@ -2457,10 +2457,10 @@ button.btn-logout-action:hover,
 }
 
 .order-filter-pill.active {
-    background: #2563EB !important;
-    border-color: #2563EB !important;
+    background: #EA580C !important;
+    border-color: #EA580C !important;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3) !important;
     transform: translateY(-1px) !important;
 }
 
@@ -2500,9 +2500,9 @@ button.btn-logout-action:hover,
 }
 
 .address-card-default {
-    border-color: #2563EB;
+    border-color: #EA580C;
     background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+    box-shadow: 0 4px 16px rgba(234, 88, 12, 0.08);
 }
 
 .address-card-default::before {
@@ -2512,7 +2512,7 @@ button.btn-logout-action:hover,
     left: 0;
     right: 0;
     height: 3px;
-    background: #2563EB;
+    background: #EA580C;
 }
 
 .address-card-header {
@@ -2535,9 +2535,9 @@ button.btn-logout-action:hover,
 }
 
 .address-type-tag.type-home {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FFEDD5;
 }
 
 .address-type-tag.type-office {
@@ -2558,11 +2558,11 @@ button.btn-logout-action:hover,
     gap: 5px;
     font-size: 11.5px;
     font-weight: 700;
-    color: #2563EB;
-    background: #EFF6FF;
+    color: #EA580C;
+    background: #FFF7ED;
     padding: 4px 10px;
     border-radius: 9999px;
-    border: 1px solid #BFDBFE;
+    border: 1px solid #FED7AA;
 }
 
 .address-recipient-name {
@@ -2583,7 +2583,7 @@ button.btn-logout-action:hover,
 }
 
 .address-recipient-phone svg {
-    color: #2563EB;
+    color: #EA580C;
     flex-shrink: 0;
 }
 
@@ -2634,15 +2634,15 @@ button.btn-logout-action:hover,
 }
 
 .btn-set-default {
-    background: #EFF6FF;
-    color: #2563EB;
-    border-color: #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border-color: #FED7AA;
 }
 
 .btn-set-default:hover {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
-    border-color: #2563EB;
+    border-color: #EA580C;
 }
 
 .btn-edit-address {
@@ -2722,7 +2722,7 @@ button.btn-logout-action:hover,
     top: -40px;
     width: 220px;
     height: 220px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0) 70%);
+    background: radial-gradient(circle, rgba(234, 88, 12, 0.25) 0%, rgba(234, 88, 12, 0) 70%);
     pointer-events: none;
 }
 
@@ -2734,7 +2734,7 @@ button.btn-logout-action:hover,
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #60A5FA;
+    color: #FB923C;
     margin-bottom: 8px;
 }
 
@@ -2791,8 +2791,8 @@ button.btn-logout-action:hover,
 
 .support-channel-card:hover {
     transform: translateY(-4px);
-    border-color: #2563EB;
-    box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.12);
+    border-color: #EA580C;
+    box-shadow: 0 14px 28px -4px rgba(234, 88, 12, 0.12);
 }
 
 .support-channel-icon-wrap {
@@ -2807,7 +2807,7 @@ button.btn-logout-action:hover,
 }
 
 .icon-blue-gradient {
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
 }
 
@@ -2836,7 +2836,7 @@ button.btn-logout-action:hover,
 .channel-main-contact {
     font-size: 15px;
     font-weight: 700;
-    color: #2563EB;
+    color: #EA580C;
     margin: 0 0 6px 0;
     letter-spacing: -0.01em;
 }
@@ -2854,7 +2854,7 @@ button.btn-logout-action:hover,
     gap: 6px;
     font-size: 13px;
     font-weight: 700;
-    color: #2563EB;
+    color: #EA580C;
 }
 
 .support-hubs-grid {
@@ -2886,8 +2886,8 @@ button.btn-logout-action:hover,
     letter-spacing: 0.04em;
     padding: 3px 8px;
     border-radius: 6px;
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     margin-bottom: 8px;
 }
 
@@ -2950,7 +2950,7 @@ button.btn-logout-action:hover,
 }
 
 .faq-a a {
-    color: #2563EB;
+    color: #EA580C;
     font-weight: 600;
     text-decoration: underline;
 }
@@ -2991,10 +2991,10 @@ button.btn-logout-action:hover,
 }
 
 .settings-pill-link.active {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
 }
 
 .settings-pill-link.text-danger:hover {
@@ -3032,8 +3032,8 @@ button.btn-logout-action:hover,
 }
 
 .settings-card-icon.icon-blue {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
 }
 
 .settings-card-icon.icon-emerald {
@@ -3101,7 +3101,7 @@ button.btn-logout-action:hover,
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     font-size: 24px;
     font-weight: 700;
@@ -3142,8 +3142,8 @@ button.btn-logout-action:hover,
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3255,8 +3255,8 @@ button.btn-logout-action:hover,
 
 .settings-form-control:focus {
     outline: none !important;
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15) !important;
+    border-color: #EA580C !important;
+    box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.15) !important;
     background-color: #FFFFFF !important;
 }
 
@@ -3313,7 +3313,7 @@ button.btn-logout-action:hover,
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    background: #2563EB !important;
+    background: #EA580C !important;
     color: #FFFFFF !important;
     font-weight: 600 !important;
     font-size: 14px !important;
@@ -3321,20 +3321,20 @@ button.btn-logout-action:hover,
     border-radius: 9px !important;
     border: none !important;
     cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25) !important;
     transition: all 0.15s ease !important;
 }
 
 .btn-primary-settings:hover {
-    background: #1D4ED8 !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    background: #C2410C !important;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35) !important;
     transform: translateY(-1px) !important;
 }
 
 .btn-avatar-upload:hover {
-    border-color: #2563EB !important;
-    color: #2563EB !important;
-    background: #EFF6FF !important;
+    border-color: #EA580C !important;
+    color: #EA580C !important;
+    background: #FFF7ED !important;
 }
 
 /* ==========================================================================
@@ -3491,14 +3491,14 @@ button.btn-logout-action:hover,
     width: 58px;
     height: 58px;
     border-radius: 16px;
-    background: #EFF6FF;
-    border: 1px solid #DBEAFE;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 16px;
-    color: #2563EB;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    color: #EA580C;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.15);
 }
 .vm-title {
     font-size: 20px;
@@ -3557,13 +3557,13 @@ button.btn-logout-action:hover,
     outline: none;
 }
 .otp-digit:focus {
-    border-color: #2563EB;
+    border-color: #EA580C;
     background: #FFFFFF;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12);
 }
 .otp-digit.filled {
-    border-color: #2563EB;
-    background: #EFF6FF;
+    border-color: #EA580C;
+    background: #FFF7ED;
 }
 .otp-meta-row {
     display: flex;
@@ -3576,7 +3576,7 @@ button.btn-logout-action:hover,
 .btn-resend-link {
     background: none;
     border: none;
-    color: #2563EB;
+    color: #EA580C;
     font-weight: 600;
     font-size: 12.5px;
     cursor: pointer;

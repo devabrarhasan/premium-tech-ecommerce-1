@@ -195,7 +195,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
                             <h1 style="font-size: 24px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">
                                 Notifications Center
                             </h1>
-                            <span id="badge-total-live" style="background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
+                            <span id="badge-total-live" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FED7AA; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px;">
                                 <?= number_format($stats['total'] ?? $total) ?> Total
                             </span>
                         </div>
@@ -206,7 +206,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
 
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                         <!-- Global Mark All Read Button -->
-                        <button type="button" id="btn-global-mark-all-read" style="background: #2563EB; color: #FFFFFF; border: 1px solid #2563EB; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(37,99,235,0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#1D4ED8';" onmouseout="this.style.background='#2563EB';">
+                        <button type="button" id="btn-global-mark-all-read" style="background: #EA580C; color: #FFFFFF; border: 1px solid #EA580C; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 6px rgba(234, 88, 12,0.25); transition: all 0.15s ease;" onmouseover="this.style.background='#C2410C';" onmouseout="this.style.background='#EA580C';">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             <span>Mark All Read</span>
                         </button>
@@ -236,9 +236,9 @@ if (!function_exists('getCustomerNotificationMeta')) {
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 24px;">
                     
                     <!-- Card 1: Total Notifications -->
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #2563EB; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
-                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #EFF6FF; border: 1.5px solid #BFDBFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-top: 3.5px solid #EA580C; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #FFF7ED; border: 1.5px solid #FED7AA; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                             </svg>
@@ -250,7 +250,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
                             <div id="stat-total" style="font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.1;">
                                 <?= number_format($stats['total'] ?? 0) ?>
                             </div>
-                            <div style="font-size: 11.5px; color: #2563EB; margin-top: 3px; font-weight: 600;">
+                            <div style="font-size: 11.5px; color: #EA580C; margin-top: 3px; font-weight: 600;">
                                 All logged account alerts
                             </div>
                         </div>
@@ -341,7 +341,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
                             <?php $isActive = ($tab === $tKey); ?>
                             <a href="/account/notifications?tab=<?= $tKey ?>" 
                                class="notif-tab-pill <?= $isActive ? 'active' : '' ?>"
-                               style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#2563EB' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#2563EB' : 'transparent' ?>;"
+                               style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: <?= $isActive ? '700' : '600' ?>; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.15s ease; background: <?= $isActive ? '#EA580C' : 'transparent' ?>; color: <?= $isActive ? '#FFFFFF' : '#475569' ?>; border: 1px solid <?= $isActive ? '#EA580C' : 'transparent' ?>;"
                                onmouseover="if (!this.classList.contains('active')) { this.style.background='#F1F5F9'; this.style.color='#0F172A'; }"
                                onmouseout="if (!this.classList.contains('active')) { this.style.background='transparent'; this.style.color='#475569'; }">
                                 <span><?= View::e($tMeta['label']) ?></span>
@@ -438,7 +438,7 @@ if (!function_exists('getCustomerNotificationMeta')) {
                                                     <span>•</span>
                                                     <span><?= $dateStr ?></span>
                                                     <span>•</span>
-                                                    <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #2563EB; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+                                                    <a href="<?= View::e($targetUrl) ?>" style="font-weight: 700; color: #EA580C; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
                                                         <span>View</span>
                                                         <span>→</span>
                                                     </a>

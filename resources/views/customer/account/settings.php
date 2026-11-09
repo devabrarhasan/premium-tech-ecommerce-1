@@ -87,7 +87,7 @@
                 <!-- 1. PERSONAL INFORMATION CARD -->
                 <section id="personal-info" class="account-card settings-card" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);">
                     <div class="settings-card-header" style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px;">
-                        <div class="settings-card-icon" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <div class="settings-card-icon" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); color: #EA580C; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </div>
                         <div>
@@ -452,8 +452,8 @@
 
 .settings-form-control:focus {
     outline: none !important;
-    border-color: #2563EB !important;
-    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15) !important;
+    border-color: #EA580C !important;
+    box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.15) !important;
     background-color: #FFFFFF !important;
 }
 
@@ -508,7 +508,7 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
-    background: #2563EB !important;
+    background: #EA580C !important;
     color: #FFFFFF !important;
     font-weight: 600 !important;
     font-size: 14px !important;
@@ -516,20 +516,20 @@
     border-radius: 9px !important;
     border: none !important;
     cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(37,99,235,0.25) !important;
+    box-shadow: 0 2px 6px rgba(234, 88, 12,0.25) !important;
     transition: all 0.15s ease !important;
 }
 
 .btn-primary-settings:hover {
-    background: #1D4ED8 !important;
-    box-shadow: 0 4px 12px rgba(37,99,235,0.35) !important;
+    background: #C2410C !important;
+    box-shadow: 0 4px 12px rgba(234, 88, 12,0.35) !important;
     transform: translateY(-1px) !important;
 }
 
 .btn-avatar-upload:hover {
-    border-color: #2563EB !important;
-    color: #2563EB !important;
-    background: #EFF6FF !important;
+    border-color: #EA580C !important;
+    color: #EA580C !important;
+    background: #FFF7ED !important;
 }
 
 /* Quick nav pills */
@@ -557,9 +557,9 @@
 
 .settings-pill-link:hover,
 .settings-pill-link.active {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border-color: #FED7AA;
+    color: #EA580C;
 }
 
 .settings-pill-link.text-danger:hover,

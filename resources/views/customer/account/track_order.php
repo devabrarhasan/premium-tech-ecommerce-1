@@ -384,7 +384,7 @@
                                         <?php if ($isCancelled && $isOnlinePaid): ?>
                                             <a href="<?= url('/account/returns?tab=refundable&order=' . $orderNum) ?>" 
                                                class="btn btn-primary btn-sm" 
-                                               style="background: #2563EB; border-color: #2563EB;">
+                                               style="background: #EA580C; border-color: #EA580C;">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                                                 </svg>
@@ -421,7 +421,7 @@
 <div id="track-invoice-modal" class="account-modal-overlay" style="display: none;">
     <div class="account-modal-dialog" style="max-width: 680px; width: 95%;">
         <div class="account-modal-header">
-            <div class="modal-header-icon" style="background: #EFF6FF; color: #2563EB;">
+            <div class="modal-header-icon" style="background: #FFF7ED; color: #EA580C;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
@@ -562,7 +562,7 @@
     border-radius: 9999px;
     text-transform: capitalize;
 }
-.st-pill-confirmed  { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.st-pill-confirmed  { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
 .st-pill-processing { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
 .st-pill-shipped    { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
 .st-pill-delivered  { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
@@ -610,7 +610,7 @@
     top: 18px;
     left: 4%;
     height: 4px;
-    background: linear-gradient(90deg, #2563EB 0%, #10B981 100%);
+    background: linear-gradient(90deg, #F97316 0%, #10B981 100%);
     z-index: 2;
     border-radius: 2px;
     transition: width 0.4s ease;
@@ -639,10 +639,10 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.04);
 }
 .step-node-col.step-completed .step-circle {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
-    box-shadow: 0 0 0 4px #DBEAFE;
+    box-shadow: 0 0 0 4px #FFEDD5;
 }
 .step-title {
     font-size: 13px;
@@ -871,7 +871,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <tr><td style="color: #64748B;">Delivery:</td><td style="text-align: right; font-family: monospace;">৳${parseFloat(ord.shipping_cost || 0).toFixed(2)}</td></tr>
                                     <tr style="border-top: 2px solid #E2E8F0; font-weight: 800; font-size: 15px;">
                                         <td style="padding-top: 6px;">Total:</td>
-                                        <td style="padding-top: 6px; text-align: right; color: #2563EB; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
+                                        <td style="padding-top: 6px; text-align: right; color: #EA580C; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
                                     </tr>
                                 </table>
                             </div>

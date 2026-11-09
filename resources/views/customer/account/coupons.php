@@ -340,9 +340,9 @@
     font-size: 11.5px;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    border: 1px solid #BFDBFE !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FED7AA !important;
     font-weight: 700;
 }
 .browse-shop-btn {
@@ -381,10 +381,10 @@
     border-color: #CBD5E1;
 }
 .coupon-tab-btn.active {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
 }
 .tab-btn-content {
     display: flex;
@@ -433,9 +433,9 @@
     overflow: hidden;
 }
 .coupon-ticket-card:hover {
-    border-color: #93C5FD;
+    border-color: #FDBA74;
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.08);
 }
 
 /* Decorative Ticket Notches */
@@ -467,9 +467,9 @@
 }
 .coupon-discount-tag {
     font-size: 19px;
-    color: #1D4ED8;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
+    color: #C2410C;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
     padding: 3px 12px;
     border-radius: 8px;
     letter-spacing: -0.3px;
@@ -512,7 +512,7 @@
     justify-content: space-between;
     align-items: center;
     background: #F8FAFC;
-    border: 1.5px dashed #93C5FD;
+    border: 1.5px dashed #FDBA74;
     border-radius: 9px;
     padding: 8px 12px;
     gap: 8px;
@@ -526,7 +526,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -537,7 +537,7 @@
     transition: all 0.15s ease;
 }
 .btn-copy-code:hover {
-    background: #1D4ED8;
+    background: #C2410C;
 }
 .btn-copy-code.copied {
     background: #059669;
@@ -561,10 +561,10 @@
     flex-shrink: 0;
 }
 .rule-highlight {
-    color: #2563EB;
+    color: #EA580C;
 }
 .rule-highlight svg {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 /* Card Footer */
@@ -580,8 +580,8 @@
     gap: 6px;
     width: 100%;
     background: #F8FAFC;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 13px;
@@ -590,9 +590,9 @@
     transition: all 0.15s ease;
 }
 .btn-coupon-apply:hover {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
-    border-color: #2563EB;
+    border-color: #EA580C;
 }
 
 /* Used Card Styles */
@@ -630,7 +630,7 @@
     font-weight: 600;
 }
 .order-link-bold {
-    color: #2563EB;
+    color: #EA580C;
     font-weight: 700;
     text-decoration: none;
 }
@@ -655,8 +655,8 @@
 
 /* Empty States */
 .coupon-empty-icon {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
 }
 .coupon-used-empty-icon {
     background: #F1F5F9;

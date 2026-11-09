@@ -29,7 +29,7 @@
     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px;">
         <div>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); display: flex; align-items: center; justify-content: center;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); display: flex; align-items: center; justify-content: center;">
                     <span style="color: #FFF; font-weight: 800; font-size: 18px;">U</span>
                 </div>
                 <span style="font-size: 20px; font-weight: 800; color: #0F172A; font-family: system-ui, sans-serif;">

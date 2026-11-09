@@ -371,7 +371,7 @@
                                                         <a href="<?= url('/account/returns?tab=refundable&order=' . $orderNum) ?>" 
                                                            class="user-action-btn btn-return-refund" 
                                                            title="Go to Returns & Refunds for Online Paid Refund">
-                                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
+                                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2">
                                                                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                                                             </svg>
                                                         </a>
@@ -459,7 +459,7 @@
 <div id="customer-invoice-modal" class="account-modal-overlay" style="display: none;">
     <div class="account-modal-dialog" style="max-width: 680px; width: 95%;">
         <div class="account-modal-header">
-            <div class="modal-header-icon" style="background: #EFF6FF; color: #2563EB;">
+            <div class="modal-header-icon" style="background: #FFF7ED; color: #EA580C;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
@@ -648,9 +648,9 @@
 
 /* Modern User Orders Styling */
 .user-orders-total-badge {
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
     font-size: 12px;
     font-weight: 700;
     padding: 3px 10px;
@@ -678,7 +678,7 @@
     gap: 4px;
 }
 .user-order-number-link {
-    color: #2563EB;
+    color: #EA580C;
     text-decoration: none;
     font-weight: 700;
 }
@@ -741,7 +741,7 @@
 }
 .p-more-tag {
     font-size: 11px;
-    color: #2563EB;
+    color: #EA580C;
     font-weight: 600;
 }
 .customer-pay-chip {
@@ -806,7 +806,7 @@
     font-weight: 700;
     text-transform: capitalize;
 }
-.badge-st-confirmed { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.badge-st-confirmed { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
 .badge-st-processing { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
 .badge-st-shipped { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
 .badge-st-delivered { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
@@ -842,9 +842,9 @@
     transform: translateY(-1px);
 }
 .user-action-btn.btn-track:hover {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-    color: #2563EB;
+    background: #FFF7ED;
+    border-color: #FED7AA;
+    color: #EA580C;
 }
 .user-action-btn.btn-cancel-order:hover {
     background: #FEF2F2;
@@ -888,7 +888,7 @@
     width: 28px;
     height: 28px;
     border: 3px solid #E2E8F0;
-    border-top-color: #2563EB;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -1017,7 +1017,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <tr><td style="color: #64748B;">Delivery:</td><td style="text-align: right; font-family: monospace;">৳${parseFloat(ord.shipping_cost || 0).toFixed(2)}</td></tr>
                                     <tr style="border-top: 2px solid #E2E8F0; font-weight: 800; font-size: 15px;">
                                         <td style="padding-top: 6px;">Total:</td>
-                                        <td style="padding-top: 6px; text-align: right; color: #2563EB; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
+                                        <td style="padding-top: 6px; text-align: right; color: #EA580C; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
                                     </tr>
                                 </table>
                             </div>

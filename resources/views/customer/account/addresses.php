@@ -234,7 +234,7 @@
         <div class="address-modal-header">
             <div class="modal-header-icon-title">
                 <div class="modal-icon-badge" id="modal-icon-badge">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                         <circle cx="12" cy="10" r="3"/>
                     </svg>
@@ -462,9 +462,9 @@
 .count-pill-modern {
     display: inline-flex;
     align-items: center;
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
     font-size: 12px;
     font-weight: 700;
     padding: 3px 10px;
@@ -483,13 +483,13 @@
     width: 76px;
     height: 76px;
     margin: 0 auto 18px auto;
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.08);
+    box-shadow: 0 0 0 8px rgba(234, 88, 12, 0.08);
 }
 
 /* ==========================================================================
@@ -552,12 +552,12 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: #EFF6FF;
+    background: #FFF7ED;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border: 1px solid #DBEAFE;
+    border: 1px solid #FFEDD5;
 }
 .modal-title-text {
     font-size: 18px;
@@ -630,10 +630,10 @@
     color: #0F172A;
 }
 .type-pill-item.selected {
-    border-color: #2563EB;
-    background: #EFF6FF;
-    color: #2563EB;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    border-color: #EA580C;
+    background: #FFF7ED;
+    color: #EA580C;
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.12);
 }
 
 @media (max-width: 640px) {

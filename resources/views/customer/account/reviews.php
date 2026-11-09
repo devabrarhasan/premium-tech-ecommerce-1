@@ -118,7 +118,7 @@
                 <?php endif; ?>
 
                 <?php if ($flashInfo = Session::getFlash('info')): ?>
-                    <div class="account-alert alert-info" role="alert" style="margin-bottom: 20px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+                    <div class="account-alert alert-info" role="alert" style="margin-bottom: 20px; background: #FFF7ED; border: 1px solid #FED7AA; color: #C2410C;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="12" y1="16" x2="12" y2="12"/>
@@ -438,9 +438,9 @@
     border-radius: 9999px;
     font-size: 11px;
     font-weight: 700;
-    background: #EFF6FF;
-    color: #2563EB;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
 }
 
 /* Tabs Bar */
@@ -583,7 +583,7 @@
     transition: color 0.15s ease;
 }
 .review-prod-title a:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 .review-date-meta {
     display: flex;
@@ -711,14 +711,14 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #2563EB;
+    color: #EA580C;
     font-size: 12.5px;
     font-weight: 600;
     text-decoration: none;
     transition: color 0.15s ease;
 }
 .btn-view-live:hover {
-    color: #1D4ED8;
+    color: #C2410C;
     text-decoration: underline;
 }
 .btn-delete-review {

@@ -92,7 +92,7 @@
                 <?php endif; ?>
 
                 <?php if ($flashInfo = Session::getFlash('info')): ?>
-                    <div class="account-alert alert-info" role="alert" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+                    <div class="account-alert alert-info" role="alert" style="background: #FFF7ED; border: 1px solid #FED7AA; color: #C2410C;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="12" y1="16" x2="12" y2="12"/>
@@ -273,9 +273,9 @@
     font-size: 11px;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    border: 1px solid #BFDBFE !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border: 1px solid #FED7AA !important;
     font-weight: 700;
 }
 .btn-clear-recent-act {
@@ -444,7 +444,7 @@
     transition: color 0.15s ease;
 }
 .recent-card-title a:hover {
-    color: #2563EB;
+    color: #EA580C;
 }
 
 /* Price & Stock */
@@ -526,7 +526,7 @@
 
 /* Empty State */
 .recent-empty-icon {
-    background: #EFF6FF;
-    color: #2563EB;
+    background: #FFF7ED;
+    color: #EA580C;
 }
 </style>

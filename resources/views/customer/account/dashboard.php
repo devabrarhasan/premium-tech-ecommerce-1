@@ -493,7 +493,7 @@
                                 </div>
                                 <div class="shipment-info-col">
                                     <span class="info-label">Tracking Code</span>
-                                    <span class="info-val font-mono font-semibold" style="color: #2563EB;"><?= View::e($trackingCode) ?></span>
+                                    <span class="info-val font-mono font-semibold" style="color: #EA580C;"><?= View::e($trackingCode) ?></span>
                                 </div>
                                 <div class="shipment-info-col">
                                     <span class="info-label">Estimated Delivery</span>
@@ -589,7 +589,7 @@
                                 <?php if ($isCancelled && $isOnlinePaid): ?>
                                     <a href="<?= url('/account/returns?tab=refundable&order=' . $orderNum) ?>" 
                                        class="btn btn-primary btn-sm" 
-                                       style="background: #2563EB; border-color: #2563EB;">
+                                       style="background: #EA580C; border-color: #EA580C;">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
                                         </svg>
@@ -852,7 +852,7 @@
 <div id="track-invoice-modal" class="account-modal-overlay" style="display: none;">
     <div class="account-modal-dialog" style="max-width: 680px; width: 95%;">
         <div class="account-modal-header">
-            <div class="modal-header-icon" style="background: #EFF6FF; color: #2563EB;">
+            <div class="modal-header-icon" style="background: #FFF7ED; color: #EA580C;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
@@ -977,7 +977,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #38BDF8;
+    color: #FB923C;
 }
 .welcome-verified-badge {
     display: inline-flex;
@@ -1013,7 +1013,7 @@
     flex-wrap: wrap;
 }
 .btn-hero-primary {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 9px 16px;
@@ -1024,11 +1024,11 @@
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
     transition: all 0.2s ease;
 }
 .btn-hero-primary:hover {
-    background: #1D4ED8;
+    background: #C2410C;
     transform: translateY(-2px);
 }
 .btn-hero-secondary {
@@ -1075,7 +1075,7 @@
 
 /* Live Shipment In Progress Card */
 .live-shipment-card {
-    border-left: 4px solid #2563EB;
+    border-left: 4px solid #EA580C;
     background: #FFFFFF;
     margin-bottom: 24px;
 }
@@ -1091,26 +1091,26 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
     padding: 5px 14px;
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 700;
-    color: #1E40AF;
+    color: #C2410C;
 }
 .pulse-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #2563EB;
-    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7);
+    background: #EA580C;
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7);
     animation: livePulse 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
 }
 @keyframes livePulse {
-    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
-    70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(234, 88, 12, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
 }
 .live-shipment-meta-right {
     display: inline-flex;
@@ -1181,9 +1181,9 @@
     color: #FFFFFF;
 }
 .stepper-step.current-step .step-indicator {
-    background: #2563EB;
+    background: #EA580C;
     color: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25);
 }
 .step-title {
     font-size: 11.5px;
@@ -1192,7 +1192,7 @@
     white-space: nowrap;
 }
 .stepper-step.current-step .step-title {
-    color: #1D4ED8;
+    color: #C2410C;
     font-weight: 700;
 }
 .step-time {
@@ -1302,7 +1302,7 @@
     flex-wrap: wrap;
 }
 .btn-view-live-tracking {
-    background: #2563EB !important;
+    background: #EA580C !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
     display: inline-flex;
@@ -1310,14 +1310,14 @@
     gap: 8px;
     padding: 10px 22px !important;
     border-radius: 10px !important;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
     transition: all 0.2s ease;
     text-decoration: none;
 }
 .btn-view-live-tracking:hover {
-    background: #1D4ED8 !important;
+    background: #C2410C !important;
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
 }
 
 /* Product preview inside Recent Orders table */
@@ -1362,7 +1362,7 @@
 .order-more-badge {
     font-size: 11px;
     font-weight: 600;
-    color: #2563EB;
+    color: #EA580C;
 }
 
 /* Payment Status Badges (Paid / Unpaid) */
@@ -1397,9 +1397,9 @@
     transition: all 0.18s ease;
 }
 .btn-see-more:hover {
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    border-color: #BFDBFE !important;
+    background: #FFF7ED !important;
+    color: #EA580C !important;
+    border-color: #FED7AA !important;
 }
 
 /* Empty State Box */
@@ -1472,7 +1472,7 @@
     border-radius: 9999px;
     text-transform: capitalize;
 }
-.st-pill-confirmed  { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.st-pill-confirmed  { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
 .st-pill-processing { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
 .st-pill-shipped    { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
 .st-pill-delivered  { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
@@ -1520,7 +1520,7 @@
     top: 18px;
     left: 4%;
     height: 4px;
-    background: linear-gradient(90deg, #2563EB 0%, #10B981 100%);
+    background: linear-gradient(90deg, #F97316 0%, #10B981 100%);
     z-index: 2;
     border-radius: 2px;
     transition: width 0.4s ease;
@@ -1549,10 +1549,10 @@
     box-shadow: 0 2px 4px rgba(0,0,0,0.04);
 }
 .step-node-col.step-completed .step-circle {
-    background: #2563EB;
-    border-color: #2563EB;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
-    box-shadow: 0 0 0 4px #DBEAFE;
+    box-shadow: 0 0 0 4px #FFEDD5;
 }
 .step-title {
     font-size: 13px;
@@ -1679,7 +1679,7 @@
     width: 28px;
     height: 28px;
     border: 3px solid #E2E8F0;
-    border-top-color: #2563EB;
+    border-top-color: #EA580C;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -1816,7 +1816,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <tr><td style="color: #64748B;">Delivery:</td><td style="text-align: right; font-family: monospace;">৳${parseFloat(ord.shipping_cost || 0).toFixed(2)}</td></tr>
                                     <tr style="border-top: 2px solid #E2E8F0; font-weight: 800; font-size: 15px;">
                                         <td style="padding-top: 6px;">Total:</td>
-                                        <td style="padding-top: 6px; text-align: right; color: #2563EB; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
+                                        <td style="padding-top: 6px; text-align: right; color: #EA580C; font-family: monospace;">৳${parseFloat(ord.total_amount || 0).toFixed(2)}</td>
                                     </tr>
                                 </table>
                             </div>
@@ -1850,7 +1850,7 @@ document.addEventListener('DOMContentLoaded', function () {
         
         <div class="vm-header">
             <div class="vm-badge-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <polyline points="9 12 11 14 15 10"/>
                 </svg>
