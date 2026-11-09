@@ -1793,8 +1793,8 @@ button.btn-logout-action:hover,
 /* 1. Header with Avatar, Greeting & Name */
 .user-menu-hero-header {
     padding: 16px 18px;
-    background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
-    border-bottom: 1px solid var(--ac-border-light);
+    background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+    border-bottom: 1px solid #FED7AA;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -1821,7 +1821,7 @@ button.btn-logout-action:hover,
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: var(--ac-navy);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     font-size: 16px;
     font-weight: 700;
@@ -1829,14 +1829,14 @@ button.btn-logout-action:hover,
     align-items: center;
     justify-content: center;
     border: 2px solid #FFFFFF;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
 }
 
 .avatar-online-dot {
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: var(--ac-emerald);
+    background: #10B981;
     border: 2px solid #FFFFFF;
     position: absolute;
     bottom: 0;
@@ -1854,7 +1854,7 @@ button.btn-logout-action:hover,
     gap: 4px;
     font-size: 11px;
     font-weight: 700;
-    color: var(--ac-blue);
+    color: #EA580C;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 2px;
@@ -1893,18 +1893,18 @@ button.btn-logout-action:hover,
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
-    background: var(--ac-blue);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
     color: #FFFFFF;
     border-radius: var(--ac-radius-md);
     text-decoration: none;
     transition: all 0.2s ease;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 3px 12px rgba(249, 115, 22, 0.3);
 }
 
 .btn-go-dashboard:hover {
-    background: var(--ac-blue-hover);
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.4);
     color: #FFFFFF;
 }
 
@@ -1912,7 +1912,7 @@ button.btn-logout-action:hover,
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1936,14 +1936,14 @@ button.btn-logout-action:hover,
 .dashboard-cta-desc {
     display: block;
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .dashboard-cta-arrow {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.85);
     transition: transform 0.2s ease;
 }
 
@@ -1971,8 +1971,8 @@ button.btn-logout-action:hover,
 }
 
 .user-menu-nav-link:hover {
-    background: #F8FAFC;
-    color: var(--ac-navy);
+    background: #FFF7ED;
+    color: #EA580C;
 }
 
 .user-menu-nav-link svg {
@@ -1982,7 +1982,7 @@ button.btn-logout-action:hover,
 }
 
 .user-menu-nav-link:hover svg {
-    color: var(--ac-blue);
+    color: #EA580C;
 }
 
 .menu-count-badge {
@@ -1991,8 +1991,8 @@ button.btn-logout-action:hover,
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 9999px;
-    background: var(--ac-blue-subtle);
-    color: var(--ac-blue);
+    background: #FFEDD5;
+    color: #EA580C;
 }
 
 /* 4. Footer & Logout Button */
