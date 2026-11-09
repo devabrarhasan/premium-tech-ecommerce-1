@@ -627,23 +627,30 @@
     border-radius: 12px;
     padding: 6px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-.orders-filter-bar::-webkit-scrollbar,
-.order-filter-tabs::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
 }
 .order-filter-tabs {
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding: 2px;
+    padding: 4px 4px 8px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #FED7AA #F8FAFC;
+    -webkit-overflow-scrolling: touch;
+}
+.order-filter-tabs::-webkit-scrollbar {
+    height: 6px;
+}
+.order-filter-tabs::-webkit-scrollbar-track {
+    background: #F8FAFC;
+    border-radius: 9999px;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb {
+    background: #FED7AA;
+    border-radius: 9999px;
+    transition: background 0.2s ease;
+}
+.order-filter-tabs::-webkit-scrollbar-thumb:hover {
+    background: #EA580C;
 }
 .order-filter-pill {
     display: inline-flex !important;
@@ -915,6 +922,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const activeBtn = document.getElementById('tab-btn-' + defaultTab);
     if (activeBtn) {
         switch5Tab(defaultTab, activeBtn);
+        setTimeout(function() {
+            activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }, 150);
+    }
+
+    // Horizontal mouse wheel scrolling for tabs
+    const tabsBar = document.querySelector('.order-filter-tabs');
+    if (tabsBar) {
+        tabsBar.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                tabsBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
     }
 
     // Backdrop dismiss
