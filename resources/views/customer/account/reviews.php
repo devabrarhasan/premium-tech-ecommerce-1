@@ -472,13 +472,14 @@
     white-space: nowrap;
 }
 .order-filter-pill:hover {
-    color: #0F172A;
-    background: #F8FAFC;
+    color: #EA580C;
+    background: #FFF7ED;
 }
 .order-filter-pill.active {
-    background: #0F172A;
-    color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
 }
 .pill-count {
     font-size: 11px;
@@ -491,7 +492,7 @@
     color: #B45309;
 }
 .order-filter-pill.active .pill-amber {
-    background: #D97706;
+    background: rgba(255, 255, 255, 0.25);
     color: #FFFFFF;
 }
 .order-filter-pill .pill-green {
@@ -499,8 +500,27 @@
     color: #15803D;
 }
 .order-filter-pill.active .pill-green {
-    background: #16A34A;
+    background: rgba(255, 255, 255, 0.25);
     color: #FFFFFF;
+}
+.browse-catalog-btn:hover {
+    color: #EA580C !important;
+    border-color: #FED7AA !important;
+    background: #FFF7ED !important;
+}
+.account-empty-card .btn-secondary {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25) !important;
+    font-weight: 600;
+}
+.account-empty-card .btn-secondary:hover {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+    border-color: #C2410C !important;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
 }
 
 /* Reviews List & Cards */
@@ -521,8 +541,8 @@
     transition: all 0.2s ease;
 }
 .review-display-card:hover {
-    border-color: #CBD5E1;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #FED7AA;
+    box-shadow: 0 8px 24px -4px rgba(234, 88, 12, 0.1);
 }
 .review-card-pending {
     border-left: 4px solid #F59E0B;

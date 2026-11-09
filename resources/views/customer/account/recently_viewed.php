@@ -317,8 +317,8 @@
 }
 .recent-product-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    border-color: #CBD5E1;
+    box-shadow: 0 8px 24px rgba(234, 88, 12, 0.12);
+    border-color: #FED7AA;
 }
 
 /* Thumbnail Wrap */
@@ -503,6 +503,18 @@
     font-size: 12px !important;
     font-weight: 600 !important;
     border-radius: 8px !important;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border: 1px solid #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25) !important;
+    transition: all 0.2s ease !important;
+}
+.btn-recent-cart:hover {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+    border-color: #C2410C !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    transform: translateY(-1px);
+    color: #FFFFFF !important;
 }
 .btn-recent-wishlist {
     width: 32px;
