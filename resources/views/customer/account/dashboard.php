@@ -1052,6 +1052,19 @@
         grid-template-columns: 1fr;
     }
 }
+/* Permanent Colored Top Border on Dashboard 4 KPI Cards */
+.card-stat-orders::before {
+    background-color: #EA580C !important;
+}
+.card-stat-delivered::before {
+    background-color: #10B981 !important;
+}
+.card-stat-wishlist::before {
+    background-color: #F43F5E !important;
+}
+.card-stat-spend::before {
+    background-color: #8B5CF6 !important;
+}
 .card-stat-spend .stat-icon-purple {
     background: #F5F3FF;
     color: #8B5CF6;
