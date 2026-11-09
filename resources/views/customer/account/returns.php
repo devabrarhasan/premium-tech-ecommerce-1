@@ -536,7 +536,7 @@
 <div id="request-return-modal" class="account-modal-overlay" style="display: none;">
     <div class="account-modal-dialog" style="max-width: 500px; width: 95%;">
         <div class="account-modal-header">
-            <div class="modal-header-icon" style="background: #FEF3C7; color: #D97706;">
+            <div class="modal-header-icon" style="background: #FFF7ED; color: #EA580C;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="1 4 1 10 7 10"/>
                     <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
@@ -577,7 +577,7 @@
 
             <div class="account-modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeReturnModal('request-return-modal')">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="background: #D97706; border-color: #D97706;">
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border-color: #EA580C; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3); font-weight: 600;">
                     <span>Submit Return Request</span>
                 </button>
             </div>
@@ -662,17 +662,28 @@
     text-decoration: none !important;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
+.user-orders-total-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
+}
 .order-filter-pill:hover {
-    color: #0F172A !important;
-    background: #F1F5F9 !important;
-    border-color: #CBD5E1 !important;
+    color: #EA580C !important;
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
     transform: translateY(-1px) !important;
 }
 .order-filter-pill.active {
-    background: #EA580C !important;
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
     color: #FFFFFF !important;
     border-color: #EA580C !important;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
     transform: translateY(-1px) !important;
 }
 .order-filter-pill .pill-count {
@@ -691,8 +702,8 @@
     transition: all 0.2s ease !important;
 }
 .order-filter-pill:hover .pill-count {
-    background: #CBD5E1 !important;
-    color: #0F172A !important;
+    background: #FED7AA !important;
+    color: #C2410C !important;
 }
 .order-filter-pill.active .pill-count {
     background: rgba(255, 255, 255, 0.25) !important;
@@ -717,8 +728,51 @@
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .return-product-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+    border-color: #FED7AA;
+    box-shadow: 0 8px 24px -4px rgba(234, 88, 12, 0.12);
     transform: translateY(-2px);
+}
+.empty-card-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: #FFF7ED;
+    color: #EA580C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.btn-request-return {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border: 1px solid #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25) !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+.btn-request-return:hover {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+    border-color: #C2410C !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+    transform: translateY(-1px) !important;
+    color: #FFFFFF !important;
+}
+.cust-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #E2E8F0;
+    border-top-color: #EA580C;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+#req-return-reason:focus {
+    border-color: #F97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
+    outline: none !important;
 }
 .card-thumb-area {
     width: 100%;
@@ -804,9 +858,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
-    color: #92400E;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #C2410C;
     font-size: 12px;
     font-weight: 600;
     padding: 6px 10px;

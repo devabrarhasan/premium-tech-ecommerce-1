@@ -376,15 +376,15 @@
     align-items: center;
 }
 .coupon-tab-btn:hover {
-    background: #F1F5F9;
-    color: #0F172A;
-    border-color: #CBD5E1;
+    background: #FFF7ED;
+    color: #EA580C;
+    border-color: #FED7AA;
 }
 .coupon-tab-btn.active {
-    background: #EA580C;
-    border-color: #EA580C;
-    color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
 }
 .tab-btn-content {
     display: flex;
@@ -404,6 +404,10 @@
 .coupon-tab-btn:not(.active) .tab-count-badge {
     background: #E2E8F0;
     color: #475569;
+}
+.coupon-tab-btn:not(.active):hover .tab-count-badge {
+    background: #FED7AA;
+    color: #C2410C;
 }
 
 /* Coupons Grid */
@@ -657,6 +661,24 @@
 .coupon-empty-icon {
     background: #FFF7ED;
     color: #EA580C;
+}
+.browse-shop-btn:hover {
+    color: #EA580C !important;
+    border-color: #FED7AA !important;
+    background: #FFF7ED !important;
+}
+.account-empty-card .btn-primary {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25) !important;
+}
+.account-empty-card .btn-primary:hover {
+    background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+    border-color: #C2410C !important;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35) !important;
+    transform: translateY(-1px);
+    color: #FFFFFF !important;
 }
 .coupon-used-empty-icon {
     background: #F1F5F9;
