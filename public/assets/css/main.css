@@ -7323,9 +7323,9 @@ input[type="search"]::-ms-reveal {
 
 /* Current / Active Step */
 .stepper-step.step-active .step-icon {
-    background: var(--accent-primary);
-    border-color: #93C5FD;
-    box-shadow: 0 0 16px rgba(37, 99, 235, 0.6);
+    background: #EA580C;
+    border-color: #FED7AA;
+    box-shadow: 0 0 16px rgba(234, 88, 12, 0.6);
 }
 
 .pulsing-dot {
@@ -7688,9 +7688,9 @@ input[type="search"]::-ms-reveal {
     display: inline-block;
     padding: 4px 14px;
     border-radius: 9999px;
-    background: rgba(37, 99, 235, 0.15);
-    border: 1px solid rgba(37, 99, 235, 0.35);
-    color: #60A5FA;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #EA580C;
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;

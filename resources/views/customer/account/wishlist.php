@@ -376,7 +376,7 @@
                     <div class="wishlist-recommended-section" style="margin-top: 40px; padding-top: 32px; border-top: 1px solid #E2E8F0;">
                         <div class="section-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
                             <div>
-                                <span class="section-tag" style="color: #EA580C; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: #FFF7ED; padding: 3px 8px; border-radius: 4px; border: 1px solid #FFEDD5; display: inline-block; margin-bottom: 4px;">Recommended For You</span>
+                                <span class="section-tag" style="color: #EA580C; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: #FFF7ED; padding: 3px 8px; border-radius: 4px; border: 1px solid #FED7AA; display: inline-block; margin-bottom: 4px;">Recommended For You</span>
                                 <h2 class="account-card-title" style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">More from Your Wishlisted Categories</h2>
                             </div>
                             <a href="<?= url('/shop') ?>" class="btn btn-secondary btn-xs" style="color: #EA580C; font-weight: 600;">
@@ -401,6 +401,23 @@
 
 <style>
 /* Account Wishlist Styling (Orange Theme #EA580C) */
+.btn-primary,
+.account-main-content .btn-primary,
+.btn-add-all-cart {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border: 1px solid #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35) !important;
+}
+.btn-primary:hover,
+.account-main-content .btn-primary:hover,
+.btn-add-all-cart:hover {
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45) !important;
+}
 .wishlist-header-flex {
     display: flex;
     justify-content: space-between;
@@ -427,7 +444,7 @@
     border-radius: 9999px;
     background: #FFF7ED !important;
     color: #EA580C !important;
-    border: 1px solid #FFEDD5 !important;
+    border: 1px solid #FED7AA !important;
     font-weight: 700;
 }
 .btn-clear-wishlist-act {
@@ -503,7 +520,7 @@
     color: #EA580C;
     padding: 1px 6px;
     border-radius: 4px;
-    border: 1px solid #FFEDD5;
+    border: 1px solid #FED7AA;
 }
 .wishlist-category-pill {
     font-size: 10px;
@@ -643,7 +660,7 @@
     height: 88px;
     border-radius: 50%;
     background: #FFF7ED;
-    border: 1px solid #FFEDD5;
+    border: 1px solid #FED7AA;
     color: #EA580C;
     display: flex;
     align-items: center;

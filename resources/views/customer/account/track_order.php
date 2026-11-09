@@ -516,6 +516,45 @@
 
 <style>
 /* Full-Width Tracking Cards Stack */
+.user-orders-total-badge {
+    background: #FFF7ED;
+    color: #EA580C;
+    border: 1px solid #FED7AA;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+.btn-primary,
+.account-empty-card .btn-primary,
+#track-inv-print-btn {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3) !important;
+}
+.btn-primary:hover,
+.account-empty-card .btn-primary:hover,
+#track-inv-print-btn:hover {
+    background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45) !important;
+}
+.btn-customer-invoice:hover {
+    background: #FFF7ED !important;
+    border-color: #FED7AA !important;
+    color: #EA580C !important;
+}
+.cust-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #E2E8F0;
+    border-top-color: #EA580C;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
 .tracking-cards-stack {
     display: flex;
     flex-direction: column;
@@ -530,7 +569,8 @@
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .full-track-card:hover {
-    box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.08);
+    border-color: #FED7AA;
+    box-shadow: 0 8px 24px -4px rgba(234, 88, 12, 0.12);
 }
 .track-card-top-bar {
     display: flex;
@@ -544,7 +584,8 @@
 }
 .track-order-num {
     font-size: 16px;
-    color: #0F172A;
+    color: #EA580C;
+    font-weight: 700;
 }
 .track-sub-details {
     display: flex;
@@ -576,9 +617,9 @@
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    color: #334155;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #C2410C;
     padding: 6px 12px;
     border-radius: 8px;
 }
