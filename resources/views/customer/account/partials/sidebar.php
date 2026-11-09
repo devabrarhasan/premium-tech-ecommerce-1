@@ -28,6 +28,10 @@
     $userAvatar = is_array($user) ? ($user['avatar'] ?? null) : ($user->avatar ?? null);
     $userInitials = strtoupper(mb_substr(trim($userName), 0, 2) ?: 'C');
     $currentTab = $activeTab ?? 'dashboard';
+    $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+    if (str_contains($requestUri, '/account/notifications')) {
+        $currentTab = 'notifications';
+    }
     $wlCount = isset($wishlistCount) ? (int) $wishlistCount : 0;
     $unreadNotifCount = isset($unreadNotificationsCount) ? (int) $unreadNotificationsCount : 0;
     $recentCount = isset($recentlyViewedCount) ? (int) $recentlyViewedCount : 0;
@@ -175,8 +179,8 @@
             </li>
 
             <!-- 10. Notifications -->
-            <li class="account-nav-item <?= $currentTab === 'notifications' ? 'active' : '' ?>">
-                <a href="<?= url('/account/notifications') ?>" class="account-nav-link <?= $currentTab === 'notifications' ? 'active' : '' ?>">
+            <li class="account-nav-item <?= ($currentTab === 'notifications' || str_contains($requestUri, '/account/notifications')) ? 'active' : '' ?>">
+                <a href="<?= url('/account/notifications') ?>" class="account-nav-link <?= ($currentTab === 'notifications' || str_contains($requestUri, '/account/notifications')) ? 'active' : '' ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>

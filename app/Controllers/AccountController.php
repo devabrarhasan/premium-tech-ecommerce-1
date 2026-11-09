@@ -954,12 +954,12 @@ class AccountController extends Controller
         $perPage = 20;
 
         $validTabs = ['all', 'marked', 'order', 'payment', 'review', 'promotions', 'system'];
-        $activeTab = strtolower(trim((string) $request->query('tab', 'all')));
-        if (!in_array($activeTab, $validTabs, true)) {
-            $activeTab = 'all';
+        $filterTab = strtolower(trim((string) $request->query('tab', 'all')));
+        if (!in_array($filterTab, $validTabs, true)) {
+            $filterTab = 'all';
         }
 
-        $data = $this->notificationRepo->getNotificationsForCustomer($userId, $activeTab, $page, $perPage);
+        $data = $this->notificationRepo->getNotificationsForCustomer($userId, $filterTab, $page, $perPage);
         $stats = $this->notificationRepo->getStatsForCustomer($userId);
         $wishlistCount = $this->wishlistRepo->getWishlistCount($userId, session_id() ?: null);
 
@@ -972,7 +972,10 @@ class AccountController extends Controller
             'totalPages' => $data['last_page'],
             'perPage' => $data['per_page'],
             'stats' => $stats,
-            'activeTab' => $activeTab,
+            'activeTab' => 'notifications',
+            'filterTab' => $filterTab,
+            'activeFilterTab' => $filterTab,
+            'tab' => $filterTab,
             'unreadCount' => $stats['counts']['all'] ?? 0,
             'unreadNotificationsCount' => $stats['counts']['all'] ?? 0,
             'wishlistCount' => $wishlistCount,

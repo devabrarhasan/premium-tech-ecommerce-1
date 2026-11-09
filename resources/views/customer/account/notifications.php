@@ -26,7 +26,11 @@
 use App\Core\View;
 use App\Core\Session;
 
-$tab = $activeTab ?? 'all';
+$tab = $filterTab ?? $tab ?? ((isset($activeTab) && $activeTab !== 'notifications') ? $activeTab : 'all');
+if (!in_array($tab, ['all', 'marked', 'order', 'payment', 'review', 'promotions', 'system'], true)) {
+    $tab = 'all';
+}
+$activeTab = 'notifications';
 $counts = $stats['counts'] ?? [];
 
 // Helper for relative timestamps
@@ -183,7 +187,10 @@ if (!function_exists('getCustomerNotificationMeta')) {
         <div class="account-layout-grid">
 
             <!-- Sidebar Partial -->
-            <?php require __DIR__ . '/partials/sidebar.php'; ?>
+            <?php 
+                $activeTab = 'notifications';
+                require __DIR__ . '/partials/sidebar.php'; 
+            ?>
 
             <!-- Main Content Area -->
             <main class="account-main-content">
