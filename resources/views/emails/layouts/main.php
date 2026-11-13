@@ -165,44 +165,69 @@
 <body>
     <center class="wrapper">
         <table class="main-table" width="600" cellpadding="0" cellspacing="0">
-            <!-- Header with Official Brand Logo (Matches Admin Template Preview) -->
+            <!-- Header with Store Logo (Configured from Admin Settings / Store Identity) -->
             <tr>
-                <td class="header" align="center">
+                <td class="header" align="center" style="background-color: #FFFFFF; padding: 32px 36px 24px; border-bottom: 1px solid #F1F5F9; text-align: center;">
                     <?php
+                        $customLogo = function_exists('setting') ? setting('site_logo') : null;
                         $storeBaseUrl = $storeUrl ?? (function_exists('config') ? config('app.url', 'https://ubuyee.abrarhasan.dev') : 'https://ubuyee.abrarhasan.dev');
-                        if (empty($storeBaseUrl) || str_contains($storeBaseUrl, 'localhost')) {
+                        if (empty($storeBaseUrl) || str_contains($storeBaseUrl, 'localhost') || str_contains($storeBaseUrl, '127.0.0.1')) {
                             $storeBaseUrl = 'https://ubuyee.abrarhasan.dev';
                         }
+                        $storeBaseUrl = rtrim($storeBaseUrl, '/');
                         $currentStoreName = $storeName ?? (function_exists('setting') ? setting('store_name', 'ubuyee') : 'ubuyee');
+                        $storeTagline = function_exists('setting') && !empty(setting('store_tagline')) ? setting('store_tagline') : 'ENGINEERED HARDWARE • STUDIO ACOUSTICS • OFFICIAL WARRANTY';
+
+                        $logoUrl = null;
+                        if (!empty($customLogo)) {
+                            if (str_starts_with($customLogo, 'http://') || str_starts_with($customLogo, 'https://')) {
+                                $logoUrl = $customLogo;
+                            } else {
+                                $logoUrl = $storeBaseUrl . '/' . ltrim($customLogo, '/');
+                            }
+                            if (str_starts_with($logoUrl, 'http://')) {
+                                $logoUrl = 'https://' . substr($logoUrl, 7);
+                            }
+                        }
                     ?>
                     <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                         <tr>
                             <td align="center">
                                 <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none; display: inline-block;" target="_blank">
-                                    <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle; margin: 0 auto;">
-                                        <tr>
-                                            <td style="padding-right: 10px; vertical-align: middle;">
-                                                <table cellpadding="0" cellspacing="0" border="0" style="width: 38px; height: 38px; background-color: #EA580C; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border-radius: 10px; box-shadow: 0 4px 12px rgba(234,88,12,0.25);">
-                                                    <tr>
-                                                        <td align="center" valign="middle" style="width: 38px; height: 38px; color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1; text-align: center; vertical-align: middle;">
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto;">
-                                                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                                                                <polyline points="2 17 12 22 22 17"></polyline>
-                                                                <polyline points="2 12 12 17 22 12"></polyline>
-                                                            </svg>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                            <td style="vertical-align: middle; text-align: left;">
-                                                <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1;">
-                                                    <?= htmlspecialchars($currentStoreName) ?><span style="color: #EA580C;">.</span>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    </table>
+                                    <?php if (!empty($logoUrl)): ?>
+                                        <img src="<?= htmlspecialchars($logoUrl) ?>"
+                                             alt="<?= htmlspecialchars($currentStoreName) ?>"
+                                             height="42"
+                                             border="0"
+                                             style="display: block; height: 42px; max-height: 48px; max-width: 220px; width: auto; margin: 0 auto; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;">
+                                    <?php else: ?>
+                                        <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle; margin: 0 auto;">
+                                            <tr>
+                                                <td style="padding-right: 10px; vertical-align: middle;">
+                                                    <table cellpadding="0" cellspacing="0" border="0" style="width: 38px; height: 38px; background-color: #EA580C; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border-radius: 10px; box-shadow: 0 4px 12px rgba(234,88,12,0.25);">
+                                                        <tr>
+                                                            <td align="center" valign="middle" style="width: 38px; height: 38px; color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1; text-align: center; vertical-align: middle;">
+                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto;">
+                                                                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                                                    <polyline points="2 17 12 22 22 17"></polyline>
+                                                                    <polyline points="2 12 12 17 22 12"></polyline>
+                                                                </svg>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                                <td style="vertical-align: middle; text-align: left;">
+                                                    <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #0F172A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1;">
+                                                        <?= htmlspecialchars($currentStoreName) ?><span style="color: #EA580C;">.</span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    <?php endif; ?>
                                 </a>
-                                <div class="tagline">ENGINEERED HARDWARE &bull; STUDIO ACOUSTICS &bull; OFFICIAL WARRANTY</div>
+                                <div class="tagline" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748B; margin-top: 8px; font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                                    <?= htmlspecialchars(strtoupper($storeTagline)) ?>
+                                </div>
                             </td>
                         </tr>
                     </table>

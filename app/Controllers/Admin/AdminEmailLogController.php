@@ -254,10 +254,15 @@ class AdminEmailLogController extends Controller
             $target = $templates[0];
         }
 
+        $storeUrl = (string) (function_exists('config') ? (config('app.url') ?: 'https://ubuyee.abrarhasan.dev') : 'https://ubuyee.abrarhasan.dev');
+        if (empty($storeUrl) || str_contains($storeUrl, 'localhost') || str_contains($storeUrl, '127.0.0.1')) {
+            $storeUrl = 'https://ubuyee.abrarhasan.dev';
+        }
+        $storeUrl = rtrim($storeUrl, '/');
         $storeName = (string) (function_exists('setting') ? setting('store_name', config('app.name', 'ubuyee')) : config('app.name', 'ubuyee'));
         $mockData = array_merge([
             'storeName'       => $storeName,
-            'storeUrl'        => config('app.url', 'http://localhost/premium-tech-ecommerce-1'),
+            'storeUrl'        => $storeUrl,
             'supportEmail'    => (string) (function_exists('setting') ? setting('email_sender_address', 'contact@abrarhasan.dev') : 'contact@abrarhasan.dev'),
             'name'            => 'Abrar Hossain',
             'recipientName'   => 'Abrar Hossain',
@@ -267,8 +272,8 @@ class AdminEmailLogController extends Controller
             'otp'             => '416915',
             'verification_code' => '416915',
             'ttlMinutes'      => 15,
-            'verificationUrl' => config('app.url', 'http://localhost/premium-tech-ecommerce-1') . '/account?verify=1',
-            'resetUrl'        => config('app.url', 'http://localhost/premium-tech-ecommerce-1') . '/reset-password?token=sec_live_token_98312',
+            'verificationUrl' => $storeUrl . '/account?verify=1',
+            'resetUrl'        => $storeUrl . '/reset-password?token=sec_live_token_98312',
             'reason'          => 'Customer requested cancellation prior to courier handover',
             'orderNumber'     => 'NX-2026-9810',
             'order'           => [
