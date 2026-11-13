@@ -89,10 +89,17 @@ class SmtpMailer implements MailerInterface
             // Attempt fallback to native PHP mail() if headers permit
             if (function_exists('mail') && !empty($to)) {
                 try {
+                    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+                    $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
                     $headers = "MIME-Version: 1.0\r\n";
                     $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-                    $headers .= "From: {$fromName} <{$fromEmail}>\r\n";
-                    @mail($to, $subject, $htmlBody, $headers);
+                    $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
+                    $headers .= "Reply-To: {$fromEmail}\r\n";
+                    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+                    $mailSent = @mail($to, $encodedSubject, $htmlBody, $headers, "-f " . escapeshellarg($fromEmail));
+                    if ($mailSent) {
+                        return true;
+                    }
                 } catch (Throwable $fallbackErr) {
                     // Suppress
                 }
@@ -116,11 +123,27 @@ class SmtpMailer implements MailerInterface
                 'allow_self_signed' => true,
             ],
         ]);
-        $target = $protocol . $this->host . ':' . $this->port;
-        $socket = @stream_socket_client($target, $errno, $errstr, $timeout, STREAM_CLIENT_CONNECT, $context);
+
+        // Attempt connection to primary host, with automatic local fallback if on same server
+        $hosts = array_unique(array_filter([
+            $this->host,
+            ($this->host !== '127.0.0.1' && $this->host !== 'localhost') ? '127.0.0.1' : null,
+            'localhost',
+        ]));
+
+        $socket = false;
+        $lastConnectErr = '';
+        foreach ($hosts as $h) {
+            $target = $protocol . $h . ':' . $this->port;
+            $socket = @stream_socket_client($target, $errno, $errstr, 6, STREAM_CLIENT_CONNECT, $context);
+            if ($socket) {
+                break;
+            }
+            $lastConnectErr = "{$h}:{$this->port} ({$errno}: {$errstr})";
+        }
 
         if (!$socket) {
-            throw new \RuntimeException("Could not connect to SMTP host {$this->host}:{$this->port} ({$errno}: {$errstr})");
+            throw new \RuntimeException("Could not connect to SMTP host: {$lastConnectErr}");
         }
 
         stream_set_timeout($socket, $timeout);
@@ -171,28 +194,45 @@ class SmtpMailer implements MailerInterface
         $this->writeSmtpCommand($socket, "DATA");
         $this->readSmtpResponse($socket, [354]);
 
-        // Message Headers & Payload
+        // Message Headers & Payload (RFC 5321 compliant)
         $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
         $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
+
+        $cleanBody = preg_replace('/(?<!\r)\n/', "\r\n", $htmlBody);
+        $cleanBody = preg_replace('/^\./m', '..', $cleanBody);
 
         $data = "Date: " . date('r') . "\r\n";
         $data .= "To: <{$to}>\r\n";
         $data .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
+        $data .= "Reply-To: <{$fromEmail}>\r\n";
         $data .= "Subject: {$encodedSubject}\r\n";
         $data .= "MIME-Version: 1.0\r\n";
         $data .= "Content-Type: text/html; charset=UTF-8\r\n";
         $data .= "Content-Transfer-Encoding: 8bit\r\n";
         $data .= "\r\n";
-        $data .= $htmlBody . "\r\n";
+        $data .= $cleanBody . "\r\n";
         $data .= ".\r\n";
 
-        fwrite($socket, $data);
+        $this->writeAll($socket, $data);
         $this->readSmtpResponse($socket, [250]);
 
         $this->writeSmtpCommand($socket, "QUIT");
         @fclose($socket);
 
         return true;
+    }
+
+    private function writeAll($socket, string $data): void
+    {
+        $totalWritten = 0;
+        $len = strlen($data);
+        while ($totalWritten < $len) {
+            $written = @fwrite($socket, substr($data, $totalWritten));
+            if ($written === false || $written === 0) {
+                throw new \RuntimeException("Failed to write email data to SMTP socket after {$totalWritten} of {$len} bytes.");
+            }
+            $totalWritten += $written;
+        }
     }
 
     private function writeSmtpCommand($socket, string $command): void
