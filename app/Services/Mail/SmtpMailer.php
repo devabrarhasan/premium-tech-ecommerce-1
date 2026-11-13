@@ -99,7 +99,7 @@ class SmtpMailer implements MailerInterface
                         $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
                         $headers .= "Reply-To: {$fromEmail}\r\n";
                         $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                        $headers .= "Content-Type: multipart/related; boundary=\"{$boundary}\"\r\n";
+                        $headers .= "Content-Type: multipart/related; boundary=\"{$boundary}\"; type=\"text/html\"\r\n";
 
                         $mailBody = "--{$boundary}\r\n";
                         $mailBody .= "Content-Type: text/html; charset=UTF-8\r\n";
@@ -110,15 +110,14 @@ class SmtpMailer implements MailerInterface
                             if (!empty($att['path']) && file_exists($att['path'])) {
                                 $cid = $att['cid'] ?? basename($att['path']);
                                 $mime = $att['mime'] ?? 'image/png';
-                                $name = $att['name'] ?? basename($att['path']);
                                 $fileBytes = @file_get_contents($att['path']);
                                 if ($fileBytes !== false) {
                                     $b64 = chunk_split(base64_encode($fileBytes));
                                     $mailBody .= "--{$boundary}\r\n";
-                                    $mailBody .= "Content-Type: {$mime}; name=\"{$name}\"\r\n";
+                                    $mailBody .= "Content-Type: {$mime}\r\n";
                                     $mailBody .= "Content-Transfer-Encoding: base64\r\n";
                                     $mailBody .= "Content-ID: <{$cid}>\r\n";
-                                    $mailBody .= "Content-Disposition: inline; filename=\"{$name}\"\r\n\r\n";
+                                    $mailBody .= "Content-Disposition: inline\r\n\r\n";
                                     $mailBody .= $b64 . "\r\n";
                                 }
                             }
@@ -263,15 +262,14 @@ class SmtpMailer implements MailerInterface
                 if (!empty($att['path']) && file_exists($att['path'])) {
                     $cid = $att['cid'] ?? basename($att['path']);
                     $mime = $att['mime'] ?? 'image/png';
-                    $name = $att['name'] ?? basename($att['path']);
                     $fileBytes = @file_get_contents($att['path']);
                     if ($fileBytes !== false) {
                         $b64 = chunk_split(base64_encode($fileBytes));
                         $data .= "--{$boundary}\r\n";
-                        $data .= "Content-Type: {$mime}; name=\"{$name}\"\r\n";
+                        $data .= "Content-Type: {$mime}\r\n";
                         $data .= "Content-Transfer-Encoding: base64\r\n";
                         $data .= "Content-ID: <{$cid}>\r\n";
-                        $data .= "Content-Disposition: inline; filename=\"{$name}\"\r\n";
+                        $data .= "Content-Disposition: inline\r\n";
                         $data .= "\r\n";
                         $data .= $b64 . "\r\n";
                     }

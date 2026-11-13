@@ -95,7 +95,7 @@ class MailService
                         'svg' => 'image/svg+xml',
                         default => 'application/octet-stream',
                     };
-                    $logoCid = 'store_logo';
+                    $logoCid = 'store_logo@ubuyee.abrarhasan.dev';
                     $inlineAttachments[] = [
                         'cid'  => $logoCid,
                         'path' => $localLogoPath,
