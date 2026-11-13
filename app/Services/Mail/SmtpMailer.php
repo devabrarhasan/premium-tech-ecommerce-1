@@ -20,14 +20,14 @@ class SmtpMailer implements MailerInterface
 
     public function __construct(array $config = [])
     {
-        $this->host = (string) ($config['host'] ?? (function_exists('setting') ? setting('smtp_host', config('mail.host', 'mail.abrarhasan.dev')) : config('mail.host', 'mail.abrarhasan.dev')));
-        $this->port = (int) ($config['port'] ?? (function_exists('setting') ? (int) setting('smtp_port', config('mail.port', 587)) : config('mail.port', 587)));
-        $this->username = (string) ($config['username'] ?? (function_exists('setting') ? (string) setting('smtp_username', config('mail.username', 'contact@abrarhasan.dev')) : config('mail.username', 'contact@abrarhasan.dev')));
-        $this->password = (string) ($config['password'] ?? (function_exists('setting') ? (string) setting('smtp_password', config('mail.password', 'Ethen5264')) : config('mail.password', 'Ethen5264')));
-        $this->encryption = strtolower((string) ($config['encryption'] ?? (function_exists('setting') ? (string) setting('smtp_encryption', config('mail.encryption', 'tls')) : config('mail.encryption', 'tls'))));
-        $this->fromAddress = (string) ($config['from']['address'] ?? (function_exists('setting') ? (string) setting('email_sender_address', config('mail.from.address', 'contact@abrarhasan.dev')) : config('mail.from.address', 'contact@abrarhasan.dev')));
-        $this->fromName = (string) ($config['from']['name'] ?? (function_exists('setting') ? (string) setting('email_sender_name', config('mail.from.name', 'ubuyee')) : config('mail.from.name', 'ubuyee')));
-        $this->driver = strtolower(trim((string) (env('MAIL_MAILER', config('mail.driver', 'smtp')))));
+        $this->host = (string) ($config['host'] ?? (function_exists('setting') ? (setting('smtp_host') ?: config('mail.host', 'mail.abrarhasan.dev')) : config('mail.host', 'mail.abrarhasan.dev')));
+        $this->port = (int) ($config['port'] ?? (function_exists('setting') ? ((int) setting('smtp_port') ?: config('mail.port', 587)) : config('mail.port', 587)));
+        $this->username = (string) ($config['username'] ?? (function_exists('setting') ? (setting('smtp_username') ?: config('mail.username', 'contact@abrarhasan.dev')) : config('mail.username', 'contact@abrarhasan.dev')));
+        $this->password = (string) ($config['password'] ?? (function_exists('setting') ? (setting('smtp_password') ?: config('mail.password', 'Ethen5264')) : config('mail.password', 'Ethen5264')));
+        $this->encryption = strtolower((string) ($config['encryption'] ?? (function_exists('setting') ? (setting('smtp_encryption') ?: config('mail.encryption', 'tls')) : config('mail.encryption', 'tls'))));
+        $this->fromAddress = (string) ($config['from']['address'] ?? (function_exists('setting') ? (setting('email_sender_address') ?: config('mail.from.address', 'contact@abrarhasan.dev')) : config('mail.from.address', 'contact@abrarhasan.dev')));
+        $this->fromName = (string) ($config['from']['name'] ?? (function_exists('setting') ? (setting('email_sender_name') ?: config('mail.from.name', 'ubuyee')) : config('mail.from.name', 'ubuyee')));
+        $this->driver = strtolower(trim((string) (function_exists('env') ? env('MAIL_MAILER', config('mail.driver', 'smtp')) : config('mail.driver', 'smtp'))));
     }
 
     public function getLastError(): ?string
@@ -107,8 +107,8 @@ class SmtpMailer implements MailerInterface
      */
     private function sendViaSmtpSocket(string $to, string $subject, string $htmlBody, string $fromEmail, string $fromName): bool
     {
-        $timeout = 8; // 8 seconds timeout to ensure non-blocking UI
-        $protocol = ($this->encryption === 'ssl' || $this->port === 465) ? 'ssl://' : '';
+        $timeout = 25; // 25 seconds timeout for rDNS verification & TLS handshake
+        $protocol = ($this->encryption === 'ssl' || $this->port === 465) ? 'ssl://' : 'tcp://';
         $context = stream_context_create([
             'ssl' => [
                 'verify_peer' => false,

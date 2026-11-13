@@ -371,7 +371,7 @@ class SocialAuthService extends BaseService
             }
         }
 
-        // Dispatch Welcome Email & In-App Customer Welcome Notification
+        // 1. Dispatch Customer In-App Welcome Notification to User Panel (if not already received)
         try {
             $notifRepo = new NotificationRepository();
             $hasWelcomeNotif = false;
@@ -387,30 +387,40 @@ class SocialAuthService extends BaseService
             }
 
             if ($isNewUser || !$hasWelcomeNotif) {
-                // 1. Dispatch Official Welcome Email (template: customer/welcome from Admin SMTP & Email Engine)
-                try {
-                    $this->mailService->sendWelcome((string) $user->email, (string) $user->name);
-                } catch (\Throwable $e) {
-                    // Non-blocking
-                }
+                $storeName = function_exists('setting')
+                    ? (string) (setting('store_name') ?: config('app.name', 'ubuyee'))
+                    : config('app.name', 'ubuyee');
+                $customerName = !empty($user->name) ? (string) $user->name : 'Member';
 
-                // 2. Dispatch Customer In-App Welcome Notification to User Panel
-                try {
-                    $storeName = function_exists('setting')
-                        ? (string) (setting('store_name') ?: config('app.name', 'ubuyee'))
-                        : config('app.name', 'ubuyee');
-                    $customerName = !empty($user->name) ? (string) $user->name : 'Member';
+                $notifRepo->createNotification(
+                    (int) $user->id,
+                    'system',
+                    "Welcome to {$storeName}!",
+                    "Hello {$customerName}, welcome aboard! We are thrilled to have you with us. Your account is active and verified via " . ucfirst($provider) . ".",
+                    '/account'
+                );
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
 
-                    $notifRepo->createNotification(
-                        (int) $user->id,
-                        'system',
-                        "Welcome to {$storeName}!",
-                        "Hello {$customerName}, welcome aboard! We are thrilled to have you with us. Your account is active and verified via " . ucfirst($provider) . ".",
-                        '/account'
-                    );
-                } catch (\Throwable $e) {
-                    // Non-blocking
-                }
+        // 2. Dispatch Official Welcome Email (template: customer/welcome from Admin SMTP & Email Engine)
+        try {
+            $emailLogRepo = new \App\Repositories\EmailLogRepository();
+            $hasSentWelcomeEmail = false;
+
+            // Check if welcome email has already been successfully sent to this customer
+            $sentLogs = $emailLogRepo->getLogs([
+                'search' => (string) $user->email,
+                'template' => 'customer/welcome',
+                'status' => 'sent',
+            ], 1);
+            if (!empty($sentLogs)) {
+                $hasSentWelcomeEmail = true;
+            }
+
+            if ($isNewUser || !$hasSentWelcomeEmail) {
+                $this->mailService->sendWelcome((string) $user->email, (string) $user->name);
             }
         } catch (\Throwable $e) {
             // Non-blocking
