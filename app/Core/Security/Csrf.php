@@ -64,13 +64,25 @@ class Csrf
             return false;
         }
 
-        // Check POST field or Header (X-CSRF-TOKEN or X-XSRF-TOKEN)
-        $submittedToken = $request->post('_csrf_token')
-            ?? $request->post('csrf_token')
-            ?? $request->input('_csrf_token')
+        // Check Input fields (JSON body or POST) or Header (X-CSRF-TOKEN / X-XSRF-TOKEN)
+        $submittedToken = $request->input('_csrf_token')
             ?? $request->input('csrf_token')
+            ?? $request->post('_csrf_token')
+            ?? $request->post('csrf_token')
             ?? $request->header('X-CSRF-TOKEN')
-            ?? $request->header('X-XSRF-TOKEN');
+            ?? $request->header('X-XSRF-TOKEN')
+            ?? $request->header('X-CSRF-Token')
+            ?? $request->header('csrf-token');
+
+        if (!$submittedToken && function_exists('getallheaders')) {
+            $allHeaders = getallheaders();
+            foreach ($allHeaders as $hName => $hVal) {
+                if (in_array(strtolower((string) $hName), ['x-csrf-token', 'x-xsrf-token', 'csrf-token'], true)) {
+                    $submittedToken = (string) $hVal;
+                    break;
+                }
+            }
+        }
 
         if (!$submittedToken || !is_string($submittedToken)) {
             return false;

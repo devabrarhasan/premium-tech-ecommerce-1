@@ -219,7 +219,27 @@ class Request
     public function header(string $key, ?string $default = null): ?string
     {
         $formattedKey = 'HTTP_' . strtoupper(str_replace('-', '_', $key));
-        return $this->server[$formattedKey] ?? $this->server[strtoupper($key)] ?? $default;
+        if (isset($this->server[$formattedKey])) {
+            return $this->server[$formattedKey];
+        }
+        if (isset($this->server[strtoupper($key)])) {
+            return $this->server[strtoupper($key)];
+        }
+        if (isset($this->server[$key])) {
+            return $this->server[$key];
+        }
+
+        // Fallback to getallheaders() if running under Apache/FastCGI
+        if (function_exists('getallheaders')) {
+            $allHeaders = getallheaders();
+            foreach ($allHeaders as $hName => $hVal) {
+                if (strcasecmp((string) $hName, $key) === 0) {
+                    return (string) $hVal;
+                }
+            }
+        }
+
+        return $default;
     }
 
     /**

@@ -2325,7 +2325,7 @@ class AccountController extends Controller
         }
 
         $userId = (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0));
-        $code = trim((string) $request->post('code', ''));
+        $code = trim((string) ($request->input('code') ?? $request->post('code', '')));
 
         if (empty($code) || strlen($code) !== 6 || !ctype_digit($code)) {
             return $this->json([

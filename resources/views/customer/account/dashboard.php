@@ -1944,7 +1944,9 @@ document.addEventListener('DOMContentLoaded', function () {
 (function() {
     let resendTimer = null;
     let resendCountdown = 60;
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '<?= csrf_token() ?>' || '';
+    }
 
     window.openVerificationModal = function() {
         const modal = document.getElementById('verification-modal');
@@ -2020,6 +2022,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = document.getElementById('btn-send-code');
         const btnText = document.getElementById('btn-send-code-text');
         const alertBox = document.getElementById('vm-alert');
+        const token = getCsrfToken();
 
         if (btn) btn.disabled = true;
         if (btnText) btnText.textContent = 'Sending code...';
@@ -2031,9 +2034,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-Token': csrfToken
+                    'X-CSRF-Token': token,
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: JSON.stringify({})
+                body: JSON.stringify({
+                    _csrf_token: token,
+                    csrf_token: token
+                })
             });
             const data = await resp.json();
 
@@ -2109,6 +2116,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (submitBtn) submitBtn.disabled = true;
         if (submitText) submitText.textContent = 'Verifying code...';
+        const token = getCsrfToken();
 
         try {
             const resp = await fetch('<?= url('/account/verify/confirm-code') ?>', {
@@ -2116,9 +2124,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
-                    'X-CSRF-Token': csrfToken
+                    'X-CSRF-Token': token,
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
-                body: JSON.stringify({ code: code })
+                body: JSON.stringify({
+                    code: code,
+                    _csrf_token: token,
+                    csrf_token: token
+                })
             });
             const data = await resp.json();
 
