@@ -80,6 +80,16 @@ class AuthService extends BaseService
                 "Customer {$customerName} ({$customerIdent}) just created an account.",
                 "/admin/customers/{$userId}"
             );
+
+            // In-app Welcome Notification for Customer
+            $appName = function_exists('config') ? config('app.name', 'TechStore') : 'TechStore';
+            $notifRepo->createNotification(
+                (int) $userId,
+                'system',
+                "Welcome to {$appName}!",
+                "Hello {$customerName}, welcome aboard! We are thrilled to have you with us.",
+                '/account'
+            );
         } catch (\Throwable $e) {
             // Non-blocking
         }

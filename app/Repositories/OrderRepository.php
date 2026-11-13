@@ -278,6 +278,17 @@ class OrderRepository extends BaseRepository
                     "Customer {$customerName} ordered {$productSummary} (Order #{$orderNumber}).",
                     "/admin/orders?status=confirmed"
                 );
+
+                // Dispatch confirmation notification to Customer if registered
+                if (!empty($userId) && (int) $userId > 0) {
+                    $notifRepo->createNotification(
+                        (int) $userId,
+                        'order',
+                        "Order #{$orderNumber} Placed Successfully",
+                        "Thank you for your order! Your order for {$productSummary} has been placed.",
+                        "/account/orders"
+                    );
+                }
             } catch (\Throwable $e) {
                 // Non-blocking
             }

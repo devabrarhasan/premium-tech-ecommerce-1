@@ -311,7 +311,7 @@
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
                             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
                         </svg>
-                        <span class="header-notif-badge" style="display: <?= !empty($headerRecentNotifs) ? 'inline-flex' : 'none' ?>;"><?= count($headerRecentNotifs) ?></span>
+                        <span class="header-notif-badge" style="display: <?= $headerUnreadNotifs > 0 ? 'inline-flex' : 'none' ?>;"><?= $headerUnreadNotifs ?></span>
                     </button>
 
                     <!-- Notification Popover -->
@@ -347,7 +347,7 @@
                                         default => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
                                     };
                                 ?>
-                                    <a href="<?= url($nLink) ?>" class="notif-item">
+                                    <a href="<?= url($nLink) ?>" class="notif-item <?= empty($notif['is_read']) ? 'unread' : '' ?>">
                                         <div class="notif-item-icon type-<?= htmlspecialchars($nType) ?>">
                                             <?= $iconSvg ?>
                                         </div>
@@ -1911,6 +1911,17 @@
                         });
                         self.latestId = maxId;
                     }
+                    var notifBtn = document.getElementById('header-notif-btn');
+                    var badge = notifBtn ? notifBtn.querySelector('.header-notif-badge') : null;
+                    if (badge) {
+                        var count = parseInt(data.unread_count || 0, 10);
+                        if (count > 0) {
+                            badge.textContent = count;
+                            badge.style.display = 'inline-flex';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
                     self.render(list);
                 }
             })
@@ -1948,9 +1959,10 @@
                 var link = n.link || '/account/notifications';
                 var title = n.title || 'Notification';
                 var msg = n.message || '';
+                var isUnread = (!n.is_read || n.is_read === 0 || n.is_read === '0');
                 var icon = self.getIconSvg(type);
 
-                html += '<a href="' + link + '" class="notif-item">';
+                html += '<a href="' + link + '" class="notif-item' + (isUnread ? ' unread' : '') + '">';
                 html += '  <div class="notif-item-icon type-' + type + '">' + icon + '</div>';
                 html += '  <div class="notif-item-body">';
                 html += '    <div class="notif-item-title">' + self.escapeHtml(title) + '</div>';

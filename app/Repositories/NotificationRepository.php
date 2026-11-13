@@ -135,26 +135,36 @@ class NotificationRepository extends BaseRepository
         $this->ensureTableExists();
         $db = $this->getConnection();
 
-        if ($userId && $userId > 0) {
-            $stmt = $db->prepare("
-                SELECT * FROM `{$this->table}`
-                WHERE `user_id` = :uid OR `user_id` IS NULL
-                ORDER BY `id` DESC
-                LIMIT :limit
-            ");
-            $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
-        } else {
-            $stmt = $db->prepare("
-                SELECT * FROM `{$this->table}`
-                WHERE `user_id` IS NULL
-                ORDER BY `id` DESC
-                LIMIT :limit
-            ");
+        if (!$userId || $userId <= 0) {
+            return [];
         }
 
+        // Strictly query notifications belonging to this specific user (excluding admin panel URLs)
+        // 1. Prioritize unread notifications
+        $stmt = $db->prepare("
+            SELECT * FROM `{$this->table}`
+            WHERE `user_id` = :uid AND `is_read` = 0 AND (`link` IS NULL OR `link` NOT LIKE '/admin/%')
+            ORDER BY `id` DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':uid', $userId, PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 2. If fewer than $limit unread, fill with the user's latest overall notifications
+        if (count($rows) < $limit) {
+            $stmtFallback = $db->prepare("
+                SELECT * FROM `{$this->table}`
+                WHERE `user_id` = :uid AND (`link` IS NULL OR `link` NOT LIKE '/admin/%')
+                ORDER BY `id` DESC
+                LIMIT :limit
+            ");
+            $stmtFallback->bindValue(':uid', $userId, PDO::PARAM_INT);
+            $stmtFallback->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmtFallback->execute();
+            $rows = $stmtFallback->fetchAll(PDO::FETCH_ASSOC);
+        }
 
         foreach ($rows as &$r) {
             $r['time_ago'] = self::formatTimeAgo($r['created_at'] ?? null);

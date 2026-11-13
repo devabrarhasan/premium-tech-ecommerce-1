@@ -995,9 +995,17 @@ class AccountController extends Controller
         $user = $this->resolveAuthenticatedUser();
         $userId = $user ? (int) (is_array($user) ? ($user['id'] ?? 0) : ($user->id ?? 0)) : null;
 
+        if (!$userId || $userId <= 0) {
+            return $this->json([
+                'success' => true,
+                'unread_count' => 0,
+                'notifications' => [],
+            ]);
+        }
+
         $limit = max(1, min(10, (int) $request->query('limit', 3)));
         $notifications = $this->notificationRepo->getRecentForUser($userId, $limit);
-        $unreadCount = $userId ? $this->notificationRepo->getUnreadCount($userId) : count(array_filter($notifications, fn($n) => empty($n['is_read'])));
+        $unreadCount = $this->notificationRepo->getUnreadCount($userId);
 
         return $this->json([
             'success' => true,
