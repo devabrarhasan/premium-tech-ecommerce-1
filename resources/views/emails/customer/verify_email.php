@@ -5,8 +5,17 @@ $verifyUrl = $verificationUrl ?? (($storeUrl ?? 'http://localhost') . '/account?
 ?>
 <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 22px;">
     <tr>
-        <td style="background-color: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 6px; padding: 5px 14px; font-size: 11px; font-weight: 700; color: #EA580C; text-transform: uppercase; letter-spacing: 0.5px; line-height: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;">
-            🛡️&nbsp;&nbsp;Account Verification Required
+        <td style="background-color: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 6px; padding: 5px 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle;">
+                <tr>
+                    <td valign="middle" style="vertical-align: middle; padding-right: 6px; font-size: 13px; line-height: 1; mso-line-height-rule: exactly;">
+                        🛡️
+                    </td>
+                    <td valign="middle" style="vertical-align: middle; font-size: 11px; font-weight: 700; color: #EA580C; text-transform: uppercase; letter-spacing: 0.5px; line-height: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;">
+                        Account Verification Required
+                    </td>
+                </tr>
+            </table>
         </td>
     </tr>
 </table>
