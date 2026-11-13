@@ -71,14 +71,20 @@ class MailService
         }
 
         try {
+            $storeUrl = (string) (function_exists('config') ? (config('app.url') ?: 'https://ubuyee.abrarhasan.dev') : 'https://ubuyee.abrarhasan.dev');
+            if (empty($storeUrl) || str_contains($storeUrl, 'localhost')) {
+                $storeUrl = 'https://ubuyee.abrarhasan.dev';
+            }
+            $supportEmail = (string) (function_exists('setting') ? (setting('email_sender_address') ?: config('mail.from.address', 'contact@abrarhasan.dev')) : config('mail.from.address', 'contact@abrarhasan.dev'));
+
             // Render template inside master email layout
             $htmlBody = $this->renderTemplate($template, array_merge($data, [
                 'recipientName' => $recipientName,
                 'recipientEmail' => $to,
                 'subject' => $subject,
                 'storeName' => $this->storeName,
-                'storeUrl' => config('app.url', 'http://localhost'),
-                'supportEmail' => config('mail.from.address', 'support@techstore.com'),
+                'storeUrl' => $storeUrl,
+                'supportEmail' => $supportEmail,
             ]));
 
             if ($this->simulateMode) {

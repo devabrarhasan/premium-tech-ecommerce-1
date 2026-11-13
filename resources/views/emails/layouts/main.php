@@ -158,29 +158,35 @@
                 <td class="header">
                     <?php
                         $customLogo = function_exists('setting') ? setting('site_logo') : null;
-                        $storeBaseUrl = $storeUrl ?? (function_exists('config') ? config('app.url', 'http://localhost') : 'http://localhost');
+                        $storeBaseUrl = $storeUrl ?? (function_exists('config') ? config('app.url', 'https://ubuyee.abrarhasan.dev') : 'https://ubuyee.abrarhasan.dev');
+                        if (empty($storeBaseUrl) || str_contains($storeBaseUrl, 'localhost')) {
+                            $storeBaseUrl = 'https://ubuyee.abrarhasan.dev';
+                        }
                         $currentStoreName = $storeName ?? (function_exists('setting') ? setting('store_name', 'ubuyee') : 'ubuyee');
+
+                        $logoUrl = null;
+                        if (!empty($customLogo)) {
+                            $logoUrl = str_starts_with($customLogo, 'http') ? $customLogo : rtrim($storeBaseUrl, '/') . '/' . ltrim($customLogo, '/');
+                        }
                     ?>
                     <table align="center" cellpadding="0" cellspacing="0" style="margin: 0 auto;">
                         <tr>
                             <td align="center">
                                 <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none;" target="_blank">
-                                    <?php if (!empty($customLogo)): ?>
-                                        <img src="<?= htmlspecialchars(str_starts_with($customLogo, 'http') ? $customLogo : rtrim($storeBaseUrl, '/') . '/' . ltrim($customLogo, '/')) ?>"
+                                    <?php if (!empty($logoUrl)): ?>
+                                        <img src="<?= htmlspecialchars($logoUrl) ?>"
                                              alt="<?= htmlspecialchars($currentStoreName) ?>"
-                                             style="max-height: 42px; width: auto; margin: 0 auto; display: inline-block;">
+                                             height="38"
+                                             border="0"
+                                             style="display: block; height: 38px; max-height: 38px; width: auto; margin: 0 auto; border: 0; outline: none; text-decoration: none;">
                                     <?php else: ?>
                                         <table cellpadding="0" cellspacing="0" style="display: inline-table; vertical-align: middle;">
                                             <tr>
                                                 <td style="padding-right: 10px; vertical-align: middle;">
                                                     <table cellpadding="0" cellspacing="0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); border-radius: 10px; box-shadow: 0 4px 12px rgba(234,88,12,0.25);">
                                                         <tr>
-                                                            <td align="center" valign="middle" style="color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1;">
-                                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: 0 auto;">
-                                                                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                                                                    <polyline points="2 17 12 22 22 17"></polyline>
-                                                                    <polyline points="2 12 12 17 22 12"></polyline>
-                                                                </svg>
+                                                            <td align="center" valign="middle" style="color: #FFFFFF; font-size: 20px; font-weight: 900; line-height: 38px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                                                                U
                                                             </td>
                                                         </tr>
                                                     </table>

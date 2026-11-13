@@ -1,8 +1,10 @@
-<div style="margin-bottom: 20px;">
-    <span style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.5px;">
-        ✨ Official Member Welcome
-    </span>
-</div>
+<table cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 22px;">
+    <tr>
+        <td style="background-color: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 6px; padding: 5px 14px; font-size: 11px; font-weight: 700; color: #EA580C; text-transform: uppercase; letter-spacing: 0.5px; line-height: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;">
+            ✨&nbsp;&nbsp;Official Member Welcome
+        </td>
+    </tr>
+</table>
 
 <h1 style="font-size: 22px; font-weight: 800; color: #0F172A; margin: 0 0 12px 0; letter-spacing: -0.02em;">
     Welcome to <?= htmlspecialchars($storeName ?? 'ubuyee') ?>, <?= htmlspecialchars($name ?? 'Valued Customer') ?>!
