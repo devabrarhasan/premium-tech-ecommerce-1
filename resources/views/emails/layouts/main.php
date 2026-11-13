@@ -178,24 +178,29 @@
                         $currentStoreName = $storeName ?? (function_exists('setting') ? setting('store_name', 'ubuyee') : 'ubuyee');
                         $storeTagline = function_exists('setting') && !empty(setting('store_tagline')) ? setting('store_tagline') : 'ENGINEERED HARDWARE • STUDIO ACOUSTICS • OFFICIAL WARRANTY';
 
-                        $logoUrl = null;
-                        if (!empty($customLogo)) {
+                        $logoSrc = null;
+                        if (!empty($logoCid)) {
+                            // High-reliability: Embedded via CID attachment (bypasses Google Image Proxy completely, renders 100% reliably in Gmail)
+                            $logoSrc = 'cid:' . $logoCid;
+                        } elseif (!empty($customLogo)) {
+                            // Fallback: Absolute live HTTPS URL with timestamp cache buster
                             if (str_starts_with($customLogo, 'http://') || str_starts_with($customLogo, 'https://')) {
-                                $logoUrl = $customLogo;
+                                $logoSrc = $customLogo;
                             } else {
-                                $logoUrl = $storeBaseUrl . '/' . ltrim($customLogo, '/');
+                                $logoSrc = $storeBaseUrl . '/' . ltrim($customLogo, '/');
                             }
-                            if (str_starts_with($logoUrl, 'http://')) {
-                                $logoUrl = 'https://' . substr($logoUrl, 7);
+                            if (str_starts_with($logoSrc, 'http://')) {
+                                $logoSrc = 'https://' . substr($logoSrc, 7);
                             }
+                            $logoSrc .= (str_contains($logoSrc, '?') ? '&' : '?') . 'v=' . time();
                         }
                     ?>
                     <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                         <tr>
                             <td align="center">
                                 <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none; display: inline-block;" target="_blank">
-                                    <?php if (!empty($logoUrl)): ?>
-                                        <img src="<?= htmlspecialchars($logoUrl) ?>"
+                                    <?php if (!empty($logoSrc)): ?>
+                                        <img src="<?= htmlspecialchars($logoSrc) ?>"
                                              alt="<?= htmlspecialchars($currentStoreName) ?>"
                                              height="42"
                                              border="0"

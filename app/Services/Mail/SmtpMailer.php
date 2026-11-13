@@ -81,7 +81,7 @@ class SmtpMailer implements MailerInterface
                 return true;
             }
 
-            return $this->sendViaSmtpSocket($to, $subject, $htmlBody, $fromEmail, $fromName);
+            return $this->sendViaSmtpSocket($to, $subject, $htmlBody, $fromEmail, $fromName, $options);
         } catch (Throwable $e) {
             $this->lastError = $e->getMessage();
             error_log("[SmtpMailer::send] SMTP Error: " . $e->getMessage());
@@ -91,12 +91,49 @@ class SmtpMailer implements MailerInterface
                 try {
                     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
                     $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
-                    $headers = "MIME-Version: 1.0\r\n";
-                    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-                    $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
-                    $headers .= "Reply-To: {$fromEmail}\r\n";
-                    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                    $mailSent = @mail($to, $encodedSubject, $htmlBody, $headers, "-f " . escapeshellarg($fromEmail));
+                    $inlineAttachments = $options['inline_attachments'] ?? [];
+
+                    if (!empty($inlineAttachments)) {
+                        $boundary = "----=_Part_" . md5(uniqid((string) mt_rand(), true));
+                        $headers = "MIME-Version: 1.0\r\n";
+                        $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
+                        $headers .= "Reply-To: {$fromEmail}\r\n";
+                        $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+                        $headers .= "Content-Type: multipart/related; boundary=\"{$boundary}\"\r\n";
+
+                        $mailBody = "--{$boundary}\r\n";
+                        $mailBody .= "Content-Type: text/html; charset=UTF-8\r\n";
+                        $mailBody .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+                        $mailBody .= $htmlBody . "\r\n\r\n";
+
+                        foreach ($inlineAttachments as $att) {
+                            if (!empty($att['path']) && file_exists($att['path'])) {
+                                $cid = $att['cid'] ?? basename($att['path']);
+                                $mime = $att['mime'] ?? 'image/png';
+                                $name = $att['name'] ?? basename($att['path']);
+                                $fileBytes = @file_get_contents($att['path']);
+                                if ($fileBytes !== false) {
+                                    $b64 = chunk_split(base64_encode($fileBytes));
+                                    $mailBody .= "--{$boundary}\r\n";
+                                    $mailBody .= "Content-Type: {$mime}; name=\"{$name}\"\r\n";
+                                    $mailBody .= "Content-Transfer-Encoding: base64\r\n";
+                                    $mailBody .= "Content-ID: <{$cid}>\r\n";
+                                    $mailBody .= "Content-Disposition: inline; filename=\"{$name}\"\r\n\r\n";
+                                    $mailBody .= $b64 . "\r\n";
+                                }
+                            }
+                        }
+                        $mailBody .= "--{$boundary}--\r\n";
+                    } else {
+                        $headers = "MIME-Version: 1.0\r\n";
+                        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+                        $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
+                        $headers .= "Reply-To: {$fromEmail}\r\n";
+                        $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+                        $mailBody = $htmlBody;
+                    }
+
+                    $mailSent = @mail($to, $encodedSubject, $mailBody, $headers, "-f " . escapeshellarg($fromEmail));
                     if ($mailSent) {
                         return true;
                     }
@@ -112,7 +149,7 @@ class SmtpMailer implements MailerInterface
     /**
      * Pure native PHP socket SMTP client with timeout safety.
      */
-    private function sendViaSmtpSocket(string $to, string $subject, string $htmlBody, string $fromEmail, string $fromName): bool
+    private function sendViaSmtpSocket(string $to, string $subject, string $htmlBody, string $fromEmail, string $fromName, array $options = []): bool
     {
         $timeout = 25; // 25 seconds timeout for rDNS verification & TLS handshake
         $protocol = ($this->encryption === 'ssl' || $this->port === 465) ? 'ssl://' : 'tcp://';
@@ -194,9 +231,10 @@ class SmtpMailer implements MailerInterface
         $this->writeSmtpCommand($socket, "DATA");
         $this->readSmtpResponse($socket, [354]);
 
-        // Message Headers & Payload (RFC 5321 compliant)
+        // Message Headers & Payload (RFC 5321 / RFC 2387 compliant)
         $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
         $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
+        $inlineAttachments = $options['inline_attachments'] ?? [];
 
         $cleanBody = preg_replace('/(?<!\r)\n/', "\r\n", $htmlBody);
         $cleanBody = preg_replace('/^\./m', '..', $cleanBody);
@@ -207,11 +245,48 @@ class SmtpMailer implements MailerInterface
         $data .= "Reply-To: <{$fromEmail}>\r\n";
         $data .= "Subject: {$encodedSubject}\r\n";
         $data .= "MIME-Version: 1.0\r\n";
-        $data .= "Content-Type: text/html; charset=UTF-8\r\n";
-        $data .= "Content-Transfer-Encoding: 8bit\r\n";
-        $data .= "\r\n";
-        $data .= $cleanBody . "\r\n";
-        $data .= ".\r\n";
+
+        if (!empty($inlineAttachments)) {
+            $boundary = "----=_Part_" . md5(uniqid((string) mt_rand(), true));
+            $data .= "Content-Type: multipart/related; boundary=\"{$boundary}\"; type=\"text/html\"\r\n";
+            $data .= "\r\n";
+
+            // HTML Body Part
+            $data .= "--{$boundary}\r\n";
+            $data .= "Content-Type: text/html; charset=UTF-8\r\n";
+            $data .= "Content-Transfer-Encoding: 8bit\r\n";
+            $data .= "\r\n";
+            $data .= $cleanBody . "\r\n\r\n";
+
+            // Inline Attachment Parts (CID)
+            foreach ($inlineAttachments as $att) {
+                if (!empty($att['path']) && file_exists($att['path'])) {
+                    $cid = $att['cid'] ?? basename($att['path']);
+                    $mime = $att['mime'] ?? 'image/png';
+                    $name = $att['name'] ?? basename($att['path']);
+                    $fileBytes = @file_get_contents($att['path']);
+                    if ($fileBytes !== false) {
+                        $b64 = chunk_split(base64_encode($fileBytes));
+                        $data .= "--{$boundary}\r\n";
+                        $data .= "Content-Type: {$mime}; name=\"{$name}\"\r\n";
+                        $data .= "Content-Transfer-Encoding: base64\r\n";
+                        $data .= "Content-ID: <{$cid}>\r\n";
+                        $data .= "Content-Disposition: inline; filename=\"{$name}\"\r\n";
+                        $data .= "\r\n";
+                        $data .= $b64 . "\r\n";
+                    }
+                }
+            }
+
+            $data .= "--{$boundary}--\r\n";
+            $data .= ".\r\n";
+        } else {
+            $data .= "Content-Type: text/html; charset=UTF-8\r\n";
+            $data .= "Content-Transfer-Encoding: 8bit\r\n";
+            $data .= "\r\n";
+            $data .= $cleanBody . "\r\n";
+            $data .= ".\r\n";
+        }
 
         $this->writeAll($socket, $data);
         $this->readSmtpResponse($socket, [250]);
