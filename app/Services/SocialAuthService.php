@@ -355,14 +355,7 @@ class SocialAuthService extends BaseService
                 $newUserId = $this->userRepository->create($createData);
                 $user = $this->userRepository->find($newUserId);
 
-                // Dispatch Welcome Email Notification
-                try {
-                    $this->mailService->sendWelcome((string) $user->email, (string) $user->name);
-                } catch (\Throwable $e) {
-                    // Non-blocking
-                }
-
-                // Dispatch Admin Notification
+                // Dispatch Admin Notification for new social signup
                 try {
                     $notifRepo = new NotificationRepository();
                     $notifRepo->createNotification(
@@ -376,6 +369,51 @@ class SocialAuthService extends BaseService
                     // Non-blocking
                 }
             }
+        }
+
+        // Dispatch Welcome Email & In-App Customer Welcome Notification
+        try {
+            $notifRepo = new NotificationRepository();
+            $hasWelcomeNotif = false;
+
+            // Check if user has already received a welcome notification
+            $existingNotifs = $notifRepo->getByUserId((int) $user->id, 20);
+            foreach ($existingNotifs as $notif) {
+                $nTitle = is_object($notif) ? ($notif->title ?? '') : ($notif['title'] ?? '');
+                if (stripos($nTitle, 'Welcome') !== false) {
+                    $hasWelcomeNotif = true;
+                    break;
+                }
+            }
+
+            if ($isNewUser || !$hasWelcomeNotif) {
+                // 1. Dispatch Official Welcome Email (template: customer/welcome from Admin SMTP & Email Engine)
+                try {
+                    $this->mailService->sendWelcome((string) $user->email, (string) $user->name);
+                } catch (\Throwable $e) {
+                    // Non-blocking
+                }
+
+                // 2. Dispatch Customer In-App Welcome Notification to User Panel
+                try {
+                    $storeName = function_exists('setting')
+                        ? (string) (setting('store_name') ?: config('app.name', 'ubuyee'))
+                        : config('app.name', 'ubuyee');
+                    $customerName = !empty($user->name) ? (string) $user->name : 'Member';
+
+                    $notifRepo->createNotification(
+                        (int) $user->id,
+                        'system',
+                        "Welcome to {$storeName}!",
+                        "Hello {$customerName}, welcome aboard! We are thrilled to have you with us. Your account is active and verified via " . ucfirst($provider) . ".",
+                        '/account'
+                    );
+                } catch (\Throwable $e) {
+                    // Non-blocking
+                }
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking
         }
 
         // Account status guard checks
