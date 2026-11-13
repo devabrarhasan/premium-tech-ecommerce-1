@@ -97,35 +97,52 @@
         }
     };
 
-    // 3. Header Dropdowns System
-    window.TechHeaderDropdown = {
-        toggle(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
+    // 3. Header Dropdowns System (Preserve full TechHeaderDropdown if already initialized by header.php)
+    if (!window.TechHeaderDropdown) {
+        window.TechHeaderDropdown = {
+            toggle(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
 
-            const isShown = el.style.display === 'block';
+                const isShown = el.style.display === 'block';
 
-            // Close all dropdowns first
-            document.querySelectorAll('.header-dropdown-popover').forEach(pop => {
-                pop.style.display = 'none';
-            });
+                // Close all dropdowns first
+                document.querySelectorAll('.header-dropdown-popover').forEach(pop => {
+                    pop.style.display = 'none';
+                });
 
-            if (!isShown) {
-                el.style.display = 'block';
+                if (!isShown) {
+                    el.style.display = 'block';
+                }
+            },
+
+            close(id) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            },
+
+            closeAll() {
+                document.querySelectorAll('.header-dropdown-popover').forEach(pop => {
+                    pop.style.display = 'none';
+                });
             }
-        },
-
-        closeAll() {
-            document.querySelectorAll('.header-dropdown-popover').forEach(pop => {
-                pop.style.display = 'none';
-            });
+        };
+    } else {
+        // Ensure close method is always available
+        if (typeof window.TechHeaderDropdown.close !== 'function') {
+            window.TechHeaderDropdown.close = function(id) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            };
         }
-    };
+    }
 
     // Close header dropdowns on outside click
     document.addEventListener('click', (e) => {
         if (!e.target.closest('.header-dropdown-wrap')) {
-            window.TechHeaderDropdown.closeAll();
+            if (window.TechHeaderDropdown && typeof window.TechHeaderDropdown.closeAll === 'function') {
+                window.TechHeaderDropdown.closeAll();
+            }
         }
     });
 
