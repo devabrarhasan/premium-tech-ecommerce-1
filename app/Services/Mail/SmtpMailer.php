@@ -150,9 +150,10 @@ class SmtpMailer implements MailerInterface
 
         stream_set_timeout($socket, $timeout);
 
-        // Handshake
+        // Handshake with valid FQDN
+        $ehloDomain = !empty($this->host) && !in_array($this->host, ['localhost', '127.0.0.1'], true) ? $this->host : 'mail.abrarhasan.dev';
         $this->readSmtpResponse($socket, [220]);
-        $this->writeSmtpCommand($socket, "EHLO " . (gethostname() ?: 'localhost'));
+        $this->writeSmtpCommand($socket, "EHLO " . $ehloDomain);
         $this->readSmtpResponse($socket, [250]);
 
         // STARTTLS if TLS requested or port 587
@@ -172,7 +173,7 @@ class SmtpMailer implements MailerInterface
                 throw new \RuntimeException("Failed to negotiate TLS encryption with SMTP server.");
             }
 
-            $this->writeSmtpCommand($socket, "EHLO " . (gethostname() ?: 'localhost'));
+            $this->writeSmtpCommand($socket, "EHLO " . $ehloDomain);
             $this->readSmtpResponse($socket, [250]);
         }
 
@@ -196,23 +197,44 @@ class SmtpMailer implements MailerInterface
         $this->writeSmtpCommand($socket, "DATA");
         $this->readSmtpResponse($socket, [354]);
 
-        // Message Headers & Payload (RFC 5321 / RFC 5322 compliant standard HTML email)
+        // Message Headers & Payload (RFC 5322 & Google 2024 Sender Compliance)
         $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
         $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
+        $msgIdDomain = !empty($fromEmail) && str_contains($fromEmail, '@') ? substr(strrchr($fromEmail, "@"), 1) : 'abrarhasan.dev';
+        $messageId = '<' . time() . '.' . bin2hex(random_bytes(8)) . '@' . $msgIdDomain . '>';
+        $boundary = "----=_NextPart_" . md5(uniqid((string) mt_rand(), true));
 
         $cleanBody = preg_replace('/(?<!\r)\n/', "\r\n", $htmlBody);
         $cleanBody = preg_replace('/^\./m', '..', $cleanBody);
+
+        $plainText = strip_tags(preg_replace('/<br\s*\/?>/i', "\n", $htmlBody));
+        $plainText = preg_replace("/\n{3,}/", "\n\n", trim($plainText));
 
         $data = "Date: " . date('r') . "\r\n";
         $data .= "To: <{$to}>\r\n";
         $data .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
         $data .= "Reply-To: <{$fromEmail}>\r\n";
         $data .= "Subject: {$encodedSubject}\r\n";
+        $data .= "Message-ID: {$messageId}\r\n";
         $data .= "MIME-Version: 1.0\r\n";
-        $data .= "Content-Type: text/html; charset=UTF-8\r\n";
-        $data .= "Content-Transfer-Encoding: 8bit\r\n";
+        $data .= "X-Mailer: Ubuyee Official Mailer\r\n";
+        $data .= "Auto-Submitted: auto-generated\r\n";
+        $data .= "Content-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n";
         $data .= "\r\n";
-        $data .= $cleanBody . "\r\n";
+
+        // Plain Text Alternative
+        $data .= "--{$boundary}\r\n";
+        $data .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        $data .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+        $data .= $plainText . "\r\n\r\n";
+
+        // HTML Part
+        $data .= "--{$boundary}\r\n";
+        $data .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $data .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+        $data .= $cleanBody . "\r\n\r\n";
+
+        $data .= "--{$boundary}--\r\n";
         $data .= ".\r\n";
 
         $this->writeAll($socket, $data);
