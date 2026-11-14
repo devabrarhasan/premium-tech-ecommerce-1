@@ -178,33 +178,50 @@
                         $currentStoreName = $storeName ?? (function_exists('setting') ? setting('store_name', 'ubuyee') : 'ubuyee');
                         $storeTagline = function_exists('setting') && !empty(setting('store_tagline')) ? setting('store_tagline') : 'ENGINEERED HARDWARE • STUDIO ACOUSTICS • OFFICIAL WARRANTY';
 
-                        $logoSrc = null;
-                        if (!empty($logoCid)) {
-                            // High-reliability: Embedded via CID attachment (bypasses Google Image Proxy completely, renders 100% reliably in Gmail)
-                            $logoSrc = 'cid:' . $logoCid;
-                        } elseif (!empty($customLogo)) {
-                            // Fallback: Absolute live HTTPS URL with timestamp cache buster
+                        $logoUrl = null;
+                        $logoHeight = 42;
+                        $logoWidth = 118;
+
+                        if (!empty($customLogo)) {
                             if (str_starts_with($customLogo, 'http://') || str_starts_with($customLogo, 'https://')) {
-                                $logoSrc = $customLogo;
+                                $logoUrl = $customLogo;
                             } else {
-                                $logoSrc = $storeBaseUrl . '/' . ltrim($customLogo, '/');
+                                $logoUrl = $storeBaseUrl . '/' . ltrim($customLogo, '/');
                             }
-                            if (str_starts_with($logoSrc, 'http://')) {
-                                $logoSrc = 'https://' . substr($logoSrc, 7);
+                            if (str_starts_with($logoUrl, 'http://')) {
+                                $logoUrl = 'https://' . substr($logoUrl, 7);
                             }
-                            $logoSrc .= (str_contains($logoSrc, '?') ? '&' : '?') . 'v=' . time();
+
+                            // Dynamic dimension & cache-buster calculation
+                            $localLogoRel = ltrim($customLogo, '/');
+                            $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 4)) . '/public/' . $localLogoRel;
+                            $fileMtime = (file_exists($localLogoPath) && is_readable($localLogoPath)) ? filemtime($localLogoPath) : time();
+                            $logoUrl .= (str_contains($logoUrl, '?') ? '&' : '?') . 'v=' . $fileMtime;
+
+                            if (file_exists($localLogoPath) && is_readable($localLogoPath)) {
+                                $imgDims = @getimagesize($localLogoPath);
+                                if (!empty($imgDims[0]) && !empty($imgDims[1]) && $imgDims[1] > 0) {
+                                    $aspect = $imgDims[0] / $imgDims[1];
+                                    $logoWidth = (int) round($logoHeight * $aspect);
+                                    if ($logoWidth > 220) {
+                                        $logoWidth = 220;
+                                        $logoHeight = (int) round($logoWidth / $aspect);
+                                    }
+                                }
+                            }
                         }
                     ?>
                     <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                         <tr>
                             <td align="center">
                                 <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none; display: inline-block;" target="_blank">
-                                    <?php if (!empty($logoSrc)): ?>
-                                        <img src="<?= htmlspecialchars($logoSrc) ?>"
+                                    <?php if (!empty($logoUrl)): ?>
+                                        <img src="<?= htmlspecialchars($logoUrl) ?>"
                                              alt="<?= htmlspecialchars($currentStoreName) ?>"
-                                             height="42"
+                                             width="<?= $logoWidth ?>"
+                                             height="<?= $logoHeight ?>"
                                              border="0"
-                                             style="display: block; height: 42px; max-height: 48px; max-width: 220px; width: auto; margin: 0 auto; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;">
+                                             style="display: block; width: <?= $logoWidth ?>px; height: <?= $logoHeight ?>px; max-width: 220px; max-height: 48px; margin: 0 auto; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;">
                                     <?php else: ?>
                                         <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle; margin: 0 auto;">
                                             <tr>

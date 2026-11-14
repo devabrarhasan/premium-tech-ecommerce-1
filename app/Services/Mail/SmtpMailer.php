@@ -230,10 +230,9 @@ class SmtpMailer implements MailerInterface
         $this->writeSmtpCommand($socket, "DATA");
         $this->readSmtpResponse($socket, [354]);
 
-        // Message Headers & Payload (RFC 5321 / RFC 2387 compliant)
+        // Message Headers & Payload (RFC 5321 / RFC 5322 compliant standard HTML email)
         $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
         $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
-        $inlineAttachments = $options['inline_attachments'] ?? [];
 
         $cleanBody = preg_replace('/(?<!\r)\n/', "\r\n", $htmlBody);
         $cleanBody = preg_replace('/^\./m', '..', $cleanBody);
@@ -244,47 +243,11 @@ class SmtpMailer implements MailerInterface
         $data .= "Reply-To: <{$fromEmail}>\r\n";
         $data .= "Subject: {$encodedSubject}\r\n";
         $data .= "MIME-Version: 1.0\r\n";
-
-        if (!empty($inlineAttachments)) {
-            $boundary = "----=_Part_" . md5(uniqid((string) mt_rand(), true));
-            $data .= "Content-Type: multipart/related; boundary=\"{$boundary}\"; type=\"text/html\"\r\n";
-            $data .= "\r\n";
-
-            // HTML Body Part
-            $data .= "--{$boundary}\r\n";
-            $data .= "Content-Type: text/html; charset=UTF-8\r\n";
-            $data .= "Content-Transfer-Encoding: 8bit\r\n";
-            $data .= "\r\n";
-            $data .= $cleanBody . "\r\n\r\n";
-
-            // Inline Attachment Parts (CID)
-            foreach ($inlineAttachments as $att) {
-                if (!empty($att['path']) && file_exists($att['path'])) {
-                    $cid = $att['cid'] ?? basename($att['path']);
-                    $mime = $att['mime'] ?? 'image/png';
-                    $fileBytes = @file_get_contents($att['path']);
-                    if ($fileBytes !== false) {
-                        $b64 = chunk_split(base64_encode($fileBytes));
-                        $data .= "--{$boundary}\r\n";
-                        $data .= "Content-Type: {$mime}\r\n";
-                        $data .= "Content-Transfer-Encoding: base64\r\n";
-                        $data .= "Content-ID: <{$cid}>\r\n";
-                        $data .= "Content-Disposition: inline\r\n";
-                        $data .= "\r\n";
-                        $data .= $b64 . "\r\n";
-                    }
-                }
-            }
-
-            $data .= "--{$boundary}--\r\n";
-            $data .= ".\r\n";
-        } else {
-            $data .= "Content-Type: text/html; charset=UTF-8\r\n";
-            $data .= "Content-Transfer-Encoding: 8bit\r\n";
-            $data .= "\r\n";
-            $data .= $cleanBody . "\r\n";
-            $data .= ".\r\n";
-        }
+        $data .= "Content-Type: text/html; charset=UTF-8\r\n";
+        $data .= "Content-Transfer-Encoding: 8bit\r\n";
+        $data .= "\r\n";
+        $data .= $cleanBody . "\r\n";
+        $data .= ".\r\n";
 
         $this->writeAll($socket, $data);
         $this->readSmtpResponse($socket, [250]);

@@ -77,34 +77,9 @@ class MailService
             }
             $supportEmail = (string) (function_exists('setting') ? (setting('email_sender_address') ?: config('mail.from.address', 'contact@abrarhasan.dev')) : config('mail.from.address', 'contact@abrarhasan.dev'));
 
-            // Check for custom store logo for inline CID attachment (100% reliable in Gmail)
-            $customLogoSetting = (string) (function_exists('setting') ? setting('site_logo', '') : '');
-            $inlineAttachments = $options['inline_attachments'] ?? [];
-            $logoCid = null;
-
-            if (!empty($customLogoSetting)) {
-                $cleanLogoRel = ltrim($customLogoSetting, '/');
-                $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 3)) . '/public/' . $cleanLogoRel;
-                if (file_exists($localLogoPath) && is_readable($localLogoPath)) {
-                    $ext = strtolower(pathinfo($localLogoPath, PATHINFO_EXTENSION));
-                    $mime = match ($ext) {
-                        'jpg', 'jpeg' => 'image/jpeg',
-                        'png' => 'image/png',
-                        'webp' => 'image/webp',
-                        'gif' => 'image/gif',
-                        'svg' => 'image/svg+xml',
-                        default => 'application/octet-stream',
-                    };
-                    $logoCid = 'store_logo@ubuyee.abrarhasan.dev';
-                    $inlineAttachments[] = [
-                        'cid'  => $logoCid,
-                        'path' => $localLogoPath,
-                        'name' => basename($localLogoPath),
-                        'mime' => $mime,
-                    ];
-                    $options['inline_attachments'] = $inlineAttachments;
-                }
-            }
+            // Resolve support email from settings or default
+            $supportEmail = (string) (function_exists('setting') ? setting('store_email', 'contact@abrarhasan.dev') : 'contact@abrarhasan.dev');
+            $storeUrl = (string) (function_exists('config') ? config('app.url', 'https://ubuyee.abrarhasan.dev') : 'https://ubuyee.abrarhasan.dev');
 
             // Render template inside master email layout
             $htmlBody = $this->renderTemplate($template, array_merge($data, [
@@ -114,7 +89,6 @@ class MailService
                 'storeName' => $this->storeName,
                 'storeUrl' => $storeUrl,
                 'supportEmail' => $supportEmail,
-                'logoCid' => $logoCid,
             ]));
 
             if ($this->simulateMode) {

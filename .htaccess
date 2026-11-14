@@ -73,9 +73,23 @@
 # CACHE-CONTROL & SECURITY HEADERS
 # ------------------------------------------------------------------------------
 <IfModule mod_headers.c>
+    # Strip Alt-Svc to prevent Google Image Proxy and webmail from attempting HTTP/3 over blocked UDP 443
+    Header unset Alt-Svc
+    Header always unset Alt-Svc
+
     # Static Assets Cache-Control
     <FilesMatch "\.(ico|jpe?g|png|gif|webp|svg|css|js|woff2?|ttf|eot)$">
         Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+
+    # Dedicated Cross-Origin & Proxy support for Images (Google Image Proxy, Webmail, Social Previews)
+    <FilesMatch "\.(ico|jpe?g|png|gif|webp|svg)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+        Header unset X-Frame-Options
+        Header always unset X-Frame-Options
+        Header unset Alt-Svc
+        Header always unset Alt-Svc
     </FilesMatch>
 
     # HTML & Dynamic Responses
