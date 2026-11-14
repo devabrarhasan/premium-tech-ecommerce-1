@@ -184,8 +184,8 @@
 
                         if (!empty($customLogo)) {
                             $cleanRel = ltrim($customLogo, '/');
-                            // Cloudflare-backed global image proxy (wsrv.nl) guarantees 100% deliverability in Gmail & bypasses origin blocks
-                            $logoUrl = 'https://wsrv.nl/?url=ubuyee.abrarhasan.dev/' . $cleanRel . '&h=84&fit=contain';
+                            // Direct origin asset URL with Cache-Control: public, Access-Control-Allow-Origin: * and Alt-Svc: clear
+                            $logoUrl = $storeBaseUrl . '/' . $cleanRel . '?v=' . time();
 
                             $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 4)) . '/public/' . $cleanRel;
                             if (file_exists($localLogoPath) && is_readable($localLogoPath)) {

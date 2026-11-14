@@ -75,9 +75,9 @@
 # CACHE-CONTROL & SECURITY HEADERS (Phase 17 - Step 47)
 # ------------------------------------------------------------------------------
 <IfModule mod_headers.c>
-    # Strip Alt-Svc to prevent Google Image Proxy and webmail from attempting HTTP/3 over blocked UDP 443
-    Header unset Alt-Svc
-    Header always unset Alt-Svc
+    # Explicitly clear Alt-Svc according to RFC 7838 / LiteSpeed official doc so Google Image Proxy disables HTTP/3
+    Header set Alt-Svc "clear"
+    Header always set Alt-Svc "clear"
 
     # Static Assets Cache-Control
     <FilesMatch "\.(ico|jpe?g|png|gif|webp|svg|css|js|woff2?|ttf|eot)$">
@@ -90,8 +90,8 @@
         Header set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
         Header unset X-Frame-Options
         Header always unset X-Frame-Options
-        Header unset Alt-Svc
-        Header always unset Alt-Svc
+        Header set Alt-Svc "clear"
+        Header always set Alt-Svc "clear"
     </FilesMatch>
 
     # HTML & Dynamic Responses
