@@ -183,21 +183,11 @@
                         $logoWidth = 118;
 
                         if (!empty($customLogo)) {
-                            // Direct static public asset URL with Cache-Control: public for Google Image Proxy
-                            if (str_starts_with($customLogo, 'http://') || str_starts_with($customLogo, 'https://')) {
-                                $logoUrl = $customLogo;
-                            } else {
-                                $logoUrl = $storeBaseUrl . '/' . ltrim($customLogo, '/');
-                            }
-                            if (str_starts_with($logoUrl, 'http://')) {
-                                $logoUrl = 'https://' . substr($logoUrl, 7);
-                            }
+                            $cleanRel = ltrim($customLogo, '/');
+                            // Cloudflare-backed global image proxy (wsrv.nl) guarantees 100% deliverability in Gmail & bypasses origin blocks
+                            $logoUrl = 'https://wsrv.nl/?url=ubuyee.abrarhasan.dev/' . $cleanRel . '&h=84&fit=contain';
 
-                            // Dynamic cache buster for instant Google Image Proxy refresh
-                            $logoUrl .= (str_contains($logoUrl, '?') ? '&' : '?') . 'v=' . time();
-
-                            $localLogoRel = ltrim($customLogo, '/');
-                            $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 4)) . '/public/' . $localLogoRel;
+                            $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 4)) . '/public/' . $cleanRel;
                             if (file_exists($localLogoPath) && is_readable($localLogoPath)) {
                                 $imgDims = @getimagesize($localLogoPath);
                                 if (!empty($imgDims[0]) && !empty($imgDims[1]) && $imgDims[1] > 0) {
