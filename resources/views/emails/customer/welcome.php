@@ -3,8 +3,8 @@
         <td style="background-color: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 6px; padding: 5px 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
             <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle;">
                 <tr>
-                    <td valign="middle" style="vertical-align: middle; padding-right: 6px; font-size: 13px; line-height: 1; mso-line-height-rule: exactly;">
-                        ✨
+                    <td valign="middle" style="vertical-align: middle; padding-right: 6px; font-size: 13px; line-height: 1; mso-line-height-rule: exactly; color: #EA580C;">
+                        ●
                     </td>
                     <td valign="middle" style="vertical-align: middle; font-size: 11px; font-weight: 700; color: #EA580C; text-transform: uppercase; letter-spacing: 0.5px; line-height: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;">
                         Official Member Welcome
@@ -23,27 +23,27 @@
     Your official customer account has been created successfully. You now have privileged access to authentic premium hardware, high-performance computing components, flagship acoustics, and esports grade peripherals.
 </p>
 
-<!-- Exclusive Member Advantages -->
+<!-- Member Advantages -->
 <div class="info-box" style="margin-bottom: 24px; border-left: 4px solid #EA580C; background: #F8FAFC; border: 1px solid #E2E8F0;">
     <div style="font-weight: 700; color: #0F172A; font-size: 13.5px; margin-bottom: 12px;">
-        🌟 Your Official Member Advantages:
+        Your Account Privileges:
     </div>
     <table width="100%" cellpadding="0" cellspacing="0" style="font-size: 13px; color: #475569; line-height: 1.7;">
         <tr>
-            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">🛡️</td>
-            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">100% Authentic Hardware:</strong> Sourced directly from certified brand distributors with valid manufacturer warranty.</td>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">✓</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Official Brand Hardware:</strong> Sourced directly from certified brand distributors with manufacturer warranty.</td>
         </tr>
         <tr>
-            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">⚡</td>
-            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Dhaka Direct Same-Day Dispatch:</strong> Express doorstep delivery across metropolitan zones with live courier GPS tracking.</td>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">✓</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Direct Same-Day Dispatch:</strong> Express doorstep delivery across metropolitan zones with live courier GPS tracking.</td>
         </tr>
         <tr>
-            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">🔒</td>
-            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Escrow-Protected Checkout:</strong> Secure digital payments via ZiniPay (bKash, Nagad, Cards) and Cash on Delivery.</td>
+            <td style="padding-bottom: 10px; vertical-align: top; width: 24px;">✓</td>
+            <td style="padding-bottom: 10px;"><strong style="color: #0F172A;">Secure Checkout:</strong> Protected digital payments via ZiniPay (bKash, Nagad, Cards) and Cash on Delivery.</td>
         </tr>
         <tr>
-            <td style="vertical-align: top; width: 24px;">🔄</td>
-            <td><strong style="color: #0F172A;">30-Day Replacement Guarantee:</strong> Hassle-free replacement claim portal for all flagship devices.</td>
+            <td style="vertical-align: top; width: 24px;">✓</td>
+            <td><strong style="color: #0F172A;">30-Day Replacement Policy:</strong> Dedicated replacement claim support for all devices.</td>
         </tr>
     </table>
 </div>

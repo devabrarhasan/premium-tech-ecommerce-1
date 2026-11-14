@@ -214,6 +214,10 @@ class SmtpMailer implements MailerInterface
         $data .= "Message-ID: {$messageId}\r\n";
         $data .= "MIME-Version: 1.0\r\n";
         $data .= "X-Mailer: Ubuyee Official Mailer\r\n";
+        $data .= "Auto-Submitted: auto-generated\r\n";
+        $data .= "List-Unsubscribe: <mailto:unsubscribe@{$msgIdDomain}?subject=unsubscribe>\r\n";
+        $data .= "List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n";
+        $data .= "Feedback-ID: ubuyee-orders:notification:{$msgIdDomain}\r\n";
         $data .= "Content-Type: text/html; charset=UTF-8\r\n";
         $data .= "Content-Transfer-Encoding: 8bit\r\n";
         $data .= "\r\n";

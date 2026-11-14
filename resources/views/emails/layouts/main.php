@@ -204,14 +204,14 @@
                     <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
                         <tr>
                             <td align="center">
-                                <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none; display: inline-block;" target="_blank">
+                                <a href="<?= htmlspecialchars($storeBaseUrl) ?>" style="text-decoration: none; display: inline-block; color: #0F172A;" target="_blank">
                                     <?php if (!empty($logoUrl)): ?>
                                         <img src="<?= htmlspecialchars($logoUrl) ?>"
                                              alt="<?= htmlspecialchars($currentStoreName) ?>"
                                              width="<?= $logoWidth ?>"
                                              height="<?= $logoHeight ?>"
                                              border="0"
-                                             style="display: block; width: <?= $logoWidth ?>px; height: <?= $logoHeight ?>px; max-width: 220px; max-height: 48px; margin: 0 auto; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic;">
+                                             style="display: block; width: <?= $logoWidth ?>px; height: <?= $logoHeight ?>px; max-width: 220px; max-height: 48px; margin: 0 auto; border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.5px;">
                                     <?php else: ?>
                                         <table cellpadding="0" cellspacing="0" border="0" style="display: inline-table; vertical-align: middle; margin: 0 auto;">
                                             <tr>
