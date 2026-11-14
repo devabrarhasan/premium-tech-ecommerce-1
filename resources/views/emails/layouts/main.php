@@ -183,20 +183,11 @@
                         $logoWidth = 118;
 
                         if (!empty($customLogo)) {
-                            if (str_starts_with($customLogo, 'http://') || str_starts_with($customLogo, 'https://')) {
-                                $logoUrl = $customLogo;
-                            } else {
-                                $logoUrl = $storeBaseUrl . '/' . ltrim($customLogo, '/');
-                            }
-                            if (str_starts_with($logoUrl, 'http://')) {
-                                $logoUrl = 'https://' . substr($logoUrl, 7);
-                            }
-
-                            // Dynamic dimension & cache-buster calculation
+                            // High-reliability brand logo endpoint with dynamic dimensions & cache buster
                             $localLogoRel = ltrim($customLogo, '/');
                             $localLogoPath = (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 4)) . '/public/' . $localLogoRel;
                             $fileMtime = (file_exists($localLogoPath) && is_readable($localLogoPath)) ? filemtime($localLogoPath) : time();
-                            $logoUrl .= (str_contains($logoUrl, '?') ? '&' : '?') . 'v=' . $fileMtime;
+                            $logoUrl = $storeBaseUrl . '/brand-logo.png?v=' . $fileMtime;
 
                             if (file_exists($localLogoPath) && is_readable($localLogoPath)) {
                                 $imgDims = @getimagesize($localLogoPath);

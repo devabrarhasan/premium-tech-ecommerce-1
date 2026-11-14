@@ -91,46 +91,12 @@ class SmtpMailer implements MailerInterface
                 try {
                     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
                     $encodedFromName = '=?UTF-8?B?' . base64_encode($fromName) . '?=';
-                    $inlineAttachments = $options['inline_attachments'] ?? [];
-
-                    if (!empty($inlineAttachments)) {
-                        $boundary = "----=_Part_" . md5(uniqid((string) mt_rand(), true));
-                        $headers = "MIME-Version: 1.0\r\n";
-                        $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
-                        $headers .= "Reply-To: {$fromEmail}\r\n";
-                        $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                        $headers .= "Content-Type: multipart/related; boundary=\"{$boundary}\"; type=\"text/html\"\r\n";
-
-                        $mailBody = "--{$boundary}\r\n";
-                        $mailBody .= "Content-Type: text/html; charset=UTF-8\r\n";
-                        $mailBody .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
-                        $mailBody .= $htmlBody . "\r\n\r\n";
-
-                        foreach ($inlineAttachments as $att) {
-                            if (!empty($att['path']) && file_exists($att['path'])) {
-                                $cid = $att['cid'] ?? basename($att['path']);
-                                $mime = $att['mime'] ?? 'image/png';
-                                $fileBytes = @file_get_contents($att['path']);
-                                if ($fileBytes !== false) {
-                                    $b64 = chunk_split(base64_encode($fileBytes));
-                                    $mailBody .= "--{$boundary}\r\n";
-                                    $mailBody .= "Content-Type: {$mime}\r\n";
-                                    $mailBody .= "Content-Transfer-Encoding: base64\r\n";
-                                    $mailBody .= "Content-ID: <{$cid}>\r\n";
-                                    $mailBody .= "Content-Disposition: inline\r\n\r\n";
-                                    $mailBody .= $b64 . "\r\n";
-                                }
-                            }
-                        }
-                        $mailBody .= "--{$boundary}--\r\n";
-                    } else {
-                        $headers = "MIME-Version: 1.0\r\n";
-                        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-                        $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
-                        $headers .= "Reply-To: {$fromEmail}\r\n";
-                        $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                        $mailBody = $htmlBody;
-                    }
+                    $headers = "MIME-Version: 1.0\r\n";
+                    $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+                    $headers .= "From: {$encodedFromName} <{$fromEmail}>\r\n";
+                    $headers .= "Reply-To: {$fromEmail}\r\n";
+                    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+                    $mailBody = $htmlBody;
 
                     $mailSent = @mail($to, $encodedSubject, $mailBody, $headers, "-f " . escapeshellarg($fromEmail));
                     if ($mailSent) {

@@ -55,6 +55,54 @@ use App\Middleware\RateLimitMiddleware;
 $router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [SeoController::class, 'robots']);
 
+// Brand Logo Endpoint for High-Deliverability Emails & Web Clients
+$router->get('/brand-logo.png', function () {
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    $root = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__);
+    $logoRel = function_exists('setting') ? (string) setting('site_logo') : '';
+    $logoPath = null;
+    if (!empty($logoRel)) {
+        $clean = ltrim($logoRel, '/');
+        $cand = $root . '/public/' . $clean;
+        if (file_exists($cand) && is_readable($cand)) {
+            $logoPath = $cand;
+        }
+    }
+    if (!$logoPath || !file_exists($logoPath)) {
+        $cand = $root . '/public/uploads/settings/logo_6acd132a1012d.png';
+        if (file_exists($cand) && is_readable($cand)) {
+            $logoPath = $cand;
+        }
+    }
+    if ($logoPath && file_exists($logoPath)) {
+        $ext = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
+        $mime = match ($ext) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            default => 'image/png',
+        };
+        if (function_exists('header_remove')) {
+            header_remove('Alt-Svc');
+            header_remove('X-Frame-Options');
+        }
+        header('Content-Type: ' . $mime);
+        header('Access-Control-Allow-Origin: *');
+        header('Access-Control-Allow-Methods: GET, HEAD, OPTIONS');
+        header('Cache-Control: public, max-age=86400, must-revalidate');
+        header('Content-Length: ' . (string) filesize($logoPath));
+        readfile($logoPath);
+        exit;
+    }
+    http_response_code(404);
+    echo "Logo not found";
+    exit;
+});
+
 // Static PRD Pages (Step 46 — PRD Route Map §150)
 $router->get('/about', [StaticPageController::class, 'about']);
 $router->get('/contact', [StaticPageController::class, 'contact']);
