@@ -244,4 +244,4 @@ premium-tech-ecommerce-1/
 
 **Md Abrar Hasan**
 - GitHub: [@devabrarhasan](https://github.com/devabrarhasan)
-- LinkedIn: [ab-webdev](https://www.linkedin.com/in/ab-webdev)
+- LinkedIn: [devabrarhasan](https://www.linkedin.com/in/devabrarhasan)
